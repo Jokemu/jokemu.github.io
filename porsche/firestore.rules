@@ -4,7 +4,7 @@ service cloud.firestore {
     // Alleen deze twee accounts mogen de lijst zien en aanpassen.
     function magErin() {
       return request.auth != null
-        && request.auth.token.email in ['jochem@porsche924.app', 'zij@porsche924.app'];
+        && request.auth.token.email in ['jochem@porsche924.app', 'emma@porsche924.app'];
     }
     match /klussen/{klus} {
       allow read, write: if magErin();

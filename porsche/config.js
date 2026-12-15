@@ -13,5 +13,5 @@ export const firebaseConfig = {
 // maak ze precies zo aan in Firebase (Authentication > Users > Add user).
 export const GEBRUIKERS = [
   { naam: "Jochem", email: "jochem@porsche924.app" },
-  { naam: "Zij",    email: "zij@porsche924.app" }
+  { naam: "Emma",   email: "emma@porsche924.app" }
 ];

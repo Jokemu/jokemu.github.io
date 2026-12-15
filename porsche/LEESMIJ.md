@@ -18,7 +18,7 @@ De site komt op: **https://jokemu.github.io/porsche/**
 4. Kies **Email/Password**, zet de eerste schakelaar **aan** en klik **Save**.
 5. Ga naar het tabblad **Users** en klik **Add user**. Maak twee accounts aan. De e-mailadressen zijn nep en hoeven niet te bestaan:
    - `jochem@porsche924.app` + een wachtwoord
-   - `zij@porsche924.app` + een wachtwoord (dat geef je haar)
+   - `emma@porsche924.app` + een wachtwoord (dat geef je haar)
 
    Wachtwoord vergeten? Dan kun je het hier bij Users zelf resetten.
 
@@ -33,7 +33,6 @@ De site komt op: **https://jokemu.github.io/porsche/**
 8. Klik linksboven op het tandwieltje → **Project settings**.
 9. Scroll naar **Your apps** en klik op het **</>** (Web)-icoontje. Geef een naam, bijvoorbeeld `klusapp`. Zet **Firebase Hosting niet** aan en klik **Register app**.
 10. Je ziet nu een stukje code met `const firebaseConfig = { ... }`. Kopieer de waardes (apiKey, authDomain, enzovoort) naar **config.js**, op de plekken met `PLAK-HIER`.
-11. Zet in **config.js** bij `GEBRUIKERS` haar naam in plaats van "Zij". Dat is de naam op de inlogknop en bij "Afgevinkt door …".
 
 > De gegevens in config.js zijn geen geheim. Iedereen mag ze zien. De beveiliging zit in de regels van stap 7: alleen jullie twee accounts kunnen erin.
 
