@@ -1,12 +1,12 @@
 // STAP 1: plak hier de gegevens uit Firebase (Project settings > Your apps > Web-app).
 // Dit is geen geheim: de beveiliging zit in de regels (firestore.rules).
 export const firebaseConfig = {
-  apiKey: "PLAK-HIER",
-  authDomain: "PLAK-HIER.firebaseapp.com",
-  projectId: "PLAK-HIER",
-  storageBucket: "PLAK-HIER.firebasestorage.app",
-  messagingSenderId: "PLAK-HIER",
-  appId: "PLAK-HIER"
+  apiKey: "AIzaSyAVjsc2DNz3EJT5vLq4QJStxeYucXIwxAE",
+  authDomain: "porsche924-lijst.firebaseapp.com",
+  projectId: "porsche924-lijst",
+  storageBucket: "porsche924-lijst.firebasestorage.app",
+  messagingSenderId: "224355271230",
+  appId: "1:224355271230:web:4a5984317e417d74c5476f"
 };
 
 // De twee accounts. De e-mailadressen zijn nep en hoeven niet te bestaan:
