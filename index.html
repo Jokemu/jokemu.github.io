@@ -303,7 +303,10 @@ const $=id=>document.getElementById(id);
 const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 const reduce=matchMedia('(prefers-reduced-motion: reduce)').matches;
 
-let view=VIEWS.includes(location.hash.slice(1))?location.hash.slice(1):'uitleg';
+const LS='p924-uitleg-gezien';
+const gezien=()=>{try{return localStorage.getItem(LS)==='1'}catch(e){return false}};
+const markeer=()=>{try{localStorage.setItem(LS,'1')}catch(e){}};
+let view=VIEWS.includes(location.hash.slice(1))?location.hash.slice(1):(gezien()?'nodig':'uitleg');
 let st='loading',items=[],fromCache=true,me=null,names={},errMsg='';
 let openId=null,confirmId=null,editId=null,popId=null,lastDel=null,swept=false,toastT,uxShown=false;
 let fPrio=2,fSoort='Nodig',fWie='Zelf';
@@ -391,7 +394,7 @@ function renderList(){
  if(!items.length){
   M.innerHTML=fromCache?'<p class="msg">Even opwarmen…</p>':`<p class="msg">De lijst is nog helemaal leeg.<br><button class="big red" id="seed">Startlijst neerzetten (${SEED.length} klussen)</button></p>`;return}
  const k=stats(soort);
- const list=items.filter(i=>i.soort===soort).sort((a,b)=>(a.prio-b.prio)||((a.volgorde||0)-(b.volgorde||0)));
+ const list=items.filter(i=>i.soort===soort).sort((a,b)=>(a.prio-b.prio)||((a.klaar?1:0)-(b.klaar?1:0))||((a.volgorde||0)-(b.volgorde||0)));
  let h=`<div class="lh"><h2>${soort}</h2><span>${k.n-k.d?`${k.n-k.d} te gaan · `:''}${k.d} klaar</span></div>`;
  if(!list.length)h+=`<p class="msg">Nog niks bij ${soort}. Tik op <b>+ Nieuwe klus</b>.</p>`;
  let cur=0;
@@ -409,7 +412,7 @@ function renderList(){
  }
  M.innerHTML=h;popId=null;
 }
-function go(v){view=v;openId=confirmId=null;history.replaceState(null,'','#'+v);render();scrollTo({top:0,behavior:reduce?'auto':'smooth'})}
+function go(v){if(v!=='uitleg')markeer();view=v;openId=confirmId=null;history.replaceState(null,'','#'+v);render();scrollTo({top:0,behavior:reduce?'auto':'smooth'})}
 function toast(t,undo){$('toasttxt').textContent=t;$('undo').hidden=!undo;$('toast').hidden=false;clearTimeout(toastT);toastT=setTimeout(()=>{$('toast').hidden=true},undo?8000:3000)}
 async function save(id,data){try{await B.save(id,data)}catch(e){toast('Opslaan lukte niet. Probeer opnieuw.')}}
 async function resolveNames(){
