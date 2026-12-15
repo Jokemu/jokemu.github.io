@@ -1,0 +1,93 @@
+<!DOCTYPE html>
+<html lang="nl">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Surprise</title>
+<link rel="icon" href="favicon.svg" type="image/svg+xml">
+<link rel="shortcut icon" href="favicon.svg" type="image/svg+xml">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Fraunces:opsz,wght@9..144,300;9..144,500;9..144,600&family=Work+Sans:wght@300;400;500&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="styles.css">
+</head>
+<body>
+
+<div class="scene" id="tree-scene">
+  <p class="prompt">Blaas de blaadjes weg — <strong>blaas in je microfoon</strong>, of klik ze een voor een weg.</p>
+  <div id="canopy-wrap">
+    <svg id="trunk-svg" viewBox="0 0 400 400" preserveAspectRatio="xMidYMax meet">
+      <path d="M200,400 C198,340 202,300 198,260 C196,230 204,210 200,180"
+            fill="none" stroke="#2d413c" stroke-width="10" stroke-linecap="round"/>
+      <path d="M201,400 C199,340 203,300 199,260 C197,230 205,210 201,180"
+        fill="none" stroke="#2f4a3a" stroke-width="4" stroke-linecap="round" opacity="0.52"/>
+      <path d="M200,260 C170,230 150,220 130,190" fill="none" stroke="#2d413c" stroke-width="6" stroke-linecap="round"/>
+      <path d="M201,260 C173,231 154,222 134,193" fill="none" stroke="#2f4a3a" stroke-width="2.6" stroke-linecap="round" opacity="0.48"/>
+      <path d="M200,240 C230,210 250,200 272,175" fill="none" stroke="#2d413c" stroke-width="6" stroke-linecap="round"/>
+      <path d="M201,240 C228,211 247,201 269,178" fill="none" stroke="#2f4a3a" stroke-width="2.6" stroke-linecap="round" opacity="0.48"/>
+      <path d="M199,190 C185,165 180,150 165,128" fill="none" stroke="#2d413c" stroke-width="4" stroke-linecap="round"/>
+      <path d="M200,185 C215,158 222,145 238,122" fill="none" stroke="#2d413c" stroke-width="4" stroke-linecap="round"/>
+    </svg>
+    <!-- leaves injected here by JS -->
+  </div>
+  <button class="gust-btn" id="gust-btn" type="button">Blaas een vlaag →</button>
+  <button class="skip-link" id="skip-tree" type="button">verder</button>
+</div>
+
+<div class="scene" id="reveal-scene">
+  <h1 class="headline">3 jaar</h1>
+  <p class="headline-sub">vandaag, 26 september</p>
+  <p class="message">Drie jaar geleden zette je een stap die niet makkelijk was. Toch deed je het, en er zijn vele mensen die het je niet na doen.</p>
+  <p class="message">Dat is knap. Heel knap. Trots op je.</p>
+  <button class="gust-btn to-gallery" id="to-gallery-btn" type="button">Nog iets →</button>
+</div>
+
+<div class="scene" id="paint-scene">
+  <p class="paint-intro">Schilder iets. Maakt niet uit wat, en zie wat er gebeurt</p>
+  <button class="skip-link" id="skip-paint" type="button">sla schilderij over</button>
+  <canvas id="paint-canvas" width="450" height="450"></canvas>
+  <div class="palette" id="palette"></div>
+  <div class="paint-controls" id="brush-controls">
+    <button class="brush-btn small" data-size="4" type="button"><span class="brush-dot brush-dot-xs"></span></button>
+    <button class="brush-btn medium active" data-size="10" type="button"><span class="brush-dot brush-dot-sm"></span></button>
+    <button class="brush-btn large" data-size="20" type="button"><span class="brush-dot brush-dot-lg"></span></button>
+    <label class="custom-color-wrap" for="custom-color">
+      Eigen kleur
+      <input id="custom-color" type="color" value="#28362f" aria-label="Kies je eigen kleur">
+    </label>
+  </div>
+  <div class="paint-actions">
+    <button class="gust-btn" id="eraser-btn" type="button" aria-pressed="false">Gum</button>
+    <button class="gust-btn" id="export-btn" type="button">Exporteer</button>
+    <button class="gust-btn" id="to-puzzle-btn" type="button">Ga door en zie wat er gebeurt→</button>
+  </div>
+</div>
+
+<div class="scene" id="puzzle-scene">
+  <p class="puzzle-intro">maak de puzzel af.</p>
+  <button class="skip-link" id="skip-puzzle" type="button">sla puzzel over</button>
+  <div id="puzzle-grid"></div>
+</div>
+
+<div class="scene" id="quote-scene">
+  <p class="quote-line">“And, when you want something, all the universe conspires in helping you to achieve it.”</p>
+  <p class="quote-sub">Maktub</p>
+  <button class="gust-btn to-gallery" id="to-porsche-btn" type="button">another one</button>
+</div>
+
+<div class="scene" id="porsche-scene">
+  <p class="years-line">Op nog heel veel jaren.</p>
+  <p class="years-sub">(Hopelijk) In een fucking coole Porsche 924</p>
+  <div class="road-wrap" aria-hidden="true">
+    <div class="road-lane"></div>
+    <div class="car" id="porsche-car">
+      <img src="porsche-924.png" alt="Porsche 924, zelf getekend">
+    </div>
+  </div>
+  <button class="gust-btn to-gallery" id="drive-porsche-btn" type="button">Laat de Porsche wegrijden →</button>
+  <button class="gust-btn to-gallery" id="show-car-btn" type="button" hidden>Show car</button>
+  <p class="drive-note" id="drive-note" aria-live="polite"></p>
+</div>
+<script src="app.js"></script>
+</body>
+</html>

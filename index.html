@@ -1,93 +1,503 @@
 <!DOCTYPE html>
 <html lang="nl">
 <head>
-<meta charset="UTF-8">
-<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-<title>Surprise</title>
-<link rel="icon" href="favicon.svg" type="image/svg+xml">
-<link rel="shortcut icon" href="favicon.svg" type="image/svg+xml">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>Porsche 924 klussen</title>
+<meta name="claude:search" content="Gedeelde klusjeslijst voor een klassieke sportauto, gemaakt voor de telefoon. Drie ronde wijzerplaten zoals in het dashboard van de auto tonen de voortgang per soort (Nodig, Comfort, Esthetisch) en werken als tabbladen, met een kilometerteller voor het totaal. Twee mensen vinken samen klussen af, voegen ze toe en passen ze aan, gesorteerd op prioriteit. Begint met een eenvoudige uitleg met oefenvoorbeelden.">
+<meta name="theme-color" content="#0e0f10">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<meta name="apple-mobile-web-app-title" content="924">
+<link rel="manifest" href="manifest.json">
+<link rel="icon" href="icon.png">
+<link rel="apple-touch-icon" href="icon.png">
 <link rel="preconnect" href="https://fonts.googleapis.com">
-<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link href="https://fonts.googleapis.com/css2?family=Fraunces:opsz,wght@9..144,300;9..144,500;9..144,600&family=Work+Sans:wght@300;400;500&display=swap" rel="stylesheet">
-<link rel="stylesheet" href="styles.css">
+<link href="https://fonts.googleapis.com/css2?family=Archivo:wdth,wght@100..125,300..800&display=swap" rel="stylesheet">
+<style>
+:root{color-scheme:light dark;--bg:light-dark(#f5f4f1,#0e0f10);--ink:light-dark(#131415,#efede8);--mute:light-dark(#6c6f73,#8f9398);--line:light-dark(#e1dfda,#25272a);--soft:light-dark(#ebe9e5,#18191b);--card:light-dark(#fff,#151618);--red:#d5001c;--redt:light-dark(#c00019,#ff4b5c)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.5 Archivo,system-ui,-apple-system,sans-serif;overflow-x:clip;padding:env(safe-area-inset-top) 0 calc(120px + env(safe-area-inset-bottom));-webkit-font-smoothing:antialiased}
+h1,h2,h3{margin:0;font-stretch:125%;line-height:1.05}
+button,input,textarea{font:inherit;color:inherit}
+button{cursor:pointer;-webkit-tap-highlight-color:transparent}
+:focus-visible{outline:2px solid var(--red);outline-offset:3px}
+.wrap{max-width:640px;margin:0 auto;padding:0 20px}
+[hidden]{display:none!important}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+</style>
 </head>
 <body>
+<svg width="0" height="0" style="position:absolute" aria-hidden="true"><defs>
+ <radialGradient id="gFace" cx="50%" cy="38%" r="65%"><stop offset="0" stop-color="#202124"/><stop offset="1" stop-color="#060607"/></radialGradient>
+ <linearGradient id="gBez" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#5a5d62"/><stop offset=".5" stop-color="#1d1e21"/><stop offset="1" stop-color="#3a3c40"/></linearGradient>
+ <linearGradient id="gGlass" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#fff" stop-opacity=".10"/><stop offset=".5" stop-color="#fff" stop-opacity="0"/></linearGradient>
+</defs></svg>
 
-<div class="scene" id="tree-scene">
-  <p class="prompt">Blaas de blaadjes weg — <strong>blaas in je microfoon</strong>, of klik ze een voor een weg.</p>
-  <div id="canopy-wrap">
-    <svg id="trunk-svg" viewBox="0 0 400 400" preserveAspectRatio="xMidYMax meet">
-      <path d="M200,400 C198,340 202,300 198,260 C196,230 204,210 200,180"
-            fill="none" stroke="#2d413c" stroke-width="10" stroke-linecap="round"/>
-      <path d="M201,400 C199,340 203,300 199,260 C197,230 205,210 201,180"
-        fill="none" stroke="#2f4a3a" stroke-width="4" stroke-linecap="round" opacity="0.52"/>
-      <path d="M200,260 C170,230 150,220 130,190" fill="none" stroke="#2d413c" stroke-width="6" stroke-linecap="round"/>
-      <path d="M201,260 C173,231 154,222 134,193" fill="none" stroke="#2f4a3a" stroke-width="2.6" stroke-linecap="round" opacity="0.48"/>
-      <path d="M200,240 C230,210 250,200 272,175" fill="none" stroke="#2d413c" stroke-width="6" stroke-linecap="round"/>
-      <path d="M201,240 C228,211 247,201 269,178" fill="none" stroke="#2f4a3a" stroke-width="2.6" stroke-linecap="round" opacity="0.48"/>
-      <path d="M199,190 C185,165 180,150 165,128" fill="none" stroke="#2d413c" stroke-width="4" stroke-linecap="round"/>
-      <path d="M200,185 C215,158 222,145 238,122" fill="none" stroke="#2d413c" stroke-width="4" stroke-linecap="round"/>
-    </svg>
-    <!-- leaves injected here by JS -->
+<style>
+#login{min-height:100vh;display:grid;place-items:center;padding:32px 24px}
+.lg{width:100%;max-width:380px;display:grid;gap:14px}
+.lg .dialwrap{width:150px;margin:0 auto 6px;background:#0b0c0d;border-radius:50%;padding:6px;box-shadow:0 20px 40px -18px rgba(0,0,0,.55)}
+.lg h1{font-size:34px;font-weight:800;text-align:center}
+.lg h1 em,header h1 em{font-style:normal;color:var(--red)}
+.lg p{margin:0 0 8px;text-align:center;color:var(--mute)}
+.fld{display:grid;gap:6px;font-size:14px;color:var(--mute)}
+.fld input,.fld textarea{font-size:16px;min-height:52px;padding:12px 16px;border-radius:14px;border:1px solid var(--line);background:var(--card);color:var(--ink)}
+.fld input:focus,.fld textarea:focus{border-color:var(--ink);outline:none}
+.big{min-height:54px;border-radius:27px;border:0;background:var(--ink);color:var(--bg);font-weight:600;font-size:17px;font-stretch:112%}
+.big.red{background:var(--red);color:#fff}
+.ghost{background:none;border:0;color:var(--mute);min-height:44px;font-size:15px;text-decoration:underline;text-underline-offset:3px}
+.lwho{gap:8px}.lwho button{flex:1;min-height:52px;font-size:16px;justify-content:center;border-radius:14px}
+.err{color:var(--redt);text-align:center;font-size:15px;min-height:1.5em;margin:0}
+</style>
+<section id="login" hidden>
+ <form class="lg" id="lform" novalidate>
+  <div class="dialwrap" id="ldial"></div>
+  <h1>Porsche <em>924</em></h1>
+  <p>Kies je naam en typ je wachtwoord.</p>
+  <div class="fld">Wie ben je?<div class="seg lwho" id="lwho"></div></div>
+  <label class="fld">Wachtwoord<input id="lpw" type="password" autocomplete="current-password" required></label>
+  <p class="err" id="lerr" role="alert"></p>
+  <button class="big" type="submit" id="lbtn">Inloggen</button>
+ </form>
+</section>
+
+<div id="shell">
+<style>
+header.wrap{padding-top:28px;padding-bottom:18px}
+.top{display:flex;justify-content:space-between;align-items:center;gap:12px}
+header h1{font-size:clamp(28px,8vw,40px);font-weight:800;letter-spacing:-.01em}
+header p{margin:4px 0 0;color:var(--mute);font-size:14px}
+.pill{flex:none;min-height:44px;padding:0 18px;border-radius:22px;border:1px solid var(--line);background:var(--card);font-size:15px;font-weight:500;display:flex;align-items:center;gap:8px}
+.pill b{color:var(--red);font-weight:700}
+</style>
+<header class="wrap">
+ <div class="top">
+  <div><h1>Porsche <em>924</em></h1><p>Klusjeslijst voor twee</p></div>
+  <button class="pill" id="nav"></button>
+ </div>
+</header>
+
+<style>
+.dash{background:linear-gradient(#17181a,#09090a);border-radius:26px;padding:16px 12px 14px;box-shadow:inset 0 1px 0 rgba(255,255,255,.07),0 24px 48px -28px rgba(0,0,0,.6);color:#e9e7e2}
+.dials{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:4px}
+.dial{border:0;background:none;padding:4px;border-radius:50%;display:block;position:relative}
+.dial svg{width:100%;height:auto;display:block}
+.dial .sel{opacity:0;transition:opacity .3s}
+.dial[aria-selected=true] .sel{opacity:1}
+.dial[aria-selected=true] .lbl{fill:#fff}
+.dial[aria-selected=false]{opacity:.72}
+.ndl{transition:transform 1s cubic-bezier(.25,.9,.25,1)}
+.arc{transition:stroke-dasharray 1s cubic-bezier(.25,.9,.25,1)}
+.cnt{font:700 11px Archivo,sans-serif;font-stretch:125%;fill:#fff}
+.cnt tspan{font-weight:400;fill:#8d9196;font-size:8px}
+.lbl{font:500 7.5px Archivo,sans-serif;font-stretch:112%;fill:#a4a7ac}
+.odo{display:flex;justify-content:center;align-items:center;gap:10px;margin-top:10px;font-size:13px;color:#a4a7ac}
+.digits{display:flex;gap:2px;padding:3px;border-radius:6px;background:#000;box-shadow:inset 0 0 0 1px #2b2d30}
+.digits span{width:1.05em;height:1.45em;overflow:hidden;background:linear-gradient(#26272a,#141517 50%,#26272a);border-radius:3px;font:600 17px/1.45 Archivo,sans-serif;font-variant-numeric:tabular-nums;color:#f3f1ec;text-align:center}
+.digits i{display:block;font-style:normal;transition:transform .9s cubic-bezier(.25,.9,.25,1)}
+.digits span:last-child{background:linear-gradient(#e8e6e1,#cfccc5 50%,#e8e6e1);color:#111}
+</style>
+<section class="wrap" id="dashwrap" hidden>
+ <div class="dash">
+  <div class="dials" id="dials" role="tablist" aria-label="Kies een soort"></div>
+  <div class="odo"><span>Klaar</span><div class="digits" id="odo" aria-hidden="true"></div><span id="odotxt">van –</span></div>
+ </div>
+</section>
+
+<style>
+main.wrap{padding-top:6px}
+.lh{display:flex;align-items:baseline;justify-content:space-between;gap:12px;margin:26px 0 2px}
+.lh h2{font-size:30px;font-weight:700}
+.lh span{color:var(--mute);font-size:14px;text-align:right}
+.msg{padding:44px 0;text-align:center;color:var(--mute)}
+.msg .big{margin-top:18px;padding:0 28px}
+.grp{display:flex;align-items:center;gap:10px;margin:26px 0 2px;font-size:13px;font-weight:600;color:var(--mute);font-stretch:112%}
+.grp span{width:9px;height:9px;border-radius:50%;background:var(--c)}
+.grp em{font-style:normal;font-weight:400;margin-left:auto;font-variant-numeric:tabular-nums}
+.it{border-bottom:1px solid var(--line);display:grid;grid-template-columns:46px minmax(0,1fr)}
+.chk{border:0;background:none;min-height:62px;display:grid;place-items:center start;padding:0}
+.chk span{width:26px;height:26px;border-radius:50%;border:1.5px solid var(--mute);display:grid;place-items:center;transition:background .2s,border-color .2s}
+.done .chk span{background:var(--red);border-color:var(--red)}
+.done .chk span::after{content:"";width:6px;height:11px;border:solid #fff;border-width:0 2px 2px 0;transform:translateY(-1px) rotate(45deg)}
+.pop .chk span{animation:pop .35s cubic-bezier(.3,1.6,.5,1)}
+@keyframes pop{0%{transform:scale(.6)}100%{transform:scale(1)}}
+.bd{border:0;background:none;text-align:left;padding:17px 0;display:grid;gap:3px}
+.t{font-size:16px;font-weight:500;line-height:1.35}
+.done .t{color:var(--mute);text-decoration:line-through;text-decoration-color:var(--red);text-decoration-thickness:1.5px}
+.m{font-size:13.5px;color:var(--mute)}
+.by{font-size:13px;color:var(--redt)}
+.more{grid-column:2;padding:0 0 20px;display:grid;gap:14px;animation:in .25s ease}
+@keyframes in{from{opacity:0;transform:translateY(-4px)}}
+.tip{margin:0;font-size:15px;line-height:1.6;white-space:pre-wrap;padding-left:14px;border-left:2px solid var(--line)}
+.acts{display:flex;gap:8px;flex-wrap:wrap}
+.lnk{min-height:42px;padding:0 16px;border-radius:21px;border:1px solid var(--line);background:var(--card);font-size:14px;font-weight:500}
+.lnk.red{background:var(--red);border-color:var(--red);color:#fff}
+.lnk.warn{color:var(--redt)}
+.fab{position:fixed;left:50%;transform:translateX(-50%);bottom:calc(22px + env(safe-area-inset-bottom));z-index:6;min-height:56px;padding:0 28px;border-radius:28px;border:0;background:var(--ink);color:var(--bg);font-weight:600;font-size:16px;font-stretch:112%;box-shadow:0 12px 32px -6px rgba(0,0,0,.35);display:flex;align-items:center;gap:10px;white-space:nowrap}
+.fab span{color:var(--red);font-size:24px;line-height:1;font-weight:400}
+</style>
+<main class="wrap" id="main"></main>
+<button class="fab" id="add" hidden><span>+</span> Nieuwe klus</button>
+</div>
+
+<style>
+.ux h2{font-size:clamp(30px,8vw,38px);font-weight:800;margin:6px 0 10px}
+.ux .lead{font-size:18px;line-height:1.5;margin:0 0 26px;max-width:34ch}
+.card{background:var(--card);border:1px solid var(--line);border-radius:22px;padding:20px 20px 16px;margin-bottom:12px}
+.card h3{font-size:20px;font-weight:700;margin-bottom:6px;display:flex;gap:12px;align-items:center}
+.card h3 i{font-style:normal;flex:none;width:30px;height:30px;border-radius:50%;background:var(--ink);color:var(--bg);display:grid;place-items:center;font-size:14px;font-stretch:100%}
+.card>p{margin:0 0 10px;color:var(--mute);max-width:44ch}
+.card .it{border:1px solid var(--line);border-radius:14px;padding-right:14px;margin-top:4px;background:var(--bg)}
+.card .it .chk{place-items:center}
+.card .it .more{padding-bottom:14px}
+.try{font-size:13px;color:var(--redt);font-weight:600}
+.fake{display:inline-flex;align-items:center;gap:8px;min-height:44px;padding:0 20px;border-radius:22px;background:var(--ink);color:var(--bg);font-weight:600;margin-top:4px}
+.fake span{color:var(--red);font-size:22px;line-height:1}
+.minidash{display:flex;gap:14px;align-items:center;margin-top:6px}
+.minidash div{width:86px;flex:none;background:#0b0c0d;border-radius:50%;padding:3px}
+.prio{list-style:none;padding:0;margin:6px 0 0;display:grid;gap:8px}
+.prio li{display:flex;align-items:center;gap:10px}
+.prio li span{width:12px;height:12px;border-radius:50%;background:var(--c);flex:none}
+.prio b{font-weight:600}
+.ux details{border-top:1px solid var(--line);padding:4px 0}
+.ux details:last-of-type{border-bottom:1px solid var(--line)}
+.ux summary{min-height:56px;display:flex;align-items:center;justify-content:space-between;font-weight:600;font-size:17px;cursor:pointer;list-style:none}
+.ux summary::-webkit-details-marker{display:none}
+.ux summary::after{content:"+";font-size:24px;font-weight:300;color:var(--mute)}
+.ux details[open] summary::after{content:"–"}
+.ux details p{margin:0 0 16px;color:var(--mute);max-width:52ch}
+.ux details b{color:var(--ink)}
+.extra{margin-top:30px}
+.extra h3{font-size:15px;color:var(--mute);font-weight:600;margin-bottom:4px;font-stretch:112%}
+.go{display:flex;width:100%;justify-content:center;align-items:center;gap:10px;margin:30px 0 8px}
+.me{text-align:center;color:var(--mute);font-size:14px;margin:8px 0}
+</style>
+<template id="uitleg">
+ <div class="ux">
+  <h2>Hoi! Zo werkt het.</h2>
+  <p class="lead">Hier staan alle klusjes voor de Porsche. Jullie gebruiken deze lijst samen. Wat jij doet, ziet de ander ook.</p>
+
+  <div class="card">
+   <h3><i>1</i>Klaar? Tik op het rondje.</h3>
+   <p>Dan is de klus afgevinkt. Er komt bij te staan wie het deed.</p>
+   <div class="it" id="demo1"><button class="chk" aria-label="Oefenklus afvinken"><span></span></button><div class="bd"><span class="t">Auto wassen</span><span class="try" id="demo1t">Probeer maar, dit is een oefening.</span></div></div>
   </div>
-  <button class="gust-btn" id="gust-btn" type="button">Blaas een vlaag →</button>
-  <button class="skip-link" id="skip-tree" type="button">verder</button>
-</div>
 
-<div class="scene" id="reveal-scene">
-  <h1 class="headline">3 jaar</h1>
-  <p class="headline-sub">vandaag, 26 september</p>
-  <p class="message">Drie jaar geleden zette je een stap die niet makkelijk was. Toch deed je het, en er zijn vele mensen die het je niet na doen.</p>
-  <p class="message">Dat is knap. Heel knap. Trots op je.</p>
-  <button class="gust-btn to-gallery" id="to-gallery-btn" type="button">Nog iets →</button>
-</div>
-
-<div class="scene" id="paint-scene">
-  <p class="paint-intro">Schilder iets. Maakt niet uit wat, en zie wat er gebeurt</p>
-  <button class="skip-link" id="skip-paint" type="button">sla schilderij over</button>
-  <canvas id="paint-canvas" width="450" height="450"></canvas>
-  <div class="palette" id="palette"></div>
-  <div class="paint-controls" id="brush-controls">
-    <button class="brush-btn small" data-size="4" type="button"><span class="brush-dot brush-dot-xs"></span></button>
-    <button class="brush-btn medium active" data-size="10" type="button"><span class="brush-dot brush-dot-sm"></span></button>
-    <button class="brush-btn large" data-size="20" type="button"><span class="brush-dot brush-dot-lg"></span></button>
-    <label class="custom-color-wrap" for="custom-color">
-      Eigen kleur
-      <input id="custom-color" type="color" value="#28362f" aria-label="Kies je eigen kleur">
-    </label>
+  <div class="card">
+   <h3><i>2</i>Meer weten? Tik op de tekst.</h3>
+   <p>Dan zie je een tip, en knoppen om de klus aan te passen of weg te halen.</p>
+   <div class="it" id="demo2"><span class="chk" aria-hidden="true" style="display:grid;place-items:center"><span style="width:26px;height:26px;border-radius:50%;border:1.5px solid var(--mute)"></span></span><button class="bd" aria-expanded="false"><span class="t">Banden checken</span><span class="try">Tik hier.</span></button></div>
   </div>
-  <div class="paint-actions">
-    <button class="gust-btn" id="eraser-btn" type="button" aria-pressed="false">Gum</button>
-    <button class="gust-btn" id="export-btn" type="button">Exporteer</button>
-    <button class="gust-btn" id="to-puzzle-btn" type="button">Ga door en zie wat er gebeurt→</button>
+
+  <div class="card">
+   <h3><i>3</i>Iets nieuws? Tik op de knop onderin.</h3>
+   <p>Typ wat er moet gebeuren en kies hoe belangrijk het is. Hij komt vanzelf op de goede plek.</p>
+   <span class="fake" aria-hidden="true"><span>+</span> Nieuwe klus</span>
   </div>
-</div>
 
-<div class="scene" id="puzzle-scene">
-  <p class="puzzle-intro">maak de puzzel af.</p>
-  <button class="skip-link" id="skip-puzzle" type="button">sla puzzel over</button>
-  <div id="puzzle-grid"></div>
-</div>
-
-<div class="scene" id="quote-scene">
-  <p class="quote-line">“And, when you want something, all the universe conspires in helping you to achieve it.”</p>
-  <p class="quote-sub">Maktub</p>
-  <button class="gust-btn to-gallery" id="to-porsche-btn" type="button">another one</button>
-</div>
-
-<div class="scene" id="porsche-scene">
-  <p class="years-line">Op nog heel veel jaren.</p>
-  <p class="years-sub">(Hopelijk) In een fucking coole Porsche 924</p>
-  <div class="road-wrap" aria-hidden="true">
-    <div class="road-lane"></div>
-    <div class="car" id="porsche-car">
-      <img src="porsche-924.png" alt="Porsche 924, zelf getekend">
-    </div>
+  <div class="card">
+   <h3><i>4</i>De drie meters</h3>
+   <p>Net als in het dashboard van de auto. Elke meter is een soort klus: <b>Nodig</b>, <b>Comfort</b> en <b>Esthetisch</b>. Hoe verder de naald, hoe meer klaar. Tik op een meter om die klussen te zien.</p>
+   <div class="minidash"><div id="minidial"></div><ul class="prio">
+    <li style="--c:#d5001c"><span></span><b>Eerst</b></li>
+    <li style="--c:#e07b24"><span></span><b>Binnenkort</b></li>
+    <li style="--c:#d1b23a"><span></span><b>Later</b></li>
+    <li style="--c:#9a9ea3"><span></span><b>Veel later</b></li>
+   </ul></div>
   </div>
-  <button class="gust-btn to-gallery" id="drive-porsche-btn" type="button">Laat de Porsche wegrijden →</button>
-  <button class="gust-btn to-gallery" id="show-car-btn" type="button" hidden>Show car</button>
-  <p class="drive-note" id="drive-note" aria-live="polite"></p>
+
+  <button class="big red go" data-go="nodig">Naar de lijst <span aria-hidden="true">→</span></button>
+
+  <div class="extra">
+   <h3>Handig om te weten</h3>
+   <details><summary>Hoe log ik in?</summary><p>Tik op je naam en typ je wachtwoord. Je blijft daarna ingelogd, dus dit hoeft maar een keer. Wachtwoord kwijt? Vraag het aan Jochem.</p></details>
+   <details><summary>Op mijn telefoon zetten, als een app</summary><p><b>iPhone:</b> open de link in Safari. Tik onderin op het deel-knopje (vierkantje met pijltje). Kies <b>Zet op beginscherm</b>.<br><br><b>Android:</b> open de link in Chrome. Tik rechtsboven op de drie puntjes. Kies <b>Toevoegen aan startscherm</b>.</p></details>
+   <details><summary>Per ongeluk iets weggehaald?</summary><p>Na het weghalen verschijnt onderin <b>Ongedaan maken</b>. Tik daar snel op, dan staat hij er weer.</p></details>
+   <details><summary>Wat betekenen de bedragen?</summary><p>Het zijn schattingen. Kijk altijd even naar de echte prijs voordat je iets koopt.</p></details>
+  </div>
+  <p class="me" id="me"></p>
+  <div style="text-align:center"><button class="ghost" id="logout" hidden>Uitloggen</button></div>
+ </div>
+</template>
+
+<style>
+.sheet{position:fixed;inset:0;z-index:10;background:rgba(0,0,0,.45);display:flex;align-items:flex-end;justify-content:center;animation:fade .2s}
+@keyframes fade{from{opacity:0}}
+.panel{background:var(--card);width:100%;max-width:560px;max-height:92vh;overflow:auto;border-radius:26px 26px 0 0;padding:10px 20px calc(22px + env(safe-area-inset-bottom));animation:up .3s cubic-bezier(.2,.8,.2,1)}
+@keyframes up{from{transform:translateY(48px)}}
+.grab{width:40px;height:4px;border-radius:2px;background:var(--line);margin:0 auto 18px}
+.panel h2{font-size:26px;font-weight:700;margin-bottom:18px}
+.panel .fld{margin-bottom:16px}
+.panel .fld input,.panel .fld textarea{background:var(--bg)}
+.panel textarea{min-height:96px;resize:vertical}
+.seg{display:flex;gap:6px;flex-wrap:wrap}
+.seg button{min-height:42px;padding:0 15px;border-radius:21px;border:1px solid var(--line);background:none;font-size:14.5px;color:var(--ink);display:flex;align-items:center;gap:7px}
+.seg button[aria-pressed=true]{background:var(--ink);color:var(--bg);border-color:var(--ink)}
+.seg i{width:9px;height:9px;border-radius:50%;background:var(--c)}
+.fr{display:grid;grid-template-columns:1fr 1.4fr;gap:10px;margin-top:8px}
+.fr button{min-height:54px;border-radius:27px;font-weight:600;border:1px solid var(--line);background:none}
+.fr .save{background:var(--red);border-color:var(--red);color:#fff}
+.toast{position:fixed;left:50%;transform:translateX(-50%);bottom:calc(94px + env(safe-area-inset-bottom));z-index:12;background:var(--ink);color:var(--bg);padding:8px 8px 8px 18px;border-radius:24px;display:flex;gap:12px;align-items:center;font-size:14.5px;max-width:calc(100% - 32px);animation:fade .2s;white-space:nowrap}
+.toast button{min-height:38px;border:0;border-radius:19px;background:var(--red);color:#fff;font-weight:600;padding:0 14px;font-size:14px}
+</style>
+<div class="sheet" id="sheet" hidden>
+ <form class="panel" id="form">
+  <div class="grab"></div>
+  <h2 id="ftitle">Nieuwe klus</h2>
+  <label class="fld">Wat moet er gebeuren?<input id="f_titel" required maxlength="200" autocomplete="off"></label>
+  <div class="fld">Hoe belangrijk?<div class="seg" id="f_prio"></div></div>
+  <div class="fld">Soort<div class="seg" id="f_soort"></div></div>
+  <div class="fld">Wie doet het?<div class="seg" id="f_wie"></div></div>
+  <label class="fld">Kosten (ongeveer)<input id="f_kosten" maxlength="80" placeholder="bijv. ca. €20" autocomplete="off"></label>
+  <label class="fld">Tip of uitleg (mag leeg)<textarea id="f_tip" maxlength="1500"></textarea></label>
+  <div class="fr"><button type="button" id="fcancel">Annuleren</button><button class="save" type="submit">Opslaan</button></div>
+ </form>
 </div>
-<script src="app.js"></script>
+<div class="toast" id="toast" hidden><span id="toasttxt"></span><button id="undo" hidden>Ongedaan maken</button></div>
+
+<script type="module">
+import {initializeApp} from 'https://www.gstatic.com/firebasejs/12.11.0/firebase-app.js';
+import {getAuth,onAuthStateChanged,signInWithEmailAndPassword,signOut} from 'https://www.gstatic.com/firebasejs/12.11.0/firebase-auth.js';
+import {initializeFirestore,persistentLocalCache,persistentMultipleTabManager,collection,doc,setDoc,deleteDoc,onSnapshot} from 'https://www.gstatic.com/firebasejs/12.11.0/firebase-firestore.js';
+import {firebaseConfig,GEBRUIKERS} from './config.js';
+
+const SEED=[{"titel": "Onderhoudsboekje doorlopen: Wat kan problemen opleveren in korte termijn?", "soort": "Nodig", "prio": 1, "kosten": "Gratis", "wie": "Zelf", "tip": "Belangrijkste check. Een kapotte riem kan de motor slopen. Forumtip: geen bewijs van vervanging? Dan riem + rollen als eerste doen.", "klaar": false}, {"titel": "Distributieriem + spanrollen laten vervangen (alleen als onbekend of te oud)", "soort": "Nodig", "prio": 1, "kosten": "Set ca. €100–120 + arbeid", "wie": "Garage", "tip": "Richtlijn voor de 2.0: ca. elke 70.000 km. Ook na jaren stilstaan laten checken.", "klaar": false}, {"titel": "Olie en oliefilter verversen", "soort": "Nodig", "prio": 1, "kosten": "ca. €40–60", "wie": "Garage", "tip": "Check het oliepeil regelmatig: oude motoren verbruiken wat olie.", "klaar": true}, {"titel": "Koelvloeistof en remvloeistof controleren", "soort": "Nodig", "prio": 1, "kosten": "€0–30", "wie": "Garage", "tip": "Remvloeistof die al jaren oud is: laten verversen.", "klaar": true}, {"titel": "Banden checken op leeftijd (DOT-code op de zijkant)", "soort": "Nodig", "prio": 1, "kosten": "Gratis", "wie": "Zelf", "tip": "Gecheckt: de banden zijn 21 jaar oud. Zie 'Nieuwe banden'.", "klaar": true}, {"titel": "Accubak controleren op roest", "soort": "Nodig", "prio": 1, "kosten": "Gratis", "wie": "Zelf", "tip": "Bekend 924-punt: roest hier kan doorgaan naar de voorkant van de auto.", "klaar": false}, {"titel": "Accupolen en massakabels schoonmaken (indien nodig)", "soort": "Nodig", "prio": 1, "kosten": "ca. €5–10", "wie": "Zelf", "tip": "Corrosie geeft rare start- en stroomproblemen. Staalborsteltje + poolvet.", "klaar": false}, {"titel": "Kachelkraan checken (boven het koppelingshuis)", "soort": "Nodig", "prio": 1, "kosten": "Gratis", "wie": "Zelf", "tip": "Bekend 924-punt: check of hij beweegt en niet lekt. Lekt hij, dan kan koelvloeistof de koppeling vervuilen.", "klaar": false}, {"titel": "Losse onderdelen en rammels vastschroeven", "soort": "Nodig", "prio": 1, "kosten": "Gratis", "wie": "Zelf", "tip": "Rondje door de auto met een schroevendraaier en dopsleutels.", "klaar": false}, {"titel": "Stoel vastdraaien", "soort": "Nodig", "prio": 1, "kosten": "Gratis", "wie": "Zelf", "tip": "Ik zit graag op 1 plek.", "klaar": false}, {"titel": "Kachelbediening in elkaar zetten: losse knopjes en dashboardpaneel vastzetten", "soort": "Nodig", "prio": 1, "kosten": "Gratis (of klein bedrag voor clipjes/knopjes)", "wie": "Zelf", "tip": "Een beslagen voorruit is niet handig", "klaar": false}, {"titel": "Alle lampen rondom checken (achterlichten, remlichten, knipperlichten, kentekenverlichting)", "soort": "Nodig", "prio": 1, "kosten": "Gratis (lampje ca. €2–5)", "wie": "Zelf", "tip": "Met z'n tweeën: een in de auto, een loopt eromheen. Kapotte lampjes zijn goedkoop en snel te vervangen, en het is een APK-punt.", "klaar": false}, {"titel": "Nieuwe banden (gepland: zomer)", "soort": "Nodig", "prio": 2, "kosten": "Prijs opzoeken", "wie": "Garage", "tip": "21 jaar is ver over de gebruikelijke grens. Tot die tijd: rustig aan, vooral bij regen, kou en in bochten.", "klaar": false}, {"titel": "Druppellader voor als de auto stilstaat", "soort": "Nodig", "prio": 2, "kosten": "ca. €30–50", "wie": "Zelf", "tip": "Houdt de accu fit, zeker in de winter.", "klaar": true}, {"titel": "Bougies, verdelerkap en rotor vervangen", "soort": "Nodig", "prio": 2, "kosten": "ca. €40–80", "wie": "Zelf", "tip": "Basis-onderhoud dat 924-eigenaren als eerste doen. Kap en rotor altijd samen vervangen.", "klaar": false}, {"titel": "Kapotte koplamp vervangen (2 stuks)", "soort": "Nodig", "prio": 2, "kosten": "ca. €107 voor 2", "wie": "Zelf", "tip": "Oude H4-lampjes overzetten. Gebarsten glas laat vocht door en kan een APK-punt zijn.", "klaar": false}, {"titel": "Koplampen laten afstellen na het vervangen", "soort": "Nodig", "prio": 2, "kosten": "Klein bedrag", "wie": "Garage", "tip": "Anders verblind je tegenliggers.", "klaar": false}, {"titel": "Kilometerteller checken (loopt hij nog?)", "soort": "Nodig", "prio": 2, "kosten": "Gratis", "wie": "Zelf", "tip": "Vaak kapot bij 924's. Tip: nooit de dagteller resetten tijdens het rijden, dan breekt het tandwieltje.", "klaar": false}, {"titel": "Lekstroom laten meten (accu moet nu elke nacht los)", "soort": "Nodig", "prio": 4, "kosten": "Gratis met multimeter, of klein bedrag", "wie": "Garage", "tip": "Loopt de accu leeg als hij aangesloten blijft? Dan trekt iets stroom of is de accu op. Losgekoppeld = radio vergeet zenders en klok.", "klaar": false}, {"titel": "Radio inbouwen: Pioneer DEH-P70BT + ISO-kabel ACV 453017", "soort": "Comfort", "prio": 1, "kosten": "Kabel ca. €13–21", "wie": "Zelf", "tip": "Kabel 453017 past op de DEH-P70BT. Antennestekker gaat direct in de radio.", "klaar": false}, {"titel": "Speakers testen (fader/balans naar elke hoek) en losse wit/grijze draden uitzoeken", "soort": "Comfort", "prio": 1, "kosten": "Gratis", "wie": "Zelf", "tip": "Doen alleen de achterspeakers het? Dan zitten de voorspeakers op die losse draden.", "klaar": false}, {"titel": "Bekerhouder in plaats van de asbak", "soort": "Comfort", "prio": 2, "kosten": "€45,45 (3D-print ca. €15–20)", "wie": "Zelf", "tip": "Klikt op de plek van de asbak, zonder gereedschap. Past op 924 en vroege 944 tot 1985. Te koop bij 928-944parts.com (NL) of Design911.", "klaar": false}, {"titel": "Telefoonhouder (universeel, klem of magneet)", "soort": "Comfort", "prio": 2, "kosten": "ca. €15–30", "wie": "Zelf", "tip": "Voor de 924 bestaat geen pasklare houder. Kies er een zonder boren.", "klaar": false}, {"titel": "Zonnescherm voor de voorruit", "soort": "Comfort", "prio": 2, "kosten": "ca. €25", "wie": "Zelf", "tip": "Universeel zonnescherm, o.a. bij de ANWB-webwinkel (€24,95). Houdt het interieur koel en voorkomt dat het dashboard verder uitdroogt en scheurt.", "klaar": false}, {"titel": "Koplamp-relaisset", "soort": "Comfort", "prio": 3, "kosten": "ca. €35–50", "wie": "Zelf", "tip": "Felere koplampen. Op forums een van de favoriete upgrades.", "klaar": false}, {"titel": "LED-lampjes in de dashboardklokken", "soort": "Comfort", "prio": 3, "kosten": "ca. €10–20", "wie": "Zelf", "tip": "Forumfavoriet: veel beter afleesbaar als je 's avonds rijdt.", "klaar": false}, {"titel": "Achterruitenwisserarm terugzetten (als de motor nog werkt)", "soort": "Comfort", "prio": 3, "kosten": "kabel bevestigen + arm bevestigen", "wie": "Zelf", "tip": "Eerst testen of het asje draait. Arm moet voor de 924/944 zijn.", "klaar": false}, {"titel": "Porsche-club of transaxle-meeting bezoeken", "soort": "Comfort", "prio": 3, "kosten": "Gratis om te gaan kijken", "wie": "Zelf", "tip": "Nederlandse Porsche Club of Porsche Club Holland. Leuk voor tips, onderdelen en gezelligheid.", "klaar": false}, {"titel": "Autohoes (voor binnen of buiten)", "soort": "Comfort", "prio": 3, "kosten": "ca. €52 (binnenhoes)", "wie": "Zelf", "tip": "Semi-maatwerk binnenhoes voor 924/944/968 bij Mecatechnic (NL-webshop). Beschermt lak en rubbers tegen stof en vocht. Voor buiten: kies een ademende hoes.", "klaar": false}, {"titel": "Nieuwe speakers", "soort": "Comfort", "prio": 4, "kosten": "ca. €40–80", "wie": "Zelf", "tip": "Check eerst waar ze zitten: dashboard, deuren of achterin verschilt per 924.", "klaar": false}, {"titel": "Subwoofer in de reservewielbak", "soort": "Comfort", "prio": 4, "kosten": "Prijs opzoeken", "wie": "Zelf of garage", "tip": "De DEH-P70BT heeft al een subwoofer-uitgang. Op forums populair: een compacte (actieve) sub in de reservewielbak, onzichtbaar onder de mat. Goed vastzetten.", "klaar": false}, {"titel": "Versterker voor speakers en sub", "soort": "Comfort", "prio": 4, "kosten": "Prijs opzoeken", "wie": "Zelf of garage", "tip": "Pas zinvol met goede speakers. Past ook in de reservewielbak.", "klaar": false}, {"titel": "Schoonmaken exterieur (donderdag naar de wasplek)", "soort": "Esthetisch", "prio": 1, "kosten": "ca. €20–40", "wie": "Zelf", "tip": "WEL: pH-neutrale autoshampoo, eigen washandschoen meenemen, zuurvrije velgenreiniger, glasreiniger zonder ammoniak. NIET: de borstel van de wasplek op de lak (zit vaak zand in), afwasmiddel, siliconenspray op de rubbers.", "klaar": false}, {"titel": "Schoonmaken interieur", "soort": "Esthetisch", "prio": 1, "kosten": "ca. €20–35", "wie": "Zelf", "tip": "WEL: stofzuigen, interieurreiniger op een doek, matte UV-beschermer zonder siliconen voor het dashboard, leder- of vinylreiniger voor de stoelen (eerst testen). NIET: glansmiddelen met siliconen, bleek, ammoniak of het tapijt doorweken.", "klaar": false}, {"titel": "Lak polijsten en waxen (na het wassen)", "soort": "Esthetisch", "prio": 2, "kosten": "ca. €20–35", "wie": "Zelf", "tip": "Begin met een lichte polish met de hand en test eerst op een onopvallend plekje. Komt er kleur op de doek, dan is de lak waarschijnlijk eenlaags: niet te hard poetsen. Daarna een laag wax ter bescherming.", "klaar": false}, {"titel": "LED-binnenverlichting", "soort": "Esthetisch", "prio": 3, "kosten": "ca. €5–10", "wie": "Zelf", "tip": "Witter en feller plafondlampje.", "klaar": false}, {"titel": "Gekleurde gordels (bijv. rood)", "soort": "Esthetisch", "prio": 3, "kosten": "Prijs opzoeken", "wie": "Gordelspecialist", "tip": "Een 924-eigenaar noemt rode gordels de upgrade die zijn interieur het meest veranderde.", "klaar": false}];
+const nietIngesteld=String(firebaseConfig.apiKey).includes('PLAK');
+const fbApp=initializeApp(nietIngesteld?{apiKey:'x',projectId:'x',appId:'x'}:firebaseConfig);
+const auth=getAuth(fbApp);
+let fs;try{fs=initializeFirestore(fbApp,{localCache:persistentLocalCache({tabManager:persistentMultipleTabManager()})})}catch(e){fs=initializeFirestore(fbApp,{})}
+const naam=m=>{m=String(m||'').toLowerCase();const u=GEBRUIKERS.find(x=>x.email.toLowerCase()===m);return u?u.naam:m.split('@')[0]};
+let unsub=null;
+const B={kind:'firebase',gebruikers:GEBRUIKERS,
+ start(h){
+  if(nietIngesteld){h.state('error','Bijna klaar: Firebase is nog niet ingesteld. Vul config.js in, zie LEESMIJ.');return}
+  onAuthStateChanged(auth,u=>{
+   if(unsub){unsub();unsub=null}
+   if(!u){h.state('signedout');return}
+   const id=String(u.email||'').toLowerCase();
+   h.state('loading');h.me({id,name:naam(id)});
+   unsub=onSnapshot(collection(fs,'klussen'),s=>h.items(s.docs.map(d=>({id:d.id,...d.data()})),s.metadata.fromCache),
+    e=>h.state('error',e.code==='permission-denied'?'Dit account mag de lijst (nog) niet zien. Staat je e-mailadres in de regels van Firebase?':'De lijst kon niet laden. Check je internet.'));
+  });
+ },
+ save:(id,d)=>setDoc(doc(fs,'klussen',id),d),
+ remove:id=>deleteDoc(doc(fs,'klussen',id)),
+ names:async ids=>Object.fromEntries(ids.map(id=>[id,naam(id)])),
+ login:(m,p)=>signInWithEmailAndPassword(auth,m,p),
+ logout:()=>signOut(auth),
+ reset(){}
+};
+
+
+const SOORTEN=['Nodig','Comfort','Esthetisch'];
+const PRIO={1:'Eerst',2:'Binnenkort',3:'Later',4:'Veel later'};
+const PC={1:'#d5001c',2:'#e07b24',3:'#d1b23a',4:'#9a9ea3'};
+const WIE=['Zelf','Garage','Zelf of garage'];
+const VIEWS=['uitleg','nodig','comfort','esthetisch'];
+const $=id=>document.getElementById(id);
+const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const reduce=matchMedia('(prefers-reduced-motion: reduce)').matches;
+
+let view=VIEWS.includes(location.hash.slice(1))?location.hash.slice(1):'uitleg';
+let st='loading',items=[],fromCache=true,me=null,names={},errMsg='';
+let openId=null,confirmId=null,editId=null,popId=null,lastDel=null,swept=false,toastT,uxShown=false;
+let fPrio=2,fSoort='Nodig',fWie='Zelf';
+
+/* ---------- meters ---------- */
+const ARC=2*Math.PI*30*0.75;
+function dialSVG(label,mini){
+ let t='';
+ for(let k=0;k<=20;k++){const a=(135+13.5*k)*Math.PI/180,maj=k%5===0,r1=maj?34:37,r2=41;
+  t+=`<line x1="${(50+r1*Math.cos(a)).toFixed(2)}" y1="${(50+r1*Math.sin(a)).toFixed(2)}" x2="${(50+r2*Math.cos(a)).toFixed(2)}" y2="${(50+r2*Math.sin(a)).toFixed(2)}" stroke="#fff" stroke-opacity="${maj?.9:.45}" stroke-width="${maj?1.6:.9}" stroke-linecap="round"/>`}
+ return `<svg viewBox="0 0 100 100" aria-hidden="true">
+  <circle cx="50" cy="50" r="48.5" fill="url(#gBez)"/>
+  <circle class="sel" cx="50" cy="50" r="48.3" fill="none" stroke="#d5001c" stroke-width="1.6"/>
+  <circle cx="50" cy="50" r="45" fill="url(#gFace)"/>
+  <circle cx="50" cy="50" r="30" fill="none" stroke="#fff" stroke-opacity=".08" stroke-width="2.4" stroke-dasharray="${ARC.toFixed(2)} 999" transform="rotate(135 50 50)" stroke-linecap="round"/>
+  <circle class="arc" cx="50" cy="50" r="30" fill="none" stroke="#d5001c" stroke-width="2.4" stroke-dasharray="0 999" transform="rotate(135 50 50)" stroke-linecap="round"/>
+  ${t}
+  ${mini?'':`<text class="cnt" x="50" y="72" text-anchor="middle">–</text><text class="lbl" x="50" y="84" text-anchor="middle">${label}</text>`}
+  <g class="ndl" style="transform-origin:50px 50px;transform:rotate(135deg)"><path d="M47 50 L50 48.6 L88 50 L50 51.4 Z" fill="#ff2a3a"/><path d="M50 49 L41 50 L50 51 Z" fill="#ff2a3a" fill-opacity=".7"/></g>
+  <circle cx="50" cy="50" r="5.2" fill="#1b1c1f" stroke="#45484d" stroke-width=".8"/><circle cx="50" cy="50" r="1.5" fill="#d5001c"/>
+  <ellipse cx="50" cy="30" rx="34" ry="20" fill="url(#gGlass)"/>
+ </svg>`;
+}
+function setDial(el,p,txt){
+ el.querySelector('.ndl').style.transform=`rotate(${135+270*p}deg)`;
+ el.querySelector('.arc').setAttribute('stroke-dasharray',`${(ARC*p).toFixed(2)} 999`);
+ if(txt!=null){const c=el.querySelector('.cnt');if(c)c.innerHTML=txt}
+}
+$('dials').innerHTML=SOORTEN.map(s=>`<button class="dial" role="tab" data-v="${s.toLowerCase()}" aria-label="${s}">${dialSVG(s)}</button>`).join('');
+$('ldial').innerHTML=dialSVG('',true);
+$('odo').innerHTML=[0,0,0].map(()=>`<span><i>${[...'0123456789'].join('<br>')}</i></span>`).join('');
+function stats(s){const L=items.filter(i=>i.soort===s);const d=L.filter(i=>i.klaar).length;return{d,n:L.length,p:L.length?d/L.length:0}}
+function updateDash(full){
+ for(const b of $('dials').children){
+  const s=SOORTEN.find(x=>x.toLowerCase()===b.dataset.v),k=stats(s);
+  b.setAttribute('aria-selected',view===b.dataset.v);
+  b.setAttribute('aria-label',`${s}: ${k.d} van ${k.n} klaar`);
+  setDial(b,full?1:k.p,st==='ready'?`${k.d}<tspan dx="1">/${k.n}</tspan>`:'–');
+ }
+ const d=full?999:items.filter(i=>i.klaar).length;
+ const ds=String(Math.min(d,999)).padStart(3,'0');
+ [...$('odo').querySelectorAll('i')].forEach((el,i)=>el.style.transform=`translateY(${-ds[i]*10}%)`);
+ $('odotxt').textContent=st==='ready'?`van ${items.length}`:'van –';
+}
+function sweep(){
+ if(swept||st!=='ready'||view==='uitleg')return;
+ swept=true;
+ if(reduce){updateDash();return}
+ updateDash(true);setTimeout(()=>updateDash(),900);
+}
+// login dial idles with a gentle sweep
+if(!reduce){const ld=$('ldial');setTimeout(()=>setDial(ld,1),300);setTimeout(()=>setDial(ld,.35),1300)}
+
+/* ---------- weergave ---------- */
+const nm=id=>!id?'':(me&&id===me.id?'jou':(names[id]||'de ander'));
+const when=ts=>ts?new Date(ts).toLocaleDateString('nl-NL',{day:'numeric',month:'short'}):'';
+function render(){
+ const loginScreen=st==='signedout'&&B.kind==='firebase';
+ $('login').hidden=!loginScreen;$('shell').hidden=loginScreen;
+ if(loginScreen)return;
+ const ux=view==='uitleg';
+ $('nav').innerHTML=ux?'Naar de lijst <b>→</b>':'Uitleg';
+ $('dashwrap').hidden=ux;
+ $('add').hidden=ux||st!=='ready';
+ if(ux){renderUitleg();return}
+ uxShown=false;
+ updateDash();sweep();renderList();
+}
+function renderUitleg(){
+ if(!uxShown){
+  $('main').innerHTML='';$('main').append($('uitleg').content.cloneNode(true));uxShown=true;
+  $('minidial').innerHTML=dialSVG('',true);
+  if(!reduce){const m=$('minidial');setTimeout(()=>setDial(m,.62),400)}else setDial($('minidial'),.62);
+ }
+ $('logout').hidden=B.kind!=='firebase';
+ $('me').textContent=me&&me.name?`Ingelogd als ${me.name}`:'';
+}
+function renderList(){
+ const M=$('main'),soort=SOORTEN.find(s=>s.toLowerCase()===view);
+ if(st==='loading'){M.innerHTML='<p class="msg">Even opwarmen…</p>';return}
+ if(st==='signedout'){M.innerHTML='<p class="msg">Log in met je Claude-account om de lijst te zien.</p>';return}
+ if(st==='error'){M.innerHTML=`<p class="msg">${esc(errMsg)}</p>`;return}
+ if(!items.length){
+  M.innerHTML=fromCache?'<p class="msg">Even opwarmen…</p>':`<p class="msg">De lijst is nog helemaal leeg.<br><button class="big red" id="seed">Startlijst neerzetten (${SEED.length} klussen)</button></p>`;return}
+ const k=stats(soort);
+ const list=items.filter(i=>i.soort===soort).sort((a,b)=>(a.prio-b.prio)||((a.volgorde||0)-(b.volgorde||0)));
+ let h=`<div class="lh"><h2>${soort}</h2><span>${k.n-k.d?`${k.n-k.d} te gaan · `:''}${k.d} klaar</span></div>`;
+ if(!list.length)h+=`<p class="msg">Nog niks bij ${soort}. Tik op <b>+ Nieuwe klus</b>.</p>`;
+ let cur=0;
+ for(const i of list){
+  if(i.prio!==cur){cur=i.prio;const g=list.filter(x=>x.prio===cur);h+=`<h3 class="grp" style="--c:${PC[cur]||'#999'}"><span></span>${PRIO[cur]||'Overig'}<em>${g.filter(x=>x.klaar).length} / ${g.length}</em></h3>`}
+  const open=openId===i.id,id=esc(i.id);
+  const by=i.klaar&&i.klaarDoor?`Afgevinkt door ${esc(nm(i.klaarDoor))}${i.klaarOp?' · '+when(i.klaarOp):''}`:'';
+  const m=[i.kosten,i.wie].filter(Boolean).map(esc).join(' · ');
+  h+=`<div class="it${i.klaar?' done':''}${popId===i.id?' pop':''}">
+   <button class="chk" data-chk="${id}" aria-label="${i.klaar?'Weer openzetten':'Afvinken'}: ${esc(i.titel)}"><span></span></button>
+   <button class="bd" data-open="${id}" aria-expanded="${open}"><span class="t">${esc(i.titel)}</span>${m?`<span class="m">${m}</span>`:''}${by?`<span class="by">${by}</span>`:''}</button>
+   ${open?`<div class="more">${i.tip?`<p class="tip">${esc(i.tip)}</p>`:''}${i.gewijzigdDoor?`<span class="m">Laatst aangepast door ${esc(nm(i.gewijzigdDoor))} · ${when(i.gewijzigdOp)}</span>`:''}
+    <div class="acts"><button class="lnk" data-edit="${id}">Aanpassen</button>${confirmId===i.id?`<button class="lnk red" data-delok="${id}">Ja, weghalen</button><button class="lnk" data-delno>Toch niet</button>`:`<button class="lnk warn" data-del="${id}">Weghalen</button>`}</div></div>`:''}
+  </div>`;
+ }
+ M.innerHTML=h;popId=null;
+}
+function go(v){view=v;openId=confirmId=null;history.replaceState(null,'','#'+v);render();scrollTo({top:0,behavior:reduce?'auto':'smooth'})}
+function toast(t,undo){$('toasttxt').textContent=t;$('undo').hidden=!undo;$('toast').hidden=false;clearTimeout(toastT);toastT=setTimeout(()=>{$('toast').hidden=true},undo?8000:3000)}
+async function save(id,data){try{await B.save(id,data)}catch(e){toast('Opslaan lukte niet. Probeer opnieuw.')}}
+async function resolveNames(){
+ const ids=[...new Set(items.flatMap(i=>[i.klaarDoor,i.gewijzigdDoor]).concat(me?me.id:null))].filter(id=>id&&!(id in names));
+ if(!ids.length)return;
+ try{const r=await B.names(ids);let ch=false;for(const id of ids){if(r[id]){names[id]=r[id];ch=true}}
+  if(me&&names[me.id])me.name=names[me.id];if(ch)render()}catch(e){}
+}
+
+/* ---------- acties ---------- */
+$('nav').addEventListener('click',()=>go(view==='uitleg'?'nodig':'uitleg'));
+$('dials').addEventListener('click',e=>{const b=e.target.closest('[data-v]');if(b)go(b.dataset.v)});
+addEventListener('hashchange',()=>{const h=location.hash.slice(1);if(VIEWS.includes(h)&&h!==view){view=h;render()}});
+$('main').addEventListener('click',e=>{
+ const t=e.target.closest('button');if(!t)return;const d=t.dataset;
+ if(t.closest('#demo1')){const w=$('demo1');w.classList.toggle('done');w.classList.add('pop');setTimeout(()=>w.classList.remove('pop'),400);
+  $('demo1t').textContent=w.classList.contains('done')?'Goed zo! Nog een keer tikken = weer open.':'Probeer maar, dit is een oefening.';return}
+ if(t.closest('#demo2')){const w=$('demo2'),o=w.querySelector('.more');if(o){o.remove();t.setAttribute('aria-expanded','false');return}
+  t.setAttribute('aria-expanded','true');w.insertAdjacentHTML('beforeend',`<div class="more"><p class="tip">Hier staat een tip. Bijvoorbeeld: kijk naar de DOT-code op de zijkant van de band.</p><div class="acts"><span class="lnk" style="display:inline-flex;align-items:center">Aanpassen</span><span class="lnk warn" style="display:inline-flex;align-items:center">Weghalen</span></div></div>`);return}
+ if(d.go){go(d.go);return}
+ if(t.id==='logout'){B.logout();return}
+ if(t.id==='seed'){t.disabled=true;t.textContent='Bezig…';seed();return}
+ if(d.chk){const i=items.find(x=>x.id===d.chk);if(!i)return;const k=!i.klaar,now=Date.now();
+  Object.assign(i,{klaar:k,klaarDoor:k&&me?me.id:null,klaarOp:k?now:null});popId=k?i.id:null;const n={...i};delete n.id;render();save(d.chk,n);return}
+ if(d.open){openId=openId===d.open?null:d.open;confirmId=null;render();return}
+ if(d.edit){openForm(d.edit);return}
+ if(d.del){confirmId=d.del;render();return}
+ if('delno' in d){confirmId=null;render();return}
+ if(d.delok){const i=items.find(x=>x.id===d.delok);if(!i)return;lastDel={...i};confirmId=openId=null;
+  B.remove(i.id).then(()=>toast('Klus weggehaald',true)).catch(()=>toast('Weghalen lukte niet.'))}
+});
+$('undo').addEventListener('click',()=>{if(!lastDel)return;const d={...lastDel},id=d.id;delete d.id;save(id,d);lastDel=null;$('toast').hidden=true});
+async function seed(){
+ const now=Date.now();
+ try{await Promise.all(SEED.map((s,i)=>B.save('k'+String(i+1).padStart(2,'0'),{...s,klaarDoor:null,klaarOp:null,volgorde:i+1,gewijzigdDoor:null,gewijzigdOp:null})))}
+ catch(e){toast('Dat lukte niet. Probeer opnieuw.');render()}
+}
+
+/* ---------- formulier ---------- */
+function segs(){
+ $('f_prio').innerHTML=[1,2,3,4].map(p=>`<button type="button" data-p="${p}" aria-pressed="${fPrio===p}" style="--c:${PC[p]}"><i></i>${PRIO[p]}</button>`).join('');
+ $('f_soort').innerHTML=SOORTEN.map(s=>`<button type="button" data-s="${s}" aria-pressed="${fSoort===s}">${s}</button>`).join('');
+ const w=[...new Set([...WIE,fWie].filter(Boolean))];
+ $('f_wie').innerHTML=w.map(x=>`<button type="button" data-w="${esc(x)}" aria-pressed="${fWie===x}">${esc(x)}</button>`).join('');
+}
+$('form').addEventListener('click',e=>{const b=e.target.closest('.seg button');if(!b)return;const d=b.dataset;
+ if(d.p)fPrio=+d.p;if(d.s)fSoort=d.s;if(d.w!=null)fWie=fWie===d.w?'':d.w;segs()});
+function openForm(id){
+ editId=id||null;const i=id?items.find(x=>x.id===id):null;
+ $('ftitle').textContent=i?'Klus aanpassen':'Nieuwe klus';
+ $('f_titel').value=i?.titel||'';$('f_kosten').value=i?.kosten||'';$('f_tip').value=i?.tip||'';
+ fPrio=i?.prio||2;fSoort=i?.soort||SOORTEN.find(s=>s.toLowerCase()===view)||'Nodig';fWie=i?i.wie||'':'Zelf';segs();
+ $('sheet').hidden=false;if(!i)setTimeout(()=>$('f_titel').focus(),80);
+}
+const closeForm=()=>{$('sheet').hidden=true;editId=null};
+$('add').addEventListener('click',()=>openForm(null));
+$('fcancel').addEventListener('click',closeForm);
+$('sheet').addEventListener('click',e=>{if(e.target===$('sheet'))closeForm()});
+addEventListener('keydown',e=>{if(e.key==='Escape'&&!$('sheet').hidden)closeForm()});
+$('form').addEventListener('submit',e=>{
+ e.preventDefault();const titel=$('f_titel').value.trim();if(!titel){$('f_titel').focus();return}
+ const old=editId?items.find(x=>x.id===editId):null,now=Date.now();
+ const data={titel,soort:fSoort,prio:fPrio,kosten:$('f_kosten').value.trim(),wie:fWie,tip:$('f_tip').value.trim(),
+  klaar:old?.klaar||false,klaarDoor:old?.klaarDoor||null,klaarOp:old?.klaarOp||null,volgorde:old?.volgorde??now,gewijzigdDoor:me?me.id:null,gewijzigdOp:now};
+ const id=editId||('k'+now.toString(36)+Math.random().toString(36).slice(2,6));
+ save(id,data);closeForm();
+ if(!old&&fSoort.toLowerCase()!==view){view=fSoort.toLowerCase();history.replaceState(null,'','#'+view)}
+ toast(old?'Aangepast':'Toegevoegd');render();
+});
+
+/* ---------- inloggen (alleen Firebase) ---------- */
+const LERR={'auth/invalid-credential':'Dat wachtwoord klopt niet.','auth/wrong-password':'Dat wachtwoord klopt niet.','auth/user-not-found':'Dit account bestaat (nog) niet in Firebase.','auth/too-many-requests':'Te vaak geprobeerd. Wacht even en probeer het opnieuw.','auth/network-request-failed':'Geen internet? Probeer het opnieuw.','auth/missing-password':'Typ je wachtwoord.'};
+let lwie=null;
+function renderWho(){const g=B.gebruikers||[];$('lwho').innerHTML=g.map((u,i)=>`<button type="button" data-u="${i}" aria-pressed="${lwie===i}">${esc(u.naam)}</button>`).join('')}
+$('lwho').addEventListener('click',e=>{const b=e.target.closest('[data-u]');if(!b)return;lwie=+b.dataset.u;renderWho();$('lpw').focus()});
+renderWho();
+$('lform').addEventListener('submit',async e=>{
+ e.preventDefault();const p=$('lpw').value;
+ if(lwie==null){$('lerr').textContent='Tik eerst op je naam.';return}
+ if(!p){$('lerr').textContent='Typ je wachtwoord.';return}
+ $('lbtn').disabled=true;$('lbtn').textContent='Even geduld…';$('lerr').textContent='';
+ try{await B.login(B.gebruikers[lwie].email,p)}catch(err){$('lerr').textContent=LERR[err.code]||'Inloggen lukte niet. Probeer het opnieuw.'}
+ $('lbtn').disabled=false;$('lbtn').textContent='Inloggen';
+});
+
+/* ---------- start ---------- */
+render();
+B.start({
+ state(s,msg){st=s;if(msg)errMsg=msg;if(s==='signedout'){items=[];swept=false}render()},
+ me(m){me=m;resolveNames();render()},
+ items(list,cache){items=list;fromCache=!!cache;st='ready';render();resolveNames()}
+});
+</script>
 </body>
 </html>

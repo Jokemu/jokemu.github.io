@@ -4,7 +4,7 @@ Alles is gratis: GitHub Pages voor de website, en Firebase (het gratis Spark-abo
 
 Reken op ongeveer 15 minuten. Je doet dit maar één keer.
 
-De site komt op: **https://jokemu.github.io/porsche/**
+De site komt op: **https://jokemu.github.io/**
 
 ---
 
@@ -40,9 +40,9 @@ De site komt op: **https://jokemu.github.io/porsche/**
 
 ## Deel 2: Online zetten via GitHub Desktop
 
-12. Zet de map **porsche** (met daarin index.html, config.js, manifest.json, icon.png) in je map **jokemu.github.io**.
+12. Zet index.html, config.js, manifest.json en icon.png in de hoofdmap van **jokemu.github.io**.
 13. Open **GitHub Desktop**. Je ziet de nieuwe bestanden staan. Typ onderin bij *Summary* bijvoorbeeld `Porsche klusjeslijst`, klik **Commit to main** en daarna **Push origin**.
-14. Wacht een minuutje en open **https://jokemu.github.io/porsche/**.
+14. Wacht een minuutje en open **https://jokemu.github.io/**.
 
 ---
 
