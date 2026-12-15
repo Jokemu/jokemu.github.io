@@ -362,7 +362,7 @@ if(!reduce){const ld=$('ldial');setTimeout(()=>setDial(ld,1),300);setTimeout(()=
 
 /* ---------- weergave ---------- */
 const nm=id=>!id?'':(me&&id===me.id?'jou':(names[id]||'de ander'));
-const when=ts=>ts?new Date(ts).toLocaleDateString('nl-NL',{day:'numeric',month:'short'}):'';
+const when=ts=>{if(!ts)return'';const d=new Date(ts);return d.toLocaleDateString('nl-NL',{day:'numeric',month:'short'})+' om '+d.toLocaleTimeString('nl-NL',{hour:'2-digit',minute:'2-digit'})};
 function render(){
  const loginScreen=st==='signedout'&&B.kind==='firebase';
  $('login').hidden=!loginScreen;$('shell').hidden=loginScreen;
