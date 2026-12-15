@@ -27,7 +27,7 @@ De site komt op: **https://jokemu.github.io/porsche/**
    - Vraagt hij om een *edition*? Kies **Standard**.
    - Locatie: **europe-west4 (Netherlands)**.
    - Kies **Start in production mode**.
-7. Ga naar het tabblad **Rules**. Haal alles weg en plak de inhoud van **firestore.rules**. Zet daarin jullie twee e-mailadressen, met kleine letters. Klik **Publish**.
+7. Ga naar het tabblad **Rules**. Haal alles weg en plak de inhoud van **firestore.rules**. Klik **Publish**.
 
 ### De sleutels ophalen
 8. Klik linksboven op het tandwieltje → **Project settings**.
