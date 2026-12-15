@@ -279,7 +279,7 @@ const B={kind:'firebase',gebruikers:GEBRUIKERS,
    if(!u){h.state('signedout');return}
    const id=String(u.email||'').toLowerCase();
    h.state('loading');h.me({id,name:naam(id)});
-   unsub=onSnapshot(collection(fs,'klussen'),s=>h.items(s.docs.map(d=>({id:d.id,...d.data()})),s.metadata.fromCache),
+   unsub=onSnapshot(collection(fs,'klussen'),{includeMetadataChanges:true},s=>h.items(s.docs.map(d=>({id:d.id,...d.data()})),s.metadata.fromCache),
     e=>h.state('error',e.code==='permission-denied'?'Dit account mag de lijst (nog) niet zien. Staat je e-mailadres in de regels van Firebase?':'De lijst kon niet laden. Check je internet.'));
   });
  },
