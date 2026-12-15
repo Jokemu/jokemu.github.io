@@ -254,6 +254,7 @@ main.wrap{padding-top:6px}
   <div class="fld">Soort<div class="seg" id="f_soort"></div></div>
   <div class="fld">Wie doet het?<div class="seg" id="f_wie"></div></div>
   <label class="fld">Kosten (ongeveer)<input id="f_kosten" maxlength="80" placeholder="bijv. ca. €20" autocomplete="off"></label>
+  <label class="fld">Link naar onderdeel of advertentie (mag leeg)<input id="f_link" type="text" inputmode="url" autocapitalize="off" spellcheck="false" maxlength="500" placeholder="https://www.marktplaats.nl/…" autocomplete="off"></label>
   <label class="fld">Tip of uitleg (mag leeg)<textarea id="f_tip" maxlength="1500"></textarea></label>
   <div class="fr"><button type="button" id="fcancel">Annuleren</button><button class="save" type="submit">Opslaan</button></div>
  </form>
@@ -402,12 +403,12 @@ function renderList(){
   if(i.prio!==cur){cur=i.prio;const g=list.filter(x=>x.prio===cur);h+=`<h3 class="grp" style="--c:${PC[cur]||'#999'}"><span></span>${PRIO[cur]||'Overig'}<em>${g.filter(x=>x.klaar).length} / ${g.length}</em></h3>`}
   const open=openId===i.id,id=esc(i.id);
   const by=i.klaar&&i.klaarDoor?`Afgevinkt door ${esc(nm(i.klaarDoor))}${i.klaarOp?' · '+when(i.klaarOp):''}`:'';
-  const m=[i.kosten,i.wie].filter(Boolean).map(esc).join(' · ');
+  const m=[i.kosten,i.wie,veilig(i.link)?'link':''].filter(Boolean).map(esc).join(' · ');
   h+=`<div class="it${i.klaar?' done':''}${popId===i.id?' pop':''}">
    <button class="chk" data-chk="${id}" aria-label="${i.klaar?'Weer openzetten':'Afvinken'}: ${esc(i.titel)}"><span></span></button>
    <button class="bd" data-open="${id}" aria-expanded="${open}"><span class="t">${esc(i.titel)}</span>${m?`<span class="m">${m}</span>`:''}${by?`<span class="by">${by}</span>`:''}</button>
    ${open?`<div class="more">${i.tip?`<p class="tip">${esc(i.tip)}</p>`:''}${i.gewijzigdDoor?`<span class="m">Laatst aangepast door ${esc(nm(i.gewijzigdDoor))} · ${when(i.gewijzigdOp)}</span>`:''}
-    <div class="acts"><button class="lnk" data-edit="${id}">Aanpassen</button>${confirmId===i.id?`<button class="lnk red" data-delok="${id}">Ja, weghalen</button><button class="lnk" data-delno>Toch niet</button>`:`<button class="lnk warn" data-del="${id}">Weghalen</button>`}</div></div>`:''}
+    <div class="acts">${veilig(i.link)?`<a class="lnk red" href="${esc(veilig(i.link))}" target="_blank" rel="noopener noreferrer" style="display:inline-flex;align-items:center;text-decoration:none">Bekijk op ${esc(site(i.link))} ↗</a>`:''}<button class="lnk" data-edit="${id}">Aanpassen</button>${confirmId===i.id?`<button class="lnk red" data-delok="${id}">Ja, weghalen</button><button class="lnk" data-delno>Toch niet</button>`:`<button class="lnk warn" data-del="${id}">Weghalen</button>`}</div></div>`:''}
   </div>`;
  }
  M.innerHTML=h;popId=null;
@@ -453,6 +454,9 @@ async function seed(){
 }
 
 /* ---------- formulier ---------- */
+function schoon(u){u=String(u||'').trim();if(!u)return'';if(!/^https?:\/\//i.test(u))u='https://'+u;try{const x=new URL(u);return /^https?:$/.test(x.protocol)?x.href:''}catch(e){return''}}
+function veilig(u){try{const x=new URL(u);return x.protocol==='https:'||x.protocol==='http:'?x.href:''}catch(e){return''}}
+function site(u){try{return new URL(u).hostname.replace(/^www\./,'')}catch(e){return''}}
 function segs(){
  $('f_prio').innerHTML=[1,2,3,4].map(p=>`<button type="button" data-p="${p}" aria-pressed="${fPrio===p}" style="--c:${PC[p]}"><i></i>${PRIO[p]}</button>`).join('');
  $('f_soort').innerHTML=SOORTEN.map(s=>`<button type="button" data-s="${s}" aria-pressed="${fSoort===s}">${s}</button>`).join('');
@@ -464,7 +468,7 @@ $('form').addEventListener('click',e=>{const b=e.target.closest('.seg button');i
 function openForm(id){
  editId=id||null;const i=id?items.find(x=>x.id===id):null;
  $('ftitle').textContent=i?'Klus aanpassen':'Nieuwe klus';
- $('f_titel').value=i?.titel||'';$('f_kosten').value=i?.kosten||'';$('f_tip').value=i?.tip||'';
+ $('f_titel').value=i?.titel||'';$('f_kosten').value=i?.kosten||'';$('f_tip').value=i?.tip||'';$('f_link').value=i?.link||'';
  fPrio=i?.prio||2;fSoort=i?.soort||SOORTEN.find(s=>s.toLowerCase()===view)||'Nodig';fWie=i?i.wie||'':'Zelf';segs();
  $('sheet').hidden=false;if(!i)setTimeout(()=>$('f_titel').focus(),80);
 }
@@ -476,7 +480,7 @@ addEventListener('keydown',e=>{if(e.key==='Escape'&&!$('sheet').hidden)closeForm
 $('form').addEventListener('submit',e=>{
  e.preventDefault();const titel=$('f_titel').value.trim();if(!titel){$('f_titel').focus();return}
  const old=editId?items.find(x=>x.id===editId):null,now=Date.now();
- const data={titel,soort:fSoort,prio:fPrio,kosten:$('f_kosten').value.trim(),wie:fWie,tip:$('f_tip').value.trim(),
+ const data={titel,soort:fSoort,prio:fPrio,kosten:$('f_kosten').value.trim(),wie:fWie,tip:$('f_tip').value.trim(),link:schoon($('f_link').value),
   klaar:old?.klaar||false,klaarDoor:old?.klaarDoor||null,klaarOp:old?.klaarOp||null,volgorde:old?.volgorde??now,gewijzigdDoor:me?me.id:null,gewijzigdOp:now};
  const id=editId||('k'+now.toString(36)+Math.random().toString(36).slice(2,6));
  save(id,data);closeForm();
