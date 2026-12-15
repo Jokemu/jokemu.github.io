@@ -70,12 +70,13 @@ header.wrap{padding-top:28px;padding-bottom:18px}
 .top{display:flex;justify-content:space-between;align-items:center;gap:12px}
 header h1{font-size:clamp(28px,8vw,40px);font-weight:800;letter-spacing:-.01em}
 header p{margin:4px 0 0;color:var(--mute);font-size:14px}
+.out{border:0;background:none;color:var(--mute);font-size:14px;min-height:36px;padding:0 0 0 10px;text-decoration:underline;text-underline-offset:3px}
 .pill{flex:none;min-height:44px;padding:0 18px;border-radius:22px;border:1px solid var(--line);background:var(--card);font-size:15px;font-weight:500;display:flex;align-items:center;gap:8px}
 .pill b{color:var(--red);font-weight:700}
 </style>
 <header class="wrap">
  <div class="top">
-  <div><h1>Porsche <em>924</em></h1><p>Klusjeslijst</p></div>
+  <div><h1>Porsche <em>924</em></h1><p>Klusjeslijst<span id="hwho"></span><button class="out" id="out" hidden>Uitloggen</button></p></div>
   <button class="pill" id="nav"></button>
  </div>
 </header>
@@ -363,6 +364,8 @@ function render(){
  $('login').hidden=!loginScreen;$('shell').hidden=loginScreen;
  if(loginScreen)return;
  const ux=view==='uitleg';
+ $('out').hidden=B.kind!=='firebase';
+ $('hwho').textContent=me&&me.name?` · ${me.name}`:'';
  $('nav').innerHTML=ux?'Naar de lijst <b>→</b>':'Uitleg';
  $('dashwrap').hidden=ux;
  $('add').hidden=ux||st!=='ready';
@@ -416,6 +419,7 @@ async function resolveNames(){
 }
 
 /* ---------- acties ---------- */
+$('out').addEventListener('click',()=>B.logout());
 $('nav').addEventListener('click',()=>go(view==='uitleg'?'nodig':'uitleg'));
 $('dials').addEventListener('click',e=>{const b=e.target.closest('[data-v]');if(b)go(b.dataset.v)});
 addEventListener('hashchange',()=>{const h=location.hash.slice(1);if(VIEWS.includes(h)&&h!==view){view=h;render()}});
