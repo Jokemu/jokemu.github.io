@@ -1,4 +1,4 @@
-// STAP 1: plak hier de gegevens uit Firebase (Projectinstellingen > Jouw apps > Web-app).
+// STAP 1: plak hier de gegevens uit Firebase (Project settings > Your apps > Web-app).
 // Dit is geen geheim: de beveiliging zit in de regels (firestore.rules).
 export const firebaseConfig = {
   apiKey: "PLAK-HIER",
@@ -9,9 +9,9 @@ export const firebaseConfig = {
   appId: "PLAK-HIER"
 };
 
-// STAP 2: wie mag erin, en welke naam staat er bij "Afgevinkt door ...".
-// E-mailadressen met kleine letters.
-export const NAMEN = {
-  "jouw-email@voorbeeld.nl": "Jochem",
-  "haar-email@voorbeeld.nl": "HAAR NAAM"
-};
+// De twee accounts. De e-mailadressen zijn nep en hoeven niet te bestaan:
+// maak ze precies zo aan in Firebase (Authentication > Users > Add user).
+export const GEBRUIKERS = [
+  { naam: "Jochem", email: "jochem@porsche924.app" },
+  { naam: "Zij",    email: "zij@porsche924.app" }
+];

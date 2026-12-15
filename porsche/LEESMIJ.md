@@ -16,9 +16,11 @@ De site komt op: **https://jokemu.github.io/porsche/**
 ### Inloggen aanzetten
 3. Kies links **Build → Authentication** en klik op **Get started**.
 4. Kies **Email/Password**, zet de eerste schakelaar **aan** en klik **Save**.
-5. Ga naar het tabblad **Users** en klik **Add user**. Maak twee accounts aan:
-   - jouw e-mailadres + een wachtwoord
-   - haar e-mailadres + een wachtwoord (dat geef je haar, en ze kan het later zelf veranderen via *Wachtwoord vergeten?*)
+5. Ga naar het tabblad **Users** en klik **Add user**. Maak twee accounts aan. De e-mailadressen zijn nep en hoeven niet te bestaan:
+   - `jochem@porsche924.app` + een wachtwoord
+   - `zij@porsche924.app` + een wachtwoord (dat geef je haar)
+
+   Wachtwoord vergeten? Dan kun je het hier bij Users zelf resetten.
 
 ### Database aanmaken
 6. Kies links **Build → Firestore Database** en klik op **Create database**.
@@ -31,9 +33,9 @@ De site komt op: **https://jokemu.github.io/porsche/**
 8. Klik linksboven op het tandwieltje → **Project settings**.
 9. Scroll naar **Your apps** en klik op het **</>** (Web)-icoontje. Geef een naam, bijvoorbeeld `klusapp`. Zet **Firebase Hosting niet** aan en klik **Register app**.
 10. Je ziet nu een stukje code met `const firebaseConfig = { ... }`. Kopieer de waardes (apiKey, authDomain, enzovoort) naar **config.js**, op de plekken met `PLAK-HIER`.
-11. Zet in **config.js** onder `NAMEN` jullie e-mailadressen met de namen die je wilt zien, zoals bij "Afgevinkt door Jochem".
+11. Zet in **config.js** bij `GEBRUIKERS` haar naam in plaats van "Zij". Dat is de naam op de inlogknop en bij "Afgevinkt door …".
 
-> De gegevens in config.js zijn geen geheim. Iedereen mag ze zien. De beveiliging zit in de regels van stap 7: alleen jullie twee e-mailadressen kunnen erin.
+> De gegevens in config.js zijn geen geheim. Iedereen mag ze zien. De beveiliging zit in de regels van stap 7: alleen jullie twee accounts kunnen erin.
 
 ---
 
@@ -47,15 +49,15 @@ De site komt op: **https://jokemu.github.io/porsche/**
 
 ## Deel 3: De eerste keer openen
 
-15. Log in met je e-mailadres en wachtwoord.
+15. Tik op je naam en typ je wachtwoord.
 16. Tik op **Naar de lijst**. De lijst is nog leeg, dus tik op **Startlijst neerzetten**. Dan staan alle 37 klussen erin. Dit hoeft maar één keer.
-17. Stuur haar de link plus haar e-mailadres en wachtwoord. Op de uitlegpagina staat hoe ze de site als app op haar telefoon zet.
+17. Stuur haar de link en haar wachtwoord. Op de uitlegpagina staat hoe ze de site als app op haar telefoon zet.
 
 ---
 
 ## Werkt iets niet?
 
 - **"Bijna klaar: Firebase is nog niet ingesteld"**: config.js is nog niet ingevuld (stap 10).
-- **"Dit account mag de lijst (nog) niet zien"**: het e-mailadres staat niet goed in de regels (stap 7). Let op typfouten en kleine letters, en vergeet niet op **Publish** te klikken.
-- **"E-mail of wachtwoord klopt niet"**: kijk bij Authentication → Users of het account bestaat.
+- **"Dit account mag de lijst (nog) niet zien"**: de regels zijn niet goed geplakt (stap 7). Vergeet niet op **Publish** te klikken.
+- **"Dit account bestaat (nog) niet"** of **"Dat wachtwoord klopt niet"**: kijk bij Authentication → Users of het account precies zo heet als in config.js.
 - **Je ziet een oude versie**: ververs de pagina. Op de telefoon kun je de app ook even sluiten en opnieuw openen.

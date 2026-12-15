@@ -1,11 +1,10 @@
 rules_version = '2';
 service cloud.firestore {
   match /databases/{database}/documents {
-    // Alleen deze twee e-mailadressen mogen de lijst zien en aanpassen.
-    // Vervang ze door jullie eigen adressen (met kleine letters).
+    // Alleen deze twee accounts mogen de lijst zien en aanpassen.
     function magErin() {
       return request.auth != null
-        && request.auth.token.email in ['jouw-email@voorbeeld.nl', 'haar-email@voorbeeld.nl'];
+        && request.auth.token.email in ['jochem@porsche924.app', 'zij@porsche924.app'];
     }
     match /klussen/{klus} {
       allow read, write: if magErin();
