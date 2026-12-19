@@ -18,7 +18,7 @@ import { EILAND, vloeiendeLijn, opVolgorde, routePlekken, veiligeTekst } from ".
 
 const ONDERDELEN = [
   { id: "klussen", stijl: "porsche", titel: "De 924", link: "klussen/" },
-  { id: "kaart", stijl: "kaart", titel: "Onze kaart", link: "kaart/" },
+  { id: "kaart", stijl: "kaart", titel: "De kaart", link: "kaart/" },
 ];
 
 const SOORTEN_KLUSSEN = ["Nodig", "Comfort", "Esthetisch"];
