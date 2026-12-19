@@ -18,8 +18,8 @@
       rel="stylesheet"
       href="https://fonts.googleapis.com/css2?family=Caveat:wght@500;700&family=Inter:wght@400;500;600&display=swap"
     />
-    <link rel="stylesheet" href="bord.css?v=202612192331" />
-    <script type="module" src="bord.js?v=202612192331"></script>
+    <link rel="stylesheet" href="bord.css?v=202612192344" />
+    <script type="module" src="bord.js?v=202612192344"></script>
   </head>
 
   <body>
@@ -93,6 +93,25 @@
         <fieldset class="groep">
           <legend>Hoe lang blijft hij staan?</legend>
           <div class="keuzes" id="duren"></div>
+          <div class="eigen-duur" id="eigen-duur" hidden>
+            <label class="verborgen" for="eigen-duur-aantal">Aantal</label>
+            <input
+              class="veld"
+              id="eigen-duur-aantal"
+              type="number"
+              min="1"
+              max="999"
+              value="3"
+              inputmode="numeric"
+            />
+            <label class="verborgen" for="eigen-duur-eenheid">Eenheid</label>
+            <select class="veld" id="eigen-duur-eenheid">
+              <option value="minuten">minuten</option>
+              <option value="uren" selected>uren</option>
+              <option value="dagen">dagen</option>
+              <option value="weken">weken</option>
+            </select>
+          </div>
           <p class="hulp" id="duur-uitleg"></p>
         </fieldset>
 

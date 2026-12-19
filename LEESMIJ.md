@@ -80,6 +80,12 @@ bord/                             Ons bord
   index.html                      opbouw (bord, plakboek, nieuw briefje, briefje bekijken)
   bord.css                        opmaak
   bord.js                         werking (vervagen, tijdcapsules, bewaren, slepen)
+kip/                              De orakelkip
+  index.html                      opbouw (kip, ei, orakel, erf)
+  kip.css                         opmaak en animaties
+  kip.js                          werking (weken, ei open tikken, antwoorden, eigen vraag)
+  tekeningen.js                   de kip, het ei en de kuikengenerator
+  vragen.js                       alle vragen en stellingen (toevoegen mag)
 gedeeld/                          code die meerdere pagina's gebruiken
   firebase.js                     verbinding met Firebase
   inloggen.js                     inlogformulier en uitloggen

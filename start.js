@@ -26,6 +26,7 @@ const ONDERDELEN = [
   { id: "klussen", stijl: "porsche", titel: "De 924", link: "klussen/" },
   { id: "kaart", stijl: "kaart", titel: "De kaart", link: "kaart/" },
   { id: "bord", stijl: "bord", titel: "Ons bord", link: "bord/" },
+  { id: "kip", stijl: "kip", titel: "De orakelkip", link: "kip/" },
 ];
 
 const SOORTEN_KLUSSEN = ["Nodig", "Comfort", "Esthetisch"];
@@ -93,6 +94,27 @@ const TEGELS = {
       <div class="tegel-voet">
         <span id="bord-samenvatting">Laden…</span>
         ${pijlSvg("#2b2925")}
+      </div>
+    </div>`,
+
+  kip: (onderdeel) => `
+    <svg class="kip-ei" viewBox="0 0 70 92" aria-hidden="true">
+      <defs>
+        <radialGradient id="tegel-ei" gradientUnits="userSpaceOnUse" cx="27" cy="28" r="78">
+          <stop offset="0" stop-color="#fff8e2" /><stop offset=".45" stop-color="#f3d68e" /><stop offset="1" stop-color="#c8913a" />
+        </radialGradient>
+      </defs>
+      <path d="M35 2 C58 2 70 40 70 58 C70 78 55 90 35 90 C15 90 0 78 0 58 C0 40 12 2 35 2 Z" fill="url(#tegel-ei)" />
+      <ellipse cx="24" cy="24" rx="7" ry="11" fill="#fff" opacity=".35" transform="rotate(-20 24 24)" />
+    </svg>
+    <div class="tegel-inhoud">
+      <div>
+        <div class="bovenschrift">Elke week</div>
+        <div class="kip-titel">${veiligeTekst(onderdeel.titel)}</div>
+      </div>
+      <div class="tegel-voet">
+        <span id="kip-samenvatting">Laden…</span>
+        ${pijlSvg("#f4ead6")}
       </div>
     </div>`,
 
@@ -290,6 +312,31 @@ function werkKaartBij(allePlekken) {
   if (volgende) volgende.innerHTML = volgendeStopHtml(plekken);
 }
 
+/** "2026-W51" voor de week van vandaag (zelfde berekening als op de kippagina). */
+function huidigeWeekId() {
+  const d = new Date();
+  const utc = new Date(Date.UTC(d.getFullYear(), d.getMonth(), d.getDate()));
+  const dag = utc.getUTCDay() || 7;
+  utc.setUTCDate(utc.getUTCDate() + 4 - dag);
+  const jaarBegin = new Date(Date.UTC(utc.getUTCFullYear(), 0, 1));
+  const nummer = Math.ceil(((utc - jaarBegin) / 86400000 + 1) / 7);
+  return `${utc.getUTCFullYear()}-W${String(nummer).padStart(2, "0")}`;
+}
+
+function werkKipBij(weken, ikSleutel) {
+  const samenvatting = $("kip-samenvatting");
+  if (!samenvatting) return;
+  const deze = weken[huidigeWeekId()] || {};
+  const kuikens = Object.values(weken).filter(
+    (w) => Object.keys(w.antwoorden || {}).length >= 2,
+  ).length;
+  if (!deze.geopend?.[ikSleutel]) samenvatting.textContent = "Er ligt een nieuw ei!";
+  else if (!deze.antwoorden?.[ikSleutel]) samenvatting.textContent = "Jij moet nog antwoorden";
+  else
+    samenvatting.textContent =
+      kuikens === 1 ? "1 kuiken op het erf" : `${kuikens} kuikens op het erf`;
+}
+
 function werkBordBij(briefjes) {
   const nu = Date.now();
   const actief = briefjes.filter((b) => !b.bewaard && !(b.verloopt && b.verloopt <= nu));
@@ -363,6 +410,17 @@ bijInlogWijziging((gebruiker) => {
       collection(db, "plannen"),
       (snapshot) => werkKaartBij(snapshot.docs.map((doc) => doc.data())),
       () => ($("kaart-samenvatting").textContent = "Openen"),
+    ),
+    onSnapshot(
+      collection(db, "orakel"),
+      (snapshot) =>
+        werkKipBij(
+          Object.fromEntries(snapshot.docs.map((d) => [d.id, d.data()])),
+          String(gebruiker.email || "")
+            .toLowerCase()
+            .split("@")[0],
+        ),
+      () => ($("kip-samenvatting").textContent = "Openen"),
     ),
     onSnapshot(
       collection(db, "briefjes"),

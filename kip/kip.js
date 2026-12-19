@@ -1,0 +1,424 @@
+// De orakelkip: elke week een ei met een vraag, en een uniek kuiken als jullie allebei antwoorden.
+
+import {
+  collection,
+  doc,
+  onSnapshot,
+  setDoc,
+  updateDoc,
+  deleteField,
+} from "https://www.gstatic.com/firebasejs/12.11.0/firebase-firestore.js";
+import { db, naamVan, GEBRUIKERS } from "../gedeeld/firebase.js";
+import { bijInlogWijziging } from "../gedeeld/inloggen.js";
+import { VRAGEN } from "./vragen.js?v=1";
+import { kipSvg, eiSvg, kuikenVoor, kuikenSvg, toeval } from "./tekeningen.js?v=202612192346";
+
+const COLLECTIE = "orakel";
+const EERSTE_WEEK = "2026-W51"; // de week waarin de kip begon (daarvoor kan je niets overslaan)
+const TIKKEN_NODIG = 3;
+
+const $ = (id) => document.getElementById(id);
+
+// ---------------------------------------------------------------------------
+// Weken
+// ---------------------------------------------------------------------------
+
+/** Maandag 00:00 van de week waarin `datum` valt. */
+function maandagVan(datum) {
+  const d = new Date(datum);
+  d.setHours(0, 0, 0, 0);
+  d.setDate(d.getDate() - ((d.getDay() + 6) % 7));
+  return d;
+}
+
+/** ISO-weeknummer als "2026-W52". */
+function weekId(datum) {
+  const d = new Date(Date.UTC(datum.getFullYear(), datum.getMonth(), datum.getDate()));
+  const dag = d.getUTCDay() || 7;
+  d.setUTCDate(d.getUTCDate() + 4 - dag);
+  const jaarBegin = new Date(Date.UTC(d.getUTCFullYear(), 0, 1));
+  const nummer = Math.ceil(((d - jaarBegin) / 86400000 + 1) / 7);
+  return `${d.getUTCFullYear()}-W${String(nummer).padStart(2, "0")}`;
+}
+
+const DEZE_MAANDAG = maandagVan(new Date());
+const DEZE_WEEK = weekId(DEZE_MAANDAG);
+const VORIGE_WEEK = weekId(new Date(DEZE_MAANDAG.getTime() - 7 * 86400000));
+const VOLGENDE_WEEK = weekId(new Date(DEZE_MAANDAG.getTime() + 7 * 86400000));
+
+function weekLabel(maandag) {
+  const zondag = new Date(maandag.getTime() + 6 * 86400000);
+  const opties = { day: "numeric", month: "short" };
+  const nummer = weekId(maandag).split("-W")[1];
+  return `Week ${Number(nummer)} · ${maandag.toLocaleDateString("nl-NL", opties)} – ${zondag.toLocaleDateString("nl-NL", opties)}`;
+}
+
+/** Weken tellen vanaf een vast punt, zodat elke week een eigen plek in de vragenlijst heeft. */
+function weekNummer(maandag) {
+  return Math.round((maandag.getTime() - new Date(2024, 0, 1).getTime()) / (7 * 86400000));
+}
+
+/** Vragen in een vaste, geschudde volgorde. Elke vraag komt pas terug als alles geweest is. */
+const GESCHUD = (() => {
+  const r = toeval("orakelkip-vragen");
+  const lijst = [...VRAGEN];
+  for (let i = lijst.length - 1; i > 0; i--) {
+    const j = Math.floor(r() * (i + 1));
+    [lijst[i], lijst[j]] = [lijst[j], lijst[i]];
+  }
+  return lijst;
+})();
+
+const willekeurigeVraag = (maandag) => GESCHUD[weekNummer(maandag) % GESCHUD.length];
+
+// ---------------------------------------------------------------------------
+// Toestand
+// ---------------------------------------------------------------------------
+
+let weken = {}; // weekId -> document uit Firebase
+let ik = ""; // "jochem" of "emma"
+let ikEmail = "";
+let tikken = 0;
+let bewerken = false;
+
+const sleutel = (email) =>
+  String(email || "")
+    .toLowerCase()
+    .split("@")[0];
+const deAnder = () => GEBRUIKERS.map((g) => g.email).find((e) => sleutel(e) !== ik) || "";
+const naamVanSleutel = (s) => naamVan(GEBRUIKERS.find((g) => sleutel(g.email) === s)?.email || s);
+
+const dezeWeek = () => weken[DEZE_WEEK] || {};
+const vraagVan = (id, maandag) => weken[id]?.vraag || willekeurigeVraag(maandag);
+const allebeiGeantwoord = (w) => Boolean(w?.antwoorden && Object.keys(w.antwoorden).length >= 2);
+
+// ---------------------------------------------------------------------------
+// Tekenen
+// ---------------------------------------------------------------------------
+
+function tekenAlles() {
+  const week = dezeWeek();
+  const ikHebGeopend = Boolean(week.geopend?.[ik]);
+  const vorigeOvergeslagen = DEZE_WEEK > EERSTE_WEEK && !allebeiGeantwoord(weken[VORIGE_WEEK]);
+
+  $("week-label").textContent = weekLabel(DEZE_MAANDAG);
+  $("kip-plek").innerHTML = kipSvg({ boos: vorigeOvergeslagen && !ikHebGeopend });
+
+  const ei = $("ei-knop");
+  if (!ei.firstChild) ei.innerHTML = eiSvg();
+  ei.classList.toggle("open", ikHebGeopend);
+  ei.disabled = ikHebGeopend;
+  ei.dataset.tikken = ikHebGeopend ? "" : String(tikken);
+  document.querySelector(".toneel").classList.toggle("open", ikHebGeopend);
+
+  $("aanwijzing").textContent = aanwijzing(week, ikHebGeopend, vorigeOvergeslagen);
+  $("orakel").hidden = !ikHebGeopend;
+  if (ikHebGeopend) tekenOrakel(week);
+
+  tekenErf();
+}
+
+function aanwijzing(week, geopend, overgeslagen) {
+  if (geopend) return "";
+  const anderEerst = Object.keys(week.geopend || {}).find((s) => s !== ik);
+  if (anderEerst)
+    return `${naamVanSleutel(anderEerst)} tikte het ei al open. Nu jij: tik drie keer.`;
+  if (overgeslagen) return "Vorige week overgeslagen… de kip is beledigd. Tik drie keer op het ei.";
+  if (tikken === 1) return "Het ei kraakt…";
+  if (tikken === 2) return "Nog één keer!";
+  return "De kip heeft gelegd. Tik drie keer op het ei.";
+}
+
+function tekenOrakel(week) {
+  const antwoorden = week.antwoorden || {};
+  const mijn = antwoorden[ik];
+  const anderSleutel = sleutel(deAnder());
+  const ander = antwoorden[anderSleutel];
+
+  $("orakel-label").textContent = week.vraag
+    ? `Het orakel spreekt · klaargelegd door ${naamVan(week.vraagDoor)}`
+    : "Het orakel spreekt";
+  $("vraag").textContent = vraagVan(DEZE_WEEK, DEZE_MAANDAG);
+
+  const formZichtbaar = !mijn || bewerken;
+  $("antwoord-form").hidden = !formZichtbaar;
+  if (formZichtbaar && document.activeElement !== $("antwoord-veld")) {
+    $("antwoord-veld").value = mijn?.tekst || "";
+  }
+
+  const blokken = [];
+  if (mijn && !bewerken) blokken.push(antwoordBlok("Jij", mijn.tekst, { aanpassen: !ander }));
+  if (ander) {
+    blokken.push(
+      mijn
+        ? antwoordBlok(naamVan(deAnder()), ander.tekst)
+        : antwoordBlok(naamVan(deAnder()), ander.tekst, { opSlot: true }),
+    );
+  } else if (mijn) {
+    blokken.push(antwoordBlok(naamVan(deAnder()), "", { wachten: true }));
+  }
+  $("antwoorden").replaceChildren(...blokken);
+}
+
+function antwoordBlok(wie, tekst, { opSlot = false, wachten = false, aanpassen = false } = {}) {
+  const blok = document.createElement("div");
+  blok.className = "antwoord";
+  blok.classList.toggle("op-slot", opSlot);
+
+  const kop = document.createElement("div");
+  kop.className = "antwoord-wie";
+  kop.textContent = wie;
+  if (aanpassen) {
+    const knop = document.createElement("button");
+    knop.type = "button";
+    knop.textContent = "Aanpassen";
+    knop.addEventListener("click", () => {
+      bewerken = true;
+      tekenAlles();
+      $("antwoord-veld").focus();
+    });
+    kop.append(knop);
+  }
+  blok.append(kop);
+
+  if (wachten) {
+    const p = document.createElement("span");
+    p.className = "antwoord-slot";
+    p.textContent = "Heeft nog niet geantwoord. Zodra dat gebeurt, komt er een kuiken uit.";
+    blok.append(p);
+  } else {
+    const p = document.createElement("p");
+    p.textContent = opSlot ? "Dit antwoord blijft wazig tot jij zelf hebt geantwoord." : tekst;
+    if (opSlot) p.setAttribute("aria-hidden", "true");
+    blok.append(p);
+    if (opSlot) {
+      const uitleg = document.createElement("span");
+      uitleg.className = "antwoord-slot";
+      uitleg.textContent = "Heeft al geantwoord. Antwoord eerst zelf om het te lezen.";
+      blok.append(uitleg);
+    }
+  }
+  return blok;
+}
+
+// ---------------------------------------------------------------------------
+// Het erf
+// ---------------------------------------------------------------------------
+
+function tekenErf() {
+  const klaar = Object.keys(weken)
+    .filter((id) => allebeiGeantwoord(weken[id]))
+    .sort();
+
+  $("erf-telling").textContent = klaar.length === 1 ? "1 kuiken" : `${klaar.length} kuikens`;
+
+  if (!klaar.length) {
+    const leeg = document.createElement("p");
+    leeg.className = "erf-leeg";
+    leeg.textContent =
+      "Nog geen kuikens. Antwoord allebei op de vraag van deze week, dan komt de eerste uit.";
+    $("erf").replaceChildren(leeg);
+    $("erf").style.height = "";
+    return;
+  }
+
+  // Erf groeit mee met het aantal kuikens
+  const rijen = Math.ceil(klaar.length / 4);
+  $("erf").style.height = `${Math.max(190, 70 + rijen * 78)}px`;
+
+  $("erf").replaceChildren(
+    ...klaar.map((id, i) => {
+      const k = kuikenVoor(id);
+      const r = toeval(`plek-${id}`);
+      const rij = Math.floor(i / 4);
+      const knop = document.createElement("button");
+      knop.type = "button";
+      knop.className = "kuiken";
+      knop.classList.toggle("gespiegeld", r() < 0.5);
+      knop.classList.toggle("nieuw", id === DEZE_WEEK);
+      const breedte = 70 * k.grootte;
+      knop.style.width = knop.style.height = `${breedte}px`;
+      knop.style.left = `calc(${(i % 4) * 24 + 2 + r() * 6}% )`;
+      knop.style.top = `${20 + rij * 78 + r() * 14}px`;
+      knop.style.animationDelay = `${(r() * 2.6).toFixed(2)}s`;
+      knop.style.animationDuration = `${(2.2 + r() * 1.4).toFixed(2)}s`;
+      knop.innerHTML = kuikenSvg(k);
+      knop.setAttribute("aria-label", `${k.naam}, kuiken van ${weekLabelVanId(id)}`);
+      knop.addEventListener("click", () => openKuiken(id));
+      return knop;
+    }),
+  );
+}
+
+function maandagVanId(id) {
+  const [jaar, w] = id.split("-W").map(Number);
+  const vierJan = new Date(jaar, 0, 4);
+  const maandag = maandagVan(vierJan);
+  maandag.setDate(maandag.getDate() + (w - 1) * 7);
+  return maandag;
+}
+
+const weekLabelVanId = (id) => weekLabel(maandagVanId(id));
+
+function openKuiken(id) {
+  const k = kuikenVoor(id);
+  const week = weken[id] || {};
+  $("kuiken-groot").innerHTML = kuikenSvg(k, k.naam);
+  $("kuiken-naam").textContent = k.naam;
+  $("kuiken-week").textContent = weekLabelVanId(id);
+  $("kuiken-vraag").textContent = vraagVan(id, maandagVanId(id));
+  $("kuiken-antwoorden").replaceChildren(
+    ...Object.entries(week.antwoorden || {}).map(([s, a]) =>
+      antwoordBlok(s === ik ? "Jij" : naamVanSleutel(s), a.tekst),
+    ),
+  );
+  openBlad("kuiken");
+}
+
+// ---------------------------------------------------------------------------
+// Acties
+// ---------------------------------------------------------------------------
+
+function tikOpEi() {
+  if (dezeWeek().geopend?.[ik]) return;
+  tikken += 1;
+  const ei = $("ei-knop");
+  ei.classList.remove("wiebel");
+  void ei.offsetWidth; // animatie opnieuw starten
+  ei.classList.add("wiebel");
+  navigator.vibrate?.(tikken === TIKKEN_NODIG ? [30, 40, 60] : 20);
+
+  if (tikken >= TIKKEN_NODIG) {
+    weken[DEZE_WEEK] = { ...dezeWeek(), geopend: { ...dezeWeek().geopend, [ik]: Date.now() } };
+    bewaar(DEZE_WEEK, { geopend: { [ik]: Date.now() } });
+  }
+  tekenAlles();
+}
+
+async function geefAntwoord(event) {
+  event.preventDefault();
+  const tekst = $("antwoord-veld").value.trim();
+  if (!tekst) return;
+
+  const hadAnderAl = Boolean(dezeWeek().antwoorden?.[sleutel(deAnder())]);
+  bewerken = false;
+  weken[DEZE_WEEK] = {
+    ...dezeWeek(),
+    antwoorden: { ...dezeWeek().antwoorden, [ik]: { tekst, op: Date.now() } },
+  };
+  tekenAlles();
+  await bewaar(DEZE_WEEK, { antwoorden: { [ik]: { tekst, op: Date.now() } } });
+  if (hadAnderAl) meld(`Er is een kuiken uitgekomen: ${kuikenVoor(DEZE_WEEK).naam}!`);
+}
+
+function openEigenVraag() {
+  const volgende = weken[VOLGENDE_WEEK] || {};
+  $("eigen-vraag").value = volgende.vraag || "";
+  $("eigen-vraag-weg").hidden = !volgende.vraag;
+  $("vraag-blad-uitleg").textContent = volgende.vraag
+    ? `Er ligt al een ei klaar van ${naamVan(volgende.vraagDoor)}. Je kunt het aanpassen.`
+    : "Je vraag of stelling komt volgende week uit het ei, in plaats van een willekeurige.";
+  openBlad("vraag");
+  setTimeout(() => $("eigen-vraag").focus(), 50);
+}
+
+async function legEiKlaar(event) {
+  event.preventDefault();
+  const vraag = $("eigen-vraag").value.trim();
+  if (!vraag) return;
+  sluitBladen();
+  await bewaar(VOLGENDE_WEEK, { vraag, vraagDoor: ikEmail });
+  meld("Het ei ligt klaar voor volgende week");
+}
+
+async function haalEigenVraagWeg() {
+  sluitBladen();
+  try {
+    await updateDoc(doc(db, COLLECTIE, VOLGENDE_WEEK), {
+      vraag: deleteField(),
+      vraagDoor: deleteField(),
+    });
+    meld("Volgende week weer een willekeurige vraag");
+  } catch {
+    meld("Dat lukte niet. Check je internet.");
+  }
+}
+
+// ---------------------------------------------------------------------------
+// Bladen, opslaan, meldingen
+// ---------------------------------------------------------------------------
+
+function openBlad(naam) {
+  $(`${naam}-blad`).hidden = false;
+  $(`${naam}-achtergrond`).hidden = false;
+}
+
+function sluitBladen() {
+  for (const naam of ["kuiken", "vraag"]) {
+    $(`${naam}-blad`).hidden = true;
+    $(`${naam}-achtergrond`).hidden = true;
+  }
+}
+
+async function bewaar(id, wijziging) {
+  try {
+    await setDoc(doc(db, COLLECTIE, id), wijziging, { merge: true });
+  } catch {
+    meld("Opslaan lukte niet. Check je internet.");
+  }
+}
+
+let meldingTimer;
+function meld(tekst) {
+  const melding = $("melding");
+  melding.textContent = tekst;
+  melding.hidden = false;
+  clearTimeout(meldingTimer);
+  meldingTimer = setTimeout(() => (melding.hidden = true), 3500);
+}
+
+// ---------------------------------------------------------------------------
+// Opstarten
+// ---------------------------------------------------------------------------
+
+$("ei-knop").addEventListener("click", tikOpEi);
+$("antwoord-form").addEventListener("submit", geefAntwoord);
+$("eigen-vraag-knop").addEventListener("click", openEigenVraag);
+$("vraag-blad").addEventListener("submit", legEiKlaar);
+$("eigen-vraag-weg").addEventListener("click", haalEigenVraagWeg);
+for (const knop of document.querySelectorAll("[data-sluit]"))
+  knop.addEventListener("click", sluitBladen);
+for (const naam of ["kuiken", "vraag"])
+  $(`${naam}-achtergrond`).addEventListener("click", sluitBladen);
+
+let stopLuisteren = null;
+
+bijInlogWijziging((gebruiker) => {
+  stopLuisteren?.();
+  stopLuisteren = null;
+
+  if (!gebruiker) {
+    // Inloggen gebeurt op de startpagina
+    location.replace("../");
+    return;
+  }
+
+  ikEmail = String(gebruiker.email || "").toLowerCase();
+  ik = sleutel(ikEmail);
+  $("pagina").hidden = false;
+  tekenAlles();
+
+  stopLuisteren = onSnapshot(
+    collection(db, COLLECTIE),
+    (snapshot) => {
+      weken = Object.fromEntries(snapshot.docs.map((d) => [d.id, d.data()]));
+      tekenAlles();
+    },
+    (fout) =>
+      meld(
+        fout.code === "permission-denied"
+          ? "Geen toegang tot de kip. Staan de nieuwe regels al in Firebase?"
+          : "De kip kon niet laden. Check je internet.",
+      ),
+  );
+});

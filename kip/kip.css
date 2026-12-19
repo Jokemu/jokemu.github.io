@@ -1,0 +1,632 @@
+/* De orakelkip: elegant, warm en donker, ook fijn om 's avonds te openen */
+
+/* ---------- Basis ---------- */
+
+:root {
+  --nacht: #15110d;
+  --nacht-licht: #2a2019;
+  --room: #f4ead6;
+  --gedempt: #b9a88f;
+  --goud: #e6b65a;
+  --goud-licht: #f3d999;
+  --lijn: rgba(230, 182, 90, 0.28);
+  --vak: rgba(244, 234, 214, 0.06);
+  --serif: "Fraunces", Georgia, serif;
+}
+
+* {
+  box-sizing: border-box;
+  min-width: 0;
+}
+
+html,
+body {
+  margin: 0;
+  min-height: 100%;
+  background:
+    radial-gradient(120% 60% at 50% 0%, #34271c 0%, rgba(52, 39, 28, 0) 70%), var(--nacht);
+  background-attachment: fixed;
+  color: var(--room);
+  font:
+    16px/1.5 Inter,
+    system-ui,
+    -apple-system,
+    sans-serif;
+  -webkit-font-smoothing: antialiased;
+}
+
+button,
+input,
+textarea {
+  font: inherit;
+  color: inherit;
+}
+
+button {
+  cursor: pointer;
+  -webkit-tap-highlight-color: transparent;
+}
+
+:focus-visible {
+  outline: 2px solid var(--goud);
+  outline-offset: 3px;
+}
+
+[hidden] {
+  display: none !important;
+}
+
+.verborgen {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  overflow: hidden;
+  clip: rect(0 0 0 0);
+}
+
+.pagina {
+  max-width: 480px;
+  margin: 0 auto;
+  padding: calc(env(safe-area-inset-top) + 22px) 20px calc(env(safe-area-inset-bottom) + 32px);
+  display: flex;
+  flex-direction: column;
+  gap: 18px;
+}
+
+/* ---------- Kop ---------- */
+
+.terug {
+  font-size: 13px;
+  color: var(--gedempt);
+  text-decoration: none;
+}
+
+.week {
+  margin: 14px 0 2px;
+  font-size: 11px;
+  font-weight: 600;
+  letter-spacing: 0.2em;
+  text-transform: uppercase;
+  color: var(--goud);
+}
+
+.kop h1 {
+  margin: 0;
+  font: italic 400 44px/1 var(--serif);
+  letter-spacing: -0.01em;
+}
+
+/* ---------- Toneel: kip en ei ---------- */
+
+.toneel {
+  position: relative;
+  height: 290px;
+  margin: 0 -10px;
+}
+
+.kip-plek {
+  position: absolute;
+  left: 0;
+  bottom: 0;
+  width: 82%;
+}
+
+.kip {
+  display: block;
+  width: 100%;
+  height: auto;
+}
+
+/* De kip ademt, knippert en kijkt af en toe opzij */
+.kip-lijf {
+  transform-origin: 130px 210px;
+  animation: ademen 4.2s ease-in-out infinite;
+}
+
+.kip-kop {
+  transform-origin: 190px 130px;
+  animation: kijken 9s ease-in-out infinite;
+}
+
+.ooglid {
+  transform-box: fill-box;
+  transform-origin: 50% 0;
+  transform: scaleY(0);
+  animation: knipperen 5.5s infinite;
+}
+
+@keyframes ademen {
+  50% {
+    transform: scale(1.015, 1.03);
+  }
+}
+
+@keyframes kijken {
+  0%,
+  60%,
+  100% {
+    transform: rotate(0);
+  }
+  66%,
+  80% {
+    transform: rotate(-7deg);
+  }
+}
+
+@keyframes knipperen {
+  0%,
+  94%,
+  100% {
+    transform: scaleY(0);
+  }
+  97% {
+    transform: scaleY(1);
+  }
+}
+
+/* Het ei */
+.ei-knop {
+  position: absolute;
+  right: 4%;
+  bottom: 22px;
+  width: 92px;
+  height: 116px;
+  padding: 0;
+  border: 0;
+  background: none;
+  filter: drop-shadow(0 0 22px rgba(243, 214, 142, 0.45));
+  transition: filter 0.4s;
+}
+
+.ei-knop:disabled {
+  cursor: default;
+}
+
+.ei {
+  display: block;
+  width: 100%;
+  height: 100%;
+  overflow: visible;
+}
+
+.ei-knop.wiebel {
+  animation: wiebel 0.45s ease-in-out;
+}
+
+@keyframes wiebel {
+  20% {
+    transform: rotate(-9deg);
+  }
+  45% {
+    transform: rotate(7deg);
+  }
+  70% {
+    transform: rotate(-4deg);
+  }
+}
+
+.scheur {
+  opacity: 0;
+  transition: opacity 0.25s;
+}
+
+.ei-knop[data-tikken="1"] .scheur-1,
+.ei-knop[data-tikken="2"] .scheur-1,
+.ei-knop[data-tikken="2"] .scheur-2 {
+  opacity: 1;
+}
+
+/* Open: de bovenkant vliegt eraf, licht stroomt eruit */
+/* Dicht: één heel ei. Open: twee helften, de bovenste vliegt weg. */
+.ei-boven,
+.ei-onder {
+  opacity: 0;
+}
+
+.ei-knop.open .ei-boven,
+.ei-knop.open .ei-onder {
+  opacity: 1;
+}
+
+.ei-knop.open .ei-heel {
+  display: none;
+}
+
+.ei-boven,
+.ei-onder {
+  transform-box: fill-box;
+  transition:
+    transform 0.9s cubic-bezier(0.2, 0.9, 0.3, 1.2),
+    opacity 0.9s;
+}
+
+.ei-knop.open .ei-boven {
+  transform-origin: 100% 100%;
+  transform: translate(18px, -34px) rotate(38deg);
+}
+
+.ei-knop.open .scheur {
+  opacity: 0;
+}
+
+.ei-knop.open {
+  filter: drop-shadow(0 0 34px rgba(243, 214, 142, 0.7));
+}
+
+.stralen {
+  position: absolute;
+  right: -10%;
+  bottom: 40px;
+  width: 260px;
+  height: 260px;
+  border-radius: 50%;
+  background: radial-gradient(circle, rgba(243, 217, 153, 0.35) 0%, rgba(243, 217, 153, 0) 65%);
+  opacity: 0;
+  transform: scale(0.4);
+  transition:
+    opacity 1s,
+    transform 1.2s;
+  pointer-events: none;
+}
+
+.toneel.open .stralen {
+  opacity: 1;
+  transform: scale(1);
+}
+
+.aanwijzing {
+  margin: -6px 0 0;
+  text-align: center;
+  font: italic 400 19px/1.35 var(--serif);
+  color: var(--goud-licht);
+}
+
+/* ---------- Het orakel ---------- */
+
+.orakel {
+  padding: 22px 20px;
+  border: 1px solid var(--lijn);
+  border-radius: 22px;
+  background: linear-gradient(160deg, rgba(244, 234, 214, 0.09), rgba(244, 234, 214, 0.03));
+  display: flex;
+  flex-direction: column;
+  gap: 16px;
+  animation: verschijnen 0.8s ease-out both;
+}
+
+@keyframes verschijnen {
+  from {
+    opacity: 0;
+    transform: translateY(14px);
+  }
+}
+
+.orakel-label {
+  margin: 0;
+  font-size: 11px;
+  font-weight: 600;
+  letter-spacing: 0.2em;
+  text-transform: uppercase;
+  color: var(--goud);
+}
+
+.vraag {
+  margin: -6px 0 0;
+  font: italic 400 30px/1.15 var(--serif);
+  overflow-wrap: anywhere;
+}
+
+.antwoord-form {
+  display: grid;
+  gap: 10px;
+}
+
+textarea {
+  width: 100%;
+  padding: 14px 16px;
+  border: 1px solid var(--lijn);
+  border-radius: 14px;
+  background: rgba(0, 0, 0, 0.25);
+  resize: none;
+  font-size: 16px;
+  line-height: 1.45;
+  color: var(--room);
+}
+
+textarea::placeholder {
+  color: #8b7c66;
+}
+
+textarea:focus {
+  outline: none;
+  border-color: var(--goud);
+}
+
+.knop-goud {
+  min-height: 52px;
+  border: 0;
+  border-radius: 26px;
+  background: linear-gradient(180deg, #f0c870, #d9a245);
+  color: #2a1d0e;
+  font-size: 16px;
+  font-weight: 600;
+}
+
+.knop-rand {
+  min-height: 48px;
+  border: 1px solid var(--lijn);
+  border-radius: 24px;
+  background: transparent;
+  color: var(--room);
+  font-size: 15px;
+}
+
+.antwoorden {
+  display: grid;
+  gap: 12px;
+}
+
+.antwoord {
+  padding: 14px 16px;
+  border-radius: 14px;
+  background: rgba(0, 0, 0, 0.22);
+  display: grid;
+  gap: 4px;
+}
+
+.antwoord-wie {
+  display: flex;
+  justify-content: space-between;
+  align-items: baseline;
+  gap: 10px;
+  font-size: 12px;
+  font-weight: 600;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  color: var(--goud);
+}
+
+.antwoord-wie button {
+  padding: 0;
+  min-height: 32px;
+  border: 0;
+  background: none;
+  font-size: 12px;
+  letter-spacing: 0;
+  text-transform: none;
+  color: var(--gedempt);
+  text-decoration: underline;
+  text-underline-offset: 3px;
+}
+
+.antwoord p {
+  margin: 0;
+  font: 400 18px/1.4 var(--serif);
+  overflow-wrap: anywhere;
+  white-space: pre-line;
+}
+
+.antwoord.op-slot p {
+  filter: blur(6px);
+  user-select: none;
+}
+
+.antwoord-slot {
+  font-size: 13px;
+  color: var(--gedempt);
+}
+
+/* ---------- Het erf ---------- */
+
+.erf-blok {
+  display: grid;
+  gap: 8px;
+}
+
+.erf-kop {
+  display: flex;
+  justify-content: space-between;
+  align-items: baseline;
+}
+
+.erf-kop h2 {
+  margin: 0;
+  font: italic 400 28px/1 var(--serif);
+}
+
+.erf-kop span {
+  font-size: 13px;
+  color: var(--gedempt);
+}
+
+.erf-uitleg {
+  margin: 0;
+  font-size: 13px;
+  color: var(--gedempt);
+}
+
+.erf {
+  position: relative;
+  min-height: 190px;
+  margin-top: 6px;
+  border-radius: 22px;
+  background:
+    radial-gradient(120% 80% at 50% 110%, rgba(126, 150, 82, 0.35), rgba(126, 150, 82, 0) 70%),
+    linear-gradient(180deg, rgba(244, 234, 214, 0.04), rgba(244, 234, 214, 0.02));
+  border: 1px solid rgba(244, 234, 214, 0.08);
+  overflow: hidden;
+}
+
+.erf-leeg {
+  position: absolute;
+  inset: 0;
+  display: grid;
+  place-items: center;
+  padding: 24px;
+  text-align: center;
+  font: italic 400 17px/1.4 var(--serif);
+  color: var(--gedempt);
+}
+
+.kuiken {
+  position: absolute;
+  width: 70px;
+  height: 70px;
+  padding: 0;
+  border: 0;
+  background: none;
+  animation: huppel 2.6s ease-in-out infinite;
+}
+
+.kuiken .kuiken-svg {
+  display: block;
+  width: 100%;
+  height: 100%;
+}
+
+.kuiken.gespiegeld .kuiken-svg {
+  transform: scaleX(-1);
+}
+
+.kuiken.nieuw::after {
+  content: "";
+  position: absolute;
+  inset: -10px;
+  border-radius: 50%;
+  background: radial-gradient(circle, rgba(243, 217, 153, 0.45), rgba(243, 217, 153, 0) 70%);
+  z-index: -1;
+}
+
+@keyframes huppel {
+  0%,
+  70%,
+  100% {
+    transform: translateY(0);
+  }
+  80% {
+    transform: translateY(-7px);
+  }
+  90% {
+    transform: translateY(0);
+  }
+}
+
+.eigen-vraag {
+  align-self: center;
+  min-height: 44px;
+  border: 0;
+  background: none;
+  color: var(--gedempt);
+  font-size: 14px;
+  text-decoration: underline;
+  text-underline-offset: 3px;
+}
+
+/* ---------- Bladen ---------- */
+
+.achtergrond {
+  position: fixed;
+  inset: 0;
+  z-index: 30;
+  background: rgba(0, 0, 0, 0.55);
+}
+
+.blad {
+  position: fixed;
+  left: 0;
+  right: 0;
+  bottom: 0;
+  z-index: 31;
+  max-width: 480px;
+  max-height: calc(100dvh - 40px);
+  margin: 0 auto;
+  padding: 22px 20px calc(env(safe-area-inset-bottom) + 26px);
+  border-radius: 26px 26px 0 0;
+  border: 1px solid var(--lijn);
+  border-bottom: 0;
+  background: #1e1812;
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+  overflow-y: auto;
+}
+
+.blad h2 {
+  margin: 0;
+  font: italic 400 30px/1.1 var(--serif);
+}
+
+.sluiten {
+  position: absolute;
+  top: 12px;
+  right: 10px;
+  width: 44px;
+  height: 44px;
+  border: 0;
+  background: none;
+  display: grid;
+  place-items: center;
+  color: var(--room);
+}
+
+.kuiken-groot {
+  width: 140px;
+  height: 140px;
+  margin: 0 auto;
+}
+
+.kuiken-groot .kuiken-svg {
+  width: 100%;
+  height: 100%;
+}
+
+#kuiken-naam {
+  text-align: center;
+}
+
+.kuiken-week {
+  margin: -6px 0 0;
+  text-align: center;
+  font-size: 12px;
+  letter-spacing: 0.12em;
+  text-transform: uppercase;
+  color: var(--goud);
+}
+
+.kuiken-vraag {
+  margin: 6px 0 0;
+  font: italic 400 22px/1.25 var(--serif);
+}
+
+.hulp {
+  margin: 0;
+  font-size: 13px;
+  color: var(--gedempt);
+}
+
+/* ---------- Melding ---------- */
+
+.melding {
+  position: fixed;
+  top: calc(env(safe-area-inset-top) + 18px);
+  left: 50%;
+  z-index: 40;
+  max-width: 90vw;
+  padding: 10px 18px;
+  border-radius: 20px;
+  background: var(--room);
+  color: var(--nacht);
+  font-size: 14px;
+  font-weight: 500;
+  text-align: center;
+  transform: translateX(-50%);
+}
+
+@media (prefers-reduced-motion: reduce) {
+  *,
+  *::before,
+  *::after {
+    animation: none !important;
+    transition: none !important;
+  }
+}

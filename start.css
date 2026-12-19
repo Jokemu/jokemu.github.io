@@ -615,6 +615,48 @@ h1 {
   font-size: 28px;
 }
 
+/* ---------- Tegel: De orakelkip ---------- */
+
+.tegel-kip {
+  background: radial-gradient(120% 90% at 80% 20%, #3a2b1e 0%, #1a140f 70%);
+  color: #f4ead6;
+}
+
+.tegel-kip .bovenschrift {
+  color: #e6b65a;
+}
+
+.kip-titel {
+  margin-top: 8px;
+  font:
+    italic 400 32px/1.05 Fraunces,
+    Georgia,
+    serif;
+}
+
+.tegel-kip .tegel-voet {
+  border-color: rgba(230, 182, 90, 0.25);
+  color: #cbb994;
+}
+
+.tegel-kip .pijl {
+  background: rgba(244, 234, 214, 0.08);
+}
+
+.kip-ei {
+  position: absolute;
+  right: 16px;
+  bottom: 58px;
+  z-index: 1;
+  width: 46px;
+  height: 60px;
+  filter: drop-shadow(0 0 14px rgba(243, 214, 142, 0.5));
+}
+
+.tegel:not(.groot) .kip-titel {
+  font-size: 26px;
+}
+
 /* ---------- Tegel: algemeen (voor nieuwe onderdelen) ---------- */
 
 .tegel-algemeen {

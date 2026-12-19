@@ -27,7 +27,11 @@ const DUREN = [
   { id: "uur", naam: "1 uur", ms: UUR },
   { id: "dag", naam: "1 dag", ms: 24 * UUR },
   { id: "week", naam: "1 week", ms: 7 * 24 * UUR },
+  { id: "zelf", naam: "Zelf", ms: null },
 ];
+
+/** Eenheden voor een eigen tijd. */
+const EENHEDEN = { minuten: 60 * 1000, uren: UUR, dagen: 24 * UUR, weken: 7 * 24 * UUR };
 
 /** Een briefje vervaagt nooit verder dan dit, zodat je het tot het einde nog kunt lezen. */
 const MINSTE_ZICHTBAARHEID = 0.25;
@@ -50,7 +54,34 @@ let plakboekOpen = false;
 let sleepActief = false;
 let klikNegeren = false;
 
-const nieuw = { kleur: "geel", duur: "dag" };
+// kleur: een van KLEUREN (id) of een eigen kleur ("#a1b2c3")
+const nieuw = { kleur: "geel", eigenKleur: "#e8c4f0", duur: "dag" };
+
+/** De achtergrondkleur van een briefje, voor vaste en eigen kleuren. */
+function kleurVan(kleur) {
+  if (String(kleur || "").startsWith("#")) return kleur;
+  return (KLEUREN.find((k) => k.id === kleur) || KLEUREN[0]).kleur;
+}
+
+/** Donkere eigen kleur? Dan witte tekst, anders donkere. */
+function tekstKleurVoor(hex) {
+  const [r, g, b] = [1, 3, 5].map((i) => parseInt(hex.slice(i, i + 2), 16));
+  return 0.299 * r + 0.587 * g + 0.114 * b < 140 ? "#fbf8f2" : "#2b2925";
+}
+
+function geefKleur(element, kleur) {
+  const achtergrond = kleurVan(kleur);
+  element.style.background = achtergrond;
+  element.style.color = tekstKleurVoor(achtergrond);
+}
+
+/** Hoe lang een nieuw briefje blijft staan, in ms (null = altijd). */
+function gekozenDuur() {
+  if (nieuw.duur !== "zelf") return DUREN.find((d) => d.id === nieuw.duur).ms;
+  const aantal = Number($("eigen-duur-aantal").value);
+  if (!aantal || aantal <= 0) return null;
+  return aantal * EENHEDEN[$("eigen-duur-eenheid").value];
+}
 
 const nu = () => Date.now();
 const isVerlopen = (b) => b.verloopt && b.verloopt <= nu();
@@ -124,7 +155,8 @@ function maakBordItem(briefje) {
 function maakBriefje(briefje) {
   const knop = document.createElement("button");
   knop.type = "button";
-  knop.className = `briefje kleur-${briefje.kleur || "geel"}`;
+  knop.className = "briefje";
+  geefKleur(knop, briefje.kleur);
   knop.style.opacity = zichtbaarheid(briefje);
   knop.innerHTML = `<p class="briefje-tekst"></p><span class="briefje-info"></span>`;
   knop.querySelector(".briefje-tekst").textContent = briefje.tekst;
@@ -267,8 +299,10 @@ function tekenKeuzes() {
       });
       return knop;
     }),
+    eigenKleurKnop(),
   );
-  $("voorbeeld").className = `voorbeeld kleur-${nieuw.kleur}`;
+  $("voorbeeld").className = "voorbeeld";
+  geefKleur($("voorbeeld"), nieuw.kleur);
 
   $("duren").replaceChildren(
     ...DUREN.map((duur) => {
@@ -284,10 +318,37 @@ function tekenKeuzes() {
     }),
   );
 
-  const duur = DUREN.find((d) => d.id === nieuw.duur);
-  $("duur-uitleg").textContent = duur.ms
-    ? `Hij vervaagt langzaam en is ${duur.ms <= UUR ? "over een uur" : `op ${datumTekst(beginMoment() + duur.ms)}`} weg.`
-    : "Hij blijft staan tot iemand hem weghaalt.";
+  $("eigen-duur").hidden = nieuw.duur !== "zelf";
+  const ms = gekozenDuur();
+  $("duur-uitleg").textContent = ms
+    ? `Hij vervaagt langzaam en is ${ms <= UUR ? `over ${nogTeGaan(ms)}` : `op ${datumTekst(beginMoment() + ms)}`} weg.`
+    : nieuw.duur === "zelf"
+      ? "Vul in hoe lang hij moet blijven staan."
+      : "Hij blijft staan tot iemand hem weghaalt.";
+}
+
+/** Laatste rondje: kies zelf een kleur met de kleurkiezer van je telefoon. */
+function eigenKleurKnop() {
+  const label = document.createElement("label");
+  label.className = "eigen-kleur";
+  const eigen = nieuw.kleur.startsWith("#");
+  label.style.background = eigen
+    ? nieuw.kleur
+    : "conic-gradient(#f6a5a5, #f6e7a8, #b8e0b0, #a9cfee, #d3b4ee, #f6a5a5)";
+  label.setAttribute("aria-pressed", String(eigen));
+  label.innerHTML = `<span class="verborgen">Eigen kleur</span><input type="color" />`;
+  const invoer = label.querySelector("input");
+  invoer.value = nieuw.eigenKleur;
+  invoer.addEventListener("input", () => {
+    nieuw.eigenKleur = invoer.value;
+    nieuw.kleur = invoer.value;
+    label.style.background = invoer.value;
+    label.setAttribute("aria-pressed", "true");
+    for (const k of $("kleuren").querySelectorAll("button"))
+      k.setAttribute("aria-pressed", "false");
+    geefKleur($("voorbeeld"), nieuw.kleur);
+  });
+  return label;
 }
 
 /** Vanaf wanneer het briefje zichtbaar is: nu, of het moment dat de tijdcapsule opengaat. */
@@ -326,7 +387,8 @@ async function plakBriefje(event) {
   const tekst = $("nieuw-tekst").value.trim();
   if (!tekst) return $("nieuw-tekst").focus();
 
-  const duur = DUREN.find((d) => d.id === nieuw.duur);
+  const duurMs = gekozenDuur();
+  if (nieuw.duur === "zelf" && !duurMs) return meld("Vul in hoe lang hij moet blijven staan.");
   const opentOp = $("capsule-aan").checked && $("capsule-datum").value ? beginMoment() : null;
   if (opentOp && opentOp <= nu()) return meld("Kies een moment in de toekomst.");
 
@@ -341,7 +403,7 @@ async function plakBriefje(event) {
     gemaakt: nu(),
     zichtbaarVanaf: vanaf,
     opentOp,
-    verloopt: duur.ms ? vanaf + duur.ms : null,
+    verloopt: duurMs ? vanaf + duurMs : null,
     bewaard: false,
     aangemaakt: serverTimestamp(),
   };
@@ -363,7 +425,8 @@ function openBekijk(id) {
   if (!briefje) return;
   bekekenId = id;
 
-  $("bekijk-briefje").className = `voorbeeld groot kleur-${briefje.kleur || "geel"}`;
+  $("bekijk-briefje").className = "voorbeeld groot";
+  geefKleur($("bekijk-briefje"), briefje.kleur);
   $("bekijk-tekst").textContent = briefje.tekst;
   $("bekijk-info").textContent =
     `Van ${naamVan(briefje.door)} · ${datumTekst(briefje.gemaakt || nu())}`;
@@ -450,6 +513,8 @@ $("knop-bewaard").addEventListener("click", wisselPlakboek);
 $("nieuw").addEventListener("submit", plakBriefje);
 $("capsule-aan").addEventListener("change", wisselCapsule);
 $("capsule-datum").addEventListener("change", tekenKeuzes);
+$("eigen-duur-aantal").addEventListener("input", tekenKeuzes);
+$("eigen-duur-eenheid").addEventListener("change", tekenKeuzes);
 $("bekijk-bewaren").addEventListener("click", wisselBewaard);
 $("bekijk-weghalen").addEventListener("click", haalWeg);
 for (const knop of document.querySelectorAll("[data-sluit]"))
