@@ -27,6 +27,7 @@ const ONDERDELEN = [
   { id: "kaart", stijl: "kaart", titel: "De kaart", link: "kaart/" },
   { id: "bord", stijl: "bord", titel: "Ons bord", link: "bord/" },
   { id: "kip", stijl: "kip", titel: "De orakelkip", link: "kip/" },
+  { id: "quotes", stijl: "quotes", titel: "De tegeltjesmuur", link: "quotes/" },
 ];
 
 const SOORTEN_KLUSSEN = ["Nodig", "Comfort", "Esthetisch"];
@@ -115,6 +116,19 @@ const TEGELS = {
       <div class="tegel-voet">
         <span id="kip-samenvatting">Laden…</span>
         ${pijlSvg("#f4ead6")}
+      </div>
+    </div>`,
+
+  quotes: (onderdeel) => `
+    <div class="tegel-inhoud">
+      <div>
+        <div class="bovenschrift">Quotes</div>
+        <div class="quotes-titel">${veiligeTekst(onderdeel.titel)}</div>
+      </div>
+      <p class="mini-tegeltje" id="quotes-voorbeeld">“…”</p>
+      <div class="tegel-voet">
+        <span id="quotes-samenvatting">Laden…</span>
+        ${pijlSvg("#1f4e9a")}
       </div>
     </div>`,
 
@@ -337,6 +351,17 @@ function werkKipBij(weken, ikSleutel) {
       kuikens === 1 ? "1 kuiken op het erf" : `${kuikens} kuikens op het erf`;
 }
 
+function werkQuotesBij(quotes) {
+  const samenvatting = $("quotes-samenvatting");
+  const voorbeeld = $("quotes-voorbeeld");
+  if (samenvatting)
+    samenvatting.textContent = quotes.length === 1 ? "1 tegeltje" : `${quotes.length} tegeltjes`;
+  if (voorbeeld) {
+    const quote = quotes[Math.floor(Math.random() * quotes.length)];
+    voorbeeld.textContent = quote ? `“${quote.tekst}”` : "“Nog niemand heeft iets geks gezegd.”";
+  }
+}
+
 function werkBordBij(briefjes) {
   const nu = Date.now();
   const actief = briefjes.filter((b) => !b.bewaard && !(b.verloopt && b.verloopt <= nu));
@@ -421,6 +446,11 @@ bijInlogWijziging((gebruiker) => {
             .split("@")[0],
         ),
       () => ($("kip-samenvatting").textContent = "Openen"),
+    ),
+    onSnapshot(
+      collection(db, "quotes"),
+      (snapshot) => werkQuotesBij(snapshot.docs.map((d) => d.data())),
+      () => ($("quotes-samenvatting").textContent = "Openen"),
     ),
     onSnapshot(
       collection(db, "briefjes"),

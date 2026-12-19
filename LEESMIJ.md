@@ -86,6 +86,11 @@ kip/                              De orakelkip
   kip.js                          werking (weken, ei open tikken, antwoorden, eigen vraag)
   tekeningen.js                   de kip, het ei en de kuikengenerator
   vragen.js                       alle vragen en stellingen (toevoegen mag)
+quotes/                           De tegeltjesmuur
+  index.html                      opbouw (muur, uitgelicht tegeltje, nieuwe quote)
+  quotes.css                      opmaak
+  quotes.js                       werking (ophangen, filteren, weghalen)
+  tegel.js                        tekening van het Delftsblauwe tegeltje
 gedeeld/                          code die meerdere pagina's gebruiken
   firebase.js                     verbinding met Firebase
   inloggen.js                     inlogformulier en uitloggen

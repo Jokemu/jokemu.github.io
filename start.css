@@ -657,6 +657,55 @@ h1 {
   font-size: 26px;
 }
 
+/* ---------- Tegel: De tegeltjesmuur ---------- */
+
+.tegel-quotes {
+  background-color: #f7f5ee;
+  background-image:
+    linear-gradient(#dfe3ea 2px, transparent 2px),
+    linear-gradient(90deg, #dfe3ea 2px, transparent 2px);
+  background-size: 36px 36px;
+  border: 1px solid #d3d9e4;
+  color: #1f4e9a;
+}
+
+.tegel-quotes .bovenschrift {
+  color: #5a6a87;
+}
+
+.quotes-titel {
+  margin-top: 8px;
+  font:
+    italic 400 30px/1.05 "IM Fell DW Pica",
+    Georgia,
+    serif;
+}
+
+.mini-tegeltje {
+  margin: 0;
+  font:
+    italic 400 16px/1.25 "IM Fell DW Pica",
+    Georgia,
+    serif;
+  display: -webkit-box;
+  -webkit-line-clamp: 3;
+  -webkit-box-orient: vertical;
+  overflow: hidden;
+}
+
+.tegel-quotes .tegel-voet {
+  border-color: #d3d9e4;
+  color: #5a6a87;
+}
+
+.tegel-quotes .pijl {
+  background: rgba(31, 78, 154, 0.08);
+}
+
+.tegel:not(.groot) .quotes-titel {
+  font-size: 24px;
+}
+
 /* ---------- Tegel: algemeen (voor nieuwe onderdelen) ---------- */
 
 .tegel-algemeen {
@@ -686,7 +735,8 @@ h1 {
 /* In het donker de lichte tegels iets dimmen, zodat ze niet verblinden */
 @media (prefers-color-scheme: dark) {
   .tegel-kaart,
-  .tegel-bord {
+  .tegel-bord,
+  .tegel-quotes {
     filter: brightness(0.82);
   }
   .tegel {

@@ -1,0 +1,416 @@
+/* De tegeltjesmuur: quotes op Delftsblauwe tegels */
+
+/* ---------- Basis ---------- */
+
+:root {
+  color-scheme: light dark;
+  --blauw: #1f4e9a;
+  --blauw-donker: #163a75;
+  --muur: light-dark(#eef1f6, #0f1a2e);
+  --voeg: light-dark(#d9dde6, #1a2740);
+  --tekst: light-dark(#14284d, #e4ebf7);
+  --gedempt: light-dark(#5a6a87, #9fb0cf);
+  --vak: light-dark(#fff, #16233b);
+  --rand: light-dark(#d3d9e4, #2a3a58);
+  --fell: "IM Fell DW Pica", Georgia, serif;
+}
+
+* {
+  box-sizing: border-box;
+  min-width: 0;
+}
+
+html,
+body {
+  margin: 0;
+  min-height: 100%;
+  color: var(--tekst);
+  font:
+    16px/1.5 Inter,
+    system-ui,
+    -apple-system,
+    sans-serif;
+  -webkit-font-smoothing: antialiased;
+  /* Een muur van witte tegeltjes met voegen */
+  background-color: var(--muur);
+  background-image:
+    linear-gradient(var(--voeg) 2px, transparent 2px),
+    linear-gradient(90deg, var(--voeg) 2px, transparent 2px);
+  background-size: 64px 64px;
+  background-attachment: fixed;
+}
+
+button,
+input,
+textarea {
+  font: inherit;
+  color: inherit;
+}
+
+button {
+  cursor: pointer;
+  -webkit-tap-highlight-color: transparent;
+}
+
+:focus-visible {
+  outline: 2px solid var(--blauw);
+  outline-offset: 3px;
+}
+
+[hidden] {
+  display: none !important;
+}
+
+.verborgen {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  overflow: hidden;
+  clip: rect(0 0 0 0);
+}
+
+.pagina {
+  max-width: 760px;
+  margin: 0 auto;
+  padding: calc(env(safe-area-inset-top) + 22px) 18px calc(env(safe-area-inset-bottom) + 110px);
+  display: flex;
+  flex-direction: column;
+  gap: 18px;
+}
+
+/* ---------- Kop ---------- */
+
+.kop {
+  padding: 16px 18px;
+  border-radius: 18px;
+  background: var(--vak);
+  border: 1px solid var(--rand);
+}
+
+.terug {
+  font-size: 13px;
+  color: var(--gedempt);
+  text-decoration: none;
+}
+
+.kop h1 {
+  margin: 4px 0 2px;
+  font: italic 400 40px/1.05 var(--fell);
+  color: light-dark(var(--blauw), #9fbdf0);
+}
+
+.kop p {
+  margin: 0;
+  font-size: 14px;
+  color: var(--gedempt);
+}
+
+/* ---------- Het tegeltje ---------- */
+
+.tegel {
+  position: relative;
+  aspect-ratio: 1;
+  width: 100%;
+  padding: 0;
+  border: 0;
+  background: none;
+  border-radius: 3px;
+  box-shadow:
+    0 1px 0 rgba(255, 255, 255, 0.6) inset,
+    0 6px 16px -10px rgba(10, 30, 70, 0.55);
+  overflow: hidden;
+  text-align: center;
+  color: var(--blauw);
+}
+
+.tegel-tekening {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+}
+
+.tegel-tekst {
+  position: absolute;
+  inset: 26% 13% 16%;
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
+  align-items: center;
+  gap: 6%;
+}
+
+.tegel-quote {
+  margin: 0;
+  font: italic 400 1em/1.15 var(--fell);
+  overflow-wrap: anywhere;
+}
+
+.tegel-wie {
+  font: 400 0.62em/1.2 var(--fell);
+  letter-spacing: 0.04em;
+  color: var(--blauw-donker);
+  opacity: 0.85;
+}
+
+/* Lettergrootte past zich aan de lengte van de quote aan */
+.tegel {
+  container-type: inline-size;
+}
+
+.tegel .tegel-tekst {
+  font-size: 9.5cqi;
+}
+.tegel.middel .tegel-tekst {
+  font-size: 7.6cqi;
+}
+.tegel.lang .tegel-tekst {
+  font-size: 6.2cqi;
+}
+.tegel.heel-lang .tegel-tekst {
+  font-size: 5.2cqi;
+}
+
+/* ---------- Uitgelicht ---------- */
+
+.uitgelicht {
+  display: grid;
+  justify-items: center;
+  gap: 12px;
+}
+
+.uitgelicht-tegel {
+  width: min(100%, 340px);
+  transform: rotate(-1.5deg);
+}
+
+.uitgelicht-tegel .tegel {
+  box-shadow:
+    0 1px 0 rgba(255, 255, 255, 0.6) inset,
+    0 22px 40px -22px rgba(10, 30, 70, 0.7);
+}
+
+/* ---------- Balk en filters ---------- */
+
+.balk {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 10px;
+  padding: 8px 10px 8px 16px;
+  border-radius: 16px;
+  background: var(--vak);
+  border: 1px solid var(--rand);
+  font-size: 14px;
+  color: var(--gedempt);
+}
+
+.filters {
+  display: flex;
+  gap: 6px;
+  flex-wrap: wrap;
+}
+
+.filters button,
+.keuzes button {
+  min-height: 40px;
+  padding: 0 14px;
+  border: 1px solid var(--rand);
+  border-radius: 20px;
+  background: transparent;
+  font-size: 14px;
+  font-weight: 500;
+}
+
+.filters button[aria-pressed="true"],
+.keuzes button[aria-pressed="true"] {
+  background: var(--blauw);
+  border-color: var(--blauw);
+  color: #fff;
+}
+
+/* ---------- De muur ---------- */
+
+.muur {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(150px, 1fr));
+  gap: 4px;
+  padding: 4px;
+  border-radius: 6px;
+  background: var(--voeg);
+}
+
+.leeg {
+  margin: 0;
+  text-align: center;
+  font: italic 400 22px/1.3 var(--fell);
+  color: var(--gedempt);
+}
+
+/* ---------- Knoppen ---------- */
+
+.knop-nieuw {
+  position: fixed;
+  left: 50%;
+  bottom: calc(env(safe-area-inset-bottom) + 22px);
+  z-index: 20;
+  min-height: 56px;
+  padding: 0 28px;
+  border: 0;
+  border-radius: 28px;
+  background: var(--blauw);
+  color: #fff;
+  font-size: 16px;
+  font-weight: 600;
+  box-shadow: 0 14px 30px -14px rgba(10, 30, 70, 0.7);
+  transform: translateX(-50%);
+}
+
+.knop-hoofd {
+  min-height: 54px;
+  border: 0;
+  border-radius: 27px;
+  background: var(--blauw);
+  color: #fff;
+  font-size: 16px;
+  font-weight: 600;
+}
+
+.knop-rand {
+  min-height: 46px;
+  padding: 0 18px;
+  border: 1px solid var(--rand);
+  border-radius: 23px;
+  background: var(--vak);
+  font-size: 14px;
+  font-weight: 500;
+}
+
+.knop-rand.rood {
+  color: light-dark(#a12a2a, #f19c9c);
+}
+
+/* ---------- Bladen ---------- */
+
+.achtergrond {
+  position: fixed;
+  inset: 0;
+  z-index: 30;
+  background: rgba(8, 18, 38, 0.45);
+}
+
+.blad {
+  position: fixed;
+  left: 0;
+  right: 0;
+  bottom: 0;
+  z-index: 31;
+  max-width: 520px;
+  max-height: calc(100dvh - 40px);
+  margin: 0 auto;
+  padding: 22px 20px calc(env(safe-area-inset-bottom) + 24px);
+  border-radius: 24px 24px 0 0;
+  background: var(--vak);
+  display: flex;
+  flex-direction: column;
+  gap: 14px;
+  overflow-y: auto;
+}
+
+.blad h2 {
+  margin: 0;
+  font: italic 400 30px/1.1 var(--fell);
+  color: light-dark(var(--blauw), #9fbdf0);
+}
+
+.sluiten {
+  position: absolute;
+  top: 12px;
+  right: 10px;
+  width: 44px;
+  height: 44px;
+  border: 0;
+  background: none;
+  display: grid;
+  place-items: center;
+}
+
+.veld-groep {
+  display: grid;
+  gap: 6px;
+  font-size: 13px;
+  font-weight: 500;
+  color: var(--gedempt);
+}
+
+.keuzes {
+  display: flex;
+  gap: 6px;
+  flex-wrap: wrap;
+}
+
+.veld,
+textarea {
+  width: 100%;
+  min-height: 46px;
+  padding: 0 12px;
+  border: 1px solid var(--rand);
+  border-radius: 12px;
+  background: light-dark(#f7f9fc, #0f1a2e);
+  font-size: 16px;
+  color: var(--tekst);
+}
+
+textarea {
+  padding: 12px;
+  resize: none;
+  font: italic 400 20px/1.3 var(--fell);
+}
+
+.veld:focus,
+textarea:focus {
+  outline: none;
+  border-color: var(--blauw);
+}
+
+.twee {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 10px;
+}
+
+.bekijk-tegel {
+  width: min(100%, 320px);
+  margin: 6px auto 0;
+}
+
+.hulp {
+  margin: 0;
+  text-align: center;
+  font-size: 13px;
+  color: var(--gedempt);
+}
+
+/* ---------- Melding ---------- */
+
+.melding {
+  position: fixed;
+  top: calc(env(safe-area-inset-top) + 18px);
+  left: 50%;
+  z-index: 40;
+  max-width: 90vw;
+  padding: 10px 18px;
+  border-radius: 20px;
+  background: var(--blauw);
+  color: #fff;
+  font-size: 14px;
+  text-align: center;
+  transform: translateX(-50%);
+}
+
+@media (prefers-color-scheme: dark) {
+  .tegel {
+    filter: brightness(0.9);
+  }
+}

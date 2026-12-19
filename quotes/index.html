@@ -1,0 +1,129 @@
+<!doctype html>
+<html lang="nl">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+    <title>De tegeltjesmuur</title>
+
+    <!-- Als app op het beginscherm -->
+    <meta name="theme-color" content="#eef1f6" media="(prefers-color-scheme: light)" />
+    <meta name="theme-color" content="#0f1a2e" media="(prefers-color-scheme: dark)" />
+    <meta name="apple-mobile-web-app-capable" content="yes" />
+    <meta name="mobile-web-app-capable" content="yes" />
+    <meta name="apple-mobile-web-app-title" content="Tegeltjes" />
+    <link rel="icon" href="../favicon.svg" type="image/svg+xml" />
+    <link rel="apple-touch-icon" href="../icon.png" />
+
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link
+      rel="stylesheet"
+      href="https://fonts.googleapis.com/css2?family=IM+Fell+DW+Pica:ital@0;1&family=Inter:wght@400;500;600&display=swap"
+    />
+    <link rel="stylesheet" href="quotes.css?v=1" />
+    <script type="module" src="quotes.js?v=1"></script>
+  </head>
+
+  <body>
+    <main class="pagina" id="pagina" hidden>
+      <header class="kop">
+        <a class="terug" href="../">← Start</a>
+        <h1>De tegeltjesmuur</h1>
+        <p>Alles wat ooit gezegd is en nooit meer vergeten mag worden.</p>
+      </header>
+
+      <!-- Uitgelicht: een willekeurig tegeltje -->
+      <section class="uitgelicht" id="uitgelicht" aria-label="Tegeltje van het moment" hidden>
+        <div class="uitgelicht-tegel" id="uitgelicht-tegel"></div>
+        <button class="knop-rand" id="ander-tegeltje" type="button">Ander tegeltje</button>
+      </section>
+
+      <div class="balk">
+        <span id="telling"></span>
+        <div class="filters" id="filters" role="group" aria-label="Wie zei het"></div>
+      </div>
+
+      <!-- De muur: quotes.js zet de tegeltjes hierin -->
+      <section class="muur" id="muur" aria-label="Alle quotes"></section>
+      <p class="leeg" id="leeg" hidden>Nog geen tegeltjes. Wie zegt het eerste iets geks?</p>
+    </main>
+
+    <button class="knop-nieuw" id="knop-nieuw" type="button" hidden>+ Quote</button>
+
+    <!-- Nieuwe quote -->
+    <div class="achtergrond" id="nieuw-achtergrond" hidden></div>
+    <form class="blad" id="nieuw" hidden aria-labelledby="nieuw-titel">
+      <button class="sluiten" type="button" data-sluit aria-label="Sluiten">
+        <svg width="16" height="16" viewBox="0 0 16 16" aria-hidden="true">
+          <path
+            d="M3 3l10 10M13 3L3 13"
+            stroke="currentColor"
+            stroke-width="1.6"
+            stroke-linecap="round"
+          />
+        </svg>
+      </button>
+      <h2 id="nieuw-titel">Op een tegeltje zetten</h2>
+
+      <label class="veld-groep">
+        Wat werd er gezegd?
+        <textarea
+          id="nieuw-tekst"
+          rows="3"
+          maxlength="200"
+          placeholder="Bijv. Ik rij gewoon, die rem doet het vast nog"
+          required
+        ></textarea>
+      </label>
+
+      <div class="veld-groep">
+        Wie zei het?
+        <div class="keuzes" id="nieuw-wie"></div>
+        <label class="verborgen" for="nieuw-iemand">Naam</label>
+        <input
+          class="veld"
+          id="nieuw-iemand"
+          maxlength="40"
+          placeholder="Naam"
+          hidden
+          autocomplete="off"
+        />
+      </div>
+
+      <div class="twee">
+        <label class="veld-groep">Wanneer<input class="veld" id="nieuw-datum" type="date" /></label>
+        <label class="veld-groep"
+          >Waar of waarom (mag leeg)<input
+            class="veld"
+            id="nieuw-context"
+            maxlength="60"
+            placeholder="Bijv. in de 924"
+            autocomplete="off"
+        /></label>
+      </div>
+
+      <button class="knop-hoofd" type="submit">Bakken en ophangen</button>
+    </form>
+
+    <!-- Een tegeltje bekijken -->
+    <div class="achtergrond" id="bekijk-achtergrond" hidden></div>
+    <section class="blad" id="bekijk" hidden aria-label="Tegeltje">
+      <button class="sluiten" type="button" data-sluit aria-label="Sluiten">
+        <svg width="16" height="16" viewBox="0 0 16 16" aria-hidden="true">
+          <path
+            d="M3 3l10 10M13 3L3 13"
+            stroke="currentColor"
+            stroke-width="1.6"
+            stroke-linecap="round"
+          />
+        </svg>
+      </button>
+      <div class="bekijk-tegel" id="bekijk-tegel"></div>
+      <p class="hulp" id="bekijk-info"></p>
+      <button class="knop-rand rood" id="bekijk-weg" type="button">
+        Tegeltje van de muur halen
+      </button>
+    </section>
+
+    <div class="melding" id="melding" role="status" hidden></div>
+  </body>
+</html>

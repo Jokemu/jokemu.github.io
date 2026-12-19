@@ -18,5 +18,8 @@ service cloud.firestore {
     match /orakel/{week} {
       allow read, write: if magErin();
     }
+    match /quotes/{quote} {
+      allow read, write: if magErin();
+    }
   }
 }
