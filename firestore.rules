@@ -12,5 +12,8 @@ service cloud.firestore {
     match /plannen/{plan} {
       allow read, write: if magErin();
     }
+    match /briefjes/{briefje} {
+      allow read, write: if magErin();
+    }
   }
 }

@@ -6,7 +6,13 @@ import {
 } from "https://www.gstatic.com/firebasejs/12.11.0/firebase-firestore.js";
 import { db, naamVan } from "./gedeeld/firebase.js";
 import { koppelInlogformulier, bijInlogWijziging, uitloggen } from "./gedeeld/inloggen.js";
-import { EILAND, vloeiendeLijn, opVolgorde, routePlekken, veiligeTekst } from "./gedeeld/kaart.js?v=202612192251";
+import {
+  EILAND,
+  vloeiendeLijn,
+  opVolgorde,
+  routePlekken,
+  veiligeTekst,
+} from "./gedeeld/kaart.js?v=202612192251";
 
 // ---------------------------------------------------------------------------
 // Onderdelen op de startpagina
@@ -19,6 +25,7 @@ import { EILAND, vloeiendeLijn, opVolgorde, routePlekken, veiligeTekst } from ".
 const ONDERDELEN = [
   { id: "klussen", stijl: "porsche", titel: "De 924", link: "klussen/" },
   { id: "kaart", stijl: "kaart", titel: "De kaart", link: "kaart/" },
+  { id: "bord", stijl: "bord", titel: "Ons bord", link: "bord/" },
 ];
 
 const SOORTEN_KLUSSEN = ["Nodig", "Comfort", "Esthetisch"];
@@ -55,12 +62,12 @@ const TEGELS = {
       </div>
     </div>`,
 
-  kaart: () => `
+  kaart: (onderdeel) => `
     <div class="minikaart" aria-hidden="true">${minikaartSvg()}</div>
     <div class="tegel-inhoud">
       <div>
         <div class="bovenschrift">Plannen</div>
-        <div class="kaart-titel">Onze kaart</div>
+        <div class="kaart-titel">${veiligeTekst(onderdeel.titel)}</div>
       </div>
       <div class="volgende" id="kaart-volgende"></div>
       <div class="tegel-voet">
@@ -69,6 +76,23 @@ const TEGELS = {
           <div id="kaart-samenvatting">Laden…</div>
         </div>
         ${pijlSvg("#3b3326")}
+      </div>
+    </div>`,
+
+  bord: (onderdeel) => `
+    <div class="bord-briefjes" aria-hidden="true">
+      <span class="mini-briefje" style="background: #f6e7a8; transform: rotate(-6deg)"></span>
+      <span class="mini-briefje" style="background: #cfe0ee; transform: rotate(5deg); opacity: .55"></span>
+      <span class="mini-envelop"></span>
+    </div>
+    <div class="tegel-inhoud">
+      <div>
+        <div class="bovenschrift">Briefjes</div>
+        <div class="bord-titel">${veiligeTekst(onderdeel.titel)}</div>
+      </div>
+      <div class="tegel-voet">
+        <span id="bord-samenvatting">Laden…</span>
+        ${pijlSvg("#2b2925")}
       </div>
     </div>`,
 
@@ -266,6 +290,18 @@ function werkKaartBij(allePlekken) {
   if (volgende) volgende.innerHTML = volgendeStopHtml(plekken);
 }
 
+function werkBordBij(briefjes) {
+  const nu = Date.now();
+  const actief = briefjes.filter((b) => !b.bewaard && !(b.verloopt && b.verloopt <= nu));
+  const dicht = actief.filter((b) => b.opentOp && b.opentOp > nu).length;
+  const samenvatting = $("bord-samenvatting");
+  if (!samenvatting) return;
+  const open = actief.length - dicht;
+  samenvatting.textContent =
+    `${open} ${open === 1 ? "briefje" : "briefjes"}` +
+    (dicht ? ` · ${dicht} ${dicht === 1 ? "envelop" : "enveloppen"}` : "");
+}
+
 /** Eerstvolgende plek met een datum; anders de eerste met een jaar of seizoen. */
 function volgendeStopHtml(plekken) {
   const vandaag = new Date().toISOString().slice(0, 10);
@@ -327,6 +363,11 @@ bijInlogWijziging((gebruiker) => {
       collection(db, "plannen"),
       (snapshot) => werkKaartBij(snapshot.docs.map((doc) => doc.data())),
       () => ($("kaart-samenvatting").textContent = "Openen"),
+    ),
+    onSnapshot(
+      collection(db, "briefjes"),
+      (snapshot) => werkBordBij(snapshot.docs.map((doc) => doc.data())),
+      () => ($("bord-samenvatting").textContent = "Openen"),
     ),
   );
 });

@@ -76,6 +76,10 @@ kaart/                            Onze kaart
   index.html                      opbouw + de getekende kaart (SVG, met uitleg per onderdeel)
   kaart.css                       opmaak
   kaart.js                        werking (spelden, blad met gegevens, nieuwe plek, opslaan)
+bord/                             Ons bord
+  index.html                      opbouw (bord, plakboek, nieuw briefje, briefje bekijken)
+  bord.css                        opmaak
+  bord.js                         werking (vervagen, tijdcapsules, bewaren, slepen)
 gedeeld/                          code die meerdere pagina's gebruiken
   firebase.js                     verbinding met Firebase
   inloggen.js                     inlogformulier en uitloggen

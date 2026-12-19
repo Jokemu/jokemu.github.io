@@ -308,7 +308,7 @@ h1 {
 .tegel:not(.groot) .minikaart {
   width: 80%;
   right: -30px;
-  opacity: 0.7;
+  opacity: 0.35;
 }
 
 /* ---------- Tegel: De 924 ---------- */
@@ -529,6 +529,88 @@ h1 {
 
 .tegel-kaart .pijl {
   background: rgba(59, 51, 38, 0.08);
+}
+
+/* ---------- Tegel: Ons bord ---------- */
+
+.tegel-bord {
+  background-color: #f6f4ef;
+  background-image: radial-gradient(#d6d1c6 1.2px, transparent 1.2px);
+  background-size: 18px 18px;
+  border: 1px solid var(--rand);
+  color: #2b2925;
+}
+
+.tegel-bord .bovenschrift {
+  color: #6f6a60;
+}
+
+.bord-titel {
+  margin-top: 8px;
+  font:
+    700 34px/1 Caveat,
+    cursive;
+}
+
+.tegel-bord .tegel-voet {
+  border-color: var(--rand);
+  color: #6f6a60;
+}
+
+.tegel-bord .pijl {
+  background: rgba(43, 41, 37, 0.06);
+}
+
+.bord-briefjes {
+  position: absolute;
+  right: 14px;
+  bottom: 62px;
+  z-index: 1;
+  width: 96px;
+  height: 80px;
+}
+
+.mini-briefje {
+  position: absolute;
+  width: 46px;
+  height: 46px;
+  box-shadow: 0 6px 12px -8px rgba(60, 50, 20, 0.6);
+}
+
+.mini-briefje:first-child {
+  left: 0;
+  top: 4px;
+}
+
+.mini-briefje:nth-child(2) {
+  left: 40px;
+  top: 0;
+}
+
+.mini-envelop {
+  position: absolute;
+  left: 26px;
+  top: 40px;
+  width: 54px;
+  height: 36px;
+  background: #ece3d3;
+  box-shadow: 0 6px 12px -8px rgba(60, 40, 20, 0.6);
+}
+
+.mini-envelop::after {
+  content: "";
+  position: absolute;
+  left: 50%;
+  top: 11px;
+  width: 14px;
+  height: 14px;
+  margin-left: -7px;
+  border-radius: 50%;
+  background: #b5532f;
+}
+
+.tegel:not(.groot) .bord-titel {
+  font-size: 28px;
 }
 
 /* ---------- Tegel: algemeen (voor nieuwe onderdelen) ---------- */

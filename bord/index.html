@@ -1,0 +1,165 @@
+<!doctype html>
+<html lang="nl">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+    <title>Ons bord</title>
+
+    <!-- Als app op het beginscherm -->
+    <meta name="theme-color" content="#f6f4ef" />
+    <meta name="apple-mobile-web-app-capable" content="yes" />
+    <meta name="mobile-web-app-capable" content="yes" />
+    <meta name="apple-mobile-web-app-title" content="Ons bord" />
+    <link rel="icon" href="../favicon.svg" type="image/svg+xml" />
+    <link rel="apple-touch-icon" href="../icon.png" />
+
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link
+      rel="stylesheet"
+      href="https://fonts.googleapis.com/css2?family=Caveat:wght@500;700&family=Inter:wght@400;500;600&display=swap"
+    />
+    <link rel="stylesheet" href="bord.css?v=202612192331" />
+    <script type="module" src="bord.js?v=202612192331"></script>
+  </head>
+
+  <body>
+    <div class="scherm" id="scherm" hidden>
+      <header class="kop">
+        <div>
+          <a class="terug" href="../">← Start</a>
+          <h1>Ons bord</h1>
+        </div>
+        <button class="knop-bewaard" id="knop-bewaard" type="button" aria-pressed="false">
+          <svg width="16" height="16" viewBox="0 0 16 16" aria-hidden="true">
+            <path
+              d="M3 2h10v12l-5-3-5 3z"
+              fill="none"
+              stroke="currentColor"
+              stroke-width="1.5"
+              stroke-linejoin="round"
+            />
+          </svg>
+          <span id="bewaard-label">Bewaard</span>
+          <b id="bewaard-aantal">0</b>
+        </button>
+      </header>
+
+      <!-- Het bord: bord.js zet de briefjes hierin -->
+      <main class="bord" id="bord" aria-label="Briefjes op het bord">
+        <p class="leeg" id="bord-leeg" hidden>Nog geen briefjes. Plak er een!</p>
+      </main>
+
+      <!-- Plakboek met bewaarde briefjes -->
+      <main class="plakboek" id="plakboek" hidden aria-label="Bewaarde briefjes">
+        <p class="plakboek-uitleg">Te leuk om te laten verdwijnen. Deze blijven altijd.</p>
+        <div class="plakboek-raster" id="plakboek-raster"></div>
+        <p class="leeg" id="plakboek-leeg" hidden>
+          Nog niets bewaard. Tik op een briefje op het bord en kies "Bewaren".
+        </p>
+      </main>
+
+      <button class="knop-nieuw" id="knop-nieuw" type="button">+ Briefje</button>
+
+      <!-- Nieuw briefje -->
+      <div class="achtergrond" id="nieuw-achtergrond" hidden></div>
+      <form class="blad" id="nieuw" hidden aria-labelledby="nieuw-titel">
+        <div class="blad-kop">
+          <h2 id="nieuw-titel">Nieuw briefje</h2>
+          <button class="sluiten" type="button" data-sluit aria-label="Sluiten">
+            <svg width="16" height="16" viewBox="0 0 16 16" aria-hidden="true">
+              <path
+                d="M3 3l10 10M13 3L3 13"
+                stroke="currentColor"
+                stroke-width="1.6"
+                stroke-linecap="round"
+              />
+            </svg>
+          </button>
+        </div>
+
+        <div class="voorbeeld" id="voorbeeld">
+          <label class="verborgen" for="nieuw-tekst">Tekst</label>
+          <textarea
+            id="nieuw-tekst"
+            rows="3"
+            maxlength="200"
+            placeholder="Schrijf iets…"
+            required
+          ></textarea>
+        </div>
+
+        <div class="kleuren" id="kleuren" role="group" aria-label="Kleur"></div>
+
+        <fieldset class="groep">
+          <legend>Hoe lang blijft hij staan?</legend>
+          <div class="keuzes" id="duren"></div>
+          <p class="hulp" id="duur-uitleg"></p>
+        </fieldset>
+
+        <div class="capsule">
+          <label class="capsule-schakel">
+            <span class="capsule-titel">
+              <span class="zegel" aria-hidden="true">
+                <svg width="14" height="14" viewBox="0 0 18 18">
+                  <rect
+                    x="4"
+                    y="8"
+                    width="10"
+                    height="7"
+                    rx="1.5"
+                    fill="none"
+                    stroke="#f6e9e0"
+                    stroke-width="1.8"
+                  />
+                  <path
+                    d="M6 8V6a3 3 0 0 1 6 0v2"
+                    fill="none"
+                    stroke="#f6e9e0"
+                    stroke-width="1.8"
+                  />
+                </svg>
+              </span>
+              Pas te openen vanaf…
+            </span>
+            <input type="checkbox" id="capsule-aan" />
+          </label>
+          <label class="capsule-moment" id="capsule-moment" hidden>
+            Datum en tijd
+            <input class="veld" type="datetime-local" id="capsule-datum" />
+          </label>
+          <p class="hulp" id="capsule-uitleg" hidden>
+            Tot dan ziet de ander alleen een dichte envelop.
+          </p>
+        </div>
+
+        <button class="knop-hoofd" type="submit">Op het bord plakken</button>
+      </form>
+
+      <!-- Een briefje bekijken -->
+      <div class="achtergrond" id="bekijk-achtergrond" hidden></div>
+      <section class="blad" id="bekijk" hidden aria-label="Briefje">
+        <div class="blad-kop">
+          <span class="bekijk-info" id="bekijk-info"></span>
+          <button class="sluiten" type="button" data-sluit aria-label="Sluiten">
+            <svg width="16" height="16" viewBox="0 0 16 16" aria-hidden="true">
+              <path
+                d="M3 3l10 10M13 3L3 13"
+                stroke="currentColor"
+                stroke-width="1.6"
+                stroke-linecap="round"
+              />
+            </svg>
+          </button>
+        </div>
+        <div class="voorbeeld groot" id="bekijk-briefje"><p id="bekijk-tekst"></p></div>
+        <p class="hulp" id="bekijk-tijd"></p>
+        <div class="knoppen">
+          <button class="knop-hoofd" id="bekijk-bewaren" type="button">Bewaren</button>
+          <button class="knop-rand" id="bekijk-weghalen" type="button">Weghalen</button>
+        </div>
+      </section>
+    </div>
+
+    <div class="melding" id="melding" role="status" hidden></div>
+  </body>
+</html>

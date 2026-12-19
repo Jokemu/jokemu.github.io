@@ -1,0 +1,541 @@
+/* Ons bord: briefjes die vervagen, tijdcapsules en een plakboek */
+
+/* ---------- Basis ---------- */
+
+:root {
+  --papier: #f6f4ef;
+  --stip: #d6d1c6;
+  --inkt: #2b2925;
+  --gedempt: #6f6a60;
+  --rand: #e3ded3;
+  --zegel: #b5532f;
+  --hand: "Caveat", cursive;
+}
+
+* {
+  box-sizing: border-box;
+  min-width: 0;
+}
+
+html,
+body {
+  height: 100%;
+  margin: 0;
+  overflow: hidden;
+  background: var(--papier);
+  color: var(--inkt);
+  font:
+    16px/1.45 Inter,
+    system-ui,
+    -apple-system,
+    sans-serif;
+  -webkit-font-smoothing: antialiased;
+}
+
+button,
+input,
+textarea {
+  font: inherit;
+  color: inherit;
+}
+
+button {
+  cursor: pointer;
+  -webkit-tap-highlight-color: transparent;
+}
+
+:focus-visible {
+  outline: 2px solid var(--inkt);
+  outline-offset: 2px;
+}
+
+[hidden] {
+  display: none !important;
+}
+
+.verborgen {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  overflow: hidden;
+  clip: rect(0 0 0 0);
+}
+
+.scherm {
+  position: fixed;
+  inset: 0;
+  background-color: var(--papier);
+  background-image: radial-gradient(var(--stip) 1.2px, transparent 1.2px);
+  background-size: 22px 22px;
+}
+
+/* ---------- Kop ---------- */
+
+.kop {
+  position: absolute;
+  top: 0;
+  left: 0;
+  right: 0;
+  z-index: 20;
+  padding: calc(env(safe-area-inset-top) + 18px) 18px 12px;
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  background: linear-gradient(var(--papier) 70%, rgba(246, 244, 239, 0));
+}
+
+.terug {
+  font-size: 13px;
+  color: var(--gedempt);
+  text-decoration: none;
+}
+
+.kop h1 {
+  margin: 0;
+  font: 700 34px/1 var(--hand);
+}
+
+.knop-bewaard {
+  min-height: 44px;
+  padding: 0 14px;
+  border: 1px solid #ddd8cd;
+  border-radius: 22px;
+  background: #fff;
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  font-size: 14px;
+  font-weight: 500;
+}
+
+.knop-bewaard b {
+  color: var(--zegel);
+  font-weight: 600;
+}
+
+.knop-bewaard[aria-pressed="true"] {
+  background: var(--inkt);
+  border-color: var(--inkt);
+  color: #fff;
+}
+
+.knop-bewaard[aria-pressed="true"] b {
+  color: #f3c3ad;
+}
+
+/* ---------- Het bord ---------- */
+
+.bord,
+.plakboek {
+  position: absolute;
+  inset: 0;
+  overflow: hidden;
+}
+
+.leeg {
+  position: absolute;
+  top: 45%;
+  left: 0;
+  right: 0;
+  margin: 0;
+  padding: 0 32px;
+  text-align: center;
+  font: 500 26px/1.2 var(--hand);
+  color: var(--gedempt);
+}
+
+/* ---------- Briefjes ---------- */
+
+.briefje {
+  position: absolute;
+  width: 150px;
+  min-height: 96px;
+  padding: 14px 14px 10px;
+  border: 0;
+  text-align: left;
+  display: flex;
+  flex-direction: column;
+  justify-content: space-between;
+  gap: 8px;
+  box-shadow: 0 8px 18px -10px rgba(60, 50, 20, 0.5);
+  touch-action: none;
+  user-select: none;
+  -webkit-user-select: none;
+  transition: opacity 0.6s;
+}
+
+.briefje.slepen {
+  z-index: 15;
+  box-shadow: 0 18px 30px -14px rgba(60, 50, 20, 0.6);
+  cursor: grabbing;
+}
+
+.briefje-tekst {
+  margin: 0;
+  font: 500 23px/1.05 var(--hand);
+  overflow-wrap: anywhere;
+}
+
+.briefje-info {
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  font-size: 11px;
+  opacity: 0.75;
+}
+
+.kleur-geel {
+  background: #f6e7a8;
+}
+.kleur-blauw {
+  background: #cfe0ee;
+}
+.kleur-groen {
+  background: #cfe0c3;
+}
+.kleur-roze {
+  background: #f3d0c8;
+}
+
+/* Dichte envelop (tijdcapsule die nog niet open mag) */
+.envelop {
+  position: absolute;
+  width: 176px;
+  height: 116px;
+  padding: 0;
+  border: 0;
+  background: #ece3d3;
+  box-shadow: 0 10px 22px -12px rgba(60, 40, 20, 0.55);
+  overflow: hidden;
+  touch-action: none;
+  user-select: none;
+}
+
+.envelop svg.flap {
+  position: absolute;
+  inset: 0;
+}
+
+.envelop .zegel {
+  position: absolute;
+  left: 50%;
+  top: 38px;
+  width: 40px;
+  height: 40px;
+  margin-left: -20px;
+}
+
+.envelop-tekst {
+  position: absolute;
+  left: 0;
+  right: 0;
+  bottom: 8px;
+  text-align: center;
+  font-size: 11px;
+  font-weight: 500;
+  color: #5c4a32;
+}
+
+.zegel {
+  width: 30px;
+  height: 30px;
+  border-radius: 50%;
+  background: var(--zegel);
+  box-shadow: inset 0 -3px 0 rgba(0, 0, 0, 0.18);
+  display: grid;
+  place-items: center;
+  flex: none;
+}
+
+/* ---------- Plakboek ---------- */
+
+.plakboek {
+  overflow-y: auto;
+  padding: calc(env(safe-area-inset-top) + 92px) 18px 110px;
+  background: #efe9dd;
+}
+
+.plakboek-uitleg {
+  margin: 0 0 18px;
+  font-size: 13px;
+  color: var(--gedempt);
+}
+
+.plakboek-raster {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(150px, 1fr));
+  gap: 20px 14px;
+}
+
+.plakboek .briefje {
+  position: relative;
+  width: auto;
+}
+
+/* Plakbandje */
+.plakboek .briefje::before {
+  content: "";
+  position: absolute;
+  top: -8px;
+  left: 50%;
+  width: 46px;
+  height: 16px;
+  margin-left: -23px;
+  background: rgba(255, 255, 255, 0.6);
+  transform: rotate(3deg);
+}
+
+/* ---------- Knop onderin ---------- */
+
+.knop-nieuw {
+  position: absolute;
+  left: 50%;
+  bottom: calc(env(safe-area-inset-bottom) + 22px);
+  z-index: 20;
+  min-height: 56px;
+  padding: 0 28px;
+  border: 0;
+  border-radius: 28px;
+  background: var(--inkt);
+  color: #fff;
+  font-size: 16px;
+  font-weight: 600;
+  box-shadow: 0 14px 30px -14px rgba(0, 0, 0, 0.5);
+  transform: translateX(-50%);
+}
+
+/* ---------- Bladen (nieuw briefje, briefje bekijken) ---------- */
+
+.achtergrond {
+  position: fixed;
+  inset: 0;
+  z-index: 30;
+  background: rgba(43, 41, 37, 0.3);
+}
+
+.blad {
+  position: fixed;
+  left: 0;
+  right: 0;
+  bottom: 0;
+  z-index: 31;
+  max-width: 520px;
+  max-height: calc(100dvh - 40px);
+  margin: 0 auto;
+  padding: 18px 20px calc(env(safe-area-inset-bottom) + 24px);
+  border-radius: 24px 24px 0 0;
+  background: #fff;
+  display: flex;
+  flex-direction: column;
+  gap: 16px;
+  overflow-y: auto;
+}
+
+.blad-kop {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 10px;
+}
+
+.blad h2 {
+  margin: 0;
+  font: 700 30px/1 var(--hand);
+}
+
+.sluiten {
+  width: 44px;
+  height: 44px;
+  margin-right: -10px;
+  border: 0;
+  background: none;
+  display: grid;
+  place-items: center;
+}
+
+.voorbeeld {
+  padding: 16px;
+  transform: rotate(-1deg);
+  box-shadow: 0 8px 18px -12px rgba(60, 50, 20, 0.6);
+}
+
+.voorbeeld textarea {
+  width: 100%;
+  border: 0;
+  background: transparent;
+  resize: none;
+  font: 500 26px/1.1 var(--hand);
+}
+
+.voorbeeld textarea:focus {
+  outline: none;
+}
+
+.voorbeeld.groot p {
+  margin: 0;
+  font: 500 30px/1.1 var(--hand);
+  overflow-wrap: anywhere;
+}
+
+.kleuren {
+  display: flex;
+  gap: 10px;
+}
+
+.kleuren button {
+  width: 44px;
+  height: 44px;
+  border: 0;
+  border-radius: 50%;
+}
+
+.kleuren button[aria-pressed="true"] {
+  box-shadow:
+    0 0 0 2px #fff,
+    0 0 0 4px var(--inkt);
+}
+
+.groep {
+  margin: 0;
+  padding: 0;
+  border: 0;
+  display: grid;
+  gap: 8px;
+}
+
+.groep legend {
+  margin-bottom: 8px;
+  padding: 0;
+  font-size: 13px;
+  font-weight: 600;
+}
+
+.keuzes {
+  display: grid;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  gap: 6px;
+}
+
+.keuzes button {
+  min-height: 44px;
+  border: 1px solid #ddd8cd;
+  border-radius: 12px;
+  background: #fff;
+  font-size: 14px;
+  font-weight: 500;
+}
+
+.keuzes button[aria-pressed="true"] {
+  background: var(--inkt);
+  border-color: var(--inkt);
+  color: #fff;
+}
+
+.hulp {
+  margin: 0;
+  font-size: 12px;
+  color: var(--gedempt);
+}
+
+.capsule {
+  padding: 14px;
+  border-radius: 16px;
+  background: #f6f1e8;
+  display: grid;
+  gap: 8px;
+}
+
+.capsule-schakel {
+  min-height: 44px;
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 12px;
+  font-size: 14px;
+  font-weight: 600;
+  cursor: pointer;
+}
+
+.capsule-titel {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+}
+
+.capsule-schakel input {
+  width: 22px;
+  height: 22px;
+  margin: 0;
+  accent-color: var(--zegel);
+}
+
+.capsule-moment {
+  display: grid;
+  gap: 4px;
+  font-size: 12px;
+  color: var(--gedempt);
+}
+
+.veld {
+  min-height: 44px;
+  padding: 0 12px;
+  border: 1px solid #ddd8cd;
+  border-radius: 10px;
+  background: #fff;
+  font-size: 15px;
+  font-weight: 500;
+  color: var(--inkt);
+}
+
+.knoppen {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 10px;
+}
+
+.knop-hoofd {
+  min-height: 54px;
+  border: 0;
+  border-radius: 27px;
+  background: var(--inkt);
+  color: #fff;
+  font-size: 16px;
+  font-weight: 600;
+}
+
+.knop-rand {
+  min-height: 54px;
+  border: 1.5px solid var(--inkt);
+  border-radius: 27px;
+  background: #fff;
+  font-size: 16px;
+  font-weight: 600;
+}
+
+.bekijk-info {
+  font-size: 13px;
+  color: var(--gedempt);
+}
+
+/* ---------- Melding ---------- */
+
+.melding {
+  position: fixed;
+  top: calc(env(safe-area-inset-top) + 90px);
+  left: 50%;
+  z-index: 40;
+  max-width: 90vw;
+  padding: 10px 16px;
+  border-radius: 20px;
+  background: var(--inkt);
+  color: #fff;
+  font-size: 14px;
+  text-align: center;
+  transform: translateX(-50%);
+}
+
+@media (prefers-reduced-motion: reduce) {
+  * {
+    transition: none !important;
+  }
+}
