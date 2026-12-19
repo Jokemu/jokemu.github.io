@@ -3,11 +3,13 @@
 /* ---------- Basis ---------- */
 
 :root {
-  --achtergrond: #f1f0ed;
-  --tekst: #1c1b19;
-  --gedempt: #77746e;
-  --rand: #e2e0db;
-  --veld: #faf9f7;
+  /* Licht of donker, net als je telefoon of computer staat */
+  color-scheme: light dark;
+  --achtergrond: light-dark(#f1f0ed, #141312);
+  --tekst: light-dark(#1c1b19, #ece9e3);
+  --gedempt: light-dark(#77746e, #9c978e);
+  --rand: light-dark(#e2e0db, #2b2a27);
+  --veld: light-dark(#faf9f7, #1d1c1a);
   --serif: "Cormorant Garamond", Georgia, serif;
 }
 
@@ -616,7 +618,7 @@ h1 {
 /* ---------- Tegel: algemeen (voor nieuwe onderdelen) ---------- */
 
 .tegel-algemeen {
-  background: #fff;
+  background: light-dark(#fff, #1d1c1a);
   border: 1px solid var(--rand);
   color: var(--tekst);
 }
@@ -637,6 +639,17 @@ h1 {
 
 .tegel-algemeen .pijl {
   background: var(--achtergrond);
+}
+
+/* In het donker de lichte tegels iets dimmen, zodat ze niet verblinden */
+@media (prefers-color-scheme: dark) {
+  .tegel-kaart,
+  .tegel-bord {
+    filter: brightness(0.82);
+  }
+  .tegel {
+    box-shadow: none;
+  }
 }
 
 @media (prefers-reduced-motion: reduce) {
