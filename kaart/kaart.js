@@ -54,7 +54,7 @@ let nieuwsteId = null;
 let ikZelf = "";
 let startplekkenGezet = false;
 
-/** Hoe het 390 x 844-ontwerp op het scherm staat (de kaart vult het scherm, zoals CSS "cover"). */
+/** Hoe het 390 x 844-ontwerp op het scherm staat: de hele kaart past altijd in beeld (zoals CSS "contain"). */
 const schaal = { factor: 1, links: 0, boven: 0 };
 
 const gekozenPlek = () => plekken.find((plek) => plek.id === gekozenId);
@@ -69,9 +69,15 @@ const naarKaart = (schermX, schermY) => ({
 
 function meetScherm() {
   const { innerWidth: breedte, innerHeight: hoogte } = window;
-  schaal.factor = Math.max(breedte / KAART_BREEDTE, hoogte / KAART_HOOGTE);
+  schaal.factor = Math.min(breedte / KAART_BREEDTE, hoogte / KAART_HOOGTE);
   schaal.links = (breedte - KAART_BREEDTE * schaal.factor) / 2;
-  schaal.boven = 0; // bovenkant vast, onderkant mag wegvallen (daar zit het kaartje)
+  schaal.boven = (hoogte - KAART_HOOGTE * schaal.factor) / 2;
+
+  // Titel rechtsboven op het papier houden, ook als er tafel naast de kaart zichtbaar is
+  const kop = document.querySelector(".kop");
+  kop.style.right = `${schaal.links + 22}px`;
+  kop.style.top = `${Math.max(schaal.boven, 0) + 22}px`;
+
   tekenSpelden();
 }
 

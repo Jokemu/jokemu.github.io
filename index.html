@@ -26,27 +26,34 @@
   </head>
 
   <body>
-    <main>
-      <div>
-        <p class="begroeting" id="begroeting">Welkom</p>
-        <h1>Waar gaan we heen?</h1>
-      </div>
-
-      <!-- Zichtbaar als je niet bent ingelogd -->
-      <form class="inloggen" id="inloggen" hidden novalidate>
+    <!-- Inlogpagina (alleen als je nog niet bent ingelogd) -->
+    <section class="inlogscherm" id="inlogscherm" hidden>
+      <form class="inloggen" id="inloggen" novalidate>
+        <div class="inlog-wijzer" id="inlog-wijzer"></div>
+        <h1>Welkom, <em>log in</em></h1>
         <p>Kies je naam en typ je wachtwoord.</p>
-        <div class="namen" data-namen></div>
-        <label>
+        <div class="veld">
+          Wie ben je?
+          <div class="namen" data-namen></div>
+        </div>
+        <label class="veld">
           Wachtwoord
           <input type="password" autocomplete="current-password" required />
         </label>
         <p class="fout" data-fout role="alert"></p>
         <button class="knop-inloggen" type="submit">Inloggen</button>
       </form>
+    </section>
 
-      <!-- Zichtbaar als je bent ingelogd; start.js vult de tegels -->
-      <nav class="tegels" id="tegels" aria-label="Onderdelen" hidden></nav>
-      <button class="uitloggen" id="uitloggen" type="button" hidden>Uitloggen</button>
+    <main id="startpagina" hidden>
+      <div>
+        <p class="begroeting" id="begroeting"></p>
+        <h1>Waar gaan we heen?</h1>
+      </div>
+
+      <!-- start.js vult de tegels -->
+      <nav class="tegels" id="tegels" aria-label="Onderdelen"></nav>
+      <button class="uitloggen" id="uitloggen" type="button">Uitloggen</button>
     </main>
   </body>
 </html>

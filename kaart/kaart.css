@@ -60,9 +60,12 @@ button {
   position: fixed;
   inset: 0;
   overflow: hidden;
+  /* Tafel rondom de kaart, zichtbaar als het scherm breder of lager is dan de kaart */
+  background: #cfc3a2;
 }
 
 .kaart {
+  filter: drop-shadow(0 10px 30px rgba(59, 51, 38, 0.35));
   position: absolute;
   inset: 0;
   display: block;
