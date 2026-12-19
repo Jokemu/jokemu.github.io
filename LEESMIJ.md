@@ -60,3 +60,28 @@ De site komt op: **https://jokemu.github.io/**
 - **"Dit account mag de lijst (nog) niet zien"**: de regels zijn niet goed geplakt (stap 7). Vergeet niet op **Publish** te klikken.
 - **"Dit account bestaat (nog) niet"** of **"Dat wachtwoord klopt niet"**: kijk bij Authentication → Users of het account precies zo heet als in config.js.
 - **Je ziet een oude versie**: ververs de pagina. Op de telefoon kun je de app ook even sluiten en opnieuw openen.
+
+---
+
+## Hoe de code in elkaar zit
+
+```
+index.html, start.css, start.js   Startpagina: inloggen + tegels ("Waar gaan we heen?")
+klussen/                          Porsche 924 klusjeslijst
+  index.html                      opbouw van de pagina
+  klussen.css                     opmaak
+  klussen.js                      werking (lijst, wijzers, toevoegen, afvinken)
+  startklussen.js                 de klussen waarmee de lijst begon
+kaart/                            Onze kaart
+  index.html                      opbouw + de getekende kaart (SVG, met uitleg per onderdeel)
+  kaart.css                       opmaak
+  kaart.js                        werking (spelden, blad met gegevens, nieuwe plek, opslaan)
+gedeeld/                          code die meerdere pagina's gebruiken
+  firebase.js                     verbinding met Firebase
+  inloggen.js                     inlogformulier en uitloggen
+  kaart.js                        vorm van het eiland + hulpfuncties voor de kaart
+config.js                         Firebase-sleutels en de twee accounts
+firestore.rules                   wie wat mag lezen en schrijven (plak in Firebase)
+```
+
+**Iets nieuws op de startpagina?** Zet een regel bij `ONDERDELEN` bovenin `start.js` en maak een eigen map voor de pagina, net als `kaart/`.

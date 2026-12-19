@@ -1,0 +1,460 @@
+/* Onze kaart */
+
+/* ---------- Basis ---------- */
+
+:root {
+  --inkt: #3b3326;
+  --gedempt: #6b5e40;
+  --rand: #c9b98f;
+  --kaartje: #f6f0df;
+  --veld: #fffaf0;
+  --roest: #a4442b;
+  --khaki: #8a8256;
+  --serif: "Cormorant Garamond", Georgia, serif;
+}
+
+* {
+  box-sizing: border-box;
+  min-width: 0;
+}
+
+html,
+body {
+  height: 100%;
+  margin: 0;
+  overflow: hidden;
+  background: #e6dbbf;
+  color: var(--inkt);
+  font:
+    16px/1.45 Inter,
+    system-ui,
+    -apple-system,
+    sans-serif;
+  -webkit-font-smoothing: antialiased;
+}
+
+button,
+input,
+textarea {
+  font: inherit;
+  color: inherit;
+}
+
+button {
+  cursor: pointer;
+  -webkit-tap-highlight-color: transparent;
+}
+
+:focus-visible {
+  outline: 2px solid var(--roest);
+  outline-offset: 2px;
+}
+
+[hidden] {
+  display: none !important;
+}
+
+/* ---------- De kaart ---------- */
+
+.podium {
+  position: fixed;
+  inset: 0;
+  overflow: hidden;
+}
+
+.kaart {
+  position: absolute;
+  inset: 0;
+  display: block;
+  width: 100%;
+  height: 100%;
+}
+
+.podium.neerzetten .kaart {
+  cursor: crosshair;
+}
+
+.zeenaam text {
+  font: italic 500 14px var(--serif);
+  letter-spacing: 0.3em;
+  fill: #5f6f5d;
+  text-anchor: middle;
+}
+
+.kompas-n {
+  font: 600 13px var(--serif);
+  fill: var(--gedempt);
+  text-anchor: middle;
+}
+
+.thuisbasis {
+  font: italic 500 16px var(--serif);
+  fill: var(--gedempt);
+  text-anchor: middle;
+}
+
+.kop {
+  position: absolute;
+  top: calc(env(safe-area-inset-top) + 22px);
+  right: 22px;
+  text-align: right;
+  pointer-events: none;
+}
+
+.kop h1 {
+  margin: 0;
+  font: italic 500 34px/1 var(--serif);
+}
+
+.kop p {
+  margin: 6px 0 0;
+  font-size: 12px;
+  letter-spacing: 0.14em;
+  text-transform: uppercase;
+  color: var(--gedempt);
+}
+
+.kop a {
+  display: inline-flex;
+  align-items: center;
+  min-height: 36px;
+  margin-top: 6px;
+  padding: 0 12px;
+  border: 1px solid var(--rand);
+  border-radius: 18px;
+  background: rgba(246, 240, 223, 0.92);
+  font-size: 13px;
+  font-weight: 500;
+  color: var(--inkt);
+  text-decoration: none;
+  pointer-events: auto;
+}
+
+/* ---------- Spelden ---------- */
+
+.speld {
+  position: absolute;
+  min-width: 44px;
+  min-height: 44px;
+  padding: 0;
+  border: 0;
+  background: none;
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  transform: translateY(-30px);
+}
+
+/* Spelden rechts op de kaart krijgen hun naam links */
+.speld.naam-links {
+  flex-direction: row-reverse;
+  transform: translate(calc(-100% + 26px), -30px);
+}
+
+.speld svg {
+  flex: none;
+  filter: drop-shadow(0 2px 2px rgba(59, 51, 38, 0.25));
+}
+
+.speld span {
+  max-width: 46vw;
+  padding: 3px 7px;
+  border-radius: 4px;
+  background: rgba(243, 235, 214, 0.88);
+  font: 600 15px/1.1 var(--serif);
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+.speld.gekozen span {
+  box-shadow: 0 0 0 1.5px var(--inkt);
+}
+
+.speld.nieuw:not(.naam-links) {
+  animation: vallen 0.45s cubic-bezier(0.3, 1.5, 0.5, 1);
+}
+
+@keyframes vallen {
+  from {
+    transform: translateY(-60px);
+    opacity: 0;
+  }
+}
+
+/* ---------- Kaartjes onderin ---------- */
+
+.kaartje {
+  position: absolute;
+  left: 14px;
+  right: 14px;
+  bottom: calc(env(safe-area-inset-bottom) + 14px);
+  max-width: 520px;
+  margin: 0 auto;
+  border: 1px solid var(--rand);
+  border-radius: 8px;
+  background: var(--kaartje);
+  box-shadow: 0 -6px 30px -12px rgba(59, 51, 38, 0.55);
+}
+
+.onderbalk {
+  padding: 14px 16px 14px 18px;
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 12px;
+}
+
+.onderbalk span {
+  font: italic 500 19px var(--serif);
+}
+
+.knop {
+  flex: none;
+  min-height: 44px;
+  padding: 0 16px;
+  border: 1px solid var(--gedempt);
+  border-radius: 22px;
+  background: transparent;
+  font-size: 14px;
+  font-weight: 500;
+}
+
+/* ---------- Blad met gegevens van een plek ---------- */
+
+.blad {
+  max-height: calc(100dvh - env(safe-area-inset-top) - 140px);
+  padding: 18px 20px 20px;
+  display: grid;
+  gap: 12px;
+  overflow: auto;
+}
+
+.blad-kop {
+  display: flex;
+  justify-content: space-between;
+  align-items: flex-start;
+  gap: 10px;
+}
+
+.blad-titels {
+  flex: 1;
+  display: grid;
+  gap: 4px;
+}
+
+.veld-soort {
+  width: 100%;
+  padding: 0;
+  border: 0;
+  background: none;
+  font-size: 11px;
+  letter-spacing: 0.16em;
+  text-transform: uppercase;
+  color: var(--gedempt);
+}
+
+.veld-naam {
+  width: 100%;
+  padding: 0;
+  border: 0;
+  background: none;
+  font: 600 30px/1.1 var(--serif);
+  color: var(--inkt);
+}
+
+.veld-naam::placeholder {
+  color: #a89a78;
+}
+
+.sluiten {
+  flex: none;
+  width: 44px;
+  height: 44px;
+  margin: -8px -10px 0 0;
+  border: 0;
+  background: none;
+  display: grid;
+  place-items: center;
+}
+
+.twee-kolommen {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 10px;
+}
+
+label {
+  display: grid;
+  gap: 5px;
+  font-size: 12px;
+  color: var(--gedempt);
+}
+
+.veld {
+  width: 100%;
+  min-height: 46px;
+  padding: 0 12px;
+  border: 1px solid var(--rand);
+  border-radius: 6px;
+  background: var(--veld);
+  font-size: 16px;
+  font-weight: 500;
+  color: var(--inkt);
+}
+
+.veld:disabled {
+  opacity: 0.45;
+}
+
+textarea.veld {
+  min-height: 84px;
+  padding: 10px 12px;
+  font-weight: 400;
+  resize: none;
+}
+
+.vinkje {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  min-height: 44px;
+  font-size: 14px;
+  color: var(--inkt);
+  cursor: pointer;
+}
+
+.vinkje input {
+  width: 22px;
+  height: 22px;
+  margin: 0;
+  accent-color: var(--roest);
+}
+
+.knop-bezocht {
+  min-height: 50px;
+  border: 1.5px solid var(--roest);
+  border-radius: 25px;
+  background: transparent;
+  color: var(--roest);
+  font-size: 15px;
+  font-weight: 600;
+}
+
+.knop-bezocht[aria-pressed="true"] {
+  background: var(--roest);
+  color: var(--veld);
+}
+
+.blad-voet {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 10px;
+  font-size: 12px;
+  color: var(--gedempt);
+}
+
+.verwijderen {
+  min-height: 40px;
+  padding: 0;
+  border: 0;
+  background: none;
+  color: var(--roest);
+  font-size: 14px;
+  text-decoration: underline;
+  text-underline-offset: 3px;
+}
+
+/* ---------- Inloggen ---------- */
+
+.inlogscherm {
+  position: fixed;
+  inset: 0;
+  padding: 24px;
+  display: grid;
+  place-items: center;
+  background: #e6dbbf;
+}
+
+.inlogscherm form {
+  width: 100%;
+  max-width: 360px;
+  padding: 26px 22px;
+  display: grid;
+  gap: 14px;
+  border: 1px solid var(--rand);
+  border-radius: 10px;
+  background: var(--kaartje);
+}
+
+.inlogscherm h1 {
+  margin: 0;
+  text-align: center;
+  font: italic 500 38px/1 var(--serif);
+}
+
+.inlogscherm p {
+  margin: 0;
+  text-align: center;
+  color: var(--gedempt);
+  font-size: 14px;
+}
+
+.namen {
+  display: flex;
+  gap: 8px;
+}
+
+.namen button {
+  flex: 1;
+  min-height: 48px;
+  border: 1px solid var(--rand);
+  border-radius: 8px;
+  background: var(--veld);
+  font-weight: 500;
+}
+
+.namen button[aria-pressed="true"] {
+  background: var(--inkt);
+  color: var(--veld);
+  border-color: var(--inkt);
+}
+
+.knop-inloggen {
+  min-height: 50px;
+  border: 0;
+  border-radius: 25px;
+  background: var(--inkt);
+  color: var(--veld);
+  font-size: 16px;
+  font-weight: 600;
+}
+
+.inlogscherm .fout {
+  min-height: 1.4em;
+  color: var(--roest);
+}
+
+/* ---------- Melding ---------- */
+
+.melding {
+  position: fixed;
+  top: calc(env(safe-area-inset-top) + 90px);
+  left: 50%;
+  max-width: 90vw;
+  padding: 10px 16px;
+  border-radius: 20px;
+  background: var(--inkt);
+  color: var(--veld);
+  font-size: 14px;
+  text-align: center;
+  transform: translateX(-50%);
+}
+
+@media (prefers-reduced-motion: reduce) {
+  * {
+    animation: none !important;
+    transition: none !important;
+  }
+}

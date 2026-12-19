@@ -1,0 +1,320 @@
+// Startpagina: inloggen en daarna de tegels met live gegevens.
+
+import {
+  collection,
+  onSnapshot,
+} from "https://www.gstatic.com/firebasejs/12.11.0/firebase-firestore.js";
+import { db, naamVan } from "./gedeeld/firebase.js";
+import { koppelInlogformulier, bijInlogWijziging, uitloggen } from "./gedeeld/inloggen.js";
+import { EILAND, vloeiendeLijn, opVolgorde, veiligeTekst } from "./gedeeld/kaart.js";
+
+// ---------------------------------------------------------------------------
+// Onderdelen op de startpagina
+//
+// Iets nieuws toevoegen? Zet er een regel bij. Zonder eigen stijl krijgt het
+// automatisch een witte tegel ("algemeen"), bijvoorbeeld:
+//   { id: "recepten", label: "Samen koken", titel: "Recepten", sub: "Wat eten we?", link: "recepten/" }
+// ---------------------------------------------------------------------------
+
+const ONDERDELEN = [
+  { id: "klussen", stijl: "porsche", titel: "De 924", link: "klussen/" },
+  { id: "kaart", stijl: "kaart", titel: "Onze kaart", link: "kaart/" },
+];
+
+const SOORTEN_KLUSSEN = ["Nodig", "Comfort", "Esthetisch"];
+
+const $ = (id) => document.getElementById(id);
+
+// ---------------------------------------------------------------------------
+// Tegels opbouwen
+// ---------------------------------------------------------------------------
+
+const TEGELS = {
+  porsche: () => `
+    <div class="tegel-inhoud">
+      <div class="porsche-kop">
+        <div>
+          <div class="bovenschrift">Klusjeslijst</div>
+          <div class="porsche-titel">De <em>924</em></div>
+        </div>
+        ${wijzerSvg()}
+      </div>
+      <div class="balken">
+        ${SOORTEN_KLUSSEN.map(
+          (soort) => `
+          <div class="balk">
+            <span>${soort}</span>
+            <span class="balk-spoor"><span class="balk-vulling" data-balk="${soort}"></span></span>
+            <span class="balk-telling" data-telling="${soort}">–</span>
+          </div>`,
+        ).join("")}
+      </div>
+      <div class="tegel-voet">
+        <span id="klussen-samenvatting">Laden…</span>
+        ${pijlSvg("#efede8")}
+      </div>
+    </div>`,
+
+  kaart: () => `
+    <div class="minikaart" aria-hidden="true">${minikaartSvg()}</div>
+    <div class="tegel-inhoud">
+      <div>
+        <div class="bovenschrift">Plannen</div>
+        <div class="kaart-titel">Onze kaart</div>
+      </div>
+      <div class="volgende" id="kaart-volgende"></div>
+      <div class="tegel-voet">
+        <div>
+          <div class="stippen" id="kaart-stippen"></div>
+          <div id="kaart-samenvatting">Laden…</div>
+        </div>
+        ${pijlSvg("#3b3326")}
+      </div>
+    </div>`,
+
+  algemeen: (onderdeel) => `
+    <div class="tegel-inhoud">
+      <div>
+        <div class="bovenschrift">${veiligeTekst(onderdeel.label)}</div>
+        <div class="algemeen-titel">${veiligeTekst(onderdeel.titel || onderdeel.id)}</div>
+      </div>
+      <div class="tegel-voet">
+        <span>${veiligeTekst(onderdeel.sub || "Openen")}</span>
+        ${pijlSvg("#1c1b19")}
+      </div>
+    </div>`,
+};
+
+function tekenTegels() {
+  const vak = $("tegels");
+  const weinig = ONDERDELEN.length <= 2;
+  vak.classList.toggle("weinig", weinig);
+
+  vak.replaceChildren(
+    ...ONDERDELEN.map((onderdeel, i) => {
+      const stijl = TEGELS[onderdeel.stijl] ? onderdeel.stijl : "algemeen";
+      const tegel = document.createElement("a");
+      tegel.href = onderdeel.link;
+      tegel.className = `tegel tegel-${stijl}`;
+      tegel.classList.toggle("groot", weinig || i === 0);
+      tegel.setAttribute("aria-label", onderdeel.titel || onderdeel.id);
+      tegel.innerHTML = TEGELS[stijl](onderdeel);
+      return tegel;
+    }),
+  );
+}
+
+// ---------------------------------------------------------------------------
+// Tekeningen
+// ---------------------------------------------------------------------------
+
+function pijlSvg(kleur) {
+  return `
+    <span class="pijl" aria-hidden="true">
+      <svg width="16" height="16" viewBox="0 0 16 16">
+        <path d="M3 8h10M9 4l4 4-4 4" fill="none" stroke="${kleur}" stroke-width="1.6"
+              stroke-linecap="round" stroke-linejoin="round" />
+      </svg>
+    </span>`;
+}
+
+/** Ronde teller zoals in het dashboard van de 924. */
+function wijzerSvg() {
+  let streepjes = "";
+  for (let i = 0; i <= 20; i++) {
+    const hoek = ((135 + 13.5 * i) * Math.PI) / 180;
+    const groot = i % 5 === 0;
+    const binnen = groot ? 34 : 37;
+    const punt = (straal) => [
+      (50 + straal * Math.cos(hoek)).toFixed(2),
+      (50 + straal * Math.sin(hoek)).toFixed(2),
+    ];
+    const [x1, y1] = punt(binnen);
+    const [x2, y2] = punt(41);
+    streepjes += `<line x1="${x1}" y1="${y1}" x2="${x2}" y2="${y2}" stroke="#fff"
+      stroke-opacity="${groot ? 0.85 : 0.4}" stroke-width="${groot ? 1.6 : 0.9}" stroke-linecap="round" />`;
+  }
+
+  return `
+    <svg class="wijzer" viewBox="0 0 100 100" aria-hidden="true">
+      <defs>
+        <linearGradient id="wijzer-rand" x1="0" y1="0" x2="0" y2="1">
+          <stop offset="0" stop-color="#5a5d62" />
+          <stop offset=".5" stop-color="#1d1e21" />
+          <stop offset="1" stop-color="#3a3c40" />
+        </linearGradient>
+        <radialGradient id="wijzer-plaat" cx="50%" cy="38%" r="65%">
+          <stop offset="0" stop-color="#222326" />
+          <stop offset="1" stop-color="#060607" />
+        </radialGradient>
+      </defs>
+      <circle cx="50" cy="50" r="48.5" fill="url(#wijzer-rand)" />
+      <circle cx="50" cy="50" r="45" fill="url(#wijzer-plaat)" />
+      <circle cx="50" cy="50" r="30" fill="none" stroke="#fff" stroke-opacity=".08" stroke-width="2.4"
+              stroke-dasharray="141.4 999" transform="rotate(135 50 50)" stroke-linecap="round" />
+      <circle class="wijzer-boog" id="wijzer-boog" cx="50" cy="50" r="30" fill="none" stroke="#e0102b"
+              stroke-width="2.4" stroke-dasharray="0 999" transform="rotate(135 50 50)" stroke-linecap="round" />
+      ${streepjes}
+      <text id="wijzer-procent" x="50" y="74" text-anchor="middle"
+            style="font: 700 10px Archivo, sans-serif; font-stretch: 125%; fill: #fff">–</text>
+      <g class="wijzer-naald" id="wijzer-naald">
+        <path d="M47 50 L50 48.6 L86 50 L50 51.4 Z" fill="#ff2a3a" />
+      </g>
+      <circle cx="50" cy="50" r="5.2" fill="#1b1c1f" stroke="#45484d" stroke-width=".8" />
+      <circle cx="50" cy="50" r="1.5" fill="#e0102b" />
+    </svg>`;
+}
+
+/** Het eiland in het klein, met kustringen; spelden en route vult werkKaartBij() in. */
+function minikaartSvg() {
+  const zee = "#dfdac4";
+  const ringen = [
+    [30, "#7d8c7b", 0.16],
+    [27, zee, 1],
+    [18, "#7d8c7b", 0.28],
+    [16, zee, 1],
+    [8, "#7d8c7b", 0.4],
+    [6, zee, 1],
+  ]
+    .map(
+      ([dikte, kleur, dekking]) =>
+        `<use href="#mini-eiland" fill="none" stroke="${kleur}" stroke-width="${dikte}" opacity="${dekking}" />`,
+    )
+    .join("");
+
+  return `
+    <svg viewBox="0 120 390 610" preserveAspectRatio="xMaxYMid meet">
+      <defs><path id="mini-eiland" d="${EILAND}" /></defs>
+      ${ringen}
+      <use href="#mini-eiland" fill="#efe3c0" />
+      <use href="#mini-eiland" fill="none" stroke="#5a4d33" stroke-width="1.6" />
+      <path id="mini-route" d="" fill="none" stroke="#a4442b" stroke-width="2.6"
+            stroke-dasharray="3 8" stroke-linecap="round" />
+      <g id="mini-spelden"></g>
+    </svg>`;
+}
+
+function miniSpeld(plek) {
+  const kleur = plek.bezocht ? "#8a8256" : "#a4442b";
+  return `
+    <g transform="translate(${plek.x - 13} ${plek.y - 33}) scale(1.4)">
+      <path d="M9.3 23.6 C9.3 23.6 1.4 14.3 1.4 8.6 A7.9 7.9 0 0 1 17.2 8.6 C17.2 14.3 9.3 23.6 9.3 23.6 Z"
+            fill="${kleur}" stroke="#3b3326" stroke-width=".9" />
+      <circle cx="9.3" cy="8.6" r="2.9" fill="#f3ebd6" />
+    </g>`;
+}
+
+// ---------------------------------------------------------------------------
+// Live gegevens in de tegels zetten
+// ---------------------------------------------------------------------------
+
+function werkKlussenBij(klussen) {
+  const klaar = klussen.filter((klus) => klus.klaar).length;
+  const totaal = klussen.length;
+  const deel = totaal ? klaar / totaal : 0;
+  const open = totaal - klaar;
+
+  $("wijzer-boog")?.setAttribute("stroke-dasharray", `${(141.4 * deel).toFixed(1)} 999`);
+  const naald = $("wijzer-naald");
+  if (naald) naald.style.transform = `rotate(${135 + 270 * deel}deg)`;
+  const procent = $("wijzer-procent");
+  if (procent) procent.textContent = `${Math.round(deel * 100)}%`;
+
+  for (const soort of SOORTEN_KLUSSEN) {
+    const vanSoort = klussen.filter((klus) => klus.soort === soort);
+    const klaarVanSoort = vanSoort.filter((klus) => klus.klaar).length;
+    const vulling = document.querySelector(`[data-balk="${soort}"]`);
+    const telling = document.querySelector(`[data-telling="${soort}"]`);
+    if (vulling)
+      vulling.style.width = `${vanSoort.length ? (klaarVanSoort / vanSoort.length) * 100 : 0}%`;
+    if (telling) telling.textContent = `${klaarVanSoort}/${vanSoort.length}`;
+  }
+
+  const samenvatting = $("klussen-samenvatting");
+  if (samenvatting)
+    samenvatting.innerHTML = `<strong>${open}</strong> ${open === 1 ? "klus" : "klussen"} open`;
+}
+
+function werkKaartBij(allePlekken) {
+  const plekken = opVolgorde(allePlekken);
+  const bezocht = plekken.filter((plek) => plek.bezocht).length;
+
+  $("mini-route")?.setAttribute("d", vloeiendeLijn(plekken));
+  const spelden = $("mini-spelden");
+  if (spelden) spelden.innerHTML = plekken.map(miniSpeld).join("");
+
+  const stippen = $("kaart-stippen");
+  if (stippen) {
+    stippen.innerHTML = plekken
+      .map((plek) => `<span class="stip${plek.bezocht ? " bezocht" : ""}"></span>`)
+      .join("");
+  }
+
+  const samenvatting = $("kaart-samenvatting");
+  if (samenvatting) {
+    samenvatting.textContent = plekken.length
+      ? `${bezocht} van ${plekken.length} plekken bezocht`
+      : "Nog geen plekken";
+  }
+
+  const volgende = $("kaart-volgende");
+  if (volgende) volgende.innerHTML = volgendeStopHtml(plekken);
+}
+
+/** Eerstvolgende plek met een datum; anders de eerste met een jaar of seizoen. */
+function volgendeStopHtml(plekken) {
+  const vandaag = new Date().toISOString().slice(0, 10);
+  const nogTeGaan = plekken.filter((plek) => !plek.bezocht);
+  const metDatum = nogTeGaan
+    .filter((plek) => plek.datum && plek.datum >= vandaag)
+    .sort((a, b) => a.datum.localeCompare(b.datum));
+  const plek = metDatum[0] || nogTeGaan.find((p) => p.wanneer);
+
+  if (!plek) return nogTeGaan.length ? "Nog niets gepland<b>Prik een datum</b>" : "";
+
+  const wanneer =
+    plek.datum && plek.datum >= vandaag
+      ? new Date(`${plek.datum}T12:00`).toLocaleDateString("nl-NL", {
+          weekday: "short",
+          day: "numeric",
+          month: "long",
+        })
+      : plek.wanneer;
+
+  return `Volgende stop<b>${veiligeTekst(plek.naam || "Nieuwe plek")}</b>${veiligeTekst(wanneer)}`;
+}
+
+// ---------------------------------------------------------------------------
+// Opstarten
+// ---------------------------------------------------------------------------
+
+tekenTegels();
+koppelInlogformulier($("inloggen"));
+$("uitloggen").addEventListener("click", uitloggen);
+
+let stopLuisteren = [];
+
+bijInlogWijziging((gebruiker) => {
+  stopLuisteren.forEach((stop) => stop());
+  stopLuisteren = [];
+
+  const ingelogd = Boolean(gebruiker);
+  $("inloggen").hidden = ingelogd;
+  $("tegels").hidden = !ingelogd;
+  $("uitloggen").hidden = !ingelogd;
+  $("begroeting").textContent = ingelogd ? `Hoi ${naamVan(gebruiker.email)}` : "Welkom";
+  if (!ingelogd) return;
+
+  stopLuisteren.push(
+    onSnapshot(
+      collection(db, "klussen"),
+      (snapshot) => werkKlussenBij(snapshot.docs.map((doc) => doc.data())),
+      () => ($("klussen-samenvatting").textContent = "Openen"),
+    ),
+    onSnapshot(
+      collection(db, "plannen"),
+      (snapshot) => werkKaartBij(snapshot.docs.map((doc) => doc.data())),
+      () => ($("kaart-samenvatting").textContent = "Openen"),
+    ),
+  );
+});

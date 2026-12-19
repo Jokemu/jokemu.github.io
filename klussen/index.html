@@ -1,0 +1,262 @@
+<!doctype html>
+<html lang="nl">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover" />
+    <title>Porsche 924 klussen</title>
+    <meta
+      name="claude:search"
+      content="Gedeelde klusjeslijst voor een klassieke sportauto, gemaakt voor de telefoon. Drie ronde wijzerplaten zoals in het dashboard van de auto tonen de voortgang per soort (Nodig, Comfort, Esthetisch) en werken als tabbladen, met een kilometerteller voor het totaal. Twee mensen vinken samen klussen af, voegen ze toe en passen ze aan, gesorteerd op prioriteit. Begint met een eenvoudige uitleg met oefenvoorbeelden."
+    />
+    <meta name="theme-color" content="#0e0f10" />
+    <meta name="apple-mobile-web-app-capable" content="yes" />
+    <meta name="mobile-web-app-capable" content="yes" />
+    <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
+    <meta name="apple-mobile-web-app-title" content="924" />
+    <link rel="manifest" href="manifest.json" />
+    <link rel="icon" href="../favicon.svg" type="image/svg+xml" />
+    <link rel="icon" href="../favicon32.png" sizes="32x32" type="image/png" />
+    <link rel="apple-touch-icon" href="../icon.png" />
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link
+      href="https://fonts.googleapis.com/css2?family=Archivo:wdth,wght@100..125,300..800&display=swap"
+      rel="stylesheet"
+    />
+    <link rel="stylesheet" href="klussen.css" />
+    <script type="module" src="klussen.js"></script>
+  </head>
+  <body>
+    <svg width="0" height="0" style="position: absolute" aria-hidden="true">
+      <defs>
+        <radialGradient id="gFace" cx="50%" cy="38%" r="65%">
+          <stop offset="0" stop-color="#202124" />
+          <stop offset="1" stop-color="#060607" />
+        </radialGradient>
+        <linearGradient id="gBez" x1="0" y1="0" x2="0" y2="1">
+          <stop offset="0" stop-color="#5a5d62" />
+          <stop offset=".5" stop-color="#1d1e21" />
+          <stop offset="1" stop-color="#3a3c40" />
+        </linearGradient>
+        <linearGradient id="gGlass" x1="0" y1="0" x2="0" y2="1">
+          <stop offset="0" stop-color="#fff" stop-opacity=".10" />
+          <stop offset=".5" stop-color="#fff" stop-opacity="0" />
+        </linearGradient>
+      </defs>
+    </svg>
+
+    <section id="login" hidden>
+      <form class="lg" id="lform" novalidate>
+        <div class="dialwrap" id="ldial"></div>
+        <h1>Porsche <em>924</em></h1>
+        <p>Kies je naam en typ je wachtwoord.</p>
+        <div class="fld">
+          Wie ben je?
+          <div class="seg lwho" id="lwho"></div>
+        </div>
+        <label class="fld"
+          >Wachtwoord<input id="lpw" type="password" autocomplete="current-password" required
+        /></label>
+        <p class="err" id="lerr" role="alert"></p>
+        <button class="big" type="submit" id="lbtn">Inloggen</button>
+      </form>
+    </section>
+
+    <div id="shell">
+      <header class="wrap">
+        <div class="top">
+          <div>
+            <a class="back" href="../">← Start</a>
+            <h1>Porsche <em>924</em></h1>
+            <p>
+              Klusjeslijst<span id="hwho"></span
+              ><button class="out" id="out" hidden>Uitloggen</button>
+            </p>
+          </div>
+          <button class="pill" id="nav"></button>
+        </div>
+      </header>
+
+      <section class="wrap" id="dashwrap" hidden>
+        <div class="dash">
+          <div class="dials" id="dials" role="tablist" aria-label="Kies een soort"></div>
+          <div class="odo">
+            <span>Klaar</span>
+            <div class="digits" id="odo" aria-hidden="true"></div>
+            <span id="odotxt">van –</span>
+          </div>
+        </div>
+      </section>
+
+      <main class="wrap" id="main"></main>
+      <button class="fab" id="add" hidden><span>+</span> Nieuwe klus</button>
+    </div>
+
+    <template id="uitleg">
+      <div class="ux">
+        <h2>Hoi! Zo werkt het.</h2>
+        <p class="lead">
+          Ik had nog wat tijd te doden en besloot dat dit daar een goed middel voor was. Dus: een
+          lijst met alle klusjes voor de Porsche, die we samen bijhouden. Wat jij afvinkt, zie ik
+          ook, en andersom.
+        </p>
+
+        <div class="card">
+          <h3><i>1</i>Klaar? Tik op het rondje.</h3>
+          <p>
+            Dan is hij afgevinkt. Er komt bij te staan wie het deed, dus ik zie meteen wat jij al
+            gedaan hebt.
+          </p>
+          <div class="it" id="demo1">
+            <button class="chk" aria-label="Oefenklus afvinken"><span></span></button>
+            <div class="bd">
+              <span class="t">Auto wassen</span
+              ><span class="try" id="demo1t">Probeer maar, dit is een oefening.</span>
+            </div>
+          </div>
+        </div>
+
+        <div class="card">
+          <h3><i>2</i>Meer weten? Tik op de tekst.</h3>
+          <p>
+            Bij de meeste klussen heb ik een tip gezet. Daar zitten ook de knoppen om een klus aan
+            te passen of weg te halen.
+          </p>
+          <div class="it" id="demo2">
+            <span class="chk" aria-hidden="true" style="display: grid; place-items: center"
+              ><span
+                style="
+                  width: 26px;
+                  height: 26px;
+                  border-radius: 50%;
+                  border: 1.5px solid var(--mute);
+                "
+              ></span></span
+            ><button class="bd" aria-expanded="false">
+              <span class="t">Banden checken</span><span class="try">Tik hier.</span>
+            </button>
+          </div>
+        </div>
+
+        <div class="card">
+          <h3><i>3</i>Iets nieuws? Tik op de knop onderin.</h3>
+          <p>
+            Schiet je zelf iets te binnen? Typ wat er moet gebeuren en kies hoe belangrijk het is.
+            Hij komt vanzelf op de goede plek. Onderdeel of advertentie gevonden, bijvoorbeeld op
+            Marktplaats? Plak de link erbij, dan zit er een knop onder de klus om hem te openen. Dat
+            kan ook later nog, via <b>Aanpassen</b>.
+          </p>
+          <span class="fake" aria-hidden="true"><span>+</span> Nieuwe klus</span>
+        </div>
+
+        <div class="card">
+          <h3><i>4</i>De drie meters</h3>
+          <p>
+            Ik heb ze gemaakt zoals de meters in het dashboard. Elke meter is een soort klus:
+            <b>Nodig</b>, <b>Comfort</b> en <b>Esthetisch</b>. Hoe verder de naald, hoe meer we af
+            hebben. Tik op een meter om die klussen te zien. De kleuren zijn hoe snel iets moet:
+          </p>
+          <div class="minidash">
+            <div id="minidial"></div>
+            <ul class="prio">
+              <li style="--c: #d5001c"><span></span><b>Eerst</b></li>
+              <li style="--c: #e07b24"><span></span><b>Binnenkort</b></li>
+              <li style="--c: #d1b23a"><span></span><b>Later</b></li>
+              <li style="--c: #9a9ea3"><span></span><b>Veel later</b></li>
+            </ul>
+          </div>
+        </div>
+
+        <button class="big red go" data-go="nodig">
+          Naar de lijst <span aria-hidden="true">→</span>
+        </button>
+
+        <div class="extra">
+          <h3>Handig om te weten</h3>
+          <details>
+            <summary>Hoe log ik in?</summary>
+            <p>
+              Tik op je naam en typ je wachtwoord. Je blijft daarna ingelogd, dus dit hoeft maar een
+              keer. Wachtwoord kwijt? Vraag het Jochem even.
+            </p>
+          </details>
+          <details>
+            <summary>Op mijn telefoon zetten, als een app</summary>
+            <p>
+              <b>iPhone:</b> open de link in Safari. Tik onderin op het deel-knopje (vierkantje met
+              pijltje). Kies <b>Zet op beginscherm</b>.<br /><br /><b>Android:</b> open de link in
+              Chrome. Tik rechtsboven op de drie puntjes. Kies <b>Toevoegen aan startscherm</b>.
+            </p>
+          </details>
+          <details>
+            <summary>Per ongeluk iets weggehaald?</summary>
+            <p>
+              Na het weghalen verschijnt onderin <b>Ongedaan maken</b>. Tik daar snel op, dan staat
+              hij er weer.
+            </p>
+          </details>
+          <details>
+            <summary>Wat betekenen de bedragen?</summary>
+            <p>
+              Dat zijn schattingen die ik heb opgezocht. Kijk even naar de echte prijs voordat je
+              iets koopt.
+            </p>
+          </details>
+        </div>
+        <p class="me" id="me"></p>
+        <div style="text-align: center">
+          <button class="ghost" id="logout" hidden>Uitloggen</button>
+        </div>
+      </div>
+    </template>
+
+    <div class="sheet" id="sheet" hidden>
+      <form class="panel" id="form">
+        <div class="grab"></div>
+        <h2 id="ftitle">Nieuwe klus</h2>
+        <label class="fld"
+          >Wat moet er gebeuren?<input id="f_titel" required maxlength="200" autocomplete="off"
+        /></label>
+        <div class="fld">
+          Hoe belangrijk?
+          <div class="seg" id="f_prio"></div>
+        </div>
+        <div class="fld">
+          Soort
+          <div class="seg" id="f_soort"></div>
+        </div>
+        <div class="fld">
+          Wie doet het?
+          <div class="seg" id="f_wie"></div>
+        </div>
+        <label class="fld"
+          >Kosten (ongeveer)<input
+            id="f_kosten"
+            maxlength="80"
+            placeholder="bijv. ca. €20"
+            autocomplete="off"
+        /></label>
+        <label class="fld"
+          >Link naar onderdeel of advertentie (mag leeg)<input
+            id="f_link"
+            type="text"
+            inputmode="url"
+            autocapitalize="off"
+            spellcheck="false"
+            maxlength="500"
+            placeholder="https://www.marktplaats.nl/…"
+            autocomplete="off"
+        /></label>
+        <label class="fld"
+          >Tip of uitleg (mag leeg)<textarea id="f_tip" maxlength="1500"></textarea>
+        </label>
+        <div class="fr">
+          <button type="button" id="fcancel">Annuleren</button
+          ><button class="save" type="submit">Opslaan</button>
+        </div>
+      </form>
+    </div>
+    <div class="toast" id="toast" hidden>
+      <span id="toasttxt"></span><button id="undo" hidden>Ongedaan maken</button>
+    </div>
+  </body>
+</html>
