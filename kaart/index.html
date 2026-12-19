@@ -1,0 +1,313 @@
+<!DOCTYPE html>
+<html lang="nl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>Onze kaart</title>
+<meta name="theme-color" content="#e6dbbf">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="default">
+<meta name="apple-mobile-web-app-title" content="Onze kaart">
+<link rel="icon" href="../favicon.svg" type="image/svg+xml">
+<link rel="apple-touch-icon" href="../icon.png">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,500;0,600;0,700;1,500&family=Inter:wght@400;500;600&display=swap" rel="stylesheet">
+<style>
+:root{--ink:#3b3326;--mute:#6b5e40;--line:#c9b98f;--card:#f6f0df;--field:#fffaf0;--rust:#a4442b;--khaki:#8a8256}
+*{box-sizing:border-box;min-width:0}
+html,body{margin:0;height:100%;overflow:hidden;background:#e6dbbf;color:var(--ink);font:16px/1.45 Inter,system-ui,-apple-system,sans-serif;-webkit-font-smoothing:antialiased}
+button,input,textarea{font:inherit;color:inherit}
+button{cursor:pointer;-webkit-tap-highlight-color:transparent}
+:focus-visible{outline:2px solid var(--rust);outline-offset:2px}
+[hidden]{display:none!important}
+.serif{font-family:'Cormorant Garamond',Georgia,serif}
+#stage{position:fixed;inset:0;overflow:hidden}
+#map{position:absolute;inset:0;width:100%;height:100%;display:block}
+#stage.adding #map{cursor:crosshair}
+header{position:absolute;top:calc(env(safe-area-inset-top) + 22px);right:22px;text-align:right;pointer-events:none}
+header h1{margin:0;font:italic 500 34px/1 'Cormorant Garamond',serif}
+header p{margin:6px 0 0;font-size:12px;letter-spacing:.14em;text-transform:uppercase;color:var(--mute)}
+header a{pointer-events:auto;display:inline-flex;align-items:center;min-height:36px;margin-top:6px;padding:0 12px;border-radius:18px;background:rgba(246,240,223,.92);border:1px solid var(--line);font-size:13px;font-weight:500;color:var(--ink);text-decoration:none}
+.pin{position:absolute;min-width:44px;min-height:44px;border:0;background:none;padding:0;display:flex;align-items:center;gap:6px;transform:translateY(-30px)}
+.pin.l{flex-direction:row-reverse;transform:translate(calc(-100% + 26px),-30px)}
+.pin svg{flex:none;filter:drop-shadow(0 2px 2px rgba(59,51,38,.25))}
+.pin span{font:600 15px/1.1 'Cormorant Garamond',serif;background:rgba(243,235,214,.88);padding:3px 7px;border-radius:4px;white-space:nowrap;max-width:46vw;overflow:hidden;text-overflow:ellipsis}
+.pin.on span{box-shadow:0 0 0 1.5px var(--ink)}
+.pin.new{animation:drop .45s cubic-bezier(.3,1.5,.5,1)}
+@keyframes drop{from{transform:translateY(-60px);opacity:0}}
+.pin.l.new{animation:none}
+.card{position:absolute;left:14px;right:14px;bottom:calc(env(safe-area-inset-bottom) + 14px);max-width:520px;margin:0 auto;background:var(--card);border:1px solid var(--line);border-radius:8px;box-shadow:0 -6px 30px -12px rgba(59,51,38,.55)}
+.hint{padding:14px 16px 14px 18px;display:flex;align-items:center;justify-content:space-between;gap:12px}
+.hint span{font:italic 500 19px 'Cormorant Garamond',serif}
+.btn{min-height:44px;padding:0 16px;border:1px solid var(--mute);border-radius:22px;background:transparent;font-size:14px;font-weight:500;flex:none}
+.sheet{padding:18px 20px 20px;display:grid;gap:12px;max-height:calc(100dvh - env(safe-area-inset-top) - 140px);overflow:auto}
+.sh{display:flex;justify-content:space-between;align-items:flex-start;gap:10px}
+.kind{width:100%;border:0;background:none;padding:0;font-size:11px;letter-spacing:.16em;text-transform:uppercase;color:var(--mute)}
+.name{width:100%;border:0;background:none;padding:0;font:600 30px/1.1 'Cormorant Garamond',serif;color:var(--ink)}
+.name::placeholder{color:#a89a78}
+.x{width:44px;height:44px;border:0;background:none;display:grid;place-items:center;margin:-8px -10px 0 0;flex:none}
+.row{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}
+label{display:grid;gap:5px;font-size:12px;color:var(--mute)}
+.f{min-height:46px;padding:0 12px;border:1px solid var(--line);border-radius:6px;background:var(--field);font-size:16px;font-weight:500;color:var(--ink);width:100%}
+textarea.f{padding:10px 12px;font-weight:400;resize:none;min-height:84px}
+.done{min-height:50px;border-radius:25px;border:1.5px solid var(--rust);background:transparent;color:var(--rust);font-weight:600;font-size:15px}
+.done[aria-pressed=true]{background:var(--rust);color:var(--field)}
+.foot{display:flex;justify-content:space-between;align-items:center;gap:10px;font-size:12px;color:var(--mute)}
+.del{border:0;background:none;min-height:40px;padding:0;color:var(--rust);font-size:14px;text-decoration:underline;text-underline-offset:3px}
+.adding-bar{padding:14px 16px 14px 18px;display:flex;align-items:center;justify-content:space-between;gap:12px}
+.adding-bar span{font:italic 500 19px 'Cormorant Garamond',serif}
+#login{position:fixed;inset:0;display:grid;place-items:center;padding:24px;background:#e6dbbf}
+#login form{width:100%;max-width:360px;display:grid;gap:14px;background:var(--card);border:1px solid var(--line);border-radius:10px;padding:26px 22px}
+#login h1{margin:0;text-align:center;font:italic 500 38px/1 'Cormorant Garamond',serif}
+#login p{margin:0;text-align:center;color:var(--mute);font-size:14px}
+.who{display:flex;gap:8px}.who button{flex:1;min-height:48px;border-radius:8px;border:1px solid var(--line);background:var(--field);font-weight:500}
+.who button[aria-pressed=true]{background:var(--ink);color:var(--field);border-color:var(--ink)}
+.go{min-height:50px;border-radius:25px;border:0;background:var(--ink);color:var(--field);font-weight:600;font-size:16px}
+.err{color:var(--rust);text-align:center;font-size:14px;min-height:1.4em;margin:0}
+#msg{position:fixed;left:50%;top:calc(env(safe-area-inset-top) + 90px);transform:translateX(-50%);background:var(--ink);color:var(--field);padding:10px 16px;border-radius:20px;font-size:14px;max-width:90vw;text-align:center}
+@media (prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
+</style>
+</head>
+<body>
+<div id="stage" hidden>
+  <svg id="map" viewBox="0 0 390 844" preserveAspectRatio="xMidYMin slice" aria-hidden="true">
+    <defs>
+      <radialGradient id="paper" cx="45%" cy="40%" r="75%"><stop offset="0" stop-color="#f3ebd6"></stop><stop offset=".7" stop-color="#e6dbbf"></stop><stop offset="1" stop-color="#cfc09b"></stop></radialGradient>
+      <linearGradient id="fold" x1="0" x2="1"><stop offset="0" stop-color="#7a6a45" stop-opacity=".16"></stop><stop offset=".5" stop-color="#fff" stop-opacity=".25"></stop><stop offset="1" stop-color="#7a6a45" stop-opacity="0"></stop></linearGradient>
+    </defs>
+    <rect width="390" height="844" fill="url(#paper)"></rect>
+    <defs><path id="land" d="M40 178 C60 160 92 170 110 158 C128 146 150 160 172 152 C194 144 214 162 222 182 C230 200 218 214 226 232 C234 252 222 268 238 284 C252 298 270 290 288 304 C306 318 330 306 346 324 C362 342 352 360 366 378 C380 398 362 414 370 436 C378 460 356 474 358 498 C360 524 340 534 332 558 C324 582 340 600 318 618 C296 636 300 660 276 672 C252 684 240 704 210 700 C182 696 170 716 142 708 C114 700 104 682 80 680 C56 678 48 656 40 636 C30 612 44 596 32 574 C20 552 36 534 28 510 C20 486 38 470 30 446 C22 422 40 404 30 380 C20 356 36 338 26 314 C16 290 34 270 26 246 C18 222 24 196 40 178 Z M288 306 C294 290 310 288 320 278 C330 268 336 254 350 248 C362 242 374 246 370 256 C366 266 352 268 344 280 C336 292 328 300 316 308 C306 316 284 320 288 306 Z M238 118 C246 112 258 116 256 126 C254 136 240 136 236 128 Z M366 86 C372 82 378 88 374 94 C370 98 362 92 366 86 Z M320 732 C330 724 348 728 346 740 C344 750 326 750 320 742 Z M58 742 C66 736 80 740 78 750 C76 758 62 758 58 750 Z"></path><clipPath id="landClip"><use href="#land"></use></clipPath></defs>
+    <rect width="390" height="844" fill="#c9cdb8" opacity=".35"></rect>
+    <g stroke="#7d8c7b" stroke-width="1" opacity=".45">
+      <line x1="66" y1="92" x2="390" y2="230"></line><line x1="66" y1="92" x2="390" y2="420"></line>
+    </g>
+    <use href="#land" fill="none" stroke="#7d8c7b" stroke-width="30" opacity=".18"></use>
+    <use href="#land" fill="none" stroke="#e7e2cc" stroke-width="27"></use>
+    <use href="#land" fill="none" stroke="#7d8c7b" stroke-width="19" opacity=".3"></use>
+    <use href="#land" fill="none" stroke="#e7e2cc" stroke-width="17"></use>
+    <use href="#land" fill="none" stroke="#7d8c7b" stroke-width="9" opacity=".45"></use>
+    <use href="#land" fill="none" stroke="#e7e2cc" stroke-width="7"></use>
+    <use href="#land" fill="#e2d6b2"></use>
+    <g clip-path="url(#landClip)">
+      <use href="#land" fill="none" stroke="#c4b285" stroke-width="18" opacity=".55"></use>
+    </g>
+    <use href="#land" fill="none" stroke="#5a4d33" stroke-width="1.3" stroke-linejoin="round"></use>
+    <g stroke="#7d8c7b" stroke-width="1.1" fill="none" opacity=".75"><path d="M290 214 q6 -5 12 0 t12 0"></path><path d="M318 268 q6 -5 12 0 t12 0"></path><path d="M246 112 q6 -5 12 0 t12 0"></path><path d="M150 760 q6 -5 12 0 t12 0"></path><path d="M250 750 q6 -5 12 0 t12 0"></path></g>
+    <text x="326" y="196" text-anchor="middle" style="font: italic 500 14px 'Cormorant Garamond', serif; letter-spacing: .3em; fill: #5f6f5d">VERRE</text>
+    <text x="326" y="212" text-anchor="middle" style="font: italic 500 14px 'Cormorant Garamond', serif; letter-spacing: .3em; fill: #5f6f5d">ZEE</text>
+    <g fill="#e2d6b2" stroke="#5a4d33" stroke-width="1.1" stroke-linejoin="round">
+      <path d="M96 210 L112 186 L124 204"></path><path d="M114 208 L136 174 L156 206"></path><path d="M150 206 L168 182 L184 208"></path><path d="M176 196 L190 178 L202 196"></path>
+    </g>
+    <g stroke="#5a4d33" stroke-width=".8" opacity=".6"><path d="M136 178 L132 196 M136 178 L130 186 M168 186 L164 200 M112 190 L109 200"></path></g>
+    <path d="M150 210 C146 240 120 252 110 280 C100 308 70 316 60 344 C52 366 40 372 30 380" fill="none" stroke="#7d8c7b" stroke-width="1.6" stroke-linecap="round"></path>
+    <path d="M286 486 C300 472 326 476 330 494 C334 512 312 522 296 516 C282 510 276 498 286 486 Z" fill="#c9cdb8" stroke="#5a4d33" stroke-width="1"></path>
+    <g fill="#8a8256" stroke="#5a4d33" stroke-width=".7">
+      <circle cx="232" cy="356" r="6"></circle><circle cx="246" cy="366" r="6.5"></circle><circle cx="226" cy="372" r="5.5"></circle><circle cx="262" cy="374" r="6"></circle><circle cx="240" cy="382" r="6"></circle><circle cx="276" cy="364" r="5.5"></circle><circle cx="290" cy="378" r="6"></circle><circle cx="256" cy="390" r="5.5"></circle><circle cx="300" cy="360" r="5"></circle><circle cx="314" cy="372" r="5.5"></circle>
+    </g>
+    <g fill="none" stroke="#8a7d5a" stroke-width="1.1" opacity=".8"><path d="M60 300 q8 -8 16 0"></path><path d="M84 316 q8 -8 16 0"></path><path d="M250 560 q8 -8 16 0"></path><path d="M270 576 q8 -8 16 0"></path><path d="M150 330 q8 -8 16 0"></path><path d="M320 420 q8 -8 16 0"></path></g>
+    <g transform="translate(66 92)" stroke="#6b5e40" fill="none"><circle r="26" stroke-width="1"></circle><circle r="20" stroke-width=".6"></circle><path d="M0 -32 L5 0 L0 32 L-5 0 Z" fill="#6b5e40" fill-opacity=".85" stroke="none"></path><path d="M-32 0 L0 4 L32 0 L0 -4 Z" fill="#6b5e40" fill-opacity=".35" stroke="none"></path></g>
+    <text x="66" y="56" text-anchor="middle" style="font: 600 13px 'Cormorant Garamond', serif; fill: #6b5e40">N</text>
+    <g transform="translate(176 610)" stroke="#6b5e40" stroke-width="1.3" fill="#e9dfc6"><path d="M0 14 L14 2 L28 14 V32 H0 Z"></path><rect x="11" y="20" width="7" height="12"></rect></g>
+    <text x="190" y="662" text-anchor="middle" style="font: italic 500 16px 'Cormorant Garamond', serif; fill: #6b5e40">Thuisbasis</text>
+    <rect x="128" y="0" width="16" height="844" fill="url(#fold)"></rect>
+    <rect x="258" y="0" width="16" height="844" fill="url(#fold)"></rect>
+    <rect x="0" y="420" width="390" height="2" fill="#7a6a45" opacity=".12"></rect>
+    <rect x="0" y="422" width="390" height="3" fill="#fff" opacity=".22"></rect>
+    <rect x="10" y="10" width="370" height="824" fill="none" stroke="#6b5e40" stroke-width=".8" opacity=".5"></rect>
+    <path id="route" d="" fill="none" stroke="#a4442b" stroke-width="1.8" stroke-dasharray="2 6" stroke-linecap="round"></path>
+  </svg>
+  <header>
+    <h1>Onze kaart</h1>
+    <p id="count">– plekken</p>
+    <a href="../start/">← Start</a>
+  </header>
+  <div id="pins"></div>
+
+  <div class="card hint" id="hint">
+    <span>Tik op een plek op de kaart</span>
+    <button class="btn" id="add" type="button">+ Plek</button>
+  </div>
+
+  <div class="card adding-bar" id="addbar" hidden>
+    <span>Tik waar de nieuwe plek komt</span>
+    <button class="btn" id="addcancel" type="button">Annuleren</button>
+  </div>
+
+  <section class="card sheet" id="sheet" hidden aria-labelledby="s_name">
+    <div class="sh">
+      <div style="flex:1;display:grid;gap:4px">
+        <input class="kind" id="s_kind" list="soorten" maxlength="40" placeholder="SOORT (BIJV. REIS)" aria-label="Soort" autocomplete="off">
+        <input class="name" id="s_name" maxlength="60" placeholder="Naam van de plek" aria-label="Naam" autocomplete="off">
+      </div>
+      <button class="x" id="close" type="button" aria-label="Sluiten"><svg width="16" height="16" viewBox="0 0 16 16" aria-hidden="true"><path d="M3 3l10 10M13 3L3 13" stroke="#3b3326" stroke-width="1.6" stroke-linecap="round"/></svg></button>
+    </div>
+    <div class="row">
+      <label>Datum<input class="f" id="s_date" type="date"></label>
+      <label>Jaar of seizoen<input class="f" id="s_when" maxlength="40" placeholder="Bijv. zomer 2027" autocomplete="off"></label>
+    </div>
+    <label>Notities<textarea class="f" id="s_note" rows="3" maxlength="1500" placeholder="Wat moeten we regelen?"></textarea></label>
+    <button class="done" id="s_done" type="button" aria-pressed="false">Markeer als bezocht</button>
+    <div class="foot"><span id="s_meta"></span><button class="del" id="s_del" type="button">Plek verwijderen</button></div>
+  </section>
+  <datalist id="soorten"><option value="Avondje"><option value="Dagje uit"><option value="Weekendje weg"><option value="Reis"><option value="Verre reis"></datalist>
+</div>
+
+<div id="login" hidden>
+  <form id="lform" novalidate>
+    <h1>Onze kaart</h1>
+    <p>Kies je naam en typ je wachtwoord.</p>
+    <div class="who" id="lwho"></div>
+    <label>Wachtwoord<input class="f" id="lpw" type="password" autocomplete="current-password" required></label>
+    <p class="err" id="lerr" role="alert"></p>
+    <button class="go" type="submit">Inloggen</button>
+  </form>
+</div>
+<div id="msg" role="status" hidden></div>
+
+<script type="module">
+import {initializeApp} from 'https://www.gstatic.com/firebasejs/12.11.0/firebase-app.js';
+import {getAuth,onAuthStateChanged,signInWithEmailAndPassword} from 'https://www.gstatic.com/firebasejs/12.11.0/firebase-auth.js';
+import {initializeFirestore,persistentLocalCache,persistentMultipleTabManager,collection,doc,setDoc,deleteDoc,onSnapshot,writeBatch,serverTimestamp} from 'https://www.gstatic.com/firebasejs/12.11.0/firebase-firestore.js';
+import {firebaseConfig,GEBRUIKERS} from '../config.js';
+
+const app=initializeApp(firebaseConfig);
+const auth=getAuth(app);
+let fs;try{fs=initializeFirestore(app,{localCache:persistentLocalCache({tabManager:persistentMultipleTabManager()})})}catch(e){fs=initializeFirestore(app,{})}
+const COL='plannen';
+const $=id=>document.getElementById(id);
+const naam=m=>{m=String(m||'').toLowerCase();const u=GEBRUIKERS.find(x=>x.email.toLowerCase()===m);return u?u.naam:m.split('@')[0]};
+
+// Startplekken (alleen als de kaart nog leeg is). Coördinaten in het 390x844-ontwerp.
+const SEED=[
+ {id:'minecraft',naam:'Minecraft',soort:'Avondje',x:60,y:586,volgorde:1},
+ {id:'gentlemen',naam:'Gentlemen kijken',soort:'Avondje',x:92,y:528,volgorde:2},
+ {id:'drinken',naam:'Drinken bij haar',soort:'Avondje',x:70,y:470,volgorde:3},
+ {id:'biermuseum',naam:'Biermuseum',soort:'Dagje uit',x:196,y:412,volgorde:4},
+ {id:'centerparcs',naam:'Center Parcs',soort:'Weekendje weg',x:252,y:336,volgorde:5},
+ {id:'italie',naam:'Roadtrip Italië',soort:'Reis',x:136,y:222,volgorde:6},
+ {id:'japan',naam:'Japan',soort:'Verre reis',x:318,y:276,volgorde:7}
+];
+
+let places=[],sel=null,adding=false,me='',seeded=false,justAdded=null;
+let S=1,OX=0,OY=0;
+
+function layout(){
+ const W=innerWidth,H=innerHeight;
+ S=Math.max(W/390,H/844);OX=(W-390*S)/2;OY=0;
+ renderPins();
+}
+addEventListener('resize',layout);
+
+function smooth(pts){
+ if(pts.length<2)return '';
+ let d=`M${pts[0].x} ${pts[0].y}`;
+ for(let i=0;i<pts.length-1;i++){
+  const p0=pts[i-1]||pts[i],p1=pts[i],p2=pts[i+1],p3=pts[i+2]||p2;
+  d+=` C${(p1.x+(p2.x-p0.x)/6).toFixed(1)} ${(p1.y+(p2.y-p0.y)/6).toFixed(1)} ${(p2.x-(p3.x-p1.x)/6).toFixed(1)} ${(p2.y-(p3.y-p1.y)/6).toFixed(1)} ${p2.x} ${p2.y}`;
+ }
+ return d;
+}
+
+function renderPins(){
+ const box=$('pins');box.textContent='';
+ const sorted=[...places].sort((a,b)=>(a.volgorde||0)-(b.volgorde||0));
+ $('route').setAttribute('d',smooth(sorted.map(p=>({x:p.x,y:p.y}))));
+ for(const p of sorted){
+  const b=document.createElement('button');
+  b.type='button';
+  b.className='pin'+(p.x>240?' l':'')+(p.id===sel?' on':'')+(p.id===justAdded?' new':'');
+  b.style.left=(OX+p.x*S-13)+'px';b.style.top=(OY+p.y*S)+'px';
+  if(p.x>240)b.style.left=(OX+p.x*S-13)+'px';
+  b.setAttribute('aria-label',(p.naam||'Nieuwe plek')+(p.bezocht?', bezocht':''));
+  b.innerHTML=`<svg width="26" height="34" viewBox="0 0 26 34" aria-hidden="true"><path d="M13 33 C13 33 2 20 2 12 A11 11 0 0 1 24 12 C24 20 13 33 13 33 Z" fill="${p.bezocht?'#8a8256':'#a4442b'}" stroke="#3b3326" stroke-width="1.2"/><circle cx="13" cy="12" r="4" fill="#f3ebd6"/></svg><span></span>`;
+  b.querySelector('span').textContent=p.naam||'Nieuwe plek';
+  b.addEventListener('click',e=>{e.stopPropagation();if(adding)return;open(p.id)});
+  box.appendChild(b);
+ }
+ const n=places.length,v=places.filter(p=>p.bezocht).length;
+ $('count').textContent=`${v} van ${n} ${n===1?'plek':'plekken'} bezocht`;
+ justAdded=null;
+}
+
+/* ---------- blad met gegevens ---------- */
+const F={kind:'soort',name:'naam',date:'datum',when:'wanneer',note:'notitie'};
+function fill(){
+ const p=places.find(x=>x.id===sel);
+ if(!p){close();return}
+ for(const [k,f] of Object.entries(F)){const el=$('s_'+k);if(document.activeElement!==el)el.value=p[f]||''}
+ $('s_done').setAttribute('aria-pressed',p.bezocht?'true':'false');
+ $('s_done').textContent=p.bezocht?'Bezocht ✓':'Markeer als bezocht';
+ $('s_meta').textContent=p.door?`Aangepast door ${naam(p.door)}`:'';
+}
+function open(id){sel=id;$('hint').hidden=true;$('addbar').hidden=true;$('sheet').hidden=false;fill();renderPins()}
+function close(){sel=null;$('sheet').hidden=true;$('hint').hidden=adding;renderPins()}
+$('close').addEventListener('click',close);
+
+const timers={};
+function save(id,data,wait=500){
+ clearTimeout(timers[id+Object.keys(data)[0]]);
+ timers[id+Object.keys(data)[0]]=setTimeout(()=>{
+  setDoc(doc(fs,COL,id),{...data,door:me,gewijzigd:serverTimestamp()},{merge:true}).catch(()=>toast('Opslaan lukte niet. Check je internet.'));
+ },wait);
+}
+for(const [k,f] of Object.entries(F)){
+ const el=$('s_'+k);
+ el.addEventListener('input',()=>{if(!sel)return;const p=places.find(x=>x.id===sel);if(p)p[f]=el.value;if(k==='name')renderPins();save(sel,{[f]:el.value},k==='date'?0:600)});
+}
+$('s_done').addEventListener('click',()=>{const p=places.find(x=>x.id===sel);if(!p)return;p.bezocht=!p.bezocht;fill();renderPins();save(p.id,{bezocht:p.bezocht},0)});
+$('s_del').addEventListener('click',()=>{
+ const p=places.find(x=>x.id===sel);if(!p)return;
+ if(!confirm(`"${p.naam||'Nieuwe plek'}" van de kaart halen?`))return;
+ deleteDoc(doc(fs,COL,p.id)).catch(()=>toast('Verwijderen lukte niet.'));close();
+});
+
+/* ---------- plek toevoegen ---------- */
+function setAdding(on){adding=on;$('stage').classList.toggle('adding',on);$('addbar').hidden=!on;$('hint').hidden=on||!!sel;if(on){$('sheet').hidden=true;sel=null;renderPins()}}
+$('add').addEventListener('click',()=>setAdding(true));
+$('addcancel').addEventListener('click',()=>setAdding(false));
+$('map').addEventListener('click',e=>{
+ if(!adding){if(sel)close();return}
+ const x=Math.round((e.clientX-OX)/S),y=Math.round((e.clientY-OY)/S);
+ const cx=Math.min(370,Math.max(20,x)),cy=Math.min(800,Math.max(60,y));
+ const id='p'+Date.now().toString(36);
+ const volgorde=Math.max(0,...places.map(p=>p.volgorde||0))+1;
+ const p={id,naam:'',soort:'',x:cx,y:cy,volgorde,datum:'',wanneer:'',notitie:'',bezocht:false};
+ places.push(p);justAdded=id;setAdding(false);open(id);
+ setDoc(doc(fs,COL,id),{naam:'',soort:'',x:cx,y:cy,volgorde,datum:'',wanneer:'',notitie:'',bezocht:false,door:me,gewijzigd:serverTimestamp()}).catch(()=>toast('Opslaan lukte niet.'));
+ setTimeout(()=>$('s_name').focus(),50);
+});
+
+function toast(t){const m=$('msg');m.textContent=t;m.hidden=false;clearTimeout(toast.t);toast.t=setTimeout(()=>m.hidden=true,3500)}
+
+/* ---------- inloggen ---------- */
+let who=GEBRUIKERS[0].email;
+function drawWho(){$('lwho').innerHTML='';for(const u of GEBRUIKERS){const b=document.createElement('button');b.type='button';b.textContent=u.naam;b.setAttribute('aria-pressed',u.email===who?'true':'false');b.onclick=()=>{who=u.email;drawWho()};$('lwho').appendChild(b)}}
+drawWho();
+$('lform').addEventListener('submit',async e=>{
+ e.preventDefault();$('lerr').textContent='';
+ try{await signInWithEmailAndPassword(auth,who,$('lpw').value)}catch(err){$('lerr').textContent='Dat wachtwoord klopt niet.'}
+});
+
+let unsub=null;
+onAuthStateChanged(auth,u=>{
+ if(unsub){unsub();unsub=null}
+ if(!u){$('stage').hidden=true;$('login').hidden=false;return}
+ me=String(u.email||'').toLowerCase();
+ $('login').hidden=true;$('stage').hidden=false;layout();
+ unsub=onSnapshot(collection(fs,COL),{includeMetadataChanges:true},s=>{
+  if(s.empty&&!s.metadata.fromCache&&!seeded){
+   seeded=true;const b=writeBatch(fs);
+   for(const p of SEED){const {id,...d}=p;b.set(doc(fs,COL,id),{...d,datum:'',wanneer:'',notitie:'',bezocht:false,door:me,gewijzigd:serverTimestamp()})}
+   b.commit().catch(()=>toast('De startplekken konden niet worden opgeslagen.'));
+   return;
+  }
+  const local=places.find(p=>p.id===sel);
+  places=s.docs.map(d=>({id:d.id,...d.data()}));
+  if(sel&&local&&!places.find(p=>p.id===sel))places.push(local);
+  renderPins();if(sel)fill();
+ },e=>toast(e.code==='permission-denied'?'Geen toegang tot de kaart. Staan de nieuwe regels al in Firebase?':'De kaart kon niet laden. Check je internet.'));
+});
+</script>
+</body>
+</html>

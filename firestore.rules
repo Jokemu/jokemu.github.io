@@ -9,5 +9,8 @@ service cloud.firestore {
     match /klussen/{klus} {
       allow read, write: if magErin();
     }
+    match /plannen/{plan} {
+      allow read, write: if magErin();
+    }
   }
 }

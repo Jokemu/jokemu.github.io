@@ -1,0 +1,133 @@
+<!DOCTYPE html>
+<html lang="nl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>Waar gaan we heen?</title>
+<meta name="theme-color" content="#f4f1ea">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="default">
+<meta name="apple-mobile-web-app-title" content="Start">
+<link rel="manifest" href="manifest.json">
+<link rel="icon" href="../favicon.svg" type="image/svg+xml">
+<link rel="apple-touch-icon" href="../icon.png">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Archivo:wdth,wght@100..125,300..800&family=Cormorant+Garamond:ital,wght@0,500;0,600;1,500&family=Inter:wght@400;500;600&display=swap" rel="stylesheet">
+<style>
+*{box-sizing:border-box;min-width:0}
+html,body{margin:0;min-height:100%;background:#f4f1ea;color:#2b2620;font:16px/1.45 Inter,system-ui,-apple-system,sans-serif;-webkit-font-smoothing:antialiased}
+button,input{font:inherit;color:inherit}
+:focus-visible{outline:2px solid #a4442b;outline-offset:3px}
+[hidden]{display:none!important}
+main{max-width:520px;margin:0 auto;min-height:100dvh;padding:calc(env(safe-area-inset-top) + 48px) 20px calc(env(safe-area-inset-bottom) + 24px);display:flex;flex-direction:column;gap:14px}
+.hi{margin:0 0 6px;font-size:13px;letter-spacing:.14em;text-transform:uppercase;color:#7a7064}
+h1{margin:0 0 4px;font:italic 500 40px/1.05 'Cormorant Garamond',Georgia,serif}
+#tiles{flex:1;display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px;grid-auto-rows:minmax(150px,1fr)}
+#tiles.twee{grid-template-columns:1fr}
+.t{position:relative;overflow:hidden;border-radius:22px;text-decoration:none;padding:20px;display:flex;flex-direction:column;justify-content:space-between;min-height:150px}
+.t.groot{grid-column:1/-1;min-height:220px}
+.t .lbl{font-size:13px;position:relative}
+.t .ttl{position:relative}
+.t .sub{position:relative;margin-top:8px;font-size:14px}
+.t svg.deco{position:absolute;pointer-events:none}
+.porsche{background:linear-gradient(#17181a,#09090a);color:#efede8;font-family:Archivo,sans-serif}
+.porsche .lbl,.porsche .sub{color:#a4a7ac}
+.porsche .ttl{font:800 34px/1 Archivo,sans-serif;font-stretch:125%}
+.porsche .ttl em{font-style:normal;color:#d5001c}
+.porsche svg.deco{right:-12px;top:-12px;width:140px;height:140px}
+.kaart{background:#e6dbbf;border:1px solid #c9b98f;color:#3b3326}
+.kaart .lbl,.kaart .sub{color:#6b5e40}
+.kaart .ttl{font:italic 600 32px/1 'Cormorant Garamond',Georgia,serif}
+.kaart svg.deco{right:-30px;top:-20px;width:200px;height:166px}
+.t:not(.groot) .ttl{font-size:26px}
+.t:not(.groot) svg.deco{width:150px;height:124px}
+.uit{align-self:center;border:0;background:none;min-height:44px;color:#7a7064;font-size:14px;text-decoration:underline;text-underline-offset:3px;cursor:pointer}
+#login{display:grid;gap:12px}
+.who{display:flex;gap:8px}.who button{flex:1;min-height:48px;border-radius:10px;border:1px solid #d6cfc2;background:#fff;font-weight:500;cursor:pointer}
+.who button[aria-pressed=true]{background:#2b2620;color:#f4f1ea;border-color:#2b2620}
+label{display:grid;gap:6px;font-size:13px;color:#7a7064}
+input{min-height:50px;padding:0 14px;border-radius:10px;border:1px solid #d6cfc2;background:#fff;font-size:16px}
+.go{min-height:52px;border-radius:26px;border:0;background:#2b2620;color:#f4f1ea;font-weight:600;font-size:16px;cursor:pointer}
+.err{color:#a4442b;font-size:14px;min-height:1.4em;margin:0;text-align:center}
+</style>
+</head>
+<body>
+<main>
+  <div>
+    <p class="hi" id="hi">Welkom</p>
+    <h1>Waar gaan we heen?</h1>
+  </div>
+
+  <form id="login" hidden novalidate>
+    <div class="who" id="lwho"></div>
+    <label>Wachtwoord<input id="lpw" type="password" autocomplete="current-password" required></label>
+    <p class="err" id="lerr" role="alert"></p>
+    <button class="go" type="submit">Inloggen</button>
+  </form>
+
+  <nav id="tiles" aria-label="Onderdelen" hidden></nav>
+  <button class="uit" id="uit" type="button" hidden>Uitloggen</button>
+</main>
+
+<script type="module">
+import {initializeApp} from 'https://www.gstatic.com/firebasejs/12.11.0/firebase-app.js';
+import {getAuth,onAuthStateChanged,signInWithEmailAndPassword,signOut} from 'https://www.gstatic.com/firebasejs/12.11.0/firebase-auth.js';
+import {initializeFirestore,persistentLocalCache,persistentMultipleTabManager,collection,onSnapshot} from 'https://www.gstatic.com/firebasejs/12.11.0/firebase-firestore.js';
+import {firebaseConfig,GEBRUIKERS} from '../config.js';
+
+/* Iets nieuws toevoegen? Zet er hier één regel bij.
+   De eerste is groot; vanaf 3 komt de rest in twee kolommen. */
+const ONDERDELEN=[
+ {id:'klussen',stijl:'porsche',label:'Klusjeslijst',titel:'De <em>924</em>',link:'../'},
+ {id:'kaart',stijl:'kaart',label:'Plannen',titel:'Onze kaart',link:'../kaart/'}
+];
+
+const DECO={
+ porsche:`<svg class="deco" viewBox="0 0 92 92" aria-hidden="true"><circle cx="46" cy="46" r="42" fill="#0b0c0d" stroke="#3a3c40" stroke-width="3"/><circle cx="46" cy="46" r="30" fill="none" stroke="#2b2d30" stroke-width="5" stroke-dasharray="141 47" transform="rotate(135 46 46)"/><circle class="arc" cx="46" cy="46" r="30" fill="none" stroke="#d5001c" stroke-width="5" stroke-dasharray="0 188" transform="rotate(135 46 46)"/><circle cx="46" cy="46" r="4" fill="#f3f1ec"/></svg>`,
+ kaart:`<svg class="deco" viewBox="0 0 240 200" aria-hidden="true"><path d="M40 60 C70 30 120 50 150 36 C180 22 214 50 206 84 C198 118 226 140 200 168 C174 196 120 180 92 190 C60 200 30 170 34 140 C38 110 14 90 40 60 Z" fill="none" stroke="#7d8c7b" stroke-width="14" opacity=".18"/><path d="M40 60 C70 30 120 50 150 36 C180 22 214 50 206 84 C198 118 226 140 200 168 C174 196 120 180 92 190 C60 200 30 170 34 140 C38 110 14 90 40 60 Z" fill="#ddd1ab" stroke="#5a4d33" stroke-width="1.3"/><path d="M70 150 C90 120 120 120 140 96 C156 78 170 70 186 60" fill="none" stroke="#a4442b" stroke-width="1.8" stroke-dasharray="2 6" stroke-linecap="round"/><path d="M180 66 C180 66 172 56 172 50 A8 8 0 0 1 188 50 C188 56 180 66 180 66 Z" fill="#a4442b" stroke="#3b3326" stroke-width="1"/></svg>`
+};
+
+const $=id=>document.getElementById(id);
+const tiles=$('tiles');
+tiles.classList.toggle('twee',ONDERDELEN.length<=2);
+for(const [i,o] of ONDERDELEN.entries()){
+ const a=document.createElement('a');
+ a.href=o.link;a.className=`t ${o.stijl}${i===0||ONDERDELEN.length<=2?' groot':''}`;
+ a.innerHTML=`${DECO[o.stijl]||''}<span class="lbl">${o.label}</span><div><div class="ttl">${o.titel}</div><div class="sub" id="sub_${o.id}">&nbsp;</div></div>`;
+ tiles.appendChild(a);
+}
+
+const app=initializeApp(firebaseConfig);
+const auth=getAuth(app);
+let fs;try{fs=initializeFirestore(app,{localCache:persistentLocalCache({tabManager:persistentMultipleTabManager()})})}catch(e){fs=initializeFirestore(app,{})}
+const naam=m=>{m=String(m||'').toLowerCase();const u=GEBRUIKERS.find(x=>x.email.toLowerCase()===m);return u?u.naam:m.split('@')[0]};
+
+let who=GEBRUIKERS[0].email;
+function drawWho(){$('lwho').innerHTML='';for(const u of GEBRUIKERS){const b=document.createElement('button');b.type='button';b.textContent=u.naam;b.setAttribute('aria-pressed',u.email===who?'true':'false');b.onclick=()=>{who=u.email;drawWho()};$('lwho').appendChild(b)}}
+drawWho();
+$('login').addEventListener('submit',async e=>{e.preventDefault();$('lerr').textContent='';try{await signInWithEmailAndPassword(auth,who,$('lpw').value)}catch(err){$('lerr').textContent='Dat wachtwoord klopt niet.'}});
+$('uit').addEventListener('click',()=>signOut(auth));
+
+const subs=[];
+const set=(id,t)=>{const el=$('sub_'+id);if(el)el.textContent=t};
+onAuthStateChanged(auth,u=>{
+ subs.splice(0).forEach(f=>f());
+ const inn=!!u;
+ $('login').hidden=inn;tiles.hidden=!inn;$('uit').hidden=!inn;
+ $('hi').textContent=inn?`Hoi ${naam(u.email)}`:'Welkom';
+ if(!inn)return;
+ subs.push(onSnapshot(collection(fs,'klussen'),s=>{
+  const all=s.docs.map(d=>d.data()),open=all.filter(k=>!k.klaar).length;
+  set('klussen',`${open} ${open===1?'klus':'klussen'} open →`);
+  const arc=document.querySelector('.porsche .arc');
+  if(arc&&all.length)arc.setAttribute('stroke-dasharray',`${(141*(all.length-open)/all.length).toFixed(1)} 188`);
+ },()=>set('klussen','Openen →')));
+ subs.push(onSnapshot(collection(fs,'plannen'),s=>{
+  const n=s.size,v=s.docs.filter(d=>d.data().bezocht).length;
+  set('kaart',n?`${v} van ${n} plekken bezocht →`:'Openen →');
+ },()=>set('kaart','Openen →')));
+});
+</script>
+</body>
+</html>
