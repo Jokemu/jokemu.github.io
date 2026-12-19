@@ -676,7 +676,7 @@ h1 {
 .quotes-titel {
   margin-top: 8px;
   font:
-    italic 400 30px/1.05 "IM Fell DW Pica",
+    italic 600 32px/1.05 "Cormorant Garamond",
     Georgia,
     serif;
 }
@@ -684,7 +684,7 @@ h1 {
 .mini-tegeltje {
   margin: 0;
   font:
-    italic 400 16px/1.25 "IM Fell DW Pica",
+    italic 600 17px/1.25 "Cormorant Garamond",
     Georgia,
     serif;
   display: -webkit-box;

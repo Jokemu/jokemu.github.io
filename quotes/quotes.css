@@ -12,7 +12,7 @@
   --gedempt: light-dark(#5a6a87, #9fb0cf);
   --vak: light-dark(#fff, #16233b);
   --rand: light-dark(#d3d9e4, #2a3a58);
-  --fell: "IM Fell DW Pica", Georgia, serif;
+  --fell: "Cormorant Garamond", Georgia, serif;
 }
 
 * {
@@ -95,7 +95,7 @@ button {
 
 .kop h1 {
   margin: 4px 0 2px;
-  font: italic 400 40px/1.05 var(--fell);
+  font: italic 600 42px/1.05 var(--fell);
   color: light-dark(var(--blauw), #9fbdf0);
 }
 
@@ -142,12 +142,12 @@ button {
 
 .tegel-quote {
   margin: 0;
-  font: italic 400 1em/1.15 var(--fell);
+  font: italic 600 1.05em/1.12 var(--fell);
   overflow-wrap: anywhere;
 }
 
 .tegel-wie {
-  font: 400 0.62em/1.2 var(--fell);
+  font: 600 0.66em/1.2 var(--fell);
   letter-spacing: 0.04em;
   color: var(--blauw-donker);
   opacity: 0.85;
@@ -244,7 +244,7 @@ button {
 .leeg {
   margin: 0;
   text-align: center;
-  font: italic 400 22px/1.3 var(--fell);
+  font: italic 500 24px/1.3 var(--fell);
   color: var(--gedempt);
 }
 
@@ -320,7 +320,7 @@ button {
 
 .blad h2 {
   margin: 0;
-  font: italic 400 30px/1.1 var(--fell);
+  font: italic 600 32px/1.1 var(--fell);
   color: light-dark(var(--blauw), #9fbdf0);
 }
 
@@ -365,7 +365,7 @@ textarea {
 textarea {
   padding: 12px;
   resize: none;
-  font: italic 400 20px/1.3 var(--fell);
+  font: italic 500 21px/1.3 var(--fell);
 }
 
 .veld:focus,
