@@ -334,6 +334,98 @@ textarea.veld {
   accent-color: var(--roest);
 }
 
+/* Lijstje: dingen die we daar willen zien en doen */
+
+.lijstje {
+  display: grid;
+  gap: 8px;
+}
+
+.lijstje-kop {
+  display: flex;
+  justify-content: space-between;
+  font-size: 12px;
+  color: var(--gedempt);
+}
+
+.lijstje-items {
+  margin: 0;
+  padding: 0;
+  list-style: none;
+  border-top: 1px solid rgba(90, 77, 51, 0.18);
+}
+
+.lijstje-items:empty {
+  display: none;
+}
+
+.lijstje-item {
+  display: grid;
+  grid-template-columns: 40px minmax(0, 1fr) 40px;
+  align-items: center;
+  min-height: 46px;
+  border-bottom: 1px solid rgba(90, 77, 51, 0.18);
+}
+
+.lijstje-item .afvinken,
+.lijstje-item .weghalen {
+  width: 40px;
+  height: 44px;
+  padding: 0;
+  border: 0;
+  background: none;
+  display: grid;
+  place-items: center;
+}
+
+.afvinken span {
+  width: 20px;
+  height: 20px;
+  border: 1.5px solid var(--roest);
+  border-radius: 50%;
+  display: grid;
+  place-items: center;
+}
+
+.lijstje-item.gedaan .afvinken span {
+  background: var(--khaki);
+  border-color: var(--khaki);
+}
+
+.lijstje-item.gedaan .afvinken span::after {
+  content: "";
+  width: 5px;
+  height: 9px;
+  border: solid var(--veld);
+  border-width: 0 2px 2px 0;
+  transform: translateY(-1px) rotate(45deg);
+}
+
+.lijstje-tekst {
+  font-size: 15px;
+  overflow-wrap: anywhere;
+}
+
+.lijstje-item.gedaan .lijstje-tekst {
+  color: var(--gedempt);
+  text-decoration: line-through;
+}
+
+.weghalen {
+  color: var(--gedempt);
+  font-size: 20px;
+  line-height: 1;
+}
+
+.lijstje-nieuw {
+  display: flex;
+  gap: 8px;
+}
+
+.lijstje-nieuw .veld {
+  flex: 1;
+}
+
 .knop-bezocht {
   min-height: 50px;
   border: 1.5px solid var(--roest);

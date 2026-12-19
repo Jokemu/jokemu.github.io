@@ -163,6 +163,8 @@ function vulBlad() {
   $("datum-onbekend").checked = datumOnbekend;
   $("veld-datum").disabled = datumOnbekend;
 
+  tekenLijstje(plek);
+
   $("knop-bezocht").setAttribute("aria-pressed", String(Boolean(plek.bezocht)));
   $("knop-bezocht").textContent = plek.bezocht ? "Bezocht ✓" : "Markeer als bezocht";
   $("aangepast-door").textContent = plek.door ? `Aangepast door ${naamVan(plek.door)}` : "";
@@ -206,6 +208,68 @@ function koppelBlad() {
     if (!plek || !confirm(`"${plek.naam || "Nieuwe plek"}" van de kaart halen?`)) return;
     deleteDoc(doc(db, COLLECTIE, plek.id)).catch(() => meld("Verwijderen lukte niet."));
     sluitBlad();
+  });
+}
+
+// ---------------------------------------------------------------------------
+// Lijstje: dingen die we bij een plek willen zien en doen
+// Opgeslagen als `lijstje: [{ id, tekst, gedaan }]` bij de plek.
+// ---------------------------------------------------------------------------
+
+function tekenLijstje(plek) {
+  const items = plek.lijstje || [];
+  const gedaan = items.filter((item) => item.gedaan).length;
+  $("lijstje-teller").textContent = items.length ? `${gedaan} van ${items.length} gedaan` : "";
+
+  $("lijstje-items").replaceChildren(
+    ...items.map((item) => {
+      const rij = document.createElement("li");
+      rij.className = "lijstje-item";
+      rij.classList.toggle("gedaan", Boolean(item.gedaan));
+      rij.innerHTML = `
+        <button class="afvinken" type="button"><span></span></button>
+        <span class="lijstje-tekst"></span>
+        <button class="weghalen" type="button">×</button>`;
+      rij.querySelector(".lijstje-tekst").textContent = item.tekst;
+      const afvinken = rij.querySelector(".afvinken");
+      afvinken.setAttribute(
+        "aria-label",
+        `${item.tekst}: ${item.gedaan ? "gedaan" : "nog niet gedaan"}`,
+      );
+      afvinken.setAttribute("aria-pressed", String(Boolean(item.gedaan)));
+      afvinken.addEventListener("click", () =>
+        wijzigLijstje((lijst) =>
+          lijst.map((i) => (i.id === item.id ? { ...i, gedaan: !i.gedaan } : i)),
+        ),
+      );
+      const weghalen = rij.querySelector(".weghalen");
+      weghalen.setAttribute("aria-label", `${item.tekst} weghalen`);
+      weghalen.addEventListener("click", () =>
+        wijzigLijstje((lijst) => lijst.filter((i) => i.id !== item.id)),
+      );
+      return rij;
+    }),
+  );
+}
+
+/** Past het lijstje van de gekozen plek aan en bewaart het meteen. */
+function wijzigLijstje(aanpassing) {
+  const plek = gekozenPlek();
+  if (!plek) return;
+  plek.lijstje = aanpassing(plek.lijstje || []);
+  tekenLijstje(plek);
+  bewaar(plek.id, { lijstje: plek.lijstje }, 0);
+}
+
+function koppelLijstje() {
+  $("lijstje-nieuw").addEventListener("submit", (event) => {
+    event.preventDefault();
+    const invoer = $("lijstje-invoer");
+    const tekst = invoer.value.trim();
+    if (!tekst) return;
+    wijzigLijstje((lijst) => [...lijst, { id: Date.now().toString(36), tekst, gedaan: false }]);
+    invoer.value = "";
+    invoer.focus();
   });
 }
 
@@ -319,6 +383,7 @@ function meld(tekst) {
 
 $("eiland").setAttribute("d", EILAND);
 koppelBlad();
+koppelLijstje();
 koppelInlogformulier($("inloggen"));
 $("nieuwe-plek").addEventListener("click", () => zetNeerzetten(true));
 $("neerzetten-stoppen").addEventListener("click", () => zetNeerzetten(false));
