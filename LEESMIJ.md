@@ -85,3 +85,5 @@ firestore.rules                   wie wat mag lezen en schrijven (plak in Fireba
 ```
 
 **Iets nieuws op de startpagina?** Zet een regel bij `ONDERDELEN` bovenin `start.js` en maak een eigen map voor de pagina, net als `kaart/`.
+
+**Iets aangepast in een .css- of .js-bestand?** Verhoog dan het nummer achter `?v=` in de bijbehorende `index.html`. Anders blijven telefoons en computers soms nog even de oude versie gebruiken.
