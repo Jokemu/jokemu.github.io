@@ -19,8 +19,8 @@
       rel="stylesheet"
       href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,500;0,600;0,700;1,500&family=Inter:wght@400;500;600&display=swap"
     />
-    <link rel="stylesheet" href="kaart.css?v=202612192244" />
-    <script type="module" src="kaart.js?v=202612192244"></script>
+    <link rel="stylesheet" href="kaart.css?v=202612192253" />
+    <script type="module" src="kaart.js?v=202612192251"></script>
   </head>
 
   <body>
@@ -204,8 +204,20 @@
 
       <!-- Onderbalk als er niets open staat -->
       <div class="kaartje onderbalk" id="hint">
-        <span>Tik op een plek op de kaart</span>
-        <button class="knop" id="nieuwe-plek" type="button">+ Plek</button>
+        <span>Tik op een plek</span>
+        <div class="knoppen">
+          <button class="knop" id="route-aanpassen" type="button">Route</button>
+          <button class="knop" id="nieuwe-plek" type="button">+ Plek</button>
+        </div>
+      </div>
+
+      <!-- Onderbalk tijdens het aanpassen van de route -->
+      <div class="kaartje onderbalk route-balk" id="route-balk" hidden>
+        <span>Tik de plekken op volgorde aan. Niet aangetikt = geen lijntje.</span>
+        <div class="knoppen">
+          <button class="knop" id="route-stoppen" type="button">Annuleren</button>
+          <button class="knop knop-vol" id="route-klaar" type="button">Klaar</button>
+        </div>
       </div>
 
       <!-- Onderbalk tijdens het neerzetten van een nieuwe plek -->
@@ -264,6 +276,7 @@
         <label class="vinkje"
           ><input type="checkbox" id="datum-onbekend" />Datum nog niet bekend</label
         >
+        <label class="vinkje"><input type="checkbox" id="op-route" />Verbonden met de route</label>
         <label>
           Notities
           <textarea
@@ -311,20 +324,6 @@
         <option value="Reis"></option>
         <option value="Verre reis"></option>
       </datalist>
-    </div>
-
-    <!-- Inloggen (alleen als je nog niet bent ingelogd) -->
-    <div class="inlogscherm" id="inlogscherm" hidden>
-      <form id="inloggen" novalidate>
-        <h1>Onze kaart</h1>
-        <p>Kies je naam en typ je wachtwoord.</p>
-        <div class="namen" data-namen></div>
-        <label
-          >Wachtwoord<input class="veld" type="password" autocomplete="current-password" required
-        /></label>
-        <p class="fout" data-fout role="alert"></p>
-        <button class="knop-inloggen" type="submit">Inloggen</button>
-      </form>
     </div>
 
     <div class="melding" id="melding" role="status" hidden></div>

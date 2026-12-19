@@ -56,7 +56,8 @@ const B = {
         unsub = null;
       }
       if (!u) {
-        h.state("signedout");
+        // Inloggen gebeurt op de startpagina
+        location.replace("../");
         return;
       }
       const id = String(u.email || "").toLowerCase();
@@ -114,11 +115,8 @@ const markeer = () => {
     localStorage.setItem(LS, "1");
   } catch (e) {}
 };
-let view = VIEWS.includes(location.hash.slice(1))
-  ? location.hash.slice(1)
-  : gezien()
-    ? "nodig"
-    : "uitleg";
+// Opent op de lijst; de uitleg alleen via de knop rechtsboven (of #uitleg in het adres)
+let view = VIEWS.includes(location.hash.slice(1)) ? location.hash.slice(1) : "nodig";
 let st = "loading",
   items = [],
   fromCache = true,

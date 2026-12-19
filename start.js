@@ -6,7 +6,7 @@ import {
 } from "https://www.gstatic.com/firebasejs/12.11.0/firebase-firestore.js";
 import { db, naamVan } from "./gedeeld/firebase.js";
 import { koppelInlogformulier, bijInlogWijziging, uitloggen } from "./gedeeld/inloggen.js";
-import { EILAND, vloeiendeLijn, opVolgorde, veiligeTekst } from "./gedeeld/kaart.js";
+import { EILAND, vloeiendeLijn, opVolgorde, routePlekken, veiligeTekst } from "./gedeeld/kaart.js?v=202612192251";
 
 // ---------------------------------------------------------------------------
 // Onderdelen op de startpagina
@@ -244,7 +244,7 @@ function werkKaartBij(allePlekken) {
   const plekken = opVolgorde(allePlekken);
   const bezocht = plekken.filter((plek) => plek.bezocht).length;
 
-  $("mini-route")?.setAttribute("d", vloeiendeLijn(plekken));
+  $("mini-route")?.setAttribute("d", vloeiendeLijn(routePlekken(plekken)));
   const spelden = $("mini-spelden");
   if (spelden) spelden.innerHTML = plekken.map(miniSpeld).join("");
 

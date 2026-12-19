@@ -10,14 +10,15 @@ import {
   writeBatch,
 } from "https://www.gstatic.com/firebasejs/12.11.0/firebase-firestore.js";
 import { db, naamVan } from "../gedeeld/firebase.js";
-import { koppelInlogformulier, bijInlogWijziging } from "../gedeeld/inloggen.js";
+import { bijInlogWijziging } from "../gedeeld/inloggen.js";
 import {
   EILAND,
   KAART_BREEDTE,
   KAART_HOOGTE,
   vloeiendeLijn,
   opVolgorde,
-} from "../gedeeld/kaart.js";
+  routePlekken,
+} from "../gedeeld/kaart.js?v=202612192251";
 
 const COLLECTIE = "plannen";
 
@@ -53,6 +54,18 @@ let bezigMetNeerzetten = false;
 let nieuwsteId = null;
 let ikZelf = "";
 let startplekkenGezet = false;
+
+/** Tijdens "Route aanpassen": de id's van de plekken in de gekozen volgorde (anders null). */
+let routeKeuze = null;
+
+/** Tijdens het slepen van een speld niet opnieuw tekenen, en de klik erna negeren. */
+let sleepActief = false;
+let klikNegeren = false;
+
+const binnenKaart = (punt) => ({
+  x: Math.min(KAART_BREEDTE - 20, Math.max(20, punt.x)),
+  y: Math.min(KAART_HOOGTE - 44, Math.max(60, punt.y)),
+});
 
 /** Hoe het 390 x 844-ontwerp op het scherm staat: de hele kaart past altijd in beeld (zoals CSS "contain"). */
 const schaal = { factor: 1, links: 0, boven: 0 };
@@ -97,36 +110,150 @@ function speldSvg(bezocht) {
 }
 
 function tekenSpelden() {
-  const opRoute = opVolgorde(plekken);
-  $("route").setAttribute("d", vloeiendeLijn(opRoute));
+  if (sleepActief) return;
 
-  $("spelden").replaceChildren(
-    ...opRoute.map((plek) => {
-      const naam = plek.naam || "Nieuwe plek";
-      const { x, y } = naarScherm(plek);
-      const knop = document.createElement("button");
-      knop.type = "button";
-      knop.className = "speld";
-      knop.classList.toggle("naam-links", plek.x > 240);
-      knop.classList.toggle("gekozen", plek.id === gekozenId);
-      knop.classList.toggle("nieuw", plek.id === nieuwsteId);
-      knop.style.left = `${x - 13}px`;
-      knop.style.top = `${y}px`;
-      knop.setAttribute("aria-label", plek.bezocht ? `${naam}, bezocht` : naam);
-      knop.innerHTML = speldSvg(plek.bezocht);
-      knop.querySelector("span").textContent = naam;
-      knop.addEventListener("click", (event) => {
-        event.stopPropagation();
-        if (!bezigMetNeerzetten) openBlad(plek.id);
-      });
-      return knop;
-    }),
-  );
+  const route = routeKeuze
+    ? routeKeuze.map((id) => plekken.find((plek) => plek.id === id)).filter(Boolean)
+    : routePlekken(plekken);
+  $("route").setAttribute("d", vloeiendeLijn(route));
+  $("spelden").replaceChildren(...opVolgorde(plekken).map(maakSpeld));
 
   const totaal = plekken.length;
   const bezocht = plekken.filter((plek) => plek.bezocht).length;
   $("teller").textContent = `${bezocht} van ${totaal} ${totaal === 1 ? "plek" : "plekken"} bezocht`;
   nieuwsteId = null;
+}
+
+function maakSpeld(plek) {
+  const naam = plek.naam || "Nieuwe plek";
+  const nummer = routeKeuze ? routeKeuze.indexOf(plek.id) : -1;
+  const { x, y } = naarScherm(plek);
+
+  const knop = document.createElement("button");
+  knop.type = "button";
+  knop.className = "speld";
+  knop.classList.toggle("naam-links", plek.x > 240);
+  knop.classList.toggle("gekozen", plek.id === gekozenId);
+  knop.classList.toggle("nieuw", plek.id === nieuwsteId);
+  knop.classList.toggle("buiten-route", Boolean(routeKeuze) && nummer < 0);
+  knop.style.left = `${x - 13}px`;
+  knop.style.top = `${y}px`;
+  knop.setAttribute("aria-label", plek.bezocht ? `${naam}, bezocht` : naam);
+  knop.innerHTML = speldSvg(plek.bezocht);
+  knop.querySelector("span").textContent = nummer >= 0 ? `${nummer + 1}. ${naam}` : naam;
+
+  knop.addEventListener("click", (event) => {
+    event.stopPropagation();
+    if (klikNegeren) {
+      klikNegeren = false;
+      return;
+    }
+    if (routeKeuze) kiesVoorRoute(plek.id);
+    else if (!bezigMetNeerzetten) openBlad(plek.id);
+  });
+  maakSleepbaar(knop, plek);
+  return knop;
+}
+
+/** Een speld verslepen naar een andere plek op de kaart. Kort tikken opent hem gewoon. */
+function maakSleepbaar(knop, plek) {
+  knop.addEventListener("pointerdown", (event) => {
+    if (bezigMetNeerzetten || routeKeuze || event.button > 0) return;
+
+    const begin = { schermX: event.clientX, schermY: event.clientY, x: plek.x, y: plek.y };
+    let versleept = false;
+    knop.setPointerCapture(event.pointerId);
+
+    const beweeg = (e) => {
+      const dx = e.clientX - begin.schermX;
+      const dy = e.clientY - begin.schermY;
+      if (!versleept && Math.hypot(dx, dy) < 8) return;
+      versleept = true;
+      sleepActief = true;
+      knop.classList.add("slepen");
+
+      Object.assign(
+        plek,
+        binnenKaart({
+          x: Math.round(begin.x + dx / schaal.factor),
+          y: Math.round(begin.y + dy / schaal.factor),
+        }),
+      );
+      const scherm = naarScherm(plek);
+      knop.style.left = `${scherm.x - 13}px`;
+      knop.style.top = `${scherm.y}px`;
+      $("route").setAttribute("d", vloeiendeLijn(routePlekken(plekken)));
+    };
+
+    const loslaten = () => {
+      knop.removeEventListener("pointermove", beweeg);
+      knop.removeEventListener("pointerup", loslaten);
+      knop.removeEventListener("pointercancel", loslaten);
+      if (!versleept) return;
+      sleepActief = false;
+      klikNegeren = true;
+      setTimeout(() => (klikNegeren = false), 300);
+      bewaar(plek.id, { x: plek.x, y: plek.y }, 0);
+      tekenSpelden();
+    };
+
+    knop.addEventListener("pointermove", beweeg);
+    knop.addEventListener("pointerup", loslaten);
+    knop.addEventListener("pointercancel", loslaten);
+  });
+}
+
+// ---------------------------------------------------------------------------
+// Route aanpassen: plekken op volgorde aantikken. Niet aangetikt = geen lijntje.
+// ---------------------------------------------------------------------------
+
+function startRoute() {
+  if (gekozenId) sluitBlad();
+  routeKeuze = routePlekken(plekken).map((plek) => plek.id);
+  $("hint").hidden = true;
+  $("route-balk").hidden = false;
+  tekenSpelden();
+}
+
+function kiesVoorRoute(id) {
+  routeKeuze = routeKeuze.includes(id)
+    ? routeKeuze.filter((gekozen) => gekozen !== id)
+    : [...routeKeuze, id];
+  tekenSpelden();
+}
+
+function stopRoute() {
+  routeKeuze = null;
+  $("route-balk").hidden = true;
+  $("hint").hidden = false;
+  tekenSpelden();
+}
+
+async function bewaarRoute() {
+  const keuze = routeKeuze;
+  const batch = writeBatch(db);
+  let volgendNummer = keuze.length;
+
+  for (const plek of opVolgorde(plekken)) {
+    const nummer = keuze.indexOf(plek.id);
+    const wijziging =
+      nummer >= 0
+        ? { opRoute: true, volgorde: nummer + 1 }
+        : { opRoute: false, volgorde: ++volgendNummer };
+    Object.assign(plek, wijziging);
+    batch.set(
+      doc(db, COLLECTIE, plek.id),
+      { ...wijziging, door: ikZelf, gewijzigd: serverTimestamp() },
+      { merge: true },
+    );
+  }
+
+  stopRoute();
+  try {
+    await batch.commit();
+  } catch {
+    meld("De route kon niet worden opgeslagen.");
+  }
 }
 
 // ---------------------------------------------------------------------------
@@ -163,6 +290,7 @@ function vulBlad() {
   $("datum-onbekend").checked = datumOnbekend;
   $("veld-datum").disabled = datumOnbekend;
 
+  $("op-route").checked = plek.opRoute !== false;
   tekenLijstje(plek);
 
   $("knop-bezocht").setAttribute("aria-pressed", String(Boolean(plek.bezocht)));
@@ -192,6 +320,19 @@ function koppelBlad() {
     vulBlad();
     bewaar(plek.id, onbekend ? { datumOnbekend: true, datum: "" } : { datumOnbekend: false }, 0);
     if (!onbekend) $("veld-datum").focus();
+  });
+
+  $("op-route").addEventListener("change", (event) => {
+    const plek = gekozenPlek();
+    if (!plek) return;
+    const wijziging = { opRoute: event.target.checked };
+    // Weer op de route: achteraan aansluiten
+    if (event.target.checked) {
+      wijziging.volgorde = Math.max(0, ...routePlekken(plekken).map((p) => p.volgorde || 0)) + 1;
+    }
+    Object.assign(plek, wijziging);
+    tekenSpelden();
+    bewaar(plek.id, wijziging, 0);
   });
 
   $("knop-bezocht").addEventListener("click", () => {
@@ -300,8 +441,8 @@ function zetPlekNeer(event) {
     id: `p${Date.now().toString(36)}`,
     naam: "",
     soort: "",
-    x: Math.min(370, Math.max(20, punt.x)),
-    y: Math.min(800, Math.max(60, punt.y)),
+    ...binnenKaart(punt),
+    opRoute: true,
     volgorde: Math.max(0, ...plekken.map((p) => p.volgorde || 0)) + 1,
     datum: "",
     datumOnbekend: true,
@@ -384,7 +525,9 @@ function meld(tekst) {
 $("eiland").setAttribute("d", EILAND);
 koppelBlad();
 koppelLijstje();
-koppelInlogformulier($("inloggen"));
+$("route-aanpassen").addEventListener("click", startRoute);
+$("route-klaar").addEventListener("click", bewaarRoute);
+$("route-stoppen").addEventListener("click", stopRoute);
 $("nieuwe-plek").addEventListener("click", () => zetNeerzetten(true));
 $("neerzetten-stoppen").addEventListener("click", () => zetNeerzetten(false));
 $("kaart").addEventListener("click", zetPlekNeer);
@@ -397,13 +540,12 @@ bijInlogWijziging((gebruiker) => {
   stopLuisteren = null;
 
   if (!gebruiker) {
-    $("podium").hidden = true;
-    $("inlogscherm").hidden = false;
+    // Inloggen gebeurt op de startpagina
+    location.replace("../");
     return;
   }
 
   ikZelf = String(gebruiker.email || "").toLowerCase();
-  $("inlogscherm").hidden = true;
   $("podium").hidden = false;
   meetScherm();
 

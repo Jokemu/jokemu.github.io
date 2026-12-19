@@ -69,15 +69,33 @@ h1 {
   font: italic 500 40px/1.05 var(--serif);
 }
 
-/* ---------- Inlogpagina (zelfde look als de oude inlog van de klusjeslijst) ---------- */
+/* ---------- Inlogpagina ----------
+   Precies de look van de oude inlog van de klusjeslijst, inclusief licht/donker
+   volgens de instelling van je telefoon of computer. */
 
 .inlogscherm {
-  min-height: 100dvh;
+  color-scheme: light dark;
+  --i-achtergrond: light-dark(#f5f4f1, #0e0f10);
+  --i-tekst: light-dark(#131415, #efede8);
+  --i-gedempt: light-dark(#6c6f73, #8f9398);
+  --i-rand: light-dark(#e1dfda, #25272a);
+  --i-vak: light-dark(#fff, #151618);
+  --i-rood: #d5001c;
+  --i-rood-tekst: light-dark(#c00019, #ff4b5c);
+
+  position: fixed;
+  inset: 0;
+  overflow: auto;
   padding: 32px 24px;
   display: grid;
   place-items: center;
-  background: #f5f4f1;
-  font-family: Archivo, system-ui, sans-serif;
+  background: var(--i-achtergrond);
+  color: var(--i-tekst);
+  font:
+    16px/1.5 Archivo,
+    system-ui,
+    -apple-system,
+    sans-serif;
 }
 
 .inloggen {
@@ -104,31 +122,31 @@ h1 {
 
 .inloggen h1 {
   margin: 0;
-  font:
-    800 34px/1.05 Archivo,
-    sans-serif;
+  font-size: 34px;
+  font-weight: 800;
   font-stretch: 125%;
   font-style: normal;
+  font-family: Archivo, sans-serif;
+  line-height: 1.05;
   text-align: center;
-  color: #131415;
 }
 
 .inloggen h1 em {
   font-style: normal;
-  color: #d5001c;
+  color: var(--i-rood);
 }
 
 .inloggen p {
   margin: 0 0 8px;
   text-align: center;
-  color: #6c6f73;
+  color: var(--i-gedempt);
 }
 
 .veld {
   display: grid;
   gap: 6px;
   font-size: 14px;
-  color: #6c6f73;
+  color: var(--i-gedempt);
 }
 
 .namen {
@@ -139,41 +157,42 @@ h1 {
 .namen button {
   flex: 1;
   min-height: 52px;
-  border: 1px solid #e1dfda;
+  border: 1px solid var(--i-rand);
   border-radius: 14px;
-  background: #fff;
+  background: var(--i-vak);
+  color: var(--i-tekst);
   font-size: 16px;
   font-weight: 500;
   cursor: pointer;
 }
 
 .namen button[aria-pressed="true"] {
-  background: #131415;
-  border-color: #131415;
-  color: #f5f4f1;
+  background: var(--i-tekst);
+  border-color: var(--i-tekst);
+  color: var(--i-achtergrond);
 }
 
 .veld input {
   min-height: 52px;
   padding: 12px 16px;
-  border: 1px solid #e1dfda;
+  border: 1px solid var(--i-rand);
   border-radius: 14px;
-  background: #fff;
+  background: var(--i-vak);
+  color: var(--i-tekst);
   font-size: 16px;
-  color: #131415;
 }
 
 .veld input:focus {
   outline: none;
-  border-color: #131415;
+  border-color: var(--i-tekst);
 }
 
 .knop-inloggen {
   min-height: 54px;
   border: 0;
   border-radius: 27px;
-  background: #131415;
-  color: #f5f4f1;
+  background: var(--i-tekst);
+  color: var(--i-achtergrond);
   font-size: 17px;
   font-weight: 600;
   font-stretch: 112%;
@@ -183,7 +202,7 @@ h1 {
 .inloggen .fout {
   min-height: 1.5em;
   margin: 0;
-  color: #c00019;
+  color: var(--i-rood-tekst);
   font-size: 15px;
 }
 

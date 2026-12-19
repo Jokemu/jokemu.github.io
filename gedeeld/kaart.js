@@ -40,6 +40,11 @@ export function opVolgorde(plekken) {
   return [...plekken].sort((a, b) => (a.volgorde || 0) - (b.volgorde || 0));
 }
 
+/** Plekken die met lijntjes verbonden zijn, op volgorde van de route. */
+export function routePlekken(plekken) {
+  return opVolgorde(plekken.filter((plek) => plek.opRoute !== false));
+}
+
 /** Voorkomt dat tekst van gebruikers als HTML wordt gelezen. */
 export function veiligeTekst(tekst) {
   return String(tekst ?? "").replace(
