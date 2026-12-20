@@ -1,4 +1,4 @@
-// Ons bord: briefjes die vervagen, tijdcapsules die pas later open mogen, en een plakboek.
+// Het bord: briefjes die vervagen, tijdcapsules die pas later open mogen, en een plakboek.
 
 import {
   addDoc,

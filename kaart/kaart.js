@@ -1,4 +1,4 @@
-// Onze kaart: plekken op een papieren kaart, live gedeeld via Firebase.
+// De kaart: plekken op een papieren kaart, live gedeeld via Firebase.
 
 import {
   collection,
