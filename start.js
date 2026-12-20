@@ -25,7 +25,7 @@ import {
 const ONDERDELEN = [
   { id: "klussen", stijl: "porsche", titel: "De 924", link: "klussen/" },
   { id: "kaart", stijl: "kaart", titel: "De kaart", link: "kaart/" },
-  { id: "bord", stijl: "bord", titel: "Ons bord", link: "bord/" },
+  { id: "bord", stijl: "bord", titel: "Het bord", link: "bord/" },
   { id: "kip", stijl: "kip", titel: "De orakelkip", link: "kip/" },
   { id: "quotes", stijl: "quotes", titel: "De tegeltjesmuur", link: "quotes/" },
 ];
