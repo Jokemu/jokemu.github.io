@@ -6,21 +6,22 @@
     <title>De tegeltjesmuur</title>
 
     <!-- Als app op het beginscherm -->
-    <meta name="theme-color" content="#eef1f6" media="(prefers-color-scheme: light)" />
-    <meta name="theme-color" content="#0f1a2e" media="(prefers-color-scheme: dark)" />
+    <meta name="theme-color" content="#eef1f6" data-licht="#eef1f6" data-donker="#0f1a2e" />
+    <script src="../gedeeld/thema.js?v=1"></script>
     <meta name="apple-mobile-web-app-capable" content="yes" />
     <meta name="mobile-web-app-capable" content="yes" />
     <meta name="apple-mobile-web-app-title" content="Tegeltjes" />
-    <link rel="icon" href="../favicon.svg" type="image/svg+xml" />
-    <link rel="apple-touch-icon" href="../icon.png" />
+    <link rel="icon" href="../safespace-favicon.svg" type="image/svg+xml" />
+    <link rel="apple-touch-icon" href="../safespace-apple.png" />
 
     <link rel="preconnect" href="https://fonts.googleapis.com" />
     <link
       rel="stylesheet"
       href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,500;0,600;1,500;1,600&family=Inter:wght@400;500;600&display=swap"
     />
-    <link rel="stylesheet" href="quotes.css?v=202612192359" />
-    <script type="module" src="quotes.js?v=202612192359"></script>
+    <link rel="stylesheet" href="../gedeeld/reacties.css?v=202612202330" />
+    <link rel="stylesheet" href="quotes.css?v=202612202345" />
+    <script type="module" src="quotes.js?v=202612202345"></script>
   </head>
 
   <body>
@@ -119,6 +120,7 @@
       </button>
       <div class="bekijk-tegel" id="bekijk-tegel"></div>
       <p class="hulp" id="bekijk-info"></p>
+      <div class="bekijk-reacties" id="bekijk-reacties"></div>
       <button class="knop-rand rood" id="bekijk-weg" type="button">
         Tegeltje van de muur halen
       </button>

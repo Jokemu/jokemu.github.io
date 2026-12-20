@@ -66,7 +66,8 @@ De site komt op: **https://jokemu.github.io/**
 ## Hoe de code in elkaar zit
 
 ```
-index.html, start.css, start.js   Startpagina: inloggen + tegels ("Waar gaan we heen?")
+index.html, start.css, start.js   Startpagina: inloggen, tegels, "Nieuw"-bolletjes, weergave
+manifest.json, safespace-*        naam en icoon van de app (Safespace)
 klussen/                          Porsche 924 klusjeslijst
   index.html                      opbouw van de pagina
   klussen.css                     opmaak
@@ -76,6 +77,7 @@ kaart/                            Onze kaart
   index.html                      opbouw + de getekende kaart (SVG, met uitleg per onderdeel)
   kaart.css                       opmaak
   kaart.js                        werking (spelden, blad met gegevens, nieuwe plek, opslaan)
+  fotos.js                        foto's bij een plek (verkleinen, tonen, weghalen)
 bord/                             Ons bord
   index.html                      opbouw (bord, plakboek, nieuw briefje, briefje bekijken)
   bord.css                        opmaak
@@ -95,10 +97,15 @@ gedeeld/                          code die meerdere pagina's gebruiken
   firebase.js                     verbinding met Firebase
   inloggen.js                     inlogformulier en uitloggen
   kaart.js                        vorm van het eiland + hulpfuncties voor de kaart
+  thema.js                        licht/donker (volgt je apparaat, of je keuze op de startpagina)
+  nieuw.js                        onthoudt je laatste bezoek, voor de "Nieuw"-bolletjes
+  reacties.js, reacties.css       hartje, lach, ster en duim
 config.js                         Firebase-sleutels en de twee accounts
 firestore.rules                   wie wat mag lezen en schrijven (plak in Firebase)
 ```
 
 **Iets nieuws op de startpagina?** Zet een regel bij `ONDERDELEN` bovenin `start.js` en maak een eigen map voor de pagina, net als `kaart/`.
+
+**Licht en donker:** elke pagina laadt `gedeeld/thema.js` bovenin en gebruikt `light-dark(licht, donker)` voor kleuren in de css. Een nieuwe pagina? Doe hetzelfde, dan volgt hij vanzelf de keuze op de startpagina.
 
 **Iets aangepast in een .css- of .js-bestand?** Verhoog dan het nummer achter `?v=` in de bijbehorende `index.html`. Anders blijven telefoons en computers soms nog even de oude versie gebruiken.

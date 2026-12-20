@@ -21,5 +21,10 @@ service cloud.firestore {
     match /quotes/{quote} {
       allow read, write: if magErin();
     }
+    // Foto's bij plekken op de kaart (verkleind, max. ~1 MB per foto)
+    match /fotos/{foto} {
+      allow read, delete: if magErin();
+      allow create, update: if magErin() && request.resource.data.data.size() < 1000000;
+    }
   }
 }

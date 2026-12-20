@@ -3,14 +3,53 @@
 /* ---------- Basis ---------- */
 
 :root {
-  --inkt: #3b3326;
-  --gedempt: #6b5e40;
-  --rand: #c9b98f;
-  --kaartje: #f6f0df;
-  --veld: #fffaf0;
-  --roest: #a4442b;
-  --khaki: #8a8256;
+  /* Licht: papieren kaart. Donker: een nachtkaart met gouden inkt. */
+  color-scheme: light dark;
+
+  --inkt: light-dark(#3b3326, #ece2c8);
+  --gedempt: light-dark(#6b5e40, #b9ab86);
+  --rand: light-dark(#c9b98f, #3d4658);
+  --kaartje: light-dark(#f6f0df, #1b2230);
+  --kaartje-glas: light-dark(rgba(246, 240, 223, 0.92), rgba(27, 34, 48, 0.9));
+  --veld: light-dark(#fffaf0, #121823);
+  --roest: light-dark(#a4442b, #e07a5a);
+  --khaki: light-dark(#8a8256, #9aa36f);
+  --placeholder: light-dark(#a89a78, #7d7a6c);
+  --achtergrond: light-dark(#e6dbbf, #141a24);
+  --tafel: light-dark(#cfc3a2, #0b0f16);
+  --label: light-dark(rgba(243, 235, 214, 0.88), rgba(20, 26, 38, 0.88));
+
+  /* De getekende kaart */
+  --k-papier-licht: light-dark(#f3ebd6, #26303f);
+  --k-papier: light-dark(#e6dbbf, #1d2533);
+  --k-papier-rand: light-dark(#cfc09b, #10151e);
+  --k-zee: light-dark(#c9cdb8, #2c3a4c);
+  --k-zee-tussen: light-dark(#e7e2cc, #212a39);
+  --k-zeelijn: light-dark(#7d8c7b, #6f8aa6);
+  --k-zeenaam: light-dark(#5f6f5d, #8ea6c2);
+  --k-land: light-dark(#e2d6b2, #34322b);
+  --k-land-rand: light-dark(#c4b285, #4a4536);
+  --k-lijn: light-dark(#5a4d33, #c9b98f);
+  --k-inkt: light-dark(#6b5e40, #b3a47d);
+  --k-vouw: light-dark(#7a6a45, #000000);
+  --k-bos: light-dark(#8a8256, #6f7a52);
+  --k-heuvel: light-dark(#8a7d5a, #8f8463);
+  --k-route: light-dark(#a4442b, #e07a5a);
+  --k-huis: light-dark(#e9dfc6, #2a2f38);
+  --k-licht: light-dark(#ffffff, #3a4658);
+  --k-speld: light-dark(#a4442b, #e07a5a);
+  --k-speld-bezocht: light-dark(#8a8256, #9aa36f);
+  --k-speld-rand: light-dark(#3b3326, #0b0f16);
+
   --serif: "Cormorant Garamond", Georgia, serif;
+}
+
+:root[data-theme="light"] {
+  color-scheme: light;
+}
+
+:root[data-theme="dark"] {
+  color-scheme: dark;
 }
 
 * {
@@ -23,7 +62,7 @@ body {
   height: 100%;
   margin: 0;
   overflow: hidden;
-  background: #e6dbbf;
+  background: var(--achtergrond);
   color: var(--inkt);
   font:
     16px/1.45 Inter,
@@ -61,11 +100,11 @@ button {
   inset: 0;
   overflow: hidden;
   /* Tafel rondom de kaart, zichtbaar als het scherm breder of lager is dan de kaart */
-  background: #cfc3a2;
+  background: var(--tafel);
 }
 
 .kaart {
-  filter: drop-shadow(0 10px 30px rgba(59, 51, 38, 0.35));
+  filter: drop-shadow(0 10px 30px rgba(0, 0, 0, 0.35));
   position: absolute;
   inset: 0;
   display: block;
@@ -80,7 +119,7 @@ button {
 .zeenaam text {
   font: italic 500 14px var(--serif);
   letter-spacing: 0.3em;
-  fill: #5f6f5d;
+  fill: var(--k-zeenaam);
   text-anchor: middle;
 }
 
@@ -125,7 +164,7 @@ button {
   padding: 0 12px;
   border: 1px solid var(--rand);
   border-radius: 18px;
-  background: rgba(246, 240, 223, 0.92);
+  background: var(--kaartje-glas);
   font-size: 13px;
   font-weight: 500;
   color: var(--inkt);
@@ -184,7 +223,7 @@ button {
   max-width: 46vw;
   padding: 3px 7px;
   border-radius: 4px;
-  background: rgba(243, 235, 214, 0.88);
+  background: var(--label);
   font: 600 15px/1.1 var(--serif);
   white-space: nowrap;
   overflow: hidden;
@@ -313,7 +352,7 @@ button {
 }
 
 .veld-naam::placeholder {
-  color: #a89a78;
+  color: var(--placeholder);
 }
 
 .sluiten {
@@ -398,7 +437,7 @@ textarea.veld {
   margin: 0;
   padding: 0;
   list-style: none;
-  border-top: 1px solid rgba(90, 77, 51, 0.18);
+  border-top: 1px solid var(--rand);
 }
 
 .lijstje-items:empty {
@@ -410,7 +449,7 @@ textarea.veld {
   grid-template-columns: 40px minmax(0, 1fr) 40px;
   align-items: center;
   min-height: 46px;
-  border-bottom: 1px solid rgba(90, 77, 51, 0.18);
+  border-bottom: 1px solid var(--rand);
 }
 
 .lijstje-item .afvinken,
@@ -528,4 +567,161 @@ textarea.veld {
     animation: none !important;
     transition: none !important;
   }
+}
+
+/* ---------- Foto's bij een plek ---------- */
+
+.fotos {
+  display: grid;
+  gap: 8px;
+}
+
+.foto-strook {
+  display: flex;
+  gap: 8px;
+  margin: 0 -20px;
+  padding: 2px 20px 6px;
+  overflow-x: auto;
+  scroll-snap-type: x proximity;
+  scrollbar-width: none;
+}
+
+.foto-strook::-webkit-scrollbar {
+  display: none;
+}
+
+.foto-duim,
+.foto-toevoegen {
+  flex: none;
+  width: 84px;
+  height: 84px;
+  border-radius: 12px;
+  scroll-snap-align: start;
+}
+
+.foto-duim {
+  padding: 0;
+  border: 0;
+  overflow: hidden;
+  background: var(--rand);
+  /* een randje zoals een afgedrukte foto */
+  box-shadow:
+    0 0 0 3px var(--kaartje),
+    0 0 0 4px var(--rand);
+  margin: 4px 4px 4px 0;
+  width: 78px;
+  height: 78px;
+}
+
+.foto-duim img {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  display: block;
+}
+
+.foto-toevoegen {
+  display: grid;
+  place-content: center;
+  justify-items: center;
+  gap: 3px;
+  margin: 1px 0;
+  border: 1.5px dashed var(--rand);
+  color: var(--gedempt);
+  font-size: 12px;
+  cursor: pointer;
+}
+
+.foto-toevoegen input {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  opacity: 0;
+}
+
+.foto-toevoegen svg {
+  width: 24px;
+  height: 24px;
+  fill: none;
+  stroke: currentColor;
+  stroke-width: 1.5;
+  stroke-linejoin: round;
+}
+
+.foto-toevoegen.bezig {
+  opacity: 0.5;
+  pointer-events: none;
+}
+
+.foto-toevoegen:focus-within {
+  outline: 2px solid var(--gedempt);
+  outline-offset: 2px;
+}
+
+/* Groot bekijken */
+.foto-achtergrond {
+  position: fixed;
+  inset: 0;
+  z-index: 60;
+  background: rgba(10, 12, 16, 0.82);
+  backdrop-filter: blur(4px);
+  -webkit-backdrop-filter: blur(4px);
+}
+
+.foto-kijker {
+  position: fixed;
+  inset: 0;
+  z-index: 61;
+  margin: 0;
+  padding: calc(env(safe-area-inset-top) + 20px) 16px calc(env(safe-area-inset-bottom) + 20px);
+  display: grid;
+  grid-template-rows: 1fr auto;
+  gap: 14px;
+  place-items: center;
+  pointer-events: none;
+}
+
+.foto-kijker img {
+  max-width: 100%;
+  max-height: 100%;
+  border-radius: 6px;
+  /* wit fotorandje */
+  border: 6px solid #f6f0df;
+  box-shadow: 0 20px 50px -20px rgba(0, 0, 0, 0.8);
+  pointer-events: auto;
+}
+
+.foto-kijker figcaption {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  width: min(100%, 480px);
+  color: #ece2c8;
+  font-size: 14px;
+  pointer-events: auto;
+}
+
+.foto-knoppen {
+  display: flex;
+  gap: 8px;
+}
+
+.foto-knoppen button {
+  min-height: 40px;
+  padding: 0 16px;
+  border: 1px solid rgba(236, 226, 200, 0.35);
+  border-radius: 20px;
+  background: transparent;
+  color: inherit;
+  font-size: 14px;
+}
+
+.foto-knoppen #foto-weg {
+  color: #f0a08a;
+}
+
+.foto-kijker[hidden],
+.foto-achtergrond[hidden] {
+  display: none;
 }

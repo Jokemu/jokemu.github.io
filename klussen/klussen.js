@@ -19,6 +19,10 @@ import {
 } from "https://www.gstatic.com/firebasejs/12.11.0/firebase-firestore.js";
 import { firebaseConfig, GEBRUIKERS } from "../config.js";
 import { STARTKLUSSEN as SEED } from "./startklussen.js";
+import { markeerBezocht } from "../gedeeld/nieuw.js?v=202612202330";
+
+// Voor de "Nieuw"-bolletjes op de startpagina
+markeerBezocht("klussen");
 
 const nietIngesteld = String(firebaseConfig.apiKey).includes("PLAK");
 const fbApp = initializeApp(

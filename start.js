@@ -4,7 +4,7 @@ import {
   collection,
   onSnapshot,
 } from "https://www.gstatic.com/firebasejs/12.11.0/firebase-firestore.js";
-import { db, naamVan } from "./gedeeld/firebase.js";
+import { db, naamVan, GEBRUIKERS } from "./gedeeld/firebase.js";
 import { koppelInlogformulier, bijInlogWijziging, uitloggen } from "./gedeeld/inloggen.js";
 import {
   EILAND,
@@ -13,6 +13,7 @@ import {
   routePlekken,
   veiligeTekst,
 } from "./gedeeld/kaart.js?v=202612192251";
+import { laatstBezocht, tijdVan, laatsteReactieVan } from "./gedeeld/nieuw.js?v=202612202330";
 
 // ---------------------------------------------------------------------------
 // Onderdelen op de startpagina
@@ -77,7 +78,7 @@ const TEGELS = {
           <div class="stippen" id="kaart-stippen"></div>
           <div id="kaart-samenvatting">Laden…</div>
         </div>
-        ${pijlSvg("#3b3326")}
+        ${pijlSvg("currentColor")}
       </div>
     </div>`,
 
@@ -94,7 +95,7 @@ const TEGELS = {
       </div>
       <div class="tegel-voet">
         <span id="bord-samenvatting">Laden…</span>
-        ${pijlSvg("#2b2925")}
+        ${pijlSvg("currentColor")}
       </div>
     </div>`,
 
@@ -128,7 +129,7 @@ const TEGELS = {
       <p class="mini-tegeltje" id="quotes-voorbeeld">“…”</p>
       <div class="tegel-voet">
         <span id="quotes-samenvatting">Laden…</span>
-        ${pijlSvg("#1f4e9a")}
+        ${pijlSvg("currentColor")}
       </div>
     </div>`,
 
@@ -140,7 +141,7 @@ const TEGELS = {
       </div>
       <div class="tegel-voet">
         <span>${veiligeTekst(onderdeel.sub || "Openen")}</span>
-        ${pijlSvg("#1c1b19")}
+        ${pijlSvg("currentColor")}
       </div>
     </div>`,
 };
@@ -159,6 +160,12 @@ function tekenTegels() {
       tegel.classList.toggle("groot", weinig || i === 0);
       tegel.setAttribute("aria-label", onderdeel.titel || onderdeel.id);
       tegel.innerHTML = TEGELS[stijl](onderdeel);
+      tegel
+        .querySelector(".bovenschrift")
+        ?.insertAdjacentHTML(
+          "beforeend",
+          `<span class="nieuw" data-nieuw="${onderdeel.id}" hidden>Nieuw</span>`,
+        );
       return tegel;
     }),
   );
@@ -227,18 +234,20 @@ function wijzerSvg(naam) {
 
 /** Het eiland in het klein, met kustringen; spelden en route vult werkKaartBij() in. */
 function minikaartSvg() {
-  const zee = "#dfdac4";
+  // Kleuren komen uit start.css (--m-...), zodat ze in licht en donker kloppen
+  const zee = "var(--m-zee)";
+  const lijn = "var(--m-zeelijn)";
   const ringen = [
-    [30, "#7d8c7b", 0.16],
+    [30, lijn, 0.16],
     [27, zee, 1],
-    [18, "#7d8c7b", 0.28],
+    [18, lijn, 0.28],
     [16, zee, 1],
-    [8, "#7d8c7b", 0.4],
+    [8, lijn, 0.4],
     [6, zee, 1],
   ]
     .map(
       ([dikte, kleur, dekking]) =>
-        `<use href="#mini-eiland" fill="none" stroke="${kleur}" stroke-width="${dikte}" opacity="${dekking}" />`,
+        `<use href="#mini-eiland" fill="none" style="stroke: ${kleur}" stroke-width="${dikte}" opacity="${dekking}" />`,
     )
     .join("");
 
@@ -246,20 +255,20 @@ function minikaartSvg() {
     <svg viewBox="0 120 390 610" preserveAspectRatio="xMaxYMid meet">
       <defs><path id="mini-eiland" d="${EILAND}" /></defs>
       ${ringen}
-      <use href="#mini-eiland" fill="#efe3c0" />
-      <use href="#mini-eiland" fill="none" stroke="#5a4d33" stroke-width="1.6" />
-      <path id="mini-route" d="" fill="none" stroke="#a4442b" stroke-width="2.6"
+      <use href="#mini-eiland" style="fill: var(--m-land)" />
+      <use href="#mini-eiland" fill="none" style="stroke: var(--m-lijn)" stroke-width="1.6" />
+      <path id="mini-route" d="" fill="none" style="stroke: var(--m-route)" stroke-width="2.6"
             stroke-dasharray="3 8" stroke-linecap="round" />
       <g id="mini-spelden"></g>
     </svg>`;
 }
 
 function miniSpeld(plek) {
-  const kleur = plek.bezocht ? "#8a8256" : "#a4442b";
+  const kleur = plek.bezocht ? "var(--m-bezocht)" : "var(--m-route)";
   return `
     <g transform="translate(${plek.x - 13} ${plek.y - 33}) scale(1.4)">
       <path d="M9.3 23.6 C9.3 23.6 1.4 14.3 1.4 8.6 A7.9 7.9 0 0 1 17.2 8.6 C17.2 14.3 9.3 23.6 9.3 23.6 Z"
-            fill="${kleur}" stroke="#3b3326" stroke-width=".9" />
+            style="fill: ${kleur}; stroke: var(--m-speldrand)" stroke-width=".9" />
       <circle cx="9.3" cy="8.6" r="2.9" fill="#f3ebd6" />
     </g>`;
 }
@@ -398,10 +407,94 @@ function volgendeStopHtml(plekken) {
 }
 
 // ---------------------------------------------------------------------------
+// "Nieuw": heeft de ander iets gedaan sinds je er voor het laatst was?
+// ---------------------------------------------------------------------------
+
+const laatsteVanAnder = {}; // onderdeel-id → tijd (ms) van de laatste actie van de ander
+let anderEmail = "";
+
+const nieuwsteTijd = (tijden) => Math.max(0, ...tijden.map(tijdVan));
+
+function werkNieuwBij(id, tijd) {
+  if (id) laatsteVanAnder[id] = tijd;
+  document.querySelectorAll("[data-nieuw]").forEach((stip) => {
+    const onderdeel = stip.dataset.nieuw;
+    const bezocht = laatstBezocht(onderdeel);
+    // Nog nooit geweest op dit apparaat? Dan niet meteen alles als nieuw tonen.
+    stip.hidden = !bezocht || !((laatsteVanAnder[onderdeel] || 0) > bezocht);
+  });
+}
+
+// Terug naar de startpagina (ook via de terugknop): opnieuw kijken
+window.addEventListener("pageshow", () => werkNieuwBij());
+document.addEventListener("visibilitychange", () => !document.hidden && werkNieuwBij());
+
+/** Per onderdeel: wanneer deed de ander voor het laatst iets? */
+const ACTIES_VAN_ANDER = {
+  klussen: (klussen) =>
+    nieuwsteTijd(
+      klussen.flatMap((k) => [
+        k.klaarDoor === anderEmail ? k.klaarOp : 0,
+        k.gewijzigdDoor === anderEmail ? k.gewijzigdOp : 0,
+      ]),
+    ),
+  kaart: (plekken) =>
+    nieuwsteTijd(plekken.filter((p) => p.door === anderEmail).map((p) => p.gewijzigd)),
+  bord: (briefjes) =>
+    nieuwsteTijd(
+      briefjes.flatMap((b) => [
+        b.door === anderEmail ? Math.min(b.gemaakt || 0, b.zichtbaarVanaf || b.gemaakt || 0) : 0,
+        // een tijdcapsule telt pas als nieuw wanneer hij opengaat
+        b.door === anderEmail && b.opentOp && b.opentOp <= Date.now() ? b.opentOp : 0,
+        laatsteReactieVan(b, anderEmail),
+      ]),
+    ),
+  kip: (weken) => {
+    const ander = anderEmail.split("@")[0];
+    return nieuwsteTijd(
+      Object.values(weken).flatMap((w) => [
+        w.geopend?.[ander],
+        w.antwoorden?.[ander]?.op,
+        ...Object.values(w.antwoorden || {}).map((antwoord) =>
+          laatsteReactieVan(antwoord, anderEmail),
+        ),
+      ]),
+    );
+  },
+  quotes: (quotes) =>
+    nieuwsteTijd(
+      quotes.flatMap((q) => [
+        q.door === anderEmail ? q.gemaakt : 0,
+        laatsteReactieVan(q, anderEmail),
+      ]),
+    ),
+};
+
+// ---------------------------------------------------------------------------
+// Weergave: automatisch (volgt je telefoon), licht of donker. Geldt voor alle pagina's.
+// ---------------------------------------------------------------------------
+
+function koppelWeergave() {
+  const knoppen = document.querySelectorAll("#weergave button");
+  const markeer = () =>
+    knoppen.forEach((k) =>
+      k.setAttribute("aria-pressed", String(k.dataset.keuze === window.safespaceThema.keuze())),
+    );
+  knoppen.forEach((knop) =>
+    knop.addEventListener("click", () => {
+      window.safespaceThema.kies(knop.dataset.keuze);
+      markeer();
+    }),
+  );
+  markeer();
+}
+
+// ---------------------------------------------------------------------------
 // Opstarten
 // ---------------------------------------------------------------------------
 
 tekenTegels();
+koppelWeergave();
 $("inlog-wijzer").innerHTML = wijzerSvg("inlog");
 $("inlog-procent").textContent = "";
 koppelInlogformulier($("inloggen"));
@@ -424,37 +517,55 @@ bijInlogWijziging((gebruiker) => {
   $("startpagina").hidden = !ingelogd;
   if (!ingelogd) return;
   $("begroeting").textContent = `Hoi ${naamVan(gebruiker.email)}`;
+  const ikEmail = String(gebruiker.email || "").toLowerCase();
+  anderEmail = (
+    GEBRUIKERS.find((g) => g.email.toLowerCase() !== ikEmail)?.email || ""
+  ).toLowerCase();
 
   stopLuisteren.push(
     onSnapshot(
       collection(db, "klussen"),
-      (snapshot) => werkKlussenBij(snapshot.docs.map((doc) => doc.data())),
+      (snapshot) => {
+        const klussen = snapshot.docs.map((doc) => doc.data());
+        werkKlussenBij(klussen);
+        werkNieuwBij("klussen", ACTIES_VAN_ANDER.klussen(klussen));
+      },
       () => ($("klussen-samenvatting").textContent = "Openen"),
     ),
     onSnapshot(
       collection(db, "plannen"),
-      (snapshot) => werkKaartBij(snapshot.docs.map((doc) => doc.data())),
+      (snapshot) => {
+        const plekken = snapshot.docs.map((doc) => doc.data());
+        werkKaartBij(plekken);
+        werkNieuwBij("kaart", ACTIES_VAN_ANDER.kaart(plekken));
+      },
       () => ($("kaart-samenvatting").textContent = "Openen"),
     ),
     onSnapshot(
       collection(db, "orakel"),
-      (snapshot) =>
-        werkKipBij(
-          Object.fromEntries(snapshot.docs.map((d) => [d.id, d.data()])),
-          String(gebruiker.email || "")
-            .toLowerCase()
-            .split("@")[0],
-        ),
+      (snapshot) => {
+        const weken = Object.fromEntries(snapshot.docs.map((d) => [d.id, d.data()]));
+        werkKipBij(weken, ikEmail.split("@")[0]);
+        werkNieuwBij("kip", ACTIES_VAN_ANDER.kip(weken));
+      },
       () => ($("kip-samenvatting").textContent = "Openen"),
     ),
     onSnapshot(
       collection(db, "quotes"),
-      (snapshot) => werkQuotesBij(snapshot.docs.map((d) => d.data())),
+      (snapshot) => {
+        const quotes = snapshot.docs.map((d) => d.data());
+        werkQuotesBij(quotes);
+        werkNieuwBij("quotes", ACTIES_VAN_ANDER.quotes(quotes));
+      },
       () => ($("quotes-samenvatting").textContent = "Openen"),
     ),
     onSnapshot(
       collection(db, "briefjes"),
-      (snapshot) => werkBordBij(snapshot.docs.map((doc) => doc.data())),
+      (snapshot) => {
+        const briefjes = snapshot.docs.map((doc) => doc.data());
+        werkBordBij(briefjes);
+        werkNieuwBij("bord", ACTIES_VAN_ANDER.bord(briefjes));
+      },
       () => ($("bord-samenvatting").textContent = "Openen"),
     ),
   );

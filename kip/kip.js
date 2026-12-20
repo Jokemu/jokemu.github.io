@@ -12,6 +12,16 @@ import { db, naamVan, GEBRUIKERS } from "../gedeeld/firebase.js";
 import { bijInlogWijziging } from "../gedeeld/inloggen.js";
 import { VRAGEN } from "./vragen.js?v=1";
 import { kipSvg, eiSvg, kuikenVoor, kuikenSvg, toeval } from "./tekeningen.js?v=202612192346";
+import { markeerBezocht } from "../gedeeld/nieuw.js?v=202612202330";
+
+import {
+  reactieBalk,
+  reactiesKlein,
+  reactieWijziging,
+} from "../gedeeld/reacties.js?v=202612202330";
+
+// Voor de "Nieuw"-bolletjes op de startpagina
+markeerBezocht("kip");
 
 const COLLECTIE = "orakel";
 const EERSTE_WEEK = "2026-W51"; // de week waarin de kip begon (daarvoor kan je niets overslaan)
@@ -147,11 +157,13 @@ function tekenOrakel(week) {
   }
 
   const blokken = [];
-  if (mijn && !bewerken) blokken.push(antwoordBlok("Jij", mijn.tekst, { aanpassen: !ander }));
+  const reactie = (eigenaar) => ({ weekId: DEZE_WEEK, eigenaar });
+  if (mijn && !bewerken)
+    blokken.push(antwoordBlok("Jij", mijn.tekst, { aanpassen: !ander, reactie: reactie(ik) }));
   if (ander) {
     blokken.push(
       mijn
-        ? antwoordBlok(naamVan(deAnder()), ander.tekst)
+        ? antwoordBlok(naamVan(deAnder()), ander.tekst, { reactie: reactie(anderSleutel) })
         : antwoordBlok(naamVan(deAnder()), ander.tekst, { opSlot: true }),
     );
   } else if (mijn) {
@@ -160,7 +172,15 @@ function tekenOrakel(week) {
   $("antwoorden").replaceChildren(...blokken);
 }
 
-function antwoordBlok(wie, tekst, { opSlot = false, wachten = false, aanpassen = false } = {}) {
+/**
+ * Eén antwoord in een kaartje. Met `reactie: { weekId, eigenaar }` kun je op het
+ * antwoord van de ander reageren, en zie je bij je eigen antwoord wat de ander gaf.
+ */
+function antwoordBlok(
+  wie,
+  tekst,
+  { opSlot = false, wachten = false, aanpassen = false, reactie = null } = {},
+) {
   const blok = document.createElement("div");
   blok.className = "antwoord";
   blok.classList.toggle("op-slot", opSlot);
@@ -198,7 +218,26 @@ function antwoordBlok(wie, tekst, { opSlot = false, wachten = false, aanpassen =
       blok.append(uitleg);
     }
   }
+  if (reactie && !opSlot && !wachten) voegReactiesToe(blok, reactie);
   return blok;
+}
+
+function voegReactiesToe(blok, { weekId, eigenaar }) {
+  const antwoord = weken[weekId]?.antwoorden?.[eigenaar];
+  if (!antwoord) return;
+
+  if (eigenaar === ik) {
+    const klein = reactiesKlein(antwoord);
+    if (klein) blok.querySelector(".antwoord-wie").append(klein);
+    return;
+  }
+
+  const balk = () =>
+    reactieBalk(antwoord, ikEmail, (soort) => {
+      bewaar(weekId, { antwoorden: { [eigenaar]: reactieWijziging(antwoord, ikEmail, soort) } });
+      blok.querySelector(".reacties").replaceWith(balk());
+    });
+  blok.append(balk());
 }
 
 // ---------------------------------------------------------------------------
@@ -269,7 +308,9 @@ function openKuiken(id) {
   $("kuiken-vraag").textContent = vraagVan(id, maandagVanId(id));
   $("kuiken-antwoorden").replaceChildren(
     ...Object.entries(week.antwoorden || {}).map(([s, a]) =>
-      antwoordBlok(s === ik ? "Jij" : naamVanSleutel(s), a.tekst),
+      antwoordBlok(s === ik ? "Jij" : naamVanSleutel(s), a.tekst, {
+        reactie: { weekId: id, eigenaar: s },
+      }),
     ),
   );
   openBlad("kuiken");

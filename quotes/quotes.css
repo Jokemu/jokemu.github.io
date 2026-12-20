@@ -15,6 +15,14 @@
   --fell: "Cormorant Garamond", Georgia, serif;
 }
 
+:root[data-theme="light"] {
+  color-scheme: light;
+}
+
+:root[data-theme="dark"] {
+  color-scheme: dark;
+}
+
 * {
   box-sizing: border-box;
   min-width: 0;
@@ -409,8 +417,18 @@ textarea:focus {
   transform: translateX(-50%);
 }
 
+/* In het donker de tegeltjes een fractie dimmen (wit glazuur blijft anders fel) */
 @media (prefers-color-scheme: dark) {
-  .tegel {
+  :root:not([data-theme="light"]) .tegel {
     filter: brightness(0.9);
   }
+}
+
+:root[data-theme="dark"] .tegel {
+  filter: brightness(0.9);
+}
+
+/* Reacties onder een geopend tegeltje */
+.bekijk-reacties .reacties {
+  justify-content: center;
 }

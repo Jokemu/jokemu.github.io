@@ -7,10 +7,21 @@ import {
   doc,
   onSnapshot,
   serverTimestamp,
+  setDoc,
 } from "https://www.gstatic.com/firebasejs/12.11.0/firebase-firestore.js";
 import { db, naamVan, GEBRUIKERS } from "../gedeeld/firebase.js";
 import { bijInlogWijziging } from "../gedeeld/inloggen.js";
 import { tegelStijl, tegelSvg } from "./tegel.js?v=1";
+import { markeerBezocht } from "../gedeeld/nieuw.js?v=202612202330";
+
+import {
+  reactieBalk,
+  reactiesKlein,
+  reactieWijziging,
+} from "../gedeeld/reacties.js?v=202612202330";
+
+// Voor de "Nieuw"-bolletjes op de startpagina
+markeerBezocht("quotes");
 
 const COLLECTIE = "quotes";
 const IEMAND_ANDERS = "anders";
@@ -63,6 +74,8 @@ function maakTegel(quote, { klikbaar = true } = {}) {
     </div>`;
   tegel.querySelector(".tegel-quote").textContent = `“${quote.tekst}”`;
   tegel.querySelector(".tegel-wie").textContent = `— ${wieNaam(quote)}`;
+  const reacties = reactiesKlein(quote);
+  if (reacties) tegel.querySelector(".tegel-wie").append(" ", reacties);
   tegel.setAttribute("aria-label", `“${quote.tekst}”, ${wieNaam(quote)}`);
   if (klikbaar) tegel.addEventListener("click", () => openBekijk(quote.id));
   return tegel;
@@ -207,7 +220,22 @@ function openBekijk(id) {
   ]
     .filter(Boolean)
     .join(" · ");
+  toonReacties(quote);
   openBlad("bekijk");
+}
+
+/** Hartje, lach, ster of duim onder het geopende tegeltje. */
+function toonReacties(quote) {
+  $("bekijk-reacties").replaceChildren(
+    reactieBalk(quote, ikEmail, (soort) => {
+      setDoc(doc(db, COLLECTIE, quote.id), reactieWijziging(quote, ikEmail, soort), {
+        merge: true,
+      }).catch(() => meld("Opslaan lukte niet. Check je internet."));
+      toonReacties(quote);
+      $("bekijk-tegel").replaceChildren(maakTegel(quote, { klikbaar: false }));
+      tekenAlles();
+    }),
+  );
 }
 
 async function haalWeg() {
@@ -284,6 +312,8 @@ bijInlogWijziging((gebruiker) => {
     (snapshot) => {
       quotes = snapshot.docs.map((d) => ({ id: d.id, ...d.data() }));
       tekenAlles();
+      const open = quotes.find((q) => q.id === bekekenId);
+      if (open) toonReacties(open);
     },
     (fout) =>
       meld(

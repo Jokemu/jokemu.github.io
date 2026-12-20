@@ -1,0 +1,120 @@
+/* Reacties (hart, lach, ster, duim). Neemt de tekstkleur van de pagina over,
+   dus werkt vanzelf in licht en donker. Hoort bij gedeeld/reacties.js. */
+
+.reacties {
+  display: flex;
+  gap: 6px;
+}
+
+.reactie-knop {
+  position: relative;
+  display: grid;
+  place-items: center;
+  width: 40px;
+  height: 36px;
+  padding: 0;
+  border: 1px solid color-mix(in srgb, currentColor 16%, transparent);
+  border-radius: 18px;
+  background: transparent;
+  color: inherit;
+  cursor: pointer;
+  transition:
+    transform 0.15s,
+    background 0.2s,
+    border-color 0.2s;
+}
+
+.reactie-knop:active {
+  transform: scale(0.92);
+}
+
+.reactie-icoon {
+  width: 19px;
+  height: 19px;
+  fill: none;
+  stroke: currentColor;
+  stroke-width: 1.6;
+  stroke-linejoin: round;
+  stroke-linecap: round;
+  opacity: 0.55;
+}
+
+.reactie-icoon .oog {
+  fill: currentColor;
+  stroke: none;
+}
+
+/* Gekozen (door jou of de ander): ingekleurd */
+.reactie-knop[aria-pressed="true"],
+.reactie-knop.van-ander {
+  border-color: transparent;
+  background: color-mix(in srgb, currentColor 9%, transparent);
+}
+
+.reactie-knop[aria-pressed="true"] {
+  box-shadow: inset 0 0 0 1.5px color-mix(in srgb, currentColor 55%, transparent);
+}
+
+.reactie-knop:is([aria-pressed="true"], .van-ander) .reactie-icoon,
+.reacties-klein .reactie-icoon {
+  opacity: 1;
+  stroke: none;
+}
+
+.reactie-knop:is([aria-pressed="true"], .van-ander) .reactie-icoon .lijn,
+.reacties-klein .reactie-icoon .lijn {
+  fill: none;
+  stroke: #fff8ef;
+  stroke-width: 1.6;
+}
+
+.reactie-knop:is([aria-pressed="true"], .van-ander) .reactie-icoon .oog,
+.reacties-klein .reactie-icoon .oog {
+  fill: #fff8ef;
+}
+
+:is(.reactie-knop[aria-pressed="true"], .reactie-knop.van-ander, .reacties-klein) .reactie-hart {
+  fill: #d4493a;
+}
+
+:is(.reactie-knop[aria-pressed="true"], .reactie-knop.van-ander, .reacties-klein) .reactie-lach {
+  fill: #e0a32e;
+}
+
+:is(.reactie-knop[aria-pressed="true"], .reactie-knop.van-ander, .reacties-klein) .reactie-ster {
+  fill: #d9a520;
+}
+
+:is(.reactie-knop[aria-pressed="true"], .reactie-knop.van-ander, .reacties-klein) .reactie-duim {
+  fill: #3f7fbf;
+}
+
+/* Beginletter van de ander, rechtsboven in het knopje */
+.reactie-wie {
+  position: absolute;
+  top: -5px;
+  right: -4px;
+  min-width: 16px;
+  height: 16px;
+  padding: 0 4px;
+  border-radius: 8px;
+  background: CanvasText;
+  color: Canvas;
+  font-size: 10px;
+  font-weight: 700;
+  line-height: 16px;
+  text-align: center;
+}
+
+/* Klein, op een briefje of tegeltje */
+.reacties-klein {
+  display: inline-flex;
+  gap: 2px;
+  vertical-align: -3px;
+}
+
+.reacties-klein .reactie-icoon {
+  width: 15px;
+  height: 15px;
+  filter: drop-shadow(0 1px 1px rgba(0, 0, 0, 0.15));
+}

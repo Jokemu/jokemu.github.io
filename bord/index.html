@@ -6,20 +6,22 @@
     <title>Het bord</title>
 
     <!-- Als app op het beginscherm -->
-    <meta name="theme-color" content="#f6f4ef" />
+    <meta name="theme-color" content="#f6f4ef" data-licht="#f6f4ef" data-donker="#1c1d21" />
+    <script src="../gedeeld/thema.js?v=1"></script>
     <meta name="apple-mobile-web-app-capable" content="yes" />
     <meta name="mobile-web-app-capable" content="yes" />
     <meta name="apple-mobile-web-app-title" content="Het bord" />
-    <link rel="icon" href="../favicon.svg" type="image/svg+xml" />
-    <link rel="apple-touch-icon" href="../icon.png" />
+    <link rel="icon" href="../safespace-favicon.svg" type="image/svg+xml" />
+    <link rel="apple-touch-icon" href="../safespace-apple.png" />
 
     <link rel="preconnect" href="https://fonts.googleapis.com" />
     <link
       rel="stylesheet"
       href="https://fonts.googleapis.com/css2?family=Caveat:wght@500;700&family=Inter:wght@400;500;600&display=swap"
     />
-    <link rel="stylesheet" href="bord.css?v=202612192344" />
-    <script type="module" src="bord.js?v=202612192344"></script>
+    <link rel="stylesheet" href="../gedeeld/reacties.css?v=202612202330" />
+    <link rel="stylesheet" href="bord.css?v=202612202345" />
+    <script type="module" src="bord.js?v=202612202345"></script>
   </head>
 
   <body>
@@ -172,6 +174,7 @@
         </div>
         <div class="voorbeeld groot" id="bekijk-briefje"><p id="bekijk-tekst"></p></div>
         <p class="hulp" id="bekijk-tijd"></p>
+        <div id="bekijk-reacties"></div>
         <div class="knoppen">
           <button class="knop-hoofd" id="bekijk-bewaren" type="button">Bewaren</button>
           <button class="knop-rand" id="bekijk-weghalen" type="button">Weghalen</button>

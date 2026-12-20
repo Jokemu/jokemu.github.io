@@ -11,6 +11,16 @@ import {
 } from "https://www.gstatic.com/firebasejs/12.11.0/firebase-firestore.js";
 import { db, naamVan } from "../gedeeld/firebase.js";
 import { bijInlogWijziging } from "../gedeeld/inloggen.js";
+import { markeerBezocht } from "../gedeeld/nieuw.js?v=202612202330";
+
+import {
+  reactieBalk,
+  reactiesKlein,
+  reactieWijziging,
+} from "../gedeeld/reacties.js?v=202612202330";
+
+// Voor de "Nieuw"-bolletjes op de startpagina
+markeerBezocht("bord");
 
 const COLLECTIE = "briefjes";
 
@@ -161,6 +171,8 @@ function maakBriefje(briefje) {
   knop.innerHTML = `<p class="briefje-tekst"></p><span class="briefje-info"></span>`;
   knop.querySelector(".briefje-tekst").textContent = briefje.tekst;
   knop.querySelector(".briefje-info").textContent = infoRegel(briefje);
+  const reacties = reactiesKlein(briefje);
+  if (reacties) knop.querySelector(".briefje-info").append(" ", reacties);
   knop.setAttribute("aria-label", `${briefje.tekst}. ${infoRegel(briefje)}`);
   knop.addEventListener("click", () => {
     if (klikNegeren) return;
@@ -439,9 +451,21 @@ function openBekijk(id) {
   else tijd = "Blijft staan tot iemand hem weghaalt.";
   $("bekijk-tijd").textContent = tijd;
 
+  toonReacties(briefje);
   $("bekijk-bewaren").textContent = briefje.bewaard ? "Terug op het bord" : "Bewaren";
   $("bekijk").hidden = false;
   $("bekijk-achtergrond").hidden = false;
+}
+
+/** Hartje, lach, ster of duim onder het geopende briefje. */
+function toonReacties(briefje) {
+  $("bekijk-reacties").replaceChildren(
+    reactieBalk(briefje, ikZelf, (soort) => {
+      bewaar(briefje.id, reactieWijziging(briefje, ikZelf, soort));
+      toonReacties(briefje);
+      tekenAlles();
+    }),
+  );
 }
 
 function wisselBewaard() {
@@ -546,6 +570,9 @@ bijInlogWijziging((gebruiker) => {
     (snapshot) => {
       briefjes = snapshot.docs.map((d) => ({ id: d.id, ...d.data() }));
       tekenAlles();
+      // Reageerde de ander terwijl je het briefje open hebt? Meteen laten zien.
+      const open = briefjes.find((b) => b.id === bekekenId);
+      if (open) toonReacties(open);
     },
     (fout) =>
       meld(

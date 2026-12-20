@@ -19,6 +19,11 @@ import {
   opVolgorde,
   routePlekken,
 } from "../gedeeld/kaart.js?v=202612192251";
+import { markeerBezocht } from "../gedeeld/nieuw.js?v=202612202330";
+import { koppelFotos, toonFotosVan, stopFotos, verwijderFotosVan } from "./fotos.js?v=202612202330";
+
+// Voor de "Nieuw"-bolletjes op de startpagina
+markeerBezocht("kaart");
 
 const COLLECTIE = "plannen";
 
@@ -99,11 +104,11 @@ function meetScherm() {
 // ---------------------------------------------------------------------------
 
 function speldSvg(bezocht) {
-  const kleur = bezocht ? "#8a8256" : "#a4442b";
+  const kleur = bezocht ? "var(--k-speld-bezocht)" : "var(--k-speld)";
   return `
     <svg width="26" height="34" viewBox="0 0 26 34" aria-hidden="true">
       <path d="M13 33 C13 33 2 20 2 12 A11 11 0 0 1 24 12 C24 20 13 33 13 33 Z"
-            fill="${kleur}" stroke="#3b3326" stroke-width="1.2" />
+            style="fill: ${kleur}; stroke: var(--k-speld-rand)" stroke-width="1.2" />
       <circle cx="13" cy="12" r="4" fill="#f3ebd6" />
     </svg>
     <span></span>`;
@@ -266,11 +271,13 @@ function openBlad(id) {
   $("neerzetten").hidden = true;
   $("blad").hidden = false;
   vulBlad();
+  toonFotosVan(id);
   tekenSpelden();
 }
 
 function sluitBlad() {
   gekozenId = null;
+  stopFotos();
   $("blad").hidden = true;
   $("hint").hidden = bezigMetNeerzetten;
   tekenSpelden();
@@ -348,6 +355,7 @@ function koppelBlad() {
     const plek = gekozenPlek();
     if (!plek || !confirm(`"${plek.naam || "Nieuwe plek"}" van de kaart halen?`)) return;
     deleteDoc(doc(db, COLLECTIE, plek.id)).catch(() => meld("Verwijderen lukte niet."));
+    verwijderFotosVan(plek.id).catch(() => {});
     sluitBlad();
   });
 }
@@ -525,6 +533,7 @@ function meld(tekst) {
 $("eiland").setAttribute("d", EILAND);
 koppelBlad();
 koppelLijstje();
+koppelFotos({ ikZelf: () => ikZelf, meld });
 $("route-aanpassen").addEventListener("click", startRoute);
 $("route-klaar").addEventListener("click", bewaarRoute);
 $("route-stoppen").addEventListener("click", stopRoute);

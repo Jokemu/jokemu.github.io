@@ -1,1 +1,21 @@
-{"name": "Safespace", "short_name": "Safespace", "start_url": "./", "display": "standalone", "background_color": "#f1f0ed", "theme_color": "#f1f0ed", "icons": [{"src": "icon.png", "sizes": "512x512", "type": "image/png", "purpose": "any"}]}
+{
+  "name": "Safespace",
+  "short_name": "Safespace",
+  "start_url": "./",
+  "display": "standalone",
+  "background_color": "#151412",
+  "theme_color": "#f1f0ed",
+  "icons": [
+    {
+      "src": "safespace-icon.png",
+      "sizes": "512x512",
+      "type": "image/png",
+      "purpose": "any"
+    },
+    {
+      "src": "safespace-apple.png",
+      "sizes": "180x180",
+      "type": "image/png"
+    }
+  ]
+}
