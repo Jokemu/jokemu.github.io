@@ -1,0 +1,138 @@
+<!doctype html>
+<html lang="nl">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover" />
+    <title>Het logboek · 924</title>
+    <meta name="theme-color" content="#f5f4f1" data-licht="#f5f4f1" data-donker="#0e0f10" />
+    <script src="../gedeeld/thema.js?v=1"></script>
+    <meta name="apple-mobile-web-app-capable" content="yes" />
+    <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
+    <link rel="icon" href="../klussen/favicon.svg" type="image/svg+xml" />
+    <link rel="apple-touch-icon" href="../klussen/icon.png" />
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link
+      href="https://fonts.googleapis.com/css2?family=Archivo:wdth,wght@100..125,300..800&display=swap"
+      rel="stylesheet"
+    />
+    <link rel="stylesheet" href="logboek.css?v=202612211200" />
+    <script type="module" src="logboek.js?v=202612211200"></script>
+  </head>
+  <body>
+    <header class="wrap">
+      <a class="terug" href="../">← Start</a>
+      <h1>Het <em>logboek</em></h1>
+      <p class="sub">Porsche 924 · tanken en kilometers</p>
+    </header>
+
+    <main class="wrap">
+      <!-- Het verbruik, groot, zoals op een dashboard -->
+      <section class="dashboard" aria-label="Verbruik">
+        <div class="held">
+          <span class="label">Gemiddeld verbruik</span>
+          <span class="held-getal" id="gemiddeld">–</span>
+          <span class="held-sub" id="gemiddeld-sub">Tank twee keer vol om te beginnen</span>
+        </div>
+        <dl class="tellers">
+          <div>
+            <dt>Kilometerstand</dt>
+            <dd id="kmstand">–</dd>
+          </div>
+          <div>
+            <dt>Gereden</dt>
+            <dd id="gereden">–</dd>
+          </div>
+          <div>
+            <dt>Getankt</dt>
+            <dd id="totaal">–</dd>
+          </div>
+          <div>
+            <dt>Laatste prijs</dt>
+            <dd id="prijs">–</dd>
+          </div>
+        </dl>
+      </section>
+
+      <!-- Verbruik per volle tank (logboek.js tekent de lijn) -->
+      <section class="grafiek-vak" id="grafiek-vak" hidden>
+        <div class="vak-kop">
+          <h2>Verbruik per tank</h2>
+          <span class="hulp">km per liter</span>
+        </div>
+        <div class="grafiek" id="grafiek"></div>
+      </section>
+
+      <section aria-labelledby="lijst-titel">
+        <div class="vak-kop">
+          <h2 id="lijst-titel">Tankbeurten</h2>
+          <span class="hulp" id="aantal"></span>
+        </div>
+        <ol class="lijst" id="lijst"></ol>
+        <p class="leeg" id="leeg" hidden>
+          Nog niks getankt. Tik op <b>Tankbeurt</b> en vul de kilometerstand in die op de teller
+          staat.
+        </p>
+      </section>
+    </main>
+
+    <button class="fab" id="nieuw" type="button">
+      <span aria-hidden="true">+</span> Tankbeurt
+    </button>
+
+    <!-- Toevoegen of aanpassen -->
+    <div class="sheet" id="sheet" hidden>
+      <form class="panel" id="form" aria-labelledby="form-titel">
+        <div class="grab"></div>
+        <h2 id="form-titel">Tankbeurt</h2>
+        <div class="twee">
+          <label class="fld">Datum<input id="f-datum" type="date" required /></label>
+          <label class="fld"
+            >Kilometerstand<input
+              id="f-km"
+              type="number"
+              inputmode="numeric"
+              min="0"
+              step="1"
+              required
+          /></label>
+        </div>
+        <div class="twee">
+          <label class="fld"
+            >Liters<input
+              id="f-liters"
+              type="number"
+              inputmode="decimal"
+              min="0"
+              step="0.01"
+              required
+          /></label>
+          <label class="fld"
+            >Bedrag (€)<input id="f-bedrag" type="number" inputmode="decimal" min="0" step="0.01"
+          /></label>
+        </div>
+        <label class="vinkje">
+          <input id="f-vol" type="checkbox" checked />
+          <span>
+            <b>Helemaal volgetankt</b>
+            <small>Alleen dan kan het verbruik worden uitgerekend</small>
+          </span>
+        </label>
+        <label class="fld"
+          >Notitie<input
+            id="f-notitie"
+            type="text"
+            maxlength="120"
+            placeholder="Bijv. Shell A58, V-Power"
+        /></label>
+        <p class="fout" id="fout" role="alert"></p>
+        <div class="knoppen">
+          <button class="knop-vol" type="submit">Opslaan</button>
+          <button class="knop-rand" id="annuleer" type="button">Annuleren</button>
+        </div>
+        <button class="weg" id="weg" type="button" hidden>Tankbeurt verwijderen</button>
+      </form>
+    </div>
+
+    <div class="melding" id="melding" role="status" hidden></div>
+  </body>
+</html>

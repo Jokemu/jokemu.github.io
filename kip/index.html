@@ -21,8 +21,8 @@
       href="https://fonts.googleapis.com/css2?family=Fraunces:ital,opsz,wght@0,9..144,400;0,9..144,600;1,9..144,400;1,9..144,600&family=Inter:wght@400;500;600&display=swap"
     />
     <link rel="stylesheet" href="../gedeeld/reacties.css?v=202612202330" />
-    <link rel="stylesheet" href="kip.css?v=202612202345" />
-    <script type="module" src="kip.js?v=202612202345"></script>
+    <link rel="stylesheet" href="kip.css?v=202612211200" />
+    <script type="module" src="kip.js?v=202612211200"></script>
   </head>
 
   <body>
@@ -46,6 +46,14 @@
       <section class="orakel" id="orakel" hidden aria-labelledby="vraag">
         <p class="orakel-label" id="orakel-label">Het orakel spreekt</p>
         <h2 class="vraag" id="vraag"></h2>
+        <p class="wie-al" id="wie-al"></p>
+        <button class="opnieuw-schudden" id="opnieuw-schudden" type="button" hidden>
+          <svg viewBox="0 0 24 24" aria-hidden="true">
+            <path d="M4.5 12a7.5 7.5 0 0 1 13-5.1M19.5 12a7.5 7.5 0 0 1-13 5.1" />
+            <path d="M17.8 3.6v3.6h-3.6M6.2 20.4v-3.6h3.6" />
+          </svg>
+          Andere vraag
+        </button>
 
         <form class="antwoord-form" id="antwoord-form">
           <label class="verborgen" for="antwoord-veld">Jouw antwoord</label>

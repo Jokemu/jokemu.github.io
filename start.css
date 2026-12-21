@@ -240,6 +240,15 @@ h1 {
   gap: 14px;
 }
 
+/* Met een brede, lage tegel erbij: rijen zo hoog als nodig */
+.tegels:has(.tegel.breed) {
+  grid-auto-rows: auto;
+}
+
+.tegels:has(.tegel.breed) .tegel:not(.breed) {
+  min-height: 170px;
+}
+
 .tegels.weinig {
   grid-template-columns: 1fr;
   grid-auto-rows: minmax(270px, 1fr);
@@ -839,4 +848,87 @@ h1 {
   .nieuw::before {
     animation: none;
   }
+}
+
+/* ---------- Het logboek: brede, lage tegel onder de 924 ---------- */
+
+.tegel.breed {
+  grid-column: 1 / -1;
+}
+
+.tegel-logboek {
+  background: radial-gradient(120% 140% at 90% 0%, #222427 0, #111214 60%, #0a0a0b 100%);
+  color: #efede8;
+  font-family: Archivo, sans-serif;
+}
+
+.tegel-logboek .tegel-inhoud {
+  padding: 18px 20px;
+  flex-direction: row;
+  align-items: center;
+  gap: 16px;
+}
+
+.logboek-tekst {
+  flex: 1;
+  display: grid;
+  gap: 4px;
+}
+
+.tegel-logboek .bovenschrift {
+  color: #8f9398;
+}
+
+.logboek-titel {
+  font-size: 22px;
+  font-weight: 800;
+  font-stretch: 125%;
+  line-height: 1.05;
+}
+
+.logboek-titel em {
+  font-style: normal;
+  color: #ff4b5c;
+}
+
+.logboek-regel {
+  font-size: 13px;
+  color: #8f9398;
+  font-variant-numeric: tabular-nums;
+}
+
+.logboek-meter {
+  display: grid;
+  justify-items: end;
+  gap: 4px;
+}
+
+.logboek-getal {
+  display: grid;
+  justify-items: end;
+  gap: 3px;
+  font-size: 20px;
+  font-weight: 700;
+  font-stretch: 112%;
+  line-height: 1.05;
+  white-space: nowrap;
+  font-variant-numeric: tabular-nums;
+}
+
+.logboek-getal small {
+  font-size: 11px;
+  font-weight: 600;
+  letter-spacing: 0.12em;
+  text-transform: uppercase;
+  color: #8f9398;
+}
+
+.logboek-lijn {
+  width: 96px;
+  height: 28px;
+  overflow: visible;
+}
+
+.tegel-logboek .pijl {
+  background: rgba(255, 255, 255, 0.08);
 }

@@ -8,6 +8,7 @@ import {
   onSnapshot,
   serverTimestamp,
   setDoc,
+  deleteField,
 } from "https://www.gstatic.com/firebasejs/12.11.0/firebase-firestore.js";
 import { db, naamVan } from "../gedeeld/firebase.js";
 import { bijInlogWijziging } from "../gedeeld/inloggen.js";
@@ -173,6 +174,14 @@ function maakBriefje(briefje) {
   knop.querySelector(".briefje-info").textContent = infoRegel(briefje);
   const reacties = reactiesKlein(briefje);
   if (reacties) knop.querySelector(".briefje-info").append(" ", reacties);
+  const aantalTerug = Object.keys(briefje.antwoorden || {}).length;
+  if (aantalTerug) {
+    const ballon = document.createElement("span");
+    ballon.className = "terug-teller";
+    ballon.setAttribute("aria-label", `${aantalTerug} keer teruggeschreven`);
+    ballon.innerHTML = `<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 6.5A2.5 2.5 0 0 1 7.5 4h9A2.5 2.5 0 0 1 19 6.5v6a2.5 2.5 0 0 1-2.5 2.5H11l-4 4v-4h0.5A2.5 2.5 0 0 1 5 12.5Z" /></svg>${aantalTerug}`;
+    knop.querySelector(".briefje-info").append(" ", ballon);
+  }
   knop.setAttribute("aria-label", `${briefje.tekst}. ${infoRegel(briefje)}`);
   knop.addEventListener("click", () => {
     if (klikNegeren) return;
@@ -452,6 +461,7 @@ function openBekijk(id) {
   $("bekijk-tijd").textContent = tijd;
 
   toonReacties(briefje);
+  toonTerug(briefje, { vulVeld: true });
   $("bekijk-bewaren").textContent = briefje.bewaard ? "Terug op het bord" : "Bewaren";
   $("bekijk").hidden = false;
   $("bekijk-achtergrond").hidden = false;
@@ -466,6 +476,45 @@ function toonReacties(briefje) {
       tekenAlles();
     }),
   );
+}
+
+/** De teruggeschreven regels onder het geopende briefje. */
+function toonTerug(briefje, { vulVeld = false } = {}) {
+  const regels = Object.entries(briefje.antwoorden || {})
+    .filter(([, a]) => a?.tekst)
+    .sort(([, a], [, b]) => (a.op || 0) - (b.op || 0))
+    .map(([email, a]) => {
+      const regel = document.createElement("p");
+      regel.className = "terug-regel";
+      const wie = document.createElement("b");
+      wie.textContent = email === ikZelf ? "Jij" : naamVan(email);
+      regel.append(wie, " ", a.tekst);
+      return regel;
+    });
+  $("bekijk-terug").replaceChildren(...regels);
+
+  const mijn = briefje.antwoorden?.[ikZelf]?.tekst || "";
+  if (vulVeld) $("terug-veld").value = mijn;
+  $("terug-veld").placeholder = mijn ? "Pas je regel aan (leeg = weghalen)" : "Schrijf iets terug…";
+}
+
+function stuurTerug(event) {
+  event.preventDefault();
+  const briefje = briefjes.find((b) => b.id === bekekenId);
+  if (!briefje) return;
+  const tekst = $("terug-veld").value.trim();
+  const had = briefje.antwoorden?.[ikZelf]?.tekst || "";
+  if (tekst === had) return;
+
+  const nieuw = tekst ? { tekst, op: Date.now() } : null;
+  briefje.antwoorden = { ...(briefje.antwoorden || {}) };
+  if (nieuw) briefje.antwoorden[ikZelf] = nieuw;
+  else delete briefje.antwoorden[ikZelf];
+
+  bewaar(briefje.id, { antwoorden: { [ikZelf]: nieuw || deleteField() } });
+  $("terug-veld").blur();
+  toonTerug(briefje, { vulVeld: true });
+  tekenAlles();
 }
 
 function wisselBewaard() {
@@ -541,6 +590,7 @@ $("eigen-duur-aantal").addEventListener("input", tekenKeuzes);
 $("eigen-duur-eenheid").addEventListener("change", tekenKeuzes);
 $("bekijk-bewaren").addEventListener("click", wisselBewaard);
 $("bekijk-weghalen").addEventListener("click", haalWeg);
+$("terug-form").addEventListener("submit", stuurTerug);
 for (const knop of document.querySelectorAll("[data-sluit]"))
   knop.addEventListener("click", sluitBladen);
 for (const id of ["nieuw-achtergrond", "bekijk-achtergrond"])
@@ -572,7 +622,10 @@ bijInlogWijziging((gebruiker) => {
       tekenAlles();
       // Reageerde de ander terwijl je het briefje open hebt? Meteen laten zien.
       const open = briefjes.find((b) => b.id === bekekenId);
-      if (open) toonReacties(open);
+      if (open) {
+        toonReacties(open);
+        toonTerug(open);
+      }
     },
     (fout) =>
       meld(

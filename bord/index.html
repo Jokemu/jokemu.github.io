@@ -20,8 +20,8 @@
       href="https://fonts.googleapis.com/css2?family=Caveat:wght@500;700&family=Inter:wght@400;500;600&display=swap"
     />
     <link rel="stylesheet" href="../gedeeld/reacties.css?v=202612202330" />
-    <link rel="stylesheet" href="bord.css?v=202612202345" />
-    <script type="module" src="bord.js?v=202612202345"></script>
+    <link rel="stylesheet" href="bord.css?v=202612211200" />
+    <script type="module" src="bord.js?v=202612211200"></script>
   </head>
 
   <body>
@@ -175,6 +175,24 @@
         <div class="voorbeeld groot" id="bekijk-briefje"><p id="bekijk-tekst"></p></div>
         <p class="hulp" id="bekijk-tijd"></p>
         <div id="bekijk-reacties"></div>
+
+        <!-- Eén regel terugschrijven (ieder één, aan te passen) -->
+        <div class="terug" id="bekijk-terug"></div>
+        <form class="terug-form" id="terug-form">
+          <label class="verborgen" for="terug-veld">Iets terugschrijven</label>
+          <input
+            class="veld"
+            id="terug-veld"
+            type="text"
+            maxlength="140"
+            autocomplete="off"
+            enterkeyhint="send"
+            placeholder="Schrijf iets terug…"
+          />
+          <button class="terug-stuur" type="submit" aria-label="Versturen">
+            <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 12h13M13 6l6 6-6 6" /></svg>
+          </button>
+        </form>
         <div class="knoppen">
           <button class="knop-hoofd" id="bekijk-bewaren" type="button">Bewaren</button>
           <button class="knop-rand" id="bekijk-weghalen" type="button">Weghalen</button>

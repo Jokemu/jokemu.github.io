@@ -99,7 +99,9 @@ const deAnder = () => GEBRUIKERS.map((g) => g.email).find((e) => sleutel(e) !== 
 const naamVanSleutel = (s) => naamVan(GEBRUIKERS.find((g) => sleutel(g.email) === s)?.email || s);
 
 const dezeWeek = () => weken[DEZE_WEEK] || {};
-const vraagVan = (id, maandag) => weken[id]?.vraag || willekeurigeVraag(maandag);
+// Volgorde: zelf klaargelegd > opnieuw geschud > de vaste vraag van die week
+const vraagVan = (id, maandag) =>
+  weken[id]?.vraag || weken[id]?.geschud || willekeurigeVraag(maandag);
 const allebeiGeantwoord = (w) => Boolean(w?.antwoorden && Object.keys(w.antwoorden).length >= 2);
 
 // ---------------------------------------------------------------------------
@@ -147,8 +149,24 @@ function tekenOrakel(week) {
 
   $("orakel-label").textContent = week.vraag
     ? `Het orakel spreekt · klaargelegd door ${naamVan(week.vraagDoor)}`
-    : "Het orakel spreekt";
+    : week.geschud
+      ? `Het orakel spreekt · opnieuw geschud door ${naamVan(week.geschudDoor)}`
+      : "Het orakel spreekt";
   $("vraag").textContent = vraagVan(DEZE_WEEK, DEZE_MAANDAG);
+  // Wie heeft er al geantwoord? Zo weet je het voordat je een andere vraag kiest.
+  const aantal = Object.keys(antwoorden).length;
+  const wieAl = $("wie-al");
+  wieAl.dataset.aantal = String(aantal);
+  wieAl.textContent =
+    aantal === 0
+      ? "Nog niemand heeft geantwoord"
+      : aantal >= 2
+        ? "Jullie hebben allebei geantwoord"
+        : mijn
+          ? `Jij hebt geantwoord, ${naamVan(deAnder())} nog niet`
+          : `Let op: ${naamVan(deAnder())} heeft al geantwoord`;
+  // Een andere vraag kan tot jullie allebei geantwoord hebben (niet bij een klaargelegd ei)
+  $("opnieuw-schudden").hidden = aantal >= 2 || Boolean(week.vraag);
 
   const formZichtbaar = !mijn || bewerken;
   $("antwoord-form").hidden = !formZichtbaar;
@@ -336,6 +354,46 @@ function tikOpEi() {
   tekenAlles();
 }
 
+/** Een andere vraag voor deze week, eentje die nog niet eerder langs is geweest. */
+async function schudOpnieuw() {
+  // Heeft iemand al geantwoord? Dan eerst waarschuwen: dat antwoord past niet meer.
+  const antwoorden = dezeWeek().antwoorden || {};
+  const wie = Object.keys(antwoorden);
+  if (wie.length) {
+    const tekst =
+      wie[0] === ik
+        ? "Je hebt deze vraag al beantwoord. Bij een andere vraag verdwijnt je antwoord. Toch een andere vraag?"
+        : `${naamVanSleutel(wie[0])} heeft deze vraag al beantwoord. Bij een andere vraag verdwijnt dat antwoord. Toch een andere vraag?`;
+    if (!confirm(tekst)) return;
+  }
+
+  const geweest = new Set(Object.values(weken).flatMap((w) => [w.vraag, w.geschud]));
+  for (let w = 0; w < GESCHUD.length; w++) {
+    geweest.add(willekeurigeVraag(new Date(DEZE_MAANDAG.getTime() - w * 7 * 86400000)));
+  }
+  geweest.add(vraagVan(DEZE_WEEK, DEZE_MAANDAG));
+
+  const kandidaten = VRAGEN.filter((v) => !geweest.has(v));
+  const keuze = (kandidaten.length ? kandidaten : VRAGEN)[
+    Math.floor(Math.random() * (kandidaten.length || VRAGEN.length))
+  ];
+
+  const knop = $("opnieuw-schudden");
+  knop.classList.remove("draait");
+  void knop.offsetWidth;
+  knop.classList.add("draait");
+  navigator.vibrate?.(15);
+
+  weken[DEZE_WEEK] = { ...dezeWeek(), geschud: keuze, geschudDoor: ikEmail, antwoorden: {} };
+  bewerken = false;
+  tekenAlles();
+  await bewaar(DEZE_WEEK, {
+    geschud: keuze,
+    geschudDoor: ikEmail,
+    ...(wie.length ? { antwoorden: deleteField() } : {}),
+  });
+}
+
 async function geefAntwoord(event) {
   event.preventDefault();
   const tekst = $("antwoord-veld").value.trim();
@@ -424,6 +482,7 @@ function meld(tekst) {
 
 $("ei-knop").addEventListener("click", tikOpEi);
 $("antwoord-form").addEventListener("submit", geefAntwoord);
+$("opnieuw-schudden").addEventListener("click", schudOpnieuw);
 $("eigen-vraag-knop").addEventListener("click", openEigenVraag);
 $("vraag-blad").addEventListener("submit", legEiKlaar);
 $("eigen-vraag-weg").addEventListener("click", haalEigenVraagWeg);

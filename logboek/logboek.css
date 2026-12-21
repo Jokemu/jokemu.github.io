@@ -1,0 +1,617 @@
+/* Het logboek van de 924: zelfde stijl als de klusjeslijst (Archivo, Porsche-rood). */
+
+:root {
+  color-scheme: light dark;
+  --bg: light-dark(#f5f4f1, #0e0f10);
+  --ink: light-dark(#131415, #efede8);
+  --mute: light-dark(#6c6f73, #8f9398);
+  --line: light-dark(#e1dfda, #25272a);
+  --soft: light-dark(#ebe9e5, #18191b);
+  --card: light-dark(#fff, #151618);
+  --red: #d5001c;
+  --redt: light-dark(#c00019, #ff4b5c);
+  /* het dashboard is altijd donker, zoals in de auto */
+  --dash: #0c0d0e;
+  --dash-ink: #efede8;
+  --dash-mute: #8f9398;
+}
+
+:root[data-theme="light"] {
+  color-scheme: light;
+}
+
+:root[data-theme="dark"] {
+  color-scheme: dark;
+}
+
+* {
+  box-sizing: border-box;
+  min-width: 0;
+}
+
+body {
+  margin: 0;
+  background: var(--bg);
+  color: var(--ink);
+  font:
+    16px/1.5 Archivo,
+    system-ui,
+    -apple-system,
+    sans-serif;
+  padding: env(safe-area-inset-top) 0 calc(110px + env(safe-area-inset-bottom));
+  -webkit-font-smoothing: antialiased;
+}
+
+h1,
+h2 {
+  margin: 0;
+  font-stretch: 125%;
+  line-height: 1.05;
+}
+
+button,
+input {
+  font: inherit;
+  color: inherit;
+}
+
+button {
+  cursor: pointer;
+  -webkit-tap-highlight-color: transparent;
+}
+
+:focus-visible {
+  outline: 2px solid var(--red);
+  outline-offset: 3px;
+}
+
+[hidden] {
+  display: none !important;
+}
+
+.wrap {
+  max-width: 640px;
+  margin: 0 auto;
+  padding: 0 20px;
+}
+
+/* ---------- Kop ---------- */
+
+header.wrap {
+  padding-top: 22px;
+  padding-bottom: 18px;
+}
+
+.terug {
+  display: inline-flex;
+  align-items: center;
+  min-height: 36px;
+  font-size: 14px;
+  color: var(--mute);
+  text-decoration: none;
+}
+
+header h1 {
+  font-size: clamp(30px, 9vw, 42px);
+  font-weight: 800;
+  letter-spacing: -0.01em;
+}
+
+header h1 em {
+  font-style: normal;
+  color: var(--red);
+}
+
+.sub {
+  margin: 4px 0 0;
+  color: var(--mute);
+  font-size: 14px;
+}
+
+main {
+  display: grid;
+  gap: 26px;
+}
+
+/* ---------- Dashboard ---------- */
+
+.dashboard {
+  position: relative;
+  overflow: hidden;
+  border-radius: 24px;
+  padding: 22px 22px 18px;
+  background: radial-gradient(120% 90% at 85% 0%, #26282b 0, #121315 55%, var(--dash) 100%);
+  color: var(--dash-ink);
+  box-shadow: 0 22px 44px -30px rgba(0, 0, 0, 0.6);
+}
+
+/* glazen glans, zoals over een wijzerplaat */
+.dashboard::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  background: linear-gradient(180deg, rgba(255, 255, 255, 0.06), transparent 45%);
+  pointer-events: none;
+}
+
+.held {
+  display: grid;
+  gap: 2px;
+}
+
+.label,
+.tellers dt {
+  font-size: 11px;
+  font-weight: 600;
+  letter-spacing: 0.18em;
+  text-transform: uppercase;
+  color: var(--dash-mute);
+}
+
+.held-getal {
+  font-size: clamp(46px, 15vw, 64px);
+  font-weight: 800;
+  font-stretch: 125%;
+  line-height: 1;
+  letter-spacing: -0.02em;
+  font-variant-numeric: tabular-nums;
+}
+
+.held-getal small {
+  font-size: 0.42em;
+  font-weight: 600;
+  color: var(--dash-mute);
+  letter-spacing: 0;
+}
+
+.held-sub {
+  font-size: 14px;
+  color: var(--dash-mute);
+}
+
+.held-sub b {
+  color: #ff4b5c;
+  font-weight: 600;
+}
+
+.tellers {
+  margin: 20px 0 0;
+  padding-top: 14px;
+  border-top: 1px solid rgba(255, 255, 255, 0.1);
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 14px 16px;
+}
+
+.tellers dd {
+  margin: 2px 0 0;
+  font-size: 20px;
+  font-weight: 700;
+  font-stretch: 112%;
+  font-variant-numeric: tabular-nums;
+}
+
+/* ---------- Vakken ---------- */
+
+.vak-kop {
+  display: flex;
+  justify-content: space-between;
+  align-items: baseline;
+  gap: 12px;
+  margin-bottom: 12px;
+}
+
+.vak-kop h2 {
+  font-size: 20px;
+  font-weight: 700;
+}
+
+.hulp {
+  color: var(--mute);
+  font-size: 13px;
+}
+
+/* ---------- Grafiek ---------- */
+
+.grafiek-vak {
+  padding: 18px 16px 12px;
+  border: 1px solid var(--line);
+  border-radius: 20px;
+  background: var(--card);
+}
+
+.grafiek {
+  position: relative;
+}
+
+.grafiek svg {
+  display: block;
+  width: 100%;
+  height: auto;
+  overflow: visible;
+}
+
+.grafiek .rooster {
+  stroke: var(--line);
+  stroke-width: 1;
+}
+
+.grafiek .as-tekst {
+  fill: var(--mute);
+  font-size: 11px;
+  font-variant-numeric: tabular-nums;
+}
+
+.grafiek .gemiddelde {
+  stroke: var(--mute);
+  stroke-width: 1;
+  stroke-dasharray: 3 4;
+}
+
+.grafiek .gemiddelde-tekst {
+  fill: var(--mute);
+  font-size: 11px;
+}
+
+.grafiek .lijn {
+  fill: none;
+  stroke: var(--red);
+  stroke-width: 2;
+  stroke-linejoin: round;
+  stroke-linecap: round;
+}
+
+.grafiek .vlak {
+  fill: var(--red);
+  opacity: 0.08;
+}
+
+.grafiek .punt {
+  fill: var(--red);
+  stroke: var(--card);
+  stroke-width: 2;
+}
+
+.grafiek .punt.actief {
+  r: 6;
+}
+
+.grafiek .raak {
+  fill: transparent;
+  cursor: pointer;
+}
+
+.grafiek .kruis {
+  stroke: var(--mute);
+  stroke-width: 1;
+}
+
+.tip {
+  position: absolute;
+  top: 0;
+  transform: translateX(-50%);
+  padding: 6px 10px;
+  border-radius: 10px;
+  background: var(--ink);
+  color: var(--bg);
+  font-size: 12px;
+  line-height: 1.35;
+  white-space: nowrap;
+  pointer-events: none;
+  box-shadow: 0 8px 20px -8px rgba(0, 0, 0, 0.4);
+}
+
+.tip b {
+  display: block;
+  font-size: 14px;
+  font-stretch: 112%;
+}
+
+/* ---------- Lijst ---------- */
+
+.lijst {
+  margin: 0;
+  padding: 0;
+  list-style: none;
+  border: 1px solid var(--line);
+  border-radius: 20px;
+  background: var(--card);
+  overflow: hidden;
+}
+
+.lijst:empty {
+  display: none;
+}
+
+.lijst li + li {
+  border-top: 1px solid var(--line);
+}
+
+.regel {
+  width: 100%;
+  min-height: 64px;
+  padding: 12px 16px;
+  border: 0;
+  background: none;
+  display: grid;
+  grid-template-columns: 52px minmax(0, 1fr) auto;
+  align-items: center;
+  gap: 12px;
+  text-align: left;
+}
+
+.regel-datum {
+  display: grid;
+  justify-items: center;
+  line-height: 1.05;
+}
+
+.regel-datum b {
+  font-size: 20px;
+  font-weight: 700;
+  font-stretch: 112%;
+}
+
+.regel-datum span {
+  font-size: 11px;
+  font-weight: 600;
+  letter-spacing: 0.1em;
+  text-transform: uppercase;
+  color: var(--mute);
+}
+
+.regel-midden {
+  display: grid;
+  gap: 1px;
+}
+
+.regel-km {
+  font-weight: 600;
+  font-variant-numeric: tabular-nums;
+}
+
+.regel-details {
+  font-size: 13px;
+  color: var(--mute);
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.verbruik {
+  padding: 4px 10px;
+  border-radius: 99px;
+  background: var(--soft);
+  font-size: 13px;
+  font-weight: 600;
+  font-stretch: 112%;
+  white-space: nowrap;
+  font-variant-numeric: tabular-nums;
+}
+
+.verbruik.half {
+  background: none;
+  color: var(--mute);
+  font-weight: 500;
+}
+
+.leeg {
+  margin: 0;
+  padding: 18px;
+  border: 1px dashed var(--line);
+  border-radius: 20px;
+  color: var(--mute);
+  font-size: 14px;
+}
+
+/* ---------- Knop onderin ---------- */
+
+.fab {
+  position: fixed;
+  left: 50%;
+  transform: translateX(-50%);
+  bottom: calc(22px + env(safe-area-inset-bottom));
+  z-index: 6;
+  min-height: 56px;
+  padding: 0 28px;
+  border: 0;
+  border-radius: 28px;
+  background: var(--ink);
+  color: var(--bg);
+  font-size: 16px;
+  font-weight: 600;
+  font-stretch: 112%;
+  box-shadow: 0 12px 32px -6px rgba(0, 0, 0, 0.35);
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  white-space: nowrap;
+}
+
+.fab span {
+  color: var(--red);
+  font-size: 24px;
+  font-weight: 400;
+  line-height: 1;
+}
+
+/* ---------- Blad met formulier ---------- */
+
+.sheet {
+  position: fixed;
+  inset: 0;
+  z-index: 10;
+  background: rgba(0, 0, 0, 0.45);
+  display: flex;
+  align-items: flex-end;
+  justify-content: center;
+  animation: vervaag 0.2s;
+}
+
+@keyframes vervaag {
+  from {
+    opacity: 0;
+  }
+}
+
+.panel {
+  width: 100%;
+  max-width: 560px;
+  max-height: 92vh;
+  overflow: auto;
+  padding: 10px 20px calc(22px + env(safe-area-inset-bottom));
+  border-radius: 26px 26px 0 0;
+  background: var(--card);
+  display: grid;
+  gap: 14px;
+  animation: omhoog 0.3s cubic-bezier(0.2, 0.8, 0.2, 1);
+}
+
+@keyframes omhoog {
+  from {
+    transform: translateY(48px);
+  }
+}
+
+.grab {
+  width: 40px;
+  height: 4px;
+  margin: 0 auto 4px;
+  border-radius: 2px;
+  background: var(--line);
+}
+
+.panel h2 {
+  font-size: 26px;
+  font-weight: 700;
+}
+
+.twee {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 12px;
+}
+
+.fld {
+  display: grid;
+  gap: 6px;
+  font-size: 13px;
+  font-weight: 600;
+  color: var(--mute);
+}
+
+.fld input {
+  width: 100%;
+  min-height: 48px;
+  padding: 0 14px;
+  border: 1px solid var(--line);
+  border-radius: 14px;
+  background: var(--bg);
+  font-size: 16px;
+  font-weight: 500;
+  color: var(--ink);
+  font-variant-numeric: tabular-nums;
+}
+
+.fld input:focus {
+  outline: none;
+  border-color: var(--red);
+}
+
+.vinkje {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  padding: 12px 14px;
+  border: 1px solid var(--line);
+  border-radius: 14px;
+  cursor: pointer;
+}
+
+.vinkje input {
+  width: 22px;
+  height: 22px;
+  margin: 0;
+  flex: none;
+  accent-color: var(--red);
+}
+
+.vinkje span {
+  display: grid;
+  line-height: 1.3;
+}
+
+.vinkje small {
+  font-size: 12px;
+  color: var(--mute);
+}
+
+.fout {
+  margin: -4px 0 0;
+  min-height: 0;
+  color: var(--redt);
+  font-size: 14px;
+}
+
+.fout:empty {
+  display: none;
+}
+
+.knoppen {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 10px;
+}
+
+.knop-vol,
+.knop-rand {
+  min-height: 52px;
+  border-radius: 26px;
+  font-weight: 600;
+  font-stretch: 112%;
+}
+
+.knop-vol {
+  border: 0;
+  background: var(--red);
+  color: #fff;
+}
+
+.knop-rand {
+  border: 1px solid var(--line);
+  background: transparent;
+}
+
+.weg {
+  justify-self: center;
+  min-height: 40px;
+  border: 0;
+  background: none;
+  color: var(--redt);
+  font-size: 14px;
+  text-decoration: underline;
+  text-underline-offset: 3px;
+}
+
+/* ---------- Melding ---------- */
+
+.melding {
+  position: fixed;
+  left: 50%;
+  bottom: calc(92px + env(safe-area-inset-bottom));
+  z-index: 20;
+  transform: translateX(-50%);
+  max-width: calc(100% - 40px);
+  padding: 12px 18px;
+  border-radius: 14px;
+  background: var(--ink);
+  color: var(--bg);
+  font-size: 14px;
+  box-shadow: 0 12px 30px -10px rgba(0, 0, 0, 0.4);
+}
+
+@media (prefers-reduced-motion: reduce) {
+  * {
+    animation: none !important;
+  }
+}

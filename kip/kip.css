@@ -343,6 +343,45 @@ button {
   overflow-wrap: anywhere;
 }
 
+.opnieuw-schudden {
+  align-self: flex-start;
+  display: inline-flex;
+  align-items: center;
+  gap: 7px;
+  min-height: 36px;
+  margin-top: -4px;
+  padding: 0 14px 0 11px;
+  border: 1px solid var(--lijn);
+  border-radius: 18px;
+  background: transparent;
+  color: var(--gedempt);
+  font-size: 13px;
+}
+
+.opnieuw-schudden svg {
+  width: 16px;
+  height: 16px;
+  fill: none;
+  stroke: var(--goud);
+  stroke-width: 1.6;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+}
+
+.opnieuw-schudden.draait svg {
+  animation: schud-draai 0.5s ease;
+}
+
+@keyframes schud-draai {
+  to {
+    transform: rotate(360deg);
+  }
+}
+
+.opnieuw-schudden[hidden] {
+  display: none;
+}
+
 .antwoord-form {
   display: grid;
   gap: 10px;
@@ -666,4 +705,37 @@ textarea:focus {
 
 .antwoord-wie .reacties-klein {
   margin-left: auto;
+}
+
+/* Wie heeft al geantwoord (boven de knop "Andere vraag") */
+.wie-al {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  margin: -6px 0 0;
+  font-size: 13px;
+  color: var(--gedempt);
+}
+
+.wie-al::before {
+  content: "";
+  flex: none;
+  width: 8px;
+  height: 8px;
+  border-radius: 50%;
+  border: 1.5px solid var(--goud);
+}
+
+/* Eén iemand al: half gevuld bolletje en een tikje nadrukkelijker */
+.wie-al[data-aantal="1"] {
+  color: var(--goud-licht);
+  font-weight: 500;
+}
+
+.wie-al[data-aantal="1"]::before {
+  background: linear-gradient(90deg, var(--goud) 50%, transparent 50%);
+}
+
+.wie-al[data-aantal="2"]::before {
+  background: var(--goud);
 }

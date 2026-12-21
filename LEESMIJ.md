@@ -88,6 +88,9 @@ kip/                              De orakelkip
   kip.js                          werking (weken, ei open tikken, antwoorden, eigen vraag)
   tekeningen.js                   de kip, het ei en de kuikengenerator
   vragen.js                       alle vragen en stellingen (toevoegen mag)
+logboek/                          Het logboek van de 924 (tanken, kilometers, verbruik)
+  index.html, logboek.css         opbouw en opmaak
+  logboek.js                      werking (tankbeurt toevoegen, grafiek, lijst)
 quotes/                           De tegeltjesmuur
   index.html                      opbouw (muur, uitgelicht tegeltje, nieuwe quote)
   quotes.css                      opmaak
@@ -100,6 +103,7 @@ gedeeld/                          code die meerdere pagina's gebruiken
   thema.js                        licht/donker (volgt je apparaat, of je keuze op de startpagina)
   nieuw.js                        onthoudt je laatste bezoek, voor de "Nieuw"-bolletjes
   reacties.js, reacties.css       hartje, lach, ster en duim
+  verbruik.js                     rekenwerk voor het logboek (verbruik, 1 op X)
 config.js                         Firebase-sleutels en de twee accounts
 firestore.rules                   wie wat mag lezen en schrijven (plak in Firebase)
 ```

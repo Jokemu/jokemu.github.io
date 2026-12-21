@@ -14,6 +14,7 @@ import {
   veiligeTekst,
 } from "./gedeeld/kaart.js?v=202612192251";
 import { laatstBezocht, tijdVan, laatsteReactieVan } from "./gedeeld/nieuw.js?v=202612202330";
+import { berekenVerbruik, eenOp, getal, korteDatum } from "./gedeeld/verbruik.js?v=202612211200";
 
 // ---------------------------------------------------------------------------
 // Onderdelen op de startpagina
@@ -25,6 +26,7 @@ import { laatstBezocht, tijdVan, laatsteReactieVan } from "./gedeeld/nieuw.js?v=
 
 const ONDERDELEN = [
   { id: "klussen", stijl: "porsche", titel: "De 924", link: "klussen/" },
+  { id: "logboek", stijl: "logboek", titel: "Het logboek", link: "logboek/", breed: true },
   { id: "kaart", stijl: "kaart", titel: "De kaart", link: "kaart/" },
   { id: "bord", stijl: "bord", titel: "Het bord", link: "bord/" },
   { id: "kip", stijl: "kip", titel: "De orakelkip", link: "kip/" },
@@ -133,6 +135,19 @@ const TEGELS = {
       </div>
     </div>`,
 
+  logboek: () => `
+    <div class="tegel-inhoud">
+      <div class="logboek-tekst">
+        <div class="bovenschrift">Logboek</div>
+        <div class="logboek-titel">Het <em>logboek</em></div>
+        <div class="logboek-regel" id="logboek-regel">Openen</div>
+      </div>
+      <div class="logboek-meter">
+        <div class="logboek-getal" id="logboek-getal">–</div>
+        <svg class="logboek-lijn" id="logboek-lijn" viewBox="0 0 120 34" aria-hidden="true"></svg>
+      </div>
+      ${pijlSvg("#efede8")}
+    </div>`,
   algemeen: (onderdeel) => `
     <div class="tegel-inhoud">
       <div>
@@ -158,6 +173,7 @@ function tekenTegels() {
       tegel.href = onderdeel.link;
       tegel.className = `tegel tegel-${stijl}`;
       tegel.classList.toggle("groot", weinig || i === 0);
+      tegel.classList.toggle("breed", !weinig && i > 0 && Boolean(onderdeel.breed));
       tegel.setAttribute("aria-label", onderdeel.titel || onderdeel.id);
       tegel.innerHTML = TEGELS[stijl](onderdeel);
       tegel
@@ -360,6 +376,33 @@ function werkKipBij(weken, ikSleutel) {
       kuikens === 1 ? "1 kuiken op het erf" : `${kuikens} kuikens op het erf`;
 }
 
+function werkLogboekBij(tankbeurten) {
+  const getalVak = $("logboek-getal");
+  if (!getalVak) return;
+  const v = berekenVerbruik(tankbeurten);
+  getalVak.innerHTML = v.gemiddeld
+    ? `${eenOp(v.gemiddeld)}<small>gemiddeld</small>`
+    : `${tankbeurten.length}<small>${tankbeurten.length === 1 ? "tankbeurt" : "tankbeurten"}</small>`;
+  $("logboek-regel").textContent =
+    v.kmStand != null
+      ? `${getal(v.kmStand)} km · ${korteDatum(v.laatsteDatum)}`
+      : "Nog niks bijgeschreven";
+
+  // Klein lijntje van het verbruik per tank
+  const punten = v.metingen.slice(-8).map((m) => m.kmPerLiter);
+  if (punten.length < 2) {
+    $("logboek-lijn").innerHTML = "";
+    return;
+  }
+  const laag = Math.min(...punten);
+  const hoog = Math.max(...punten);
+  const y = (w) => 30 - ((w - laag) / (hoog - laag || 1)) * 26;
+  const x = (i) => 4 + (i / (punten.length - 1)) * 112;
+  $("logboek-lijn").innerHTML =
+    `<path d="${punten.map((w, i) => `${i ? "L" : "M"}${x(i)},${y(w)}`).join(" ")}" fill="none" stroke="#ff4b5c" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" />` +
+    `<circle cx="${x(punten.length - 1)}" cy="${y(punten.at(-1))}" r="3" fill="#ff4b5c" />`;
+}
+
 function werkQuotesBij(quotes) {
   const samenvatting = $("quotes-samenvatting");
   const voorbeeld = $("quotes-voorbeeld");
@@ -447,6 +490,7 @@ const ACTIES_VAN_ANDER = {
         // een tijdcapsule telt pas als nieuw wanneer hij opengaat
         b.door === anderEmail && b.opentOp && b.opentOp <= Date.now() ? b.opentOp : 0,
         laatsteReactieVan(b, anderEmail),
+        tijdVan(b.antwoorden?.[anderEmail]?.op),
       ]),
     ),
   kip: (weken) => {
@@ -461,6 +505,8 @@ const ACTIES_VAN_ANDER = {
       ]),
     );
   },
+  logboek: (tankbeurten) =>
+    nieuwsteTijd(tankbeurten.filter((t) => t.door === anderEmail).map((t) => t.gemaakt)),
   quotes: (quotes) =>
     nieuwsteTijd(
       quotes.flatMap((q) => [
@@ -558,6 +604,15 @@ bijInlogWijziging((gebruiker) => {
         werkNieuwBij("quotes", ACTIES_VAN_ANDER.quotes(quotes));
       },
       () => ($("quotes-samenvatting").textContent = "Openen"),
+    ),
+    onSnapshot(
+      collection(db, "tankbeurten"),
+      (snapshot) => {
+        const tankbeurten = snapshot.docs.map((d) => d.data());
+        werkLogboekBij(tankbeurten);
+        werkNieuwBij("logboek", ACTIES_VAN_ANDER.logboek(tankbeurten));
+      },
+      () => ($("logboek-regel").textContent = "Openen"),
     ),
     onSnapshot(
       collection(db, "briefjes"),

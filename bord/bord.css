@@ -606,3 +606,82 @@ select.veld {
 #bekijk-reacties .reacties {
   justify-content: center;
 }
+
+/* ---------- Eén regel terugschrijven ---------- */
+
+.terug {
+  display: grid;
+  gap: 6px;
+}
+
+.terug:empty {
+  display: none;
+}
+
+.terug-regel {
+  margin: 0;
+  padding: 9px 13px;
+  border-radius: 4px 14px 14px 14px;
+  background: var(--capsule-vak);
+  font: 400 21px/1.15 var(--hand);
+  overflow-wrap: anywhere;
+}
+
+.terug-regel b {
+  font-family: Inter, system-ui, sans-serif;
+  font-size: 11px;
+  font-weight: 600;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  color: var(--gedempt);
+  margin-right: 4px;
+  vertical-align: 3px;
+}
+
+.terug-form {
+  display: flex;
+  gap: 8px;
+}
+
+.terug-form .veld {
+  flex: 1;
+  min-width: 0;
+}
+
+.terug-stuur {
+  flex: none;
+  width: 44px;
+  height: 44px;
+  display: grid;
+  place-items: center;
+  border: 0;
+  border-radius: 50%;
+  background: var(--inkt);
+  color: var(--op-inkt);
+}
+
+.terug-stuur svg {
+  width: 20px;
+  height: 20px;
+  fill: none;
+  stroke: currentColor;
+  stroke-width: 1.8;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+}
+
+.terug-teller {
+  display: inline-flex;
+  align-items: center;
+  gap: 2px;
+  vertical-align: -2px;
+}
+
+.terug-teller svg {
+  width: 13px;
+  height: 13px;
+  fill: none;
+  stroke: currentColor;
+  stroke-width: 1.8;
+  stroke-linejoin: round;
+}
