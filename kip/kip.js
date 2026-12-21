@@ -11,7 +11,7 @@ import {
 import { db, naamVan, GEBRUIKERS } from "../gedeeld/firebase.js";
 import { bijInlogWijziging } from "../gedeeld/inloggen.js";
 import { VRAGEN } from "./vragen.js?v=1";
-import { kipSvg, eiSvg, kuikenVoor, kuikenSvg, toeval } from "./tekeningen.js?v=202612192346";
+import { kipSvg, eiSvg, kuikenVoor, kuikenSvg, toeval } from "./tekeningen.js?v=202612211200";
 import { markeerBezocht } from "../gedeeld/nieuw.js?v=202612202330";
 
 import {

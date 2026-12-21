@@ -318,8 +318,8 @@ bijInlogWijziging((gebruiker) => {
     (fout) =>
       meld(
         fout.code === "permission-denied"
-          ? "Geen toegang tot de muur. Staan de nieuwe regels al in Firebase?"
-          : "De muur kon niet laden. Check je internet.",
+          ? "Geen toegang tot Dat moet op een tegeltje. Staan de nieuwe regels al in Firebase?"
+          : "Dat moet op een tegeltje kon niet laden. Check je internet.",
       ),
   );
 });

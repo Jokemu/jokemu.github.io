@@ -35,7 +35,7 @@ const kies = (r, lijst) => lijst[Math.floor(r() * lijst.length)];
 
 export function kipSvg({ boos = false } = {}) {
   return `
-  <svg class="kip" viewBox="0 0 320 260" role="img" aria-label="De orakelkip op haar nest">
+  <svg class="kip" viewBox="0 0 320 260" role="img" aria-label="De kip van Ei van de week op haar nest">
     <defs>
       <radialGradient id="kip-veren" cx="58%" cy="35%" r="75%">
         <stop offset="0" stop-color="#fbf4e4" />

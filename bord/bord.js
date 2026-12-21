@@ -630,8 +630,8 @@ bijInlogWijziging((gebruiker) => {
     (fout) =>
       meld(
         fout.code === "permission-denied"
-          ? "Geen toegang tot het bord. Staan de nieuwe regels al in Firebase?"
-          : "Het bord kon niet laden. Check je internet.",
+          ? "Geen toegang tot Thought experiments. Staan de nieuwe regels al in Firebase?"
+          : "Thought experiments kon niet laden. Check je internet.",
       ),
   );
 });

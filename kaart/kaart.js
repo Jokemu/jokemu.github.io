@@ -578,8 +578,8 @@ bijInlogWijziging((gebruiker) => {
     (fout) =>
       meld(
         fout.code === "permission-denied"
-          ? "Geen toegang tot de kaart. Staan de nieuwe regels al in Firebase?"
-          : "De kaart kon niet laden. Check je internet.",
+          ? "Geen toegang tot Wordt vervolgd. Staan de nieuwe regels al in Firebase?"
+          : "Wordt vervolgd kon niet laden. Check je internet.",
       ),
   );
 });
