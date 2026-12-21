@@ -225,6 +225,13 @@ function antwoordBlok(
     p.className = "antwoord-slot";
     p.textContent = "Heeft nog niet geantwoord. Zodra dat gebeurt, komt er een kuiken uit.";
     blok.append(p);
+  } else if (!opSlot && !tekst) {
+    // Een leeg antwoord betekent: liever niet
+    const p = document.createElement("p");
+    p.className = "antwoord-liever-niet";
+    p.textContent =
+      wie === "Jij" ? "Je antwoordt deze keer liever niet." : "Antwoordt deze keer liever niet.";
+    blok.append(p);
   } else {
     const p = document.createElement("p");
     p.textContent = opSlot ? "Dit antwoord blijft wazig tot jij zelf hebt geantwoord." : tekst;
@@ -243,7 +250,7 @@ function antwoordBlok(
 
 function voegReactiesToe(blok, { weekId, eigenaar }) {
   const antwoord = weken[weekId]?.antwoorden?.[eigenaar];
-  if (!antwoord) return;
+  if (!antwoord?.tekst) return; // niks om op te reageren bij "liever niet"
 
   if (eigenaar === ik) {
     const klein = reactiesKlein(antwoord);
@@ -406,11 +413,25 @@ async function schudOpnieuw() {
   });
 }
 
+/** Liever niet antwoorden: telt als antwoord (het kuiken komt gewoon uit), maar zonder tekst. */
+function lieverNiet() {
+  if (
+    !confirm(
+      "Deze vraag overslaan? Je kunt het nog aanpassen zolang de ander niet heeft geantwoord.",
+    )
+  )
+    return;
+  slaAntwoordOp("");
+}
+
 async function geefAntwoord(event) {
   event.preventDefault();
   const tekst = $("antwoord-veld").value.trim();
   if (!tekst) return;
+  await slaAntwoordOp(tekst);
+}
 
+async function slaAntwoordOp(tekst) {
   const hadAnderAl = Boolean(dezeWeek().antwoorden?.[sleutel(deAnder())]);
   bewerken = false;
   weken[DEZE_WEEK] = {
@@ -494,6 +515,7 @@ function meld(tekst) {
 
 $("ei-knop").addEventListener("click", tikOpEi);
 $("antwoord-form").addEventListener("submit", geefAntwoord);
+$("liever-niet").addEventListener("click", lieverNiet);
 $("opnieuw-schudden").addEventListener("click", schudOpnieuw);
 $("eigen-vraag-knop").addEventListener("click", openEigenVraag);
 $("vraag-blad").addEventListener("submit", legEiKlaar);

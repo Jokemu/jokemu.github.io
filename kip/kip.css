@@ -748,3 +748,23 @@ textarea:focus {
 .opnieuw-schudden .eenmalig::before {
   content: "· ";
 }
+
+/* Liever niet antwoorden */
+.liever-niet {
+  justify-self: center;
+  min-height: 40px;
+  padding: 0 12px;
+  border: 0;
+  background: none;
+  color: var(--gedempt);
+  font-size: 14px;
+  text-decoration: underline;
+  text-decoration-color: var(--lijn);
+  text-underline-offset: 3px;
+}
+
+.antwoord-liever-niet {
+  margin: 0;
+  font-style: italic;
+  color: var(--gedempt);
+}
