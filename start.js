@@ -26,11 +26,11 @@ import { berekenVerbruik, eenOp, getal, korteDatum } from "./gedeeld/verbruik.js
 
 const ONDERDELEN = [
   { id: "klussen", stijl: "porsche", titel: "De 924", link: "klussen/" },
-  { id: "logboek", stijl: "logboek", titel: "Het logboek", link: "logboek/", breed: true },
-  { id: "kaart", stijl: "kaart", titel: "De kaart", link: "kaart/" },
-  { id: "bord", stijl: "bord", titel: "Het bord", link: "bord/" },
-  { id: "kip", stijl: "kip", titel: "De orakelkip", link: "kip/" },
-  { id: "quotes", stijl: "quotes", titel: "De tegeltjesmuur", link: "quotes/" },
+  { id: "logboek", stijl: "logboek", titel: "Benzineverslaving", link: "logboek/", breed: true },
+  { id: "kaart", stijl: "kaart", titel: "Wordt vervolgd", link: "kaart/" },
+  { id: "bord", stijl: "bord", titel: "Thought experiments", link: "bord/" },
+  { id: "kip", stijl: "kip", titel: "Ei van de week", link: "kip/" },
+  { id: "quotes", stijl: "quotes", titel: "Dat moet op een tegeltje", link: "quotes/" },
 ];
 
 const SOORTEN_KLUSSEN = ["Nodig", "Comfort", "Esthetisch"];
@@ -139,7 +139,7 @@ const TEGELS = {
     <div class="tegel-inhoud">
       <div class="logboek-tekst">
         <div class="bovenschrift">Logboek</div>
-        <div class="logboek-titel">Het <em>logboek</em></div>
+        <div class="logboek-titel">Benzine&shy;<em>verslaving</em></div>
         <div class="logboek-regel" id="logboek-regel">Openen</div>
       </div>
       <div class="logboek-meter">

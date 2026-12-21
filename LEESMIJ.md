@@ -82,16 +82,16 @@ bord/                             Ons bord
   index.html                      opbouw (bord, plakboek, nieuw briefje, briefje bekijken)
   bord.css                        opmaak
   bord.js                         werking (vervagen, tijdcapsules, bewaren, slepen)
-kip/                              De orakelkip
+kip/                              Ei van de week (de orakelkip)
   index.html                      opbouw (kip, ei, orakel, erf)
   kip.css                         opmaak en animaties
   kip.js                          werking (weken, ei open tikken, antwoorden, eigen vraag)
   tekeningen.js                   de kip, het ei en de kuikengenerator
   vragen.js                       alle vragen en stellingen (toevoegen mag)
-logboek/                          Het logboek van de 924 (tanken, kilometers, verbruik)
+logboek/                          Benzineverslaving: logboek van de 924 (tanken, kilometers, verbruik)
   index.html, logboek.css         opbouw en opmaak
   logboek.js                      werking (tankbeurt toevoegen, grafiek, lijst)
-quotes/                           De tegeltjesmuur
+quotes/                           Dat moet op een tegeltje (quotemuur)
   index.html                      opbouw (muur, uitgelicht tegeltje, nieuwe quote)
   quotes.css                      opmaak
   quotes.js                       werking (ophangen, filteren, weghalen)
