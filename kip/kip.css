@@ -739,3 +739,12 @@ textarea:focus {
 .wie-al[data-aantal="2"]::before {
   background: var(--goud);
 }
+
+.opnieuw-schudden .eenmalig {
+  opacity: 0.7;
+  font-size: 11px;
+}
+
+.opnieuw-schudden .eenmalig::before {
+  content: "· ";
+}

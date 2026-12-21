@@ -149,9 +149,7 @@ function tekenOrakel(week) {
 
   $("orakel-label").textContent = week.vraag
     ? `Het orakel spreekt · klaargelegd door ${naamVan(week.vraagDoor)}`
-    : week.geschud
-      ? `Het orakel spreekt · opnieuw geschud door ${naamVan(week.geschudDoor)}`
-      : "Het orakel spreekt";
+    : "Het orakel spreekt"; // dat de vraag opnieuw geschud is, zie je bewust niet
   $("vraag").textContent = vraagVan(DEZE_WEEK, DEZE_MAANDAG);
   // Wie heeft er al geantwoord? Zo weet je het voordat je een andere vraag kiest.
   const aantal = Object.keys(antwoorden).length;
@@ -165,8 +163,9 @@ function tekenOrakel(week) {
         : mijn
           ? `Jij hebt geantwoord, ${naamVan(deAnder())} nog niet`
           : `Let op: ${naamVan(deAnder())} heeft al geantwoord`;
-  // Een andere vraag kan tot jullie allebei geantwoord hebben (niet bij een klaargelegd ei)
-  $("opnieuw-schudden").hidden = aantal >= 2 || Boolean(week.vraag);
+  // Eén keer per week een andere vraag, tot jullie allebei geantwoord hebben
+  // (niet bij een klaargelegd ei)
+  $("opnieuw-schudden").hidden = aantal >= 2 || Boolean(week.vraag) || Boolean(week.geschud);
 
   const formZichtbaar = !mijn || bewerken;
   $("antwoord-form").hidden = !formZichtbaar;
@@ -354,8 +353,12 @@ function tikOpEi() {
   tekenAlles();
 }
 
-/** Een andere vraag voor deze week, eentje die nog niet eerder langs is geweest. */
+/**
+ * Een andere vraag voor deze week (één keer per week), eentje die nog niet eerder
+ * langs is geweest. De ander ziet niet dat de vraag opnieuw geschud is.
+ */
 async function schudOpnieuw() {
+  if (dezeWeek().geschud) return; // maar één keer per week
   // Heeft iemand al geantwoord? Dan eerst waarschuwen: dat antwoord past niet meer.
   const antwoorden = dezeWeek().antwoorden || {};
   const wie = Object.keys(antwoorden);
