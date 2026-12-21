@@ -102,6 +102,8 @@ const dezeWeek = () => weken[DEZE_WEEK] || {};
 // Volgorde: zelf klaargelegd > opnieuw geschud > de vaste vraag van die week
 const vraagVan = (id, maandag) =>
   weken[id]?.vraag || weken[id]?.geschud || willekeurigeVraag(maandag);
+/** Heb ik deze week al een keer een andere vraag gekozen? (ieder één keer per week) */
+const ikHebGeschud = (w) => Boolean(w?.geschudBij?.[ik]) || w?.geschudDoor === ikEmail;
 const allebeiGeantwoord = (w) => Boolean(w?.antwoorden && Object.keys(w.antwoorden).length >= 2);
 
 // ---------------------------------------------------------------------------
@@ -163,9 +165,9 @@ function tekenOrakel(week) {
         : mijn
           ? `Jij hebt geantwoord, ${naamVan(deAnder())} nog niet`
           : `Let op: ${naamVan(deAnder())} heeft al geantwoord`;
-  // Eén keer per week een andere vraag, tot jullie allebei geantwoord hebben
+  // Ieder één keer per week een andere vraag, tot jullie allebei geantwoord hebben
   // (niet bij een klaargelegd ei)
-  $("opnieuw-schudden").hidden = aantal >= 2 || Boolean(week.vraag) || Boolean(week.geschud);
+  $("opnieuw-schudden").hidden = aantal >= 2 || Boolean(week.vraag) || ikHebGeschud(week);
 
   const formZichtbaar = !mijn || bewerken;
   $("antwoord-form").hidden = !formZichtbaar;
@@ -354,11 +356,11 @@ function tikOpEi() {
 }
 
 /**
- * Een andere vraag voor deze week (één keer per week), eentje die nog niet eerder
+ * Een andere vraag voor deze week (ieder één keer per week), eentje die nog niet eerder
  * langs is geweest. De ander ziet niet dat de vraag opnieuw geschud is.
  */
 async function schudOpnieuw() {
-  if (dezeWeek().geschud) return; // maar één keer per week
+  if (ikHebGeschud(dezeWeek())) return; // ieder maar één keer per week
   // Heeft iemand al geantwoord? Dan eerst waarschuwen: dat antwoord past niet meer.
   const antwoorden = dezeWeek().antwoorden || {};
   const wie = Object.keys(antwoorden);
@@ -387,12 +389,19 @@ async function schudOpnieuw() {
   knop.classList.add("draait");
   navigator.vibrate?.(15);
 
-  weken[DEZE_WEEK] = { ...dezeWeek(), geschud: keuze, geschudDoor: ikEmail, antwoorden: {} };
+  weken[DEZE_WEEK] = {
+    ...dezeWeek(),
+    geschud: keuze,
+    geschudDoor: ikEmail,
+    geschudBij: { ...dezeWeek().geschudBij, [ik]: Date.now() },
+    antwoorden: {},
+  };
   bewerken = false;
   tekenAlles();
   await bewaar(DEZE_WEEK, {
     geschud: keuze,
     geschudDoor: ikEmail,
+    geschudBij: { [ik]: Date.now() },
     ...(wie.length ? { antwoorden: deleteField() } : {}),
   });
 }
