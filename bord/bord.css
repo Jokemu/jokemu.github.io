@@ -609,12 +609,12 @@ select.veld {
 
 /* ---------- Eén regel terugschrijven ---------- */
 
-.terug {
+.terug-lijst {
   display: grid;
   gap: 6px;
 }
 
-.terug:empty {
+.terug-lijst:empty {
   display: none;
 }
 

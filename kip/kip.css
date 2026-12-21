@@ -132,7 +132,6 @@ button {
   position: relative;
   height: 290px;
   margin: 0 -10px;
-  overflow-x: clip;
 }
 
 .kip-plek {

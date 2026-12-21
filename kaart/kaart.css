@@ -156,20 +156,18 @@ button {
   color: var(--gedempt);
 }
 
-.kop a {
+/* Terug naar de startpagina: linksboven, zelfde stijl als op de andere pagina's */
+.terug {
+  position: absolute;
+  z-index: 3;
+  top: calc(env(safe-area-inset-top) + 14px);
+  left: 16px;
   display: inline-flex;
   align-items: center;
   min-height: 36px;
-  margin-top: 6px;
-  padding: 0 12px;
-  border: 1px solid var(--rand);
-  border-radius: 18px;
-  background: var(--kaartje-glas);
-  font-size: 13px;
-  font-weight: 500;
-  color: var(--inkt);
+  font-size: 14px;
+  color: var(--gedempt);
   text-decoration: none;
-  pointer-events: auto;
 }
 
 /* ---------- Spelden ---------- */

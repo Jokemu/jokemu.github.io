@@ -94,7 +94,12 @@ function meetScherm() {
   // Titel rechtsboven op het papier houden, ook als er tafel naast de kaart zichtbaar is
   const kop = document.querySelector(".kop");
   kop.style.right = `${schaal.links + 22}px`;
-  kop.style.top = `${Math.max(schaal.boven, 0) + 22}px`;
+  kop.style.top = `calc(env(safe-area-inset-top) + ${Math.max(schaal.boven, 0) + 22}px)`;
+
+  // "← Terug" linksboven, net als op de andere pagina's
+  const terug = document.querySelector(".terug");
+  terug.style.left = `${schaal.links + 16}px`;
+  terug.style.top = `calc(env(safe-area-inset-top) + ${Math.max(schaal.boven, 0) + 14}px)`;
 
   tekenSpelden();
 }
