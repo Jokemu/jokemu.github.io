@@ -49,6 +49,9 @@ html,
 body {
   margin: 0;
   min-height: 100%;
+  /* De gloed achter het ei mag niet buiten het scherm uitsteken: anders wordt de
+     pagina breder dan je telefoon en moet je uitzoomen om een blad goed te zien */
+  overflow-x: clip;
   background:
     radial-gradient(120% 60% at 50% 0%, var(--gloed-boven) 0%, var(--gloed-boven-weg) 70%),
     var(--nacht);
@@ -129,6 +132,7 @@ button {
   position: relative;
   height: 290px;
   margin: 0 -10px;
+  overflow-x: clip;
 }
 
 .kip-plek {
