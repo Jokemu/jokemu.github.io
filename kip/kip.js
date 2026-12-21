@@ -104,6 +104,10 @@ const vraagVan = (id, maandag) =>
   weken[id]?.vraag || weken[id]?.geschud || willekeurigeVraag(maandag);
 /** Heb ik deze week al een keer een andere vraag gekozen? (ieder één keer per week) */
 const ikHebGeschud = (w) => Boolean(w?.geschudBij?.[ik]) || w?.geschudDoor === ikEmail;
+/** De naam van een kuiken: zelf gekozen, of de naam waarmee het uitkwam. */
+const kuikenNaam = (id) => weken[id]?.kuikenNaam || kuikenVoor(id).naam;
+let openKuikenId = null;
+
 const allebeiGeantwoord = (w) => Boolean(w?.antwoorden && Object.keys(w.antwoorden).length >= 2);
 
 // ---------------------------------------------------------------------------
@@ -308,7 +312,7 @@ function tekenErf() {
       knop.style.animationDelay = `${(r() * 2.6).toFixed(2)}s`;
       knop.style.animationDuration = `${(2.2 + r() * 1.4).toFixed(2)}s`;
       knop.innerHTML = kuikenSvg(k);
-      knop.setAttribute("aria-label", `${k.naam}, kuiken van ${weekLabelVanId(id)}`);
+      knop.setAttribute("aria-label", `${kuikenNaam(id)}, kuiken van ${weekLabelVanId(id)}`);
       knop.addEventListener("click", () => openKuiken(id));
       return knop;
     }),
@@ -328,8 +332,12 @@ const weekLabelVanId = (id) => weekLabel(maandagVanId(id));
 function openKuiken(id) {
   const k = kuikenVoor(id);
   const week = weken[id] || {};
-  $("kuiken-groot").innerHTML = kuikenSvg(k, k.naam);
-  $("kuiken-naam").textContent = k.naam;
+  openKuikenId = id;
+  $("kuiken-groot").innerHTML = kuikenSvg(k, kuikenNaam(id));
+  $("kuiken-naam").textContent = kuikenNaam(id);
+  $("kuiken-naam").hidden = false;
+  $("kuiken-hernoem").hidden = false;
+  $("kuiken-naam-form").hidden = true;
   $("kuiken-week").textContent = weekLabelVanId(id);
   $("kuiken-vraag").textContent = vraagVan(id, maandagVanId(id));
   $("kuiken-antwoorden").replaceChildren(
@@ -440,7 +448,32 @@ async function slaAntwoordOp(tekst) {
   };
   tekenAlles();
   await bewaar(DEZE_WEEK, { antwoorden: { [ik]: { tekst, op: Date.now() } } });
-  if (hadAnderAl) meld(`Er is een kuiken uitgekomen: ${kuikenVoor(DEZE_WEEK).naam}!`);
+  if (hadAnderAl) meld(`Er is een kuiken uitgekomen: ${kuikenNaam(DEZE_WEEK)}!`);
+}
+
+/** Een kuiken een andere naam geven (leeg = terug naar de naam waarmee het uitkwam). */
+function beginHernoemen() {
+  $("kuiken-naam-veld").value = kuikenNaam(openKuikenId);
+  $("kuiken-naam-veld").placeholder = kuikenVoor(openKuikenId).naam;
+  $("kuiken-naam").hidden = true;
+  $("kuiken-hernoem").hidden = true;
+  $("kuiken-naam-form").hidden = false;
+  $("kuiken-naam-veld").focus();
+  $("kuiken-naam-veld").select();
+}
+
+async function slaNaamOp(event) {
+  event.preventDefault();
+  const id = openKuikenId;
+  if (!id) return;
+  const naam = $("kuiken-naam-veld").value.trim();
+  const eigen = naam && naam !== kuikenVoor(id).naam ? naam : "";
+
+  weken[id] = { ...(weken[id] || {}), kuikenNaam: eigen || undefined };
+  openKuiken(id);
+  tekenErf();
+  await bewaar(id, { kuikenNaam: eigen || deleteField() });
+  if (eigen) meld(`Het kuiken heet nu ${eigen}`);
 }
 
 function openEigenVraag() {
@@ -516,6 +549,8 @@ function meld(tekst) {
 $("ei-knop").addEventListener("click", tikOpEi);
 $("antwoord-form").addEventListener("submit", geefAntwoord);
 $("liever-niet").addEventListener("click", lieverNiet);
+$("kuiken-hernoem").addEventListener("click", beginHernoemen);
+$("kuiken-naam-form").addEventListener("submit", slaNaamOp);
 $("opnieuw-schudden").addEventListener("click", schudOpnieuw);
 $("eigen-vraag-knop").addEventListener("click", openEigenVraag);
 $("vraag-blad").addEventListener("submit", legEiKlaar);

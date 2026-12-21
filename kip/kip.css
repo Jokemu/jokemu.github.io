@@ -768,3 +768,42 @@ textarea:focus {
   font-style: italic;
   color: var(--gedempt);
 }
+
+/* Kuiken een andere naam geven */
+.hernoem-knop {
+  align-self: center;
+  justify-self: center;
+  margin-top: -8px;
+  min-height: 32px;
+  padding: 0 10px;
+  border: 0;
+  background: none;
+  color: var(--gedempt);
+  font-size: 13px;
+  text-decoration: underline;
+  text-decoration-color: var(--lijn);
+  text-underline-offset: 3px;
+}
+
+.hernoem-form {
+  display: flex;
+  gap: 8px;
+}
+
+.hernoem-form input {
+  flex: 1;
+  min-width: 0;
+  min-height: 48px;
+  padding: 0 14px;
+  border: 1px solid var(--lijn);
+  border-radius: 14px;
+  background: var(--veld);
+  color: var(--room);
+  font: italic 400 22px/1 var(--serif);
+  text-align: center;
+}
+
+.hernoem-form .knop-goud {
+  min-height: 48px;
+  padding: 0 18px;
+}

@@ -21,8 +21,8 @@
       href="https://fonts.googleapis.com/css2?family=Fraunces:ital,opsz,wght@0,9..144,400;0,9..144,600;1,9..144,400;1,9..144,600&family=Inter:wght@400;500;600&display=swap"
     />
     <link rel="stylesheet" href="../gedeeld/reacties.css?v=202612202330" />
-    <link rel="stylesheet" href="kip.css?v=202612211215" />
-    <script type="module" src="kip.js?v=202612211215"></script>
+    <link rel="stylesheet" href="kip.css?v=202612211225" />
+    <script type="module" src="kip.js?v=202612211225"></script>
   </head>
 
   <body>
@@ -104,6 +104,18 @@
       </button>
       <div class="kuiken-groot" id="kuiken-groot"></div>
       <h2 id="kuiken-naam"></h2>
+      <button class="hernoem-knop" id="kuiken-hernoem" type="button">Naam aanpassen</button>
+      <form class="hernoem-form" id="kuiken-naam-form" hidden>
+        <label class="verborgen" for="kuiken-naam-veld">Naam van het kuiken</label>
+        <input
+          id="kuiken-naam-veld"
+          type="text"
+          maxlength="24"
+          autocomplete="off"
+          enterkeyhint="done"
+        />
+        <button class="knop-goud" type="submit">Opslaan</button>
+      </form>
       <p class="kuiken-week" id="kuiken-week"></p>
       <p class="kuiken-vraag" id="kuiken-vraag"></p>
       <div class="antwoorden" id="kuiken-antwoorden"></div>
