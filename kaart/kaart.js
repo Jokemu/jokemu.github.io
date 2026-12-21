@@ -132,6 +132,99 @@ function tekenSpelden() {
   const bezocht = plekken.filter((plek) => plek.bezocht).length;
   $("teller").textContent = `${bezocht} van ${totaal} ${totaal === 1 ? "plek" : "plekken"} bezocht`;
   nieuwsteId = null;
+  if (!$("overzicht").hidden) tekenOverzicht();
+}
+
+// ---------------------------------------------------------------------------
+// Alle plannen op een rijtje
+// ---------------------------------------------------------------------------
+
+/** Wanneer, zo kort mogelijk: "12 jul 2027", "Zomer 2027" of "Nog niet bekend". */
+function wanneerVan(plek) {
+  const onbekend = plek.datumOnbekend ?? !plek.datum;
+  if (!onbekend && plek.datum) {
+    return new Date(`${plek.datum}T12:00:00`).toLocaleDateString("nl-NL", {
+      day: "numeric",
+      month: "short",
+      year: "numeric",
+    });
+  }
+  return plek.wanneer || "Nog niet bekend";
+}
+
+/** Eerst wat nog komt (met datum vooraan, op volgorde), dan wat al geweest is. */
+function opPlanning(lijst) {
+  const gewicht = (p) => {
+    const onbekend = p.datumOnbekend ?? !p.datum;
+    if (!onbekend && p.datum) return `0${p.datum}`;
+    if (p.wanneer) return `1${p.wanneer}`;
+    return "2";
+  };
+  return [...lijst].sort(
+    (a, b) => gewicht(a).localeCompare(gewicht(b)) || String(a.naam).localeCompare(String(b.naam)),
+  );
+}
+
+function overzichtRij(plek) {
+  const rij = document.createElement("li");
+  const knop = document.createElement("button");
+  knop.type = "button";
+  knop.className = "overzicht-rij";
+  knop.classList.toggle("bezocht", Boolean(plek.bezocht));
+  knop.innerHTML = `
+    <span class="overzicht-stip" aria-hidden="true"></span>
+    <span class="overzicht-tekst">
+      <span class="overzicht-soort"></span>
+      <span class="overzicht-naam"></span>
+    </span>
+    <span class="overzicht-rechts">
+      <span class="overzicht-wanneer"></span>
+      <span class="overzicht-lijstje"></span>
+    </span>`;
+  knop.querySelector(".overzicht-soort").textContent = plek.soort || "";
+  knop.querySelector(".overzicht-naam").textContent = plek.naam || "Nieuwe plek";
+  knop.querySelector(".overzicht-wanneer").textContent = wanneerVan(plek);
+  const items = plek.lijstje || [];
+  if (items.length) {
+    knop.querySelector(".overzicht-lijstje").textContent =
+      `${items.filter((i) => i.gedaan).length}/${items.length} gedaan`;
+  }
+  knop.addEventListener("click", () => {
+    sluitOverzicht({ hintTerug: false });
+    openBlad(plek.id);
+  });
+  rij.append(knop);
+  return rij;
+}
+
+function tekenOverzicht() {
+  const komt = opPlanning(plekken.filter((p) => !p.bezocht));
+  const geweest = opPlanning(plekken.filter((p) => p.bezocht));
+
+  $("overzicht-sub").textContent = `${komt.length} gepland · ${geweest.length} geweest`;
+  const tussenkop = (tekst) => {
+    const li = document.createElement("li");
+    li.className = "overzicht-tussenkop";
+    li.textContent = tekst;
+    return li;
+  };
+  $("overzicht-lijst").replaceChildren(
+    ...komt.map(overzichtRij),
+    ...(geweest.length ? [tussenkop("Al geweest"), ...geweest.map(overzichtRij)] : []),
+  );
+  if (!plekken.length) $("overzicht-lijst").replaceChildren(tussenkop("Nog geen plannen"));
+}
+
+function openOverzicht() {
+  if (gekozenId) sluitBlad();
+  $("hint").hidden = true;
+  tekenOverzicht();
+  $("overzicht").hidden = false;
+}
+
+function sluitOverzicht({ hintTerug = true } = {}) {
+  $("overzicht").hidden = true;
+  if (hintTerug) $("hint").hidden = bezigMetNeerzetten;
 }
 
 function maakSpeld(plek) {
@@ -272,6 +365,7 @@ async function bewaarRoute() {
 
 function openBlad(id) {
   gekozenId = id;
+  $("overzicht").hidden = true;
   $("hint").hidden = true;
   $("neerzetten").hidden = true;
   $("blad").hidden = false;
@@ -312,6 +406,8 @@ function vulBlad() {
 
 function koppelBlad() {
   $("sluiten").addEventListener("click", sluitBlad);
+  $("overzicht-knop").addEventListener("click", openOverzicht);
+  $("overzicht-sluiten").addEventListener("click", () => sluitOverzicht());
 
   for (const [veldId, veld] of Object.entries(TEKSTVELDEN)) {
     $(veldId).addEventListener("input", (event) => {

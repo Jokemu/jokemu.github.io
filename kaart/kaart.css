@@ -723,3 +723,142 @@ textarea.veld {
 .foto-achtergrond[hidden] {
   display: none;
 }
+
+/* ---------- Alle plannen op een rijtje ---------- */
+
+.knop-rond {
+  width: 44px;
+  padding: 0;
+  display: grid;
+  place-items: center;
+}
+
+.knop-rond svg {
+  width: 20px;
+  height: 20px;
+  fill: none;
+  stroke: currentColor;
+  stroke-width: 1.6;
+  stroke-linecap: round;
+}
+
+.knop-rond svg circle {
+  fill: currentColor;
+  stroke: none;
+}
+
+.overzicht-sub {
+  font-size: 11px;
+  font-weight: 600;
+  letter-spacing: 0.14em;
+  text-transform: uppercase;
+  color: var(--gedempt);
+}
+
+.overzicht-titel {
+  margin: 0;
+  font: italic 500 28px/1.1 var(--serif);
+}
+
+.overzicht-lijst {
+  margin: 0 -8px;
+  padding: 0;
+  list-style: none;
+}
+
+.overzicht-rij {
+  width: 100%;
+  min-height: 56px;
+  padding: 8px;
+  border: 0;
+  border-radius: 8px;
+  background: none;
+  color: inherit;
+  display: grid;
+  grid-template-columns: 14px minmax(0, 1fr) auto;
+  align-items: center;
+  gap: 12px;
+  text-align: left;
+}
+
+.overzicht-rij:active {
+  background: color-mix(in srgb, var(--rand) 35%, transparent);
+}
+
+.overzicht-lijst li + li .overzicht-rij {
+  border-top: 1px dashed var(--rand);
+  border-radius: 0;
+}
+
+/* Bolletje in de kleur van de speld */
+.overzicht-stip {
+  width: 12px;
+  height: 12px;
+  border-radius: 50%;
+  background: var(--k-speld);
+  box-shadow:
+    0 0 0 2px var(--kaartje),
+    0 0 0 3px var(--k-speld-rand);
+}
+
+.overzicht-rij.bezocht .overzicht-stip {
+  background: var(--k-speld-bezocht);
+}
+
+.overzicht-tekst {
+  display: grid;
+  min-width: 0;
+}
+
+.overzicht-soort {
+  font-size: 10.5px;
+  font-weight: 600;
+  letter-spacing: 0.14em;
+  text-transform: uppercase;
+  color: var(--gedempt);
+}
+
+.overzicht-soort:empty {
+  display: none;
+}
+
+.overzicht-naam {
+  font: italic 500 20px/1.2 var(--serif);
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.overzicht-rij.bezocht .overzicht-naam {
+  color: var(--gedempt);
+}
+
+.overzicht-rechts {
+  display: grid;
+  justify-items: end;
+  gap: 2px;
+  font-size: 13px;
+  white-space: nowrap;
+}
+
+.overzicht-lijstje {
+  font-size: 11.5px;
+  color: var(--gedempt);
+}
+
+.overzicht-lijstje:empty {
+  display: none;
+}
+
+.overzicht-tussenkop {
+  padding: 16px 8px 4px;
+  font-size: 11px;
+  font-weight: 600;
+  letter-spacing: 0.14em;
+  text-transform: uppercase;
+  color: var(--gedempt);
+}
+
+.overzicht-lijst li + .overzicht-tussenkop {
+  border-top: 0;
+}
