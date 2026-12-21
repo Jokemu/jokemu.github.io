@@ -52,6 +52,36 @@ const BRIEFJE_HOOGTE = 110;
 const RUIMTE_BOVEN = 100; // kop
 const RUIMTE_ONDER = 100; // knop "+ Briefje"
 
+/**
+ * Het bord is overal even groot: een vlak zo groot als een telefoonscherm, dat meeschaalt
+ * met je scherm. Zo staan de briefjes op telefoon en pc precies op dezelfde plek
+ * ten opzichte van elkaar. (Op een breed scherm staat het vlak in het midden.)
+ */
+const VAK = { breedte: 390, hoogte: 600 };
+const MAX_VERGROTING = 1.5;
+const vak = { factor: 1, links: 0, boven: 0 };
+
+function meetVak() {
+  // Onder de kop beginnen (die kan twee regels hoog zijn op een smalle telefoon)
+  const bovenkant = Math.max(
+    RUIMTE_BOVEN,
+    document.querySelector(".kop").getBoundingClientRect().bottom,
+  );
+  const breedte = window.innerWidth;
+  const hoogte = Math.max(window.innerHeight - bovenkant - RUIMTE_ONDER, 300);
+  vak.factor = Math.min(breedte / VAK.breedte, hoogte / VAK.hoogte, MAX_VERGROTING);
+  vak.links = (breedte - VAK.breedte * vak.factor) / 2;
+  vak.boven = bovenkant + (hoogte - VAK.hoogte * vak.factor) / 2;
+
+  const rand = $("bord-vlak");
+  rand.style.left = `${vak.links}px`;
+  rand.style.top = `${vak.boven}px`;
+  rand.style.width = `${VAK.breedte * vak.factor}px`;
+  rand.style.height = `${VAK.hoogte * vak.factor}px`;
+  // Alleen een zichtbare rand als er ruimte naast het vlak over is (pc, tablet)
+  rand.classList.toggle("zichtbaar", vak.links > 24 && breedte >= 600);
+}
+
 const $ = (id) => document.getElementById(id);
 
 // ---------------------------------------------------------------------------
@@ -124,28 +154,39 @@ function datumTekst(ms) {
 // Het bord tekenen
 // ---------------------------------------------------------------------------
 
-/** Plek van een briefje op het scherm; x en y zijn opgeslagen als fractie (0 tot 1) van het vrije vlak. */
+/**
+ * Plek van een briefje op het scherm. x en y zijn opgeslagen als fractie (0 tot 1) van het
+ * vrije deel van het vlak, dus waar de linkerbovenhoek van het briefje mag staan.
+ */
+const VRIJ = { breedte: VAK.breedte - BRIEFJE_BREEDTE - 16, hoogte: VAK.hoogte - BRIEFJE_HOOGTE };
+
 function naarScherm(briefje) {
-  const breedte = window.innerWidth - BRIEFJE_BREEDTE - 16;
-  const hoogte = window.innerHeight - RUIMTE_BOVEN - RUIMTE_ONDER - BRIEFJE_HOOGTE;
-  return { links: 8 + briefje.x * breedte, boven: RUIMTE_BOVEN + briefje.y * Math.max(hoogte, 60) };
+  return {
+    links: vak.links + (8 + briefje.x * VRIJ.breedte) * vak.factor,
+    boven: vak.boven + briefje.y * VRIJ.hoogte * vak.factor,
+  };
 }
 
 function naarFractie(links, boven) {
-  const breedte = window.innerWidth - BRIEFJE_BREEDTE - 16;
-  const hoogte = Math.max(window.innerHeight - RUIMTE_BOVEN - RUIMTE_ONDER - BRIEFJE_HOOGTE, 60);
   const binnen = (waarde) => Math.min(1, Math.max(0, waarde));
-  return { x: binnen((links - 8) / breedte), y: binnen((boven - RUIMTE_BOVEN) / hoogte) };
+  return {
+    x: binnen(((links - vak.links) / vak.factor - 8) / VRIJ.breedte),
+    y: binnen((boven - vak.boven) / vak.factor / VRIJ.hoogte),
+  };
 }
+
+/** Schalen (zo groot als het vlak) en een tikje scheef, zoals opgeplakt. */
+const plakStand = (briefje) => `scale(${vak.factor}) rotate(${briefje.draai || 0}deg)`;
 
 function tekenAlles() {
   if (sleepActief) return;
   ruimVerlopenOp();
+  meetVak();
 
   const opHetBord = briefjes.filter((b) => !b.bewaard && !isVerlopen(b));
   const bewaard = briefjes.filter((b) => b.bewaard);
 
-  $("bord").replaceChildren(...opHetBord.map(maakBordItem), $("bord-leeg"));
+  $("bord").replaceChildren($("bord-vlak"), ...opHetBord.map(maakBordItem), $("bord-leeg"));
   $("bord-leeg").hidden = opHetBord.length > 0;
 
   $("plakboek-raster").replaceChildren(...bewaard.map(maakPlakboekItem));
@@ -158,7 +199,8 @@ function maakBordItem(briefje) {
   const { links, boven } = naarScherm(briefje);
   element.style.left = `${links}px`;
   element.style.top = `${boven}px`;
-  element.style.transform = `rotate(${briefje.draai || 0}deg)`;
+  element.style.transformOrigin = "0 0";
+  element.style.transform = plakStand(briefje);
   maakSleepbaar(element, briefje);
   return element;
 }

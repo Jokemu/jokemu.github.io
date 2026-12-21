@@ -112,6 +112,8 @@ button {
 }
 
 .knop-bewaard {
+  flex: none;
+  white-space: nowrap;
   min-height: 44px;
   padding: 0 14px;
   border: 1px solid var(--vak-rand);
@@ -146,6 +148,20 @@ button {
   position: absolute;
   inset: 0;
   overflow: hidden;
+}
+
+/* Het vlak waar de briefjes op hangen (overal even groot, schaalt mee).
+   Op een breed scherm zie je er een zachte rand omheen. */
+.bord-vlak {
+  position: absolute;
+  border-radius: 18px;
+  pointer-events: none;
+}
+
+.bord-vlak.zichtbaar {
+  border: 1px dashed var(--stip);
+  background: color-mix(in srgb, var(--papier) 60%, transparent);
+  box-shadow: 0 0 0 9999px color-mix(in srgb, var(--stip) 18%, transparent);
 }
 
 .leeg {
