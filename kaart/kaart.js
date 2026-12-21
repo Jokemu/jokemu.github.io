@@ -56,6 +56,9 @@ const $ = (id) => document.getElementById(id);
 let plekken = [];
 let gekozenId = null;
 let bezigMetNeerzetten = false;
+
+/** Zo lang moet je een speld vasthouden voordat je hem kunt verslepen. */
+const VASTHOUDEN_MS = 450;
 let nieuwsteId = null;
 let ikZelf = "";
 let startplekkenGezet = false;
@@ -258,22 +261,42 @@ function maakSpeld(plek) {
   return knop;
 }
 
-/** Een speld verslepen naar een andere plek op de kaart. Kort tikken opent hem gewoon. */
+/**
+ * Een speld verslepen: eerst even vasthouden (dan komt hij los van de kaart), dan schuiven.
+ * Kort tikken opent hem gewoon. Na het verslepen kun je het nog ongedaan maken.
+ */
 function maakSleepbaar(knop, plek) {
+  // Op iOS geen menu of vergrootglas bij lang ingedrukt houden
+  knop.addEventListener("contextmenu", (e) => e.preventDefault());
+
   knop.addEventListener("pointerdown", (event) => {
     if (bezigMetNeerzetten || routeKeuze || event.button > 0) return;
 
     const begin = { schermX: event.clientX, schermY: event.clientY, x: plek.x, y: plek.y };
+    let opgepakt = false; // pas na even vasthouden mag de speld bewegen
     let versleept = false;
+    let geveegd = false; // vinger bewoog zonder op te pakken: geen tik
     knop.setPointerCapture(event.pointerId);
+
+    // Even vasthouden om op te pakken. Beweeg je eerder, dan was het geen sleep.
+    const pakOp = setTimeout(() => {
+      opgepakt = true;
+      sleepActief = true;
+      knop.classList.add("slepen");
+      navigator.vibrate?.(25);
+    }, VASTHOUDEN_MS);
 
     const beweeg = (e) => {
       const dx = e.clientX - begin.schermX;
       const dy = e.clientY - begin.schermY;
-      if (!versleept && Math.hypot(dx, dy) < 8) return;
+      if (!opgepakt) {
+        if (Math.hypot(dx, dy) > 10) {
+          clearTimeout(pakOp);
+          geveegd = true;
+        }
+        return;
+      }
       versleept = true;
-      sleepActief = true;
-      knop.classList.add("slepen");
 
       Object.assign(
         plek,
@@ -289,15 +312,36 @@ function maakSleepbaar(knop, plek) {
     };
 
     const loslaten = () => {
+      clearTimeout(pakOp);
       knop.removeEventListener("pointermove", beweeg);
       knop.removeEventListener("pointerup", loslaten);
       knop.removeEventListener("pointercancel", loslaten);
-      if (!versleept) return;
+      if (!opgepakt) {
+        // Over een speld heen geveegd? Dan ook niet openen.
+        if (geveegd) {
+          klikNegeren = true;
+          setTimeout(() => (klikNegeren = false), 300);
+        }
+        return;
+      }
+
       sleepActief = false;
+      knop.classList.remove("slepen");
       klikNegeren = true;
       setTimeout(() => (klikNegeren = false), 300);
+      if (!versleept) return tekenSpelden();
+
       bewaar(plek.id, { x: plek.x, y: plek.y }, 0);
       tekenSpelden();
+      // Toch per ongeluk? Dan kun je het meteen terugzetten.
+      meld(`${plek.naam || "Plek"} verplaatst`, {
+        knop: "Ongedaan maken",
+        bijKlik: () => {
+          Object.assign(plek, { x: begin.x, y: begin.y });
+          bewaar(plek.id, { x: begin.x, y: begin.y }, 0);
+          tekenSpelden();
+        },
+      });
     };
 
     knop.addEventListener("pointermove", beweeg);
@@ -619,12 +663,23 @@ async function zetStartplekken() {
 // ---------------------------------------------------------------------------
 
 let meldingTimer;
-function meld(tekst) {
+/** Korte melding bovenin, eventueel met een knop (bijv. "Ongedaan maken"). */
+function meld(tekst, { knop = "", bijKlik = null } = {}) {
   const melding = $("melding");
-  melding.textContent = tekst;
+  melding.replaceChildren(tekst);
+  if (knop && bijKlik) {
+    const actie = document.createElement("button");
+    actie.type = "button";
+    actie.textContent = knop;
+    actie.addEventListener("click", () => {
+      melding.hidden = true;
+      bijKlik();
+    });
+    melding.append(actie);
+  }
   melding.hidden = false;
   clearTimeout(meldingTimer);
-  meldingTimer = setTimeout(() => (melding.hidden = true), 3500);
+  meldingTimer = setTimeout(() => (melding.hidden = true), knop ? 6000 : 3500);
 }
 
 // ---------------------------------------------------------------------------
