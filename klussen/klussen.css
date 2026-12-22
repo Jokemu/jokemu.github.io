@@ -173,14 +173,8 @@ header.wrap {
   padding-top: 28px;
   padding-bottom: 18px;
 }
-.back {
-  display: inline-flex;
-  align-items: center;
-  min-height: 36px;
-  margin: -6px 0 4px;
-  font-size: 14px;
-  color: var(--mute);
-  text-decoration: none;
+.terug {
+  margin: -6px 0 8px;
 }
 .top {
   display: flex;

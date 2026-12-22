@@ -435,6 +435,7 @@ $("main").addEventListener("click", (e) => {
     delete n.id;
     render();
     save(d.chk, n);
+    if (k) toast("Klaar! Er hangt een vlaggetje bij in het dorp.");
     return;
   }
   if (d.open) {

@@ -1,0 +1,219 @@
+<!doctype html>
+<html lang="nl">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+    <title>Bebouwde kom</title>
+
+    <!-- Als app op het beginscherm -->
+    <meta name="theme-color" content="#4e94cf" data-licht="#4e94cf" data-donker="#0c1433" />
+    <script src="../gedeeld/thema.js?v=1"></script>
+    <meta name="apple-mobile-web-app-capable" content="yes" />
+    <meta name="mobile-web-app-capable" content="yes" />
+    <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
+    <meta name="apple-mobile-web-app-title" content="Bebouwde kom" />
+    <link rel="icon" href="../safespace-favicon.svg" type="image/svg+xml" />
+    <link rel="apple-touch-icon" href="../safespace-apple.png" />
+
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link
+      rel="stylesheet"
+      href="https://fonts.googleapis.com/css2?family=Caveat:wght@700&family=Inter:wght@500&family=Overpass:wght@400;600;700;800&display=swap"
+    />
+    <link rel="stylesheet" href="../gedeeld/terug.css?v=1" />
+    <link rel="stylesheet" href="dorp.css?v=2" />
+    <script type="module" src="dorp.js?v=2"></script>
+  </head>
+
+  <body>
+    <div class="dorp" id="dorp" hidden>
+      <!-- Het dorp zelf (beeld.js tekent het) -->
+      <canvas
+        class="doek"
+        id="doek"
+        tabindex="0"
+        role="img"
+        aria-label="Het dorp. Pijltjestoetsen om te lopen; alles wat er staat vind je ook onder Dorpsnieuws."
+      ></canvas>
+
+      <header class="kop">
+        <div class="kop-rij">
+          <a class="terug papier" href="../">← Terug</a>
+          <button class="knop-nieuws papier" id="knop-nieuws" type="button">
+            Dorpsnieuws <b id="nieuws-aantal" hidden></b>
+          </button>
+        </div>
+        <div class="plaatsnaam">
+          <div>
+            <h1>Bebouwde kom</h1>
+            <p id="dag"></p>
+            <p id="weer">Even naar buiten kijken…</p>
+            <button class="hemelregel" type="button" id="knop-sterren" hidden></button>
+          </div>
+          <button type="button" id="knop-verzet" aria-label="Weer en tijd aanpassen">
+            <svg width="22" height="22" viewBox="0 0 22 22" aria-hidden="true">
+              <path
+                d="M3 7h7M15 7h4M3 15h3M11 15h8"
+                stroke="currentColor"
+                stroke-width="2"
+                stroke-linecap="round"
+              />
+              <circle cx="12.5" cy="7" r="2.5" fill="none" stroke="currentColor" stroke-width="2" />
+              <circle cx="8.5" cy="15" r="2.5" fill="none" stroke="currentColor" stroke-width="2" />
+            </svg>
+          </button>
+        </div>
+        <button class="naar-nu papier" id="naar-nu" type="button" hidden>Terug naar nu</button>
+      </header>
+
+      <p class="datum" id="datum" hidden aria-live="off"></p>
+
+      <!-- Uitleg bij waar je op tikt -->
+      <section class="kaartje papier" id="kaartje" hidden aria-live="polite">
+        <button class="sluiten" type="button" id="kaartje-dicht" aria-label="Sluiten">
+          <svg width="16" height="16" viewBox="0 0 16 16" aria-hidden="true">
+            <path
+              d="M3 3l10 10M13 3L3 13"
+              stroke="currentColor"
+              stroke-width="1.6"
+              stroke-linecap="round"
+            />
+          </svg>
+        </button>
+        <h2 id="kaartje-titel"></h2>
+        <p id="kaartje-tekst"></p>
+        <div class="kaartje-knoppen">
+          <button class="knop" id="kaartje-poets" type="button" hidden>Poetsen</button>
+          <button class="knop" id="kaartje-ander" type="button" hidden>Ander tegeltje</button>
+          <button class="knop" id="kaartje-gebouw" type="button" hidden>Ander gebouw</button>
+          <a class="link" id="kaartje-link" href="../"></a>
+        </div>
+      </section>
+    </div>
+
+    <!-- Dorpsnieuws: wat er bij kwam, en alles wat er staat -->
+    <div class="achtergrond" id="nieuws-achtergrond" hidden></div>
+    <section class="blad papier" id="nieuws" hidden aria-labelledby="nieuws-titel">
+      <button class="sluiten" type="button" data-sluit aria-label="Sluiten">
+        <svg width="16" height="16" viewBox="0 0 16 16" aria-hidden="true">
+          <path
+            d="M3 3l10 10M13 3L3 13"
+            stroke="currentColor"
+            stroke-width="1.6"
+            stroke-linecap="round"
+          />
+        </svg>
+      </button>
+      <h2 id="nieuws-titel">Dorpsnieuws</h2>
+      <button class="knop" id="terugspelen" type="button">Bekijk hoe het dorp groeide</button>
+      <ul class="lijst" id="nieuws-lijst"></ul>
+      <p class="leeg" id="nieuws-leeg" hidden>
+        Nog niks gebeurd. Vink een klus af, hang een briefje op of beantwoord de kip.
+      </p>
+      <h3>Wat er staat</h3>
+      <div class="register" id="register"></div>
+      <p class="bron">
+        Het weer is van <span id="weer-plek"></span>, via
+        <a href="https://open-meteo.com/" rel="noopener">Open-Meteo</a>.
+      </p>
+    </section>
+
+    <!-- Zelf aan het weer en de klok draaien -->
+    <section class="blad papier laag" id="verzet" hidden aria-labelledby="verzet-titel">
+      <button class="sluiten" type="button" data-sluit aria-label="Sluiten">
+        <svg width="16" height="16" viewBox="0 0 16 16" aria-hidden="true">
+          <path
+            d="M3 3l10 10M13 3L3 13"
+            stroke="currentColor"
+            stroke-width="1.6"
+            stroke-linecap="round"
+          />
+        </svg>
+      </button>
+      <h2 id="verzet-titel">Weer en tijd</h2>
+      <h3 id="v-weer-titel">Weer</h3>
+      <div class="keuzes" id="v-weer" role="group" aria-labelledby="v-weer-titel"></div>
+      <h3><label for="v-uur">Hoe laat</label> <output id="v-uur-tekst" for="v-uur"></output></h3>
+      <input class="schuif" id="v-uur" type="range" min="0" max="1439" step="5" />
+      <h3 id="v-dag-titel">Welke dag</h3>
+      <div class="keuzes" id="v-dag" role="group" aria-labelledby="v-dag-titel"></div>
+      <label class="datumveld">Of kies zelf <input id="v-datum" type="date" /></label>
+      <h3 id="v-plek-titel">Weerbericht van</h3>
+      <div class="keuzes" id="v-plek" role="group" aria-labelledby="v-plek-titel"></div>
+      <form class="zoek" id="v-zoek">
+        <label class="verborgen" for="v-zoek-naam">Andere plaats</label>
+        <input id="v-zoek-naam" type="search" placeholder="Andere plaats" autocomplete="off" enterkeyhint="search" />
+        <button class="knop" type="submit">Zoek</button>
+      </form>
+    </section>
+
+    <!-- De sterrenkalender: wat er echt aan de hemel gebeurt -->
+    <div class="achtergrond" id="sterren-achtergrond" hidden></div>
+    <section class="blad papier" id="sterren" hidden aria-labelledby="sterren-titel">
+      <button class="sluiten" type="button" data-sluit aria-label="Sluiten">
+        <svg width="16" height="16" viewBox="0 0 16 16" aria-hidden="true">
+          <path
+            d="M3 3l10 10M13 3L3 13"
+            stroke="currentColor"
+            stroke-width="1.6"
+            stroke-linecap="round"
+          />
+        </svg>
+      </button>
+      <h2 id="sterren-titel">Sterrenkalender</h2>
+      <p>
+        Gezien vanuit <span id="sterren-plek"></span>, in Nederlandse tijd. Tik er een aan om hem in
+        het dorp te bekijken.
+      </p>
+      <ul class="lijst hemel" id="sterren-lijst"></ul>
+      <button class="knop" id="sterren-meer" type="button">Toon alles</button>
+      <p class="bron">
+        Uitgerekend met
+        <a href="https://github.com/cosinekitty/astronomy" rel="noopener">Astronomy Engine</a>.
+        Vallende sterren volgens de
+        <a href="https://www.imo.net/" rel="noopener">International Meteor Organization</a>,
+        noorderlicht volgens de
+        <a href="https://www.swpc.noaa.gov/" rel="noopener">NOAA</a>.
+      </p>
+    </section>
+
+    <!-- Een gebouw uitkiezen voor een plan -->
+    <div class="achtergrond" id="gebouwen-achtergrond" hidden></div>
+    <section class="blad papier" id="gebouwen" hidden aria-labelledby="gebouwen-titel">
+      <button class="sluiten" type="button" data-sluit aria-label="Sluiten">
+        <svg width="16" height="16" viewBox="0 0 16 16" aria-hidden="true">
+          <path
+            d="M3 3l10 10M13 3L3 13"
+            stroke="currentColor"
+            stroke-width="1.6"
+            stroke-linecap="round"
+          />
+        </svg>
+      </button>
+      <h2 id="gebouwen-titel">Kies een gebouw</h2>
+      <p id="gebouwen-uitleg"></p>
+      <div class="gebouwen-raster" id="gebouwen-raster"></div>
+    </section>
+
+    <!-- De 924 poetsen -->
+    <div class="achtergrond" id="poets-achtergrond" hidden></div>
+    <section class="blad papier" id="poets" hidden aria-labelledby="poets-titel">
+      <button class="sluiten" type="button" data-sluit aria-label="Sluiten">
+        <svg width="16" height="16" viewBox="0 0 16 16" aria-hidden="true">
+          <path
+            d="M3 3l10 10M13 3L3 13"
+            stroke="currentColor"
+            stroke-width="1.6"
+            stroke-linecap="round"
+          />
+        </svg>
+      </button>
+      <h2 id="poets-titel">Poetsen</h2>
+      <p id="poets-zin">Wrijf met je vinger over de auto.</p>
+      <canvas class="poets-doek" id="poets-doek" role="img" aria-label="De vieze 924"></canvas>
+      <button class="knop" id="poets-klaar" type="button">Laat de buurjongen het doen</button>
+    </section>
+
+    <div class="melding papier" id="melding" role="status" hidden></div>
+  </body>
+</html>

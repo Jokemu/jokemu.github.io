@@ -96,12 +96,32 @@ quotes/                           Dat moet op een tegeltje (quotemuur)
   quotes.css                      opmaak
   quotes.js                       werking (ophangen, filteren, weghalen)
   tegel.js                        tekening van het Delftsblauwe tegeltje
+dorp/                             Bebouwde kom (het dorp dat groeit uit alle andere onderdelen)
+  index.html, dorp.css            opbouw en opmaak
+  dorp.js                         werking (lopen, tikken, dorpsnieuws, terugspelen, poetsen)
+  wereld.js                       van gegevens naar dorp: wat staat waar, en waarom
+  gebouwen.js                     de tekening van elk gebouw, de 924, bomen en borden
+  papier.js                       de papierstijl waarin alles getekend is
+  beeld.js                        lucht, water, licht en weer op het scherm zetten
+  wolken.js                       de soorten wolken, welke er bij welk weer voorbijkomen en hoe ze drijven
+  hemel.js                        zon, maan, vallende sterren, regenboog en noorderlicht tekenen
+  sterren.js                      de sterrenkalender: rekent uit wat er wanneer te zien is
+  sterrenkunde.js                 rekenbibliotheek voor maan en planeten (Astronomy Engine, niet zelf gemaakt)
+  bewoners.js                     de mensen op de kade: hoeveel, wanneer en hoe ze eruitzien
+  lucht.js                        zon, maan en het weer (standaardplaatsen: bovenin, bij PLEKKEN)
+  knop.js                         Niet op drukken: wat de knop per dag doet
+  moederkip.js, karren.js,        de grotere grappen achter die knop
+  ijspret.js
+  reserve.js                      de voorraad gebouwen voor plannen (toevoegen mag)
+  feestdagen.js                   Nederlandse feestdagen en de versiering die erbij hoort
+  tegel.js                        het dorp in het klein voor de startpagina
 gedeeld/                          code die meerdere pagina's gebruiken
   firebase.js                     verbinding met Firebase
   inloggen.js                     inlogformulier en uitloggen
   kaart.js                        vorm van het eiland + hulpfuncties voor de kaart
   thema.js                        licht/donker (volgt je apparaat, of je keuze op de startpagina)
   nieuw.js                        onthoudt je laatste bezoek, voor de "Nieuw"-bolletjes
+  terug.css                       de "← Terug"-knop, op elke pagina hetzelfde
   reacties.js, reacties.css       hartje, lach, ster en duim
   verbruik.js                     rekenwerk voor het logboek (verbruik, 1 op X)
 config.js                         Firebase-sleutels en de twee accounts

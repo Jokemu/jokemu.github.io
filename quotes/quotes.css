@@ -95,12 +95,6 @@ button {
   border: 1px solid var(--rand);
 }
 
-.terug {
-  font-size: 13px;
-  color: var(--gedempt);
-  text-decoration: none;
-}
-
 .kop h1 {
   margin: 4px 0 2px;
   font: italic 600 42px/1.05 var(--fell);

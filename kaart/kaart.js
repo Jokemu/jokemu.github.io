@@ -102,7 +102,7 @@ function meetScherm() {
   // "← Terug" linksboven, net als op de andere pagina's
   const terug = document.querySelector(".terug");
   terug.style.left = `${schaal.links + 16}px`;
-  terug.style.top = `calc(env(safe-area-inset-top) + ${Math.max(schaal.boven, 0) + 14}px)`;
+  terug.style.top = `calc(env(safe-area-inset-top) + ${Math.max(schaal.boven, 0) + 5}px)`;
 
   tekenSpelden();
 }
@@ -491,9 +491,11 @@ function koppelBlad() {
     const plek = gekozenPlek();
     if (!plek) return;
     plek.bezocht = !plek.bezocht;
+    // Wanneer het gebeurd is; het dorp gebruikt dat om het gebouw neer te zetten
+    plek.bezochtOp = plek.bezocht ? Date.now() : null;
     vulBlad();
     tekenSpelden();
-    bewaar(plek.id, { bezocht: plek.bezocht }, 0);
+    bewaar(plek.id, { bezocht: plek.bezocht, bezochtOp: plek.bezochtOp }, 0);
   });
 
   $("verwijderen").addEventListener("click", () => {

@@ -15,6 +15,7 @@ import {
 } from "./gedeeld/kaart.js?v=202612192251";
 import { laatstBezocht, tijdVan, laatsteReactieVan } from "./gedeeld/nieuw.js?v=202612202330";
 import { berekenVerbruik, eenOp, getal, korteDatum } from "./gedeeld/verbruik.js?v=202612211200";
+import { maakDorpTegel } from "./dorp/tegel.js?v=2";
 
 // ---------------------------------------------------------------------------
 // Onderdelen op de startpagina
@@ -31,6 +32,7 @@ const ONDERDELEN = [
   { id: "bord", stijl: "bord", titel: "Thought experiments", link: "bord/" },
   { id: "kip", stijl: "kip", titel: "Ei van de week", link: "kip/" },
   { id: "quotes", stijl: "quotes", titel: "Dat moet op een tegeltje", link: "quotes/" },
+  { id: "dorp", stijl: "dorp", titel: "Bebouwde kom", link: "dorp/", breed: true },
 ];
 
 const SOORTEN_KLUSSEN = ["Nodig", "Comfort", "Esthetisch"];
@@ -148,6 +150,20 @@ const TEGELS = {
       </div>
       ${pijlSvg("#efede8")}
     </div>`,
+
+  dorp: (onderdeel) => `
+    <canvas class="dorp-doek" id="dorp-doek" aria-hidden="true"></canvas>
+    <div class="tegel-inhoud">
+      <div class="dorp-bord">
+        <div class="bovenschrift">Het dorp</div>
+        <div class="dorp-titel">${veiligeTekst(onderdeel.titel)}</div>
+      </div>
+      <div class="dorp-voet">
+        <span id="dorp-weer"></span>
+        ${pijlSvg("#ffffff")}
+      </div>
+    </div>`,
+
   algemeen: (onderdeel) => `
     <div class="tegel-inhoud">
       <div>
@@ -541,6 +557,13 @@ function koppelWeergave() {
 
 tekenTegels();
 koppelWeergave();
+const dorp = maakDorpTegel($("dorp-doek"), { naamVan, weerRegel: $("dorp-weer") });
+/** Geeft de tegel van het dorp door wat er in een collectie staat. */
+const naarDorp = (naam, snapshot) =>
+  dorp.zet(
+    naam,
+    snapshot.docs.map((d) => ({ id: d.id, ...d.data() })),
+  );
 $("inlog-wijzer").innerHTML = wijzerSvg("inlog");
 $("inlog-procent").textContent = "";
 koppelInlogformulier($("inloggen"));
@@ -573,6 +596,7 @@ bijInlogWijziging((gebruiker) => {
       collection(db, "klussen"),
       (snapshot) => {
         const klussen = snapshot.docs.map((doc) => doc.data());
+        naarDorp("klussen", snapshot);
         werkKlussenBij(klussen);
         werkNieuwBij("klussen", ACTIES_VAN_ANDER.klussen(klussen));
       },
@@ -582,6 +606,7 @@ bijInlogWijziging((gebruiker) => {
       collection(db, "plannen"),
       (snapshot) => {
         const plekken = snapshot.docs.map((doc) => doc.data());
+        naarDorp("plekken", snapshot);
         werkKaartBij(plekken);
         werkNieuwBij("kaart", ACTIES_VAN_ANDER.kaart(plekken));
       },
@@ -591,6 +616,7 @@ bijInlogWijziging((gebruiker) => {
       collection(db, "orakel"),
       (snapshot) => {
         const weken = Object.fromEntries(snapshot.docs.map((d) => [d.id, d.data()]));
+        naarDorp("weken", snapshot);
         werkKipBij(weken, ikEmail.split("@")[0]);
         werkNieuwBij("kip", ACTIES_VAN_ANDER.kip(weken));
       },
@@ -600,6 +626,7 @@ bijInlogWijziging((gebruiker) => {
       collection(db, "quotes"),
       (snapshot) => {
         const quotes = snapshot.docs.map((d) => d.data());
+        naarDorp("quotes", snapshot);
         werkQuotesBij(quotes);
         werkNieuwBij("quotes", ACTIES_VAN_ANDER.quotes(quotes));
       },
@@ -609,6 +636,7 @@ bijInlogWijziging((gebruiker) => {
       collection(db, "tankbeurten"),
       (snapshot) => {
         const tankbeurten = snapshot.docs.map((d) => d.data());
+        naarDorp("tankbeurten", snapshot);
         werkLogboekBij(tankbeurten);
         werkNieuwBij("logboek", ACTIES_VAN_ANDER.logboek(tankbeurten));
       },
@@ -618,6 +646,7 @@ bijInlogWijziging((gebruiker) => {
       collection(db, "briefjes"),
       (snapshot) => {
         const briefjes = snapshot.docs.map((doc) => doc.data());
+        naarDorp("briefjes", snapshot);
         werkBordBij(briefjes);
         werkNieuwBij("bord", ACTIES_VAN_ANDER.bord(briefjes));
       },

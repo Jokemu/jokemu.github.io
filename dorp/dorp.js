@@ -1,0 +1,882 @@
+// Bebouwde kom: rondlopen door het dorp, tikken op wat er staat, terugspelen hoe het groeide.
+
+import { collection, doc, onSnapshot, setDoc } from "https://www.gstatic.com/firebasejs/12.11.0/firebase-firestore.js";
+import { db, naamVan } from "../gedeeld/firebase.js";
+import { bijInlogWijziging } from "../gedeeld/inloggen.js";
+import { laatstBezocht, markeerBezocht } from "../gedeeld/nieuw.js?v=202612202330";
+import { maakBeeld } from "./beeld.js?v=2";
+import { bouwWereld, datumTekst } from "./wereld.js?v=2";
+import { PLEKKEN, WEERKEUZES, gekozenWeer, haalWeer, kiesPlek, plekNu, uurVoor, weerZin, zoekPlek, zonNu } from "./lucht.js?v=2";
+import { haalNoorderlicht, hemelVan, kalender, klokTijd, laadSterren } from "./sterren.js?v=2";
+import { effectVanVandaag } from "./knop.js?v=2";
+import { klem, maakVel } from "./papier.js?v=2";
+import { feestVan, komende } from "./feestdagen.js?v=2";
+import { PLEKGEBOUWEN } from "./reserve.js?v=2";
+import * as G from "./gebouwen.js?v=2";
+
+const vorigBezoek = laatstBezocht("dorp");
+markeerBezocht("dorp");
+
+const $ = (id) => document.getElementById(id);
+const DAG = 86400000;
+const rustig = matchMedia("(prefers-reduced-motion: reduce)");
+
+// Welke collecties het dorp leest, en onder welke naam wereld.js ze verwacht
+const COLLECTIES = { klussen: "klussen", tankbeurten: "tankbeurten", plannen: "plekken", briefjes: "briefjes", quotes: "quotes", orakel: "weken" };
+
+const beeld = maakBeeld($("doek"));
+beeld.hemel = hemelVan;
+
+/** Zelf ingesteld weer, uur (in minuten) of dag. Leeg = zoals het nu echt is. Blijft niet bewaard. */
+const verzet = { soort: null, minuten: null, dag: null };
+beeld.klok = () => {
+  const nu = new Date();
+  if (verzet.dag) nu.setFullYear(verzet.dag.getFullYear(), verzet.dag.getMonth(), verzet.dag.getDate());
+  if (verzet.minuten != null) nu.setHours(0, verzet.minuten, 0);
+  return nu;
+};
+const gegevens = {};
+let begonnen = false;
+let bekendeIds = new Set();
+let snelheid = 0;
+let doel = null;
+let sleep = null;
+let gekozen = null;
+let terugspelen = null;
+let laatsteTijd = 0;
+
+// ---------------------------------------------------------------------------
+// Dorp opbouwen zodra de gegevens er zijn
+// ---------------------------------------------------------------------------
+
+function herbouw() {
+  const wereld = bouwWereld(gegevens, { nu: beeld.klok(), naamVan, vuil: vuilNu() });
+  beeld.wereld = wereld;
+  const ids = new Set(wereld.items.map((i) => i.id));
+
+  if (!begonnen) {
+    begonnen = true;
+    beeld.camX = wereld.start;
+    beeld.meet();
+    beeld.klapOp(performance.now());
+  } else {
+    // Terwijl je kijkt komt er iets bij: dat klapt op
+    beeld.klapOp(performance.now(), new Set([...ids].filter((id) => !bekendeIds.has(id))));
+  }
+  bekendeIds = ids;
+  houdBinnen();
+  tekenNieuws();
+}
+
+let bouwTimer;
+const bouwStraks = (ms) => {
+  clearTimeout(bouwTimer);
+  bouwTimer = setTimeout(herbouw, ms);
+};
+
+async function werkWeerBij() {
+  try {
+    beeld.weer = verzet.soort ? gekozenWeer(verzet.soort, beeld.klok()) : await haalWeer();
+    $("weer").textContent = weerZin(beeld.weer);
+  } catch {
+    $("weer").textContent = "Geen weerbericht, dus we gokken";
+  }
+}
+
+let getoondeDag = "";
+/** De datum op het bord, met de feestdag erbij als het er een is. */
+function werkDagBij() {
+  const nu = beeld.klok();
+  const dag = nu.toLocaleDateString("nl-NL", { weekday: "long", day: "numeric", month: "long" });
+  const tekst = beeld.stilte ? "Twee minuten stilte" : [dag, feestVan(nu)].filter(Boolean).join(", ");
+  if (tekst === getoondeDag) return;
+  const nieuweDag = getoondeDag && begonnen;
+  getoondeDag = tekst;
+  $("dag").textContent = tekst;
+  werkHemelBij();
+  if (nieuweDag) bouwStraks(0); // na middernacht kan er andere versiering hangen
+}
+
+// ---------------------------------------------------------------------------
+// Elk beeldje
+// ---------------------------------------------------------------------------
+
+function grenzen() {
+  const half = beeld.B / 2 / beeld.zoom;
+  const { lengte } = beeld.wereld;
+  return lengte < half * 2 ? [lengte / 2, lengte / 2] : [half - 14, lengte - half + 14];
+}
+
+function houdBinnen() {
+  if (!beeld.wereld || !beeld.B) return;
+  const [laag, hoog] = grenzen();
+  beeld.camX = klem(beeld.camX, laag, hoog);
+}
+
+let kopGemeten = -Infinity;
+/** Waar de knoppen en het bord zitten, zodat zon en maan er niet achter verdwijnen. */
+function meetKop(t) {
+  kopGemeten = t;
+  const vak = $("dorp").querySelector(".plaatsnaam").getBoundingClientRect();
+  const nu = $("naar-nu").hidden ? vak : $("naar-nu").getBoundingClientRect();
+  beeld.kop = { breed: vak.right, hoog: nu.bottom };
+}
+
+function beeldje(t) {
+  requestAnimationFrame(beeldje);
+  if (document.hidden || !beeld.wereld || $("dorp").hidden) return;
+  const beweegt = sleep || doel != null || Math.abs(snelheid) > 0.05 || beeld.effect || beeld.opgekomen.size || terugspelen;
+  // In rust is 30 beeldjes per seconde genoeg, dat scheelt batterij
+  if (t - laatsteTijd < (beweegt ? 0 : rustig.matches ? 1000 : 32)) return;
+  const stap = Math.min(3, (t - laatsteTijd) / 16.7);
+  laatsteTijd = t;
+
+  if (terugspelen) speelVerder(t);
+  if (doel != null) {
+    beeld.camX += (doel - beeld.camX) * (1 - 0.92 ** stap);
+    if (Math.abs(doel - beeld.camX) < 0.6) doel = null;
+  } else if (!sleep && Math.abs(snelheid) > 0.05) {
+    beeld.camX += snelheid * stap;
+    snelheid *= 0.94 ** stap;
+  }
+  houdBinnen();
+  if (t - kopGemeten > 400) meetKop(t);
+  beeld.teken(t);
+  werkDagBij();
+}
+
+// ---------------------------------------------------------------------------
+// Lopen en tikken
+// ---------------------------------------------------------------------------
+
+function koppelDoek() {
+  const doek = $("doek");
+  doek.addEventListener("pointerdown", (e) => {
+    if (e.button) return;
+    doek.setPointerCapture(e.pointerId);
+    doel = null;
+    snelheid = 0;
+    sleep = { x: e.clientX, y: e.clientY, beginX: e.clientX, tijd: e.timeStamp, ver: false };
+  });
+  doek.addEventListener("pointermove", (e) => {
+    if (!sleep) {
+      if (e.pointerType === "mouse") doek.style.cursor = beeld.wat(e.offsetX, e.offsetY) ? "pointer" : "";
+      return;
+    }
+    if (Math.abs(e.clientX - sleep.beginX) > 6 && !sleep.ver) {
+      sleep.ver = true;
+      sluitKaartje();
+    }
+    if (!sleep.ver) return;
+    const dx = -(e.clientX - sleep.x) / beeld.zoom;
+    beeld.camX += dx;
+    const duur = Math.max(1, e.timeStamp - sleep.tijd);
+    snelheid = snelheid * 0.6 + ((dx / duur) * 16.7) * 0.4;
+    Object.assign(sleep, { x: e.clientX, tijd: e.timeStamp });
+  });
+  const los = (e) => {
+    if (!sleep) return;
+    const { ver, tijd } = sleep;
+    sleep = null;
+    if (!ver) {
+      snelheid = 0;
+      if (e.type === "pointerup") tik(beeld.wat(e.offsetX, e.offsetY));
+    } else if (e.timeStamp - tijd > 90 || rustig.matches) snelheid = 0;
+  };
+  doek.addEventListener("pointerup", los);
+  doek.addEventListener("pointercancel", los);
+  doek.addEventListener("wheel", (e) => {
+    e.preventDefault();
+    doel = null;
+    beeld.camX += (Math.abs(e.deltaX) > Math.abs(e.deltaY) ? e.deltaX : e.deltaY) / beeld.zoom;
+  }, { passive: false });
+  doek.addEventListener("keydown", (e) => {
+    const { lengte, start } = beeld.wereld || {};
+    const naar = { ArrowLeft: beeld.camX - 160, ArrowRight: beeld.camX + 160, Home: 0, End: lengte, Enter: start }[e.key];
+    if (naar == null) return;
+    e.preventDefault();
+    const [laag, hoog] = grenzen();
+    doel = klem(naar, laag, hoog);
+  });
+}
+
+function tik(item) {
+  if (terugspelen) return stopTerugspelen();
+  if (!item?.info) return sluitKaartje();
+  if (item.info.knop) return drukOpKnop();
+  if (item.info.hemel) return openSterren();
+  toonKaartje(item);
+}
+
+/** Loop naar iets toe en vertel erover. */
+function gaNaar(id) {
+  const item = beeld.wereld.items.find((i) => i.id === id);
+  if (!item) return;
+  const [laag, hoog] = grenzen();
+  let x = item.x + item.breed / 2;
+  // Wat verder weg of in de lucht staat, schuift trager mee
+  const deel = { midden: 0.52, lucht: 0.42 }[item.laag];
+  if (deel) x = (x - (1 - deel) * 500) / deel;
+  snelheid = 0;
+  doel = klem(x, laag, hoog);
+  if (item.info.hemel) openSterren();
+  else if (!item.info.knop) toonKaartje(item);
+}
+
+// ---------------------------------------------------------------------------
+// Kaartje met uitleg
+// ---------------------------------------------------------------------------
+
+const WINDSTREEK = ["noorden", "noordoosten", "oosten", "zuidoosten", "zuiden", "zuidwesten", "westen", "noordwesten"];
+
+/** Tijd waarop de zon op- of ondergaat, tot op de minuut. */
+function zonsmoment(datum, onder) {
+  const d = new Date(datum);
+  d.setHours(onder ? 12 : 0, 0, 0, 0);
+  for (let m = 0; m < 720; m++, d.setMinutes(d.getMinutes() + 1)) if (zonNu(d).hoogte > -0.83 !== onder) return d.toLocaleTimeString("nl-NL", { hour: "2-digit", minute: "2-digit" });
+  return "";
+}
+
+function kerkTekst() {
+  const nu = beeld.klok();
+  return `De klok loopt gelijk. De haan staat naar het ${WINDSTREEK[Math.round(beeld.weer.richting / 45) % 8]}. Zon op om ${zonsmoment(nu, false)}, onder om ${zonsmoment(nu, true)}.`;
+}
+
+function toonQuote(info) {
+  const quote = info.quotes[Math.floor(Math.random() * info.quotes.length)];
+  if (!quote) return "Nog geen tegeltjes in de gevel.";
+  const wie = quote.wie === "anders" ? quote.iemand || "iemand" : naamVan(quote.wie);
+  return `“${quote.tekst}”\n${wie}`;
+}
+
+function toonKaartje(item) {
+  const { info } = item;
+  gekozen = item;
+  $("melding").hidden = true;
+  $("kaartje-titel").textContent = info.titel;
+  $("kaartje-tekst").textContent = info.kerk
+    ? kerkTekst()
+    : info.molen
+      ? `Draait op de wind van dit moment: ${Math.round(beeld.weer.wind)} meter per seconde.`
+      : info.quotes
+        ? toonQuote(info)
+        : info.tekst + (item.id.startsWith("bouw-") ? ` Het wordt: ${(PLEKGEBOUWEN[info.gebouw]?.naam || "een gewoon huis").toLowerCase()}.` : "") + (item.slaapt ? " Slaapt nu." : "") + (info.poetsen && vuilNu() >= 0.5 ? " Hij mag wel eens gepoetst worden." : "");
+  $("kaartje-poets").hidden = !info.poetsen || !vuilNu();
+  $("kaartje-ander").hidden = !(info.quotes?.length > 1);
+  $("kaartje-gebouw").hidden = !info.plek;
+  $("kaartje-link").hidden = !info.link;
+  if (info.link) {
+    $("kaartje-link").href = info.link;
+    $("kaartje-link").textContent = info.linkTekst;
+  }
+  // Opnieuw laten opklappen
+  $("kaartje").hidden = true;
+  void $("kaartje").offsetWidth;
+  $("kaartje").hidden = false;
+}
+
+function sluitKaartje() {
+  gekozen = null;
+  $("kaartje").hidden = true;
+}
+
+// ---------------------------------------------------------------------------
+// Dorpsnieuws
+// ---------------------------------------------------------------------------
+
+function wanneer(ms) {
+  const dagen = Math.round((new Date().setHours(0, 0, 0, 0) - new Date(ms).setHours(0, 0, 0, 0)) / DAG);
+  if (dagen <= 0) return "vandaag";
+  if (dagen === 1) return "gisteren";
+  if (dagen < 7) return `${dagen} dagen geleden`;
+  return new Date(ms).toLocaleDateString("nl-NL", { day: "numeric", month: "short" });
+}
+
+function tekenNieuws() {
+  const { nieuws, items } = beeld.wereld;
+  const vers = vorigBezoek ? nieuws.filter((n) => n.sinds > vorigBezoek) : [];
+  $("nieuws-aantal").hidden = !vers.length;
+  $("nieuws-aantal").textContent = vers.length;
+  $("nieuws-leeg").hidden = nieuws.length > 0;
+  $("terugspelen").hidden = nieuws.length < 3;
+
+  const naarPlek = (id) => () => {
+    sluitBladen();
+    gaNaar(id);
+  };
+  $("nieuws-lijst").replaceChildren(
+    ...nieuws.slice(0, 14).map((n) => {
+      const rij = document.createElement("li");
+      const knop = document.createElement("button");
+      knop.type = "button";
+      knop.classList.toggle("vers", vers.includes(n));
+      const tekst = document.createElement("span");
+      tekst.textContent = n.tekst;
+      const tijd = document.createElement("time");
+      tijd.textContent = wanneer(n.sinds);
+      knop.append(tekst, tijd);
+      knop.addEventListener("click", naarPlek(n.id));
+      rij.append(knop);
+      return rij;
+    }),
+  );
+
+  const opvallend = items.filter((i) => i.info && !i.info.knop && /^(hok|super|telescoop|plek-|kerk|tegelhuis|bouw-|garage|auto|ballon-|molen-1$)/.test(i.id));
+  $("register").replaceChildren(
+    ...opvallend.map((i) => {
+      const knop = document.createElement("button");
+      knop.type = "button";
+      knop.textContent = i.info.titel;
+      knop.addEventListener("click", naarPlek(i.id));
+      return knop;
+    }),
+  );
+}
+
+// ---------------------------------------------------------------------------
+// Terugspelen: het dorp opnieuw zien groeien
+// ---------------------------------------------------------------------------
+
+function begin() {
+  sluitBladen();
+  sluitKaartje();
+  const rij = beeld.wereld.items.filter((i) => i.sinds > 0 && !i.id.startsWith("paal-")).sort((a, b) => a.sinds - b.sinds);
+  if (!rij.length) return;
+  const perStuk = klem(15000 / rij.length, 130, 900);
+  terugspelen = { rij, perStuk, start: performance.now() + 900, nummer: -1 };
+  beeld.tot = rij[0].sinds - 1;
+  $("datum").hidden = false;
+  $("datum").textContent = datumTekst(rij[0].sinds);
+}
+
+function speelVerder(t) {
+  const { rij, perStuk, start } = terugspelen;
+  const tot = Math.floor((t - start) / perStuk);
+  while (terugspelen && terugspelen.nummer < tot) {
+    const nummer = ++terugspelen.nummer;
+    if (nummer >= rij.length) {
+      if (nummer > rij.length + 900 / perStuk) stopTerugspelen();
+      continue;
+    }
+    const item = rij[nummer];
+    beeld.tot = Math.max(beeld.tot, item.sinds);
+    beeld.opgekomen.set(item.id, t);
+    $("datum").textContent = datumTekst(item.sinds);
+    const [laag, hoog] = grenzen();
+    if (item.laag !== "lucht") doel = klem(item.x + item.breed / 2, laag, hoog);
+  }
+}
+
+function stopTerugspelen() {
+  terugspelen = null;
+  beeld.tot = Infinity;
+  $("datum").hidden = true;
+}
+
+// ---------------------------------------------------------------------------
+// Niet op drukken
+// ---------------------------------------------------------------------------
+
+const GEDRUKT = "dorp-knop";
+const vandaag = () => new Date().toDateString();
+
+function alGedrukt() {
+  try {
+    return localStorage.getItem(GEDRUKT) === vandaag();
+  } catch {
+    return false;
+  }
+}
+
+function drukOpKnop() {
+  sluitKaartje();
+  if (beeld.effect) return;
+  if (beeld.wereld.sfeer.herdenking) return meld("Vandaag even niet.");
+  if (beeld.knopKlaar) return meld("Vandaag al gedrukt. Morgen doet hij iets anders.");
+  const effect = window.dorpEffect?.() || effectVanVandaag();
+  if (!window.dorpEffect) {
+    beeld.knopKlaar = true;
+    try {
+      localStorage.setItem(GEDRUKT, vandaag());
+    } catch {}
+  }
+  navigator.vibrate?.(30);
+  if (effect.zinMeteen) meld(effect.zin, 3200);
+  // Sommige grappen zie je het best bij de kerk: daar eerst heen, en na afloop weer terug
+  const vandaan = beeld.camX;
+  const plek = effect.naar && beeld.wereld.items.find((i) => i.id === effect.naar);
+  if (plek) {
+    const [laag, hoog] = grenzen();
+    doel = klem(plek.x + plek.breed / 2 + 40, laag, hoog);
+  }
+  const daar = doel;
+  const klaar = () => {
+    if (effect.zin && !effect.zinMeteen) meld(effect.zin);
+    if (plek && Math.abs(beeld.camX - daar) < 30) doel = vandaan;
+  };
+  beeld.effect = { ...effect, begin: performance.now() + (plek ? 1100 : 0), klaar };
+}
+
+// ---------------------------------------------------------------------------
+// De 924 poetsen
+// ---------------------------------------------------------------------------
+
+const GEPOETST = "dorp-gepoetst";
+
+/** Hoe vies is hij? In stapjes, van 0 (schoon) tot 1. Na anderhalve week is hij weer smerig. */
+function vuilNu() {
+  let laatst = 0;
+  try {
+    laatst = Number(localStorage.getItem(GEPOETST)) || 0;
+  } catch {}
+  return Math.round(klem((Date.now() - laatst) / (11 * DAG), 0, 1) * 5) / 5;
+}
+
+let poetsbeurt = null;
+
+function openPoets() {
+  sluitKaartje();
+  openBlad("poets");
+  $("poets-zin").textContent = "Wrijf met je vinger over de auto.";
+  $("poets-klaar").textContent = "Laat de buurjongen het doen";
+  const doek = $("poets-doek");
+  const dpr = Math.min(3, window.devicePixelRatio || 1);
+  const vak = doek.getBoundingClientRect();
+  doek.width = vak.width * dpr;
+  doek.height = vak.height * dpr;
+  const res = doek.width / 142;
+  const maak = (teken) => maakVel(G.AUTO.breed, G.AUTO.hoog, teken, { res, onder: 6 });
+  const schoon = maak(G.auto).basis;
+  const vies = maak((p) => { G.auto(p); G.vuil(p, Math.max(0.6, vuilNu())); }).basis;
+  poetsbeurt = { doek, dpr, schoon, vies, vorige: null, glans: [], klaar: false };
+  tekenPoets();
+}
+
+function tekenPoets() {
+  if (!poetsbeurt) return;
+  const { doek, schoon, vies, glans, dpr } = poetsbeurt;
+  const c = doek.getContext("2d");
+  c.clearRect(0, 0, doek.width, doek.height);
+  c.drawImage(schoon, 0, 0);
+  c.drawImage(vies, 0, 0);
+  const nu = performance.now();
+  poetsbeurt.glans = glans.filter((g) => nu - g.tijd < 700);
+  c.fillStyle = "#ffffff";
+  for (const g of poetsbeurt.glans) {
+    const p = (nu - g.tijd) / 700;
+    const s = Math.sin(p * Math.PI) * g.groot * dpr;
+    c.beginPath();
+    c.moveTo(g.x, g.y - s);
+    c.quadraticCurveTo(g.x, g.y, g.x + s, g.y);
+    c.quadraticCurveTo(g.x, g.y, g.x, g.y + s);
+    c.quadraticCurveTo(g.x, g.y, g.x - s, g.y);
+    c.quadraticCurveTo(g.x, g.y, g.x, g.y - s);
+    c.fill();
+  }
+  if (poetsbeurt.glans.length) requestAnimationFrame(tekenPoets);
+}
+
+function veeg(e) {
+  if (!poetsbeurt || poetsbeurt.klaar || !(e.buttons || e.pointerType === "touch")) return;
+  const { doek, vies } = poetsbeurt;
+  const vak = doek.getBoundingClientRect();
+  const punt = { x: ((e.clientX - vak.left) / vak.width) * doek.width, y: ((e.clientY - vak.top) / vak.height) * doek.height };
+  const van = poetsbeurt.vorige || punt;
+  const c = vies.getContext("2d");
+  c.save();
+  c.setTransform(1, 0, 0, 1, 0, 0);
+  c.globalCompositeOperation = "destination-out";
+  c.lineCap = "round";
+  // Twee streken: een zachte rand en een schone kern
+  for (const [dik, sterkte] of [[0.2, 0.28], [0.13, 1]]) {
+    c.globalAlpha = sterkte;
+    c.lineWidth = doek.height * dik * 1.5;
+    c.beginPath();
+    c.moveTo(van.x, van.y);
+    c.lineTo(punt.x + 0.01, punt.y);
+    c.stroke();
+  }
+  c.restore();
+  poetsbeurt.vorige = punt;
+  if (Math.random() < 0.22) poetsbeurt.glans.push({ x: punt.x + (Math.random() - 0.5) * 50, y: punt.y + (Math.random() - 0.5) * 30, groot: 5 + Math.random() * 7, tijd: performance.now() });
+  tekenPoets();
+}
+
+/** Hoeveel vuil zit er nog op? Klein nameten is genoeg. */
+function kijkOfSchoon() {
+  if (!poetsbeurt || poetsbeurt.klaar) return;
+  poetsbeurt.vorige = null;
+  const tel = (bron) => {
+    const klein = document.createElement("canvas");
+    klein.width = 60;
+    klein.height = 22;
+    const c = klein.getContext("2d");
+    c.drawImage(bron, 0, 0, 60, 22);
+    const { data } = c.getImageData(0, 0, 60, 22);
+    let som = 0;
+    for (let i = 3; i < data.length; i += 4) som += data[i];
+    return som;
+  };
+  if (tel(poetsbeurt.vies) / tel(poetsbeurt.schoon) < 0.14) maakSchoon("Hij glimt weer. Tot de volgende vogel.");
+}
+
+function maakSchoon(zin) {
+  poetsbeurt.klaar = true;
+  const c = poetsbeurt.vies.getContext("2d");
+  c.setTransform(1, 0, 0, 1, 0, 0);
+  c.clearRect(0, 0, poetsbeurt.vies.width, poetsbeurt.vies.height);
+  const { doek } = poetsbeurt;
+  for (let i = 0; i < 12; i++) poetsbeurt.glans.push({ x: doek.width * (0.1 + Math.random() * 0.8), y: doek.height * (0.2 + Math.random() * 0.55), groot: 8 + Math.random() * 12, tijd: performance.now() + i * 45 });
+  try {
+    localStorage.setItem(GEPOETST, String(Date.now()));
+  } catch {}
+  $("poets-zin").textContent = zin;
+  $("poets-klaar").textContent = "Klaar";
+  tekenPoets();
+  herbouw();
+}
+
+// ---------------------------------------------------------------------------
+// Weer en tijd zelf instellen
+// ---------------------------------------------------------------------------
+
+const klokTekst = (m) => `${String(Math.floor(m / 60)).padStart(2, "0")}:${String(m % 60).padStart(2, "0")}`;
+const isoDag = (d) => `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, "0")}-${String(d.getDate()).padStart(2, "0")}`;
+
+function keuzeKnop(tekst, klein, aan, klik) {
+  const knop = document.createElement("button");
+  knop.type = "button";
+  knop.textContent = tekst;
+  knop.setAttribute("aria-pressed", String(aan));
+  if (klein) {
+    const sub = document.createElement("small");
+    sub.textContent = klein;
+    knop.append(sub);
+  }
+  knop.addEventListener("click", klik);
+  return knop;
+}
+
+let gevonden = []; // plaatsen uit de zoekfunctie
+
+function tekenVerzet() {
+  const zet = (wat) => () => {
+    Object.assign(verzet, wat);
+    const uur = wat.soort && uurVoor(wat.soort, beeld.klok());
+    if (uur != null && wat.soort) verzet.minuten = uur * 60;
+    pasVerzetToe("soort" in wat, "dag" in wat);
+  };
+  $("v-weer").replaceChildren(
+    keuzeKnop("Echt weer", "", !verzet.soort, zet({ soort: null })),
+    ...Object.entries(WEERKEUZES).map(([soort, [naam]]) => keuzeKnop(naam, "", verzet.soort === soort, zet({ soort }))),
+  );
+
+  const nu = beeld.klok();
+  const minuten = nu.getHours() * 60 + nu.getMinutes();
+  $("v-uur").value = minuten;
+  $("v-uur-tekst").textContent = klokTekst(minuten);
+
+  const vandaag = new Date();
+  $("v-dag").replaceChildren(
+    keuzeKnop("Vandaag", "", !verzet.dag, zet({ dag: null })),
+    ...komende(vandaag, 22).map((f) =>
+      keuzeKnop(f.naam, f.datum.toLocaleDateString("nl-NL", { day: "numeric", month: "short" }), verzet.dag && isoDag(verzet.dag) === isoDag(f.datum), zet({ dag: f.datum })),
+    ),
+  );
+  $("v-datum").value = isoDag(nu);
+
+  const plek = plekNu();
+  const plekken = [...PLEKKEN, ...gevonden, plek].filter((p, i, alle) => alle.findIndex((q) => q.naam === p.naam && q.breedte === p.breedte) === i);
+  $("v-plek").replaceChildren(
+    ...plekken.map((p) =>
+      keuzeKnop(p.naam, p.streek || "", p.naam === plek.naam && p.breedte === plek.breedte, () => {
+        kiesPlek(p);
+        verzet.soort = null;
+        pasVerzetToe(true, false);
+        rekenSterrenUit();
+      }),
+    ),
+  );
+}
+
+function pasVerzetToe(weer, dag) {
+  $("naar-nu").hidden = !(verzet.soort || verzet.dag || verzet.minuten != null);
+  $("weer-plek").textContent = plekNu().naam;
+  beeld.overvloei(performance.now());
+  if (weer) werkWeerBij();
+  if (dag) herbouw();
+  werkHemelBij();
+  tekenVerzet();
+}
+
+function naarNu() {
+  Object.assign(verzet, { soort: null, minuten: null, dag: null });
+  pasVerzetToe(true, true);
+}
+
+async function zoek(event) {
+  event.preventDefault();
+  const naam = $("v-zoek-naam").value.trim();
+  if (!naam) return;
+  try {
+    gevonden = await zoekPlek(naam);
+    if (!gevonden.length) return meld(`Geen plaats gevonden met de naam ${naam}.`);
+    tekenVerzet();
+  } catch {
+    meld("Zoeken lukte niet. Check je internet.");
+  }
+}
+
+// ---------------------------------------------------------------------------
+// Sterrenkalender
+// ---------------------------------------------------------------------------
+
+const EERST = 7; // zoveel staan er in de lijst voordat je op "Toon alles" tikt
+
+/** "Vannacht", "Morgenavond", of gewoon de datum. */
+function wanneerHemel(op, nu) {
+  const uur = op.getHours();
+  const nacht = uur < 7;
+  // Een nacht hoort bij de avond ervoor
+  const avond = new Date(op);
+  if (nacht) avond.setDate(avond.getDate() - 1);
+  const vandaag = new Date(nu);
+  if (nu.getHours() < 7) vandaag.setDate(vandaag.getDate() - 1);
+  const over = Math.round((avond.setHours(0, 0, 0, 0) - vandaag.setHours(0, 0, 0, 0)) / DAG);
+  if (over === 0) return nacht ? "Vannacht" : uur >= 17 ? "Vanavond" : "Vandaag";
+  if (over === 1) return nacht ? "Morgennacht" : uur >= 17 ? "Morgenavond" : "Morgen";
+  const dichtbij = op - nu < 300 * DAG;
+  return op.toLocaleDateString("nl-NL", { ...(dichtbij && { weekday: "short" }), day: "numeric", month: "short", ...(!dichtbij && { year: "numeric" }) });
+}
+
+/** Het regeltje op het plaatsnaambord. */
+function werkHemelBij() {
+  const nu = beeld.klok();
+  const straks = kalender(nu);
+  $("knop-sterren").hidden = !straks.length;
+  if (!straks.length) return;
+  const vannacht = straks.filter((e) => e.op - nu < 30 * 3600000);
+  const e = vannacht.find((q) => q.groot) || straks[0];
+  const bezig = Math.abs(e.op - nu) < 40 * 60000;
+  $("knop-sterren").textContent = `${bezig ? "Nu" : wanneerHemel(e.op, nu)}: ${e.kort}`;
+}
+
+function openSterren(alles = false) {
+  sluitKaartje();
+  const nu = beeld.klok();
+  const lijst = kalender(nu);
+  const tonen = alles === true ? lijst : lijst.slice(0, EERST);
+  $("sterren-plek").textContent = plekNu().naam;
+  $("sterren-lijst").replaceChildren(
+    ...tonen.map((e) => {
+      const rij = document.createElement("li");
+      const knop = document.createElement("button");
+      knop.type = "button";
+      const titel = document.createElement("strong");
+      titel.textContent = e.titel;
+      const tijd = document.createElement("time");
+      tijd.dateTime = e.op.toISOString();
+      tijd.textContent = `${wanneerHemel(e.op, nu)} ${klokTijd(e.precies || e.op)}`;
+      const tekst = document.createElement("p");
+      tekst.textContent = e.tekst + (e.op - nu < 12 * 3600000 && !verzet.soort && beeld.weer.wolken > 0.8 ? " Alleen is het nu bewolkt." : "");
+      knop.append(titel, tijd, tekst);
+      knop.addEventListener("click", () => bekijkHemel(e));
+      rij.append(knop);
+      return rij;
+    }),
+  );
+  $("sterren-meer").hidden = tonen.length === lijst.length;
+  if (alles !== true) openBlad("sterren");
+}
+
+/** Zet het dorp op dat moment, met een heldere lucht. */
+function bekijkHemel(e) {
+  sluitBladen();
+  Object.assign(verzet, { soort: "helder", dag: new Date(e.op.getFullYear(), e.op.getMonth(), e.op.getDate()), minuten: e.op.getHours() * 60 + e.op.getMinutes() });
+  pasVerzetToe(true, true);
+  toonKaartje({ id: "hemel", info: { titel: e.titel, tekst: e.tekst } });
+}
+
+async function rekenSterrenUit() {
+  try {
+    await laadSterren(new Date());
+    werkHemelBij();
+  } catch (fout) {
+    console.warn("Sterrenkalender lukte niet", fout);
+  }
+}
+
+// ---------------------------------------------------------------------------
+// Een ander gebouw kiezen bij een plan
+// ---------------------------------------------------------------------------
+
+function openGebouwen() {
+  const { info } = gekozen;
+  const naam = gekozen.id.startsWith("bouw-") ? info.titel.replace("Hier komt: ", "") : info.titel;
+  $("gebouwen-uitleg").textContent = `Voor ${naam}.`;
+  const dpr = Math.min(2, window.devicePixelRatio || 1);
+  const voorbeeldhuis = G.huisVoor(`plek-${info.plek}`);
+  const alle = [
+    ...Object.entries(PLEKGEBOUWEN),
+    ["huis", { naam: "Gewoon huis", breed: voorbeeldhuis.breed, hoog: G.huisHoogte(voorbeeldhuis), teken: (p) => G.huis(p, voorbeeldhuis) }],
+  ];
+  $("gebouwen-raster").replaceChildren(
+    ...alle.map(([sleutel, gebouw]) => {
+      const knop = document.createElement("button");
+      knop.type = "button";
+      knop.setAttribute("aria-pressed", String(info.gebouw === sleutel));
+      const teken = (p) => {
+        gebouw.teken(p, naam);
+        gebouw.schets?.(p);
+      };
+      const tekst = document.createElement("span");
+      tekst.textContent = gebouw.naam;
+      knop.append(maakVel(gebouw.breed, gebouw.hoog, teken, { onder: 3, res: (96 / (gebouw.hoog + 12)) * dpr }).basis, tekst);
+      knop.addEventListener("click", () => {
+        sluitBladen();
+        sluitKaartje();
+        setDoc(doc(db, "plannen", info.plek), { gebouw: sleutel }, { merge: true }).then(
+          () => meld(`${gebouw.naam}, komt voor elkaar.`),
+          () => meld("Opslaan lukte niet. Check je internet."),
+        );
+      });
+      return knop;
+    }),
+  );
+  openBlad("gebouwen");
+}
+
+// ---------------------------------------------------------------------------
+// Bladen en meldingen
+// ---------------------------------------------------------------------------
+
+function openBlad(naam) {
+  $(naam).hidden = false;
+  $(naam).scrollTop = 0;
+  if ($(`${naam}-achtergrond`)) $(`${naam}-achtergrond`).hidden = false;
+}
+
+function sluitBladen() {
+  for (const naam of ["nieuws", "poets", "verzet", "gebouwen", "sterren"]) {
+    $(naam).hidden = true;
+    if ($(`${naam}-achtergrond`)) $(`${naam}-achtergrond`).hidden = true;
+  }
+  poetsbeurt = null;
+}
+
+let meldingTimer;
+function meld(tekst, ms = 3600) {
+  $("melding").textContent = tekst;
+  $("melding").hidden = false;
+  clearTimeout(meldingTimer);
+  meldingTimer = setTimeout(() => ($("melding").hidden = true), ms);
+}
+
+// ---------------------------------------------------------------------------
+// Opstarten
+// ---------------------------------------------------------------------------
+
+koppelDoek();
+beeld.knopKlaar = alGedrukt();
+$("weer-plek").textContent = plekNu().naam;
+$("knop-verzet").addEventListener("click", () => {
+  if (!$("verzet").hidden) return sluitBladen();
+  sluitKaartje();
+  tekenVerzet();
+  openBlad("verzet");
+});
+$("naar-nu").addEventListener("click", naarNu);
+$("v-uur").addEventListener("input", () => {
+  verzet.minuten = Number($("v-uur").value);
+  $("v-uur-tekst").textContent = klokTekst(verzet.minuten);
+  $("naar-nu").hidden = false;
+});
+$("v-datum").addEventListener("change", () => {
+  const [j, m, d] = $("v-datum").value.split("-").map(Number);
+  if (!d) return;
+  verzet.dag = new Date(j, m - 1, d);
+  pasVerzetToe(false, true);
+});
+$("v-zoek").addEventListener("submit", zoek);
+$("kaartje-gebouw").addEventListener("click", openGebouwen);
+$("kaartje-dicht").addEventListener("click", sluitKaartje);
+$("kaartje-poets").addEventListener("click", openPoets);
+$("kaartje-ander").addEventListener("click", () => gekozen && toonKaartje(gekozen));
+$("knop-nieuws").addEventListener("click", () => {
+  sluitKaartje();
+  openBlad("nieuws");
+});
+$("knop-sterren").addEventListener("click", () => {
+  sluitBladen();
+  openSterren();
+});
+$("sterren-meer").addEventListener("click", () => openSterren(true));
+$("terugspelen").addEventListener("click", begin);
+$("poets-doek").addEventListener("pointerdown", (e) => {
+  $("poets-doek").setPointerCapture(e.pointerId);
+  veeg(e);
+});
+$("poets-doek").addEventListener("pointermove", veeg);
+$("poets-doek").addEventListener("pointerup", kijkOfSchoon);
+$("poets-doek").addEventListener("pointercancel", kijkOfSchoon);
+$("poets-klaar").addEventListener("click", () => (poetsbeurt?.klaar ? sluitBladen() : maakSchoon("Dat is dan één frikandelbroodje.")));
+for (const knop of document.querySelectorAll(".blad [data-sluit], .achtergrond")) knop.addEventListener("click", sluitBladen);
+document.addEventListener("keydown", (e) => {
+  if (e.key !== "Escape") return;
+  if (terugspelen) stopTerugspelen();
+  sluitBladen();
+  sluitKaartje();
+});
+window.addEventListener("resize", () => {
+  beeld.meet();
+  houdBinnen();
+});
+// De borden zijn getekend met het echte lettertype, dus even opnieuw zodra dat binnen is
+document.fonts?.load("700 12px Overpass").then(() => beeld.vergeetVellen());
+
+let stopLuisteren = [];
+
+bijInlogWijziging((gebruiker) => {
+  stopLuisteren.forEach((stop) => stop());
+  stopLuisteren = [];
+
+  if (!gebruiker) {
+    // Inloggen gebeurt op de startpagina
+    location.replace("../");
+    return;
+  }
+
+  $("dorp").hidden = false;
+  werkWeerBij();
+  const weerTimer = setInterval(werkWeerBij, 20 * 60 * 1000);
+  // Een bouwplaats telt af en een boom groeit, ook als er niks verandert in de database
+  const uurTimer = setInterval(herbouw, 60 * 60 * 1000);
+  // Het dorp gaat voor; de sterren mogen even later
+  const sterrenStart = setTimeout(rekenSterrenUit, 1800);
+  const licht = () => haalNoorderlicht().then(werkHemelBij, () => {});
+  licht();
+  const lichtTimer = setInterval(licht, 2 * 60 * 60 * 1000);
+  const hemelTimer = setInterval(werkHemelBij, 60 * 1000);
+  stopLuisteren.push(() => [weerTimer, uurTimer, lichtTimer, hemelTimer, sterrenStart].forEach(clearInterval));
+
+  for (const [collectie, naam] of Object.entries(COLLECTIES)) {
+    stopLuisteren.push(
+      onSnapshot(
+        collection(db, collectie),
+        (snapshot) => {
+          const rijen = snapshot.docs.map((d) => ({ id: d.id, ...d.data() }));
+          gegevens[naam] = naam === "weken" ? Object.fromEntries(rijen.map((r) => [r.id, r])) : rijen;
+          // Even wachten tot alles er is, zodat het dorp in één keer opklapt
+          const compleet = Object.keys(gegevens).length === Object.keys(COLLECTIES).length;
+          bouwStraks(begonnen ? 60 : compleet ? 0 : 1600);
+        },
+        () => {
+          gegevens[naam] ??= naam === "weken" ? {} : [];
+          bouwStraks(1200);
+        },
+      ),
+    );
+  }
+});
+
+requestAnimationFrame(beeldje);

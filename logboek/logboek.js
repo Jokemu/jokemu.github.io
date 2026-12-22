@@ -302,7 +302,7 @@ async function slaOp(event) {
       await setDoc(doc(db, COLLECTIE, id), gegevens, { merge: true });
     } else {
       await addDoc(collection(db, COLLECTIE), { ...gegevens, door: ikZelf, gemaakt: Date.now() });
-      meld("Bijgeschreven in het logboek");
+      meld("Bijgeschreven. In het dorp staat een boom bij.");
     }
   } catch {
     meld("Opslaan lukte niet. Check je internet.");

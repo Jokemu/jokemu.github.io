@@ -105,12 +105,6 @@ button {
 
 /* ---------- Kop ---------- */
 
-.terug {
-  font-size: 13px;
-  color: var(--gedempt);
-  text-decoration: none;
-}
-
 .week {
   margin: 14px 0 2px;
   font-size: 11px;

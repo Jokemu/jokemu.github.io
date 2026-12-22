@@ -1,0 +1,622 @@
+/* Bebouwde kom: het dorp dat vanzelf groeit. De tekening zelf staat in beeld.js. */
+
+:root {
+  color-scheme: light dark;
+  --papier: light-dark(#fbf8f0, #1a2340);
+  --inkt: light-dark(#1d2433, #eef0f7);
+  --gedempt: light-dark(#5b6476, #a7b0cb);
+  --rand: light-dark(#e2ddd0, #303c63);
+  --bord: #1f5aa6;
+  --nieuw: #c8452a;
+}
+
+:root[data-theme="light"] {
+  color-scheme: light;
+}
+
+:root[data-theme="dark"] {
+  color-scheme: dark;
+}
+
+* {
+  box-sizing: border-box;
+  min-width: 0;
+}
+
+html,
+body {
+  margin: 0;
+  height: 100%;
+  overflow: hidden;
+  background: light-dark(#8fc2e2, #0c1433);
+  color: var(--inkt);
+  font:
+    17px/1.45 Overpass,
+    system-ui,
+    -apple-system,
+    sans-serif;
+  -webkit-font-smoothing: antialiased;
+}
+
+button {
+  font: inherit;
+  color: inherit;
+  cursor: pointer;
+  -webkit-tap-highlight-color: transparent;
+}
+
+:focus-visible {
+  outline: 3px solid var(--bord);
+  outline-offset: 3px;
+}
+
+[hidden] {
+  display: none !important;
+}
+
+.papier {
+  background: var(--papier);
+  color: var(--inkt);
+  box-shadow:
+    0 1px 0 rgba(255, 255, 255, 0.35) inset,
+    0 8px 20px -10px rgba(12, 14, 40, 0.6);
+}
+
+/* ---------- Het doek ---------- */
+
+.dorp {
+  position: fixed;
+  inset: 0;
+}
+
+.doek {
+  display: block;
+  width: 100%;
+  height: 100%;
+  touch-action: none;
+  cursor: grab;
+}
+
+.doek:active {
+  cursor: grabbing;
+}
+
+.doek:focus-visible {
+  outline-offset: -4px;
+}
+
+/* ---------- Kop ---------- */
+
+.kop {
+  position: absolute;
+  inset: 0 0 auto;
+  padding: calc(env(safe-area-inset-top) + 14px) 16px 0;
+  display: grid;
+  gap: 14px;
+  pointer-events: none;
+}
+
+.kop > * > *,
+.plaatsnaam {
+  pointer-events: auto;
+}
+
+.kop-rij {
+  display: flex;
+  justify-content: space-between;
+}
+
+/* Op de lucht heeft de knop een papieren ondergrond nodig; de rest komt uit gedeeld/terug.css */
+.terug.papier,
+.terug.papier:hover {
+  margin: 0;
+  background: var(--papier);
+}
+
+.knop-nieuws,
+.naar-nu {
+  min-height: 40px;
+  padding: 0 15px;
+  border: 0;
+  border-radius: 20px;
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  font: 500 14px/1 Inter, system-ui, sans-serif;
+}
+
+.naar-nu {
+  justify-self: start;
+  margin-top: -4px;
+  pointer-events: auto;
+}
+
+.knop-nieuws b {
+  min-width: 22px;
+  height: 22px;
+  padding: 2px 6px 0;
+  border-radius: 11px;
+  background: var(--nieuw);
+  color: #fff;
+  font-size: 13px;
+  line-height: 18px;
+  text-align: center;
+}
+
+/* Het blauwe bord dat bij elke ingang van een dorp staat */
+.plaatsnaam {
+  justify-self: start;
+  max-width: 100%;
+  padding: 11px 6px 7px 18px;
+  display: flex;
+  align-items: center;
+  gap: 4px;
+  border: 2.5px solid #fff;
+  border-radius: 9px;
+  background: var(--bord);
+  color: #fff;
+  box-shadow: 0 10px 24px -12px rgba(12, 14, 40, 0.75);
+}
+
+.plaatsnaam h1 {
+  margin: 0;
+  font-size: 27px;
+  font-weight: 700;
+  line-height: 1.1;
+  letter-spacing: -0.005em;
+}
+
+.plaatsnaam p {
+  margin: 0;
+  font-size: 15px;
+  line-height: 1.35;
+}
+
+#knop-verzet {
+  flex: none;
+  width: 44px;
+  height: 44px;
+  margin-top: -4px;
+  border: 0;
+  border-radius: 6px;
+  background: none;
+  display: grid;
+  place-items: center;
+}
+
+.plaatsnaam button:focus-visible {
+  outline-color: #fff;
+  outline-offset: -3px;
+}
+
+/* Wat er vannacht of binnenkort aan de hemel te zien is */
+.hemelregel {
+  margin: 1px 0 0 -8px;
+  padding: 5px 8px 2px;
+  border: 0;
+  border-radius: 5px;
+  background: rgba(255, 255, 255, 0.14);
+  font-size: 15px;
+  line-height: 1.3;
+  text-align: left;
+}
+
+.datum {
+  position: absolute;
+  top: calc(env(safe-area-inset-top) + 172px);
+  left: 0;
+  right: 0;
+  margin: 0;
+  text-align: center;
+  font-size: 34px;
+  font-weight: 700;
+  color: #fff;
+  text-shadow: 0 2px 14px rgba(10, 14, 40, 0.65);
+  pointer-events: none;
+}
+
+/* ---------- Kaartje met uitleg ---------- */
+
+.kaartje {
+  position: absolute;
+  left: 50%;
+  bottom: calc(env(safe-area-inset-bottom) + 18px);
+  width: min(420px, 100% - 32px);
+  padding: 19px 20px 16px;
+  border-radius: 12px;
+  transform: translateX(-50%);
+  animation: opklappen 0.28s cubic-bezier(0.2, 0.9, 0.3, 1.2);
+}
+
+@keyframes opklappen {
+  from {
+    opacity: 0;
+    transform: translate(-50%, 18px);
+  }
+}
+
+.kaartje h2 {
+  margin: 0 40px 4px 0;
+  font-size: 20px;
+  font-weight: 700;
+  line-height: 1.2;
+  overflow-wrap: anywhere;
+}
+
+.kaartje p {
+  margin: 0;
+  white-space: pre-line;
+  color: var(--gedempt);
+}
+
+.kaartje-knoppen {
+  margin-top: 10px;
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 8px 18px;
+}
+
+.kaartje-knoppen:not(:has(> :not([hidden]))) {
+  display: none;
+}
+
+.link {
+  padding: 10px 0 7px;
+  color: light-dark(#1f5aa6, #9cc1f5);
+  font-weight: 600;
+  text-underline-offset: 4px;
+}
+
+.knop {
+  min-height: 48px;
+  padding: 3px 20px 0;
+  border: 0;
+  border-radius: 8px;
+  background: var(--bord);
+  color: #fff;
+  font-weight: 700;
+}
+
+.sluiten {
+  position: absolute;
+  top: 7px;
+  right: 6px;
+  width: 44px;
+  height: 44px;
+  border: 0;
+  background: none;
+  display: grid;
+  place-items: center;
+}
+
+/* ---------- Bladen ---------- */
+
+.achtergrond {
+  position: fixed;
+  inset: 0;
+  z-index: 30;
+  background: rgba(8, 12, 34, 0.5);
+}
+
+.blad {
+  position: fixed;
+  left: 0;
+  right: 0;
+  bottom: 0;
+  z-index: 31;
+  max-width: 520px;
+  max-height: calc(100dvh - 60px);
+  margin: 0 auto;
+  padding: 24px 20px calc(env(safe-area-inset-bottom) + 24px);
+  border-radius: 16px 16px 0 0;
+  overflow-y: auto;
+  overscroll-behavior: contain;
+}
+
+.blad h2 {
+  margin: 0 40px 12px 0;
+  font-size: 28px;
+  font-weight: 700;
+  line-height: 1.1;
+}
+
+.blad h3 {
+  margin: 26px 0 10px;
+  font-size: 18px;
+  font-weight: 700;
+}
+
+.blad > p {
+  margin: 0 0 12px;
+  color: var(--gedempt);
+}
+
+.lijst {
+  margin: 14px 0 0;
+  padding: 0;
+  list-style: none;
+}
+
+.lijst button {
+  width: 100%;
+  min-height: 48px;
+  padding: 11px 0 8px;
+  border: 0;
+  border-bottom: 1px solid var(--rand);
+  background: none;
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) auto;
+  gap: 14px;
+  text-align: left;
+  line-height: 1.3;
+}
+
+.lijst time {
+  color: var(--gedempt);
+  font-size: 15px;
+  white-space: nowrap;
+}
+
+.lijst.hemel button {
+  padding: 12px 0 11px;
+  gap: 2px 14px;
+}
+
+.lijst.hemel strong {
+  font-weight: 700;
+}
+
+.lijst.hemel p {
+  grid-column: 1 / -1;
+  margin: 0;
+  font-size: 15px;
+  line-height: 1.4;
+  color: var(--gedempt);
+}
+
+.lijst.hemel + .knop {
+  margin-top: 16px;
+}
+
+.lijst .vers {
+  font-weight: 700;
+}
+
+.lijst .vers time {
+  color: light-dark(var(--nieuw), #ff9a80);
+}
+
+.register {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+}
+
+.register button {
+  min-height: 44px;
+  padding: 3px 14px 0;
+  border: 1px solid var(--rand);
+  border-radius: 8px;
+  background: none;
+  font-size: 15px;
+}
+
+.blad .bron {
+  margin: 24px 0 0;
+  font-size: 14px;
+}
+
+.bron a {
+  color: inherit;
+}
+
+/* ---------- Weer en tijd: laag blad, zodat je het dorp erboven ziet veranderen ---------- */
+
+.verborgen {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  overflow: hidden;
+  clip: rect(0 0 0 0);
+}
+
+.blad.laag {
+  height: 50dvh;
+  max-height: none;
+}
+
+.dorp:has(~ #verzet:not([hidden])) {
+  bottom: calc(50dvh - 14px);
+}
+
+.dorp:has(~ #verzet:not([hidden])) .kop-rij {
+  display: none;
+}
+
+.blad.laag h2 {
+  margin-bottom: 0;
+}
+
+.blad.laag h3 {
+  margin: 18px 0 8px;
+  display: flex;
+  justify-content: space-between;
+}
+
+.keuzes {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+}
+
+.keuzes button {
+  min-height: 42px;
+  padding: 3px 14px 0;
+  border: 1px solid var(--rand);
+  border-radius: 8px;
+  background: none;
+  font-size: 15px;
+}
+
+.keuzes button small {
+  margin-left: 5px;
+  font-size: 13px;
+  color: var(--gedempt);
+}
+
+.keuzes button[aria-pressed="true"] {
+  border-color: var(--bord);
+  background: var(--bord);
+  color: #fff;
+}
+
+.keuzes button[aria-pressed="true"] small {
+  color: #d6e4f8;
+}
+
+.schuif {
+  width: 100%;
+  height: 36px;
+  margin: 0;
+  accent-color: var(--bord);
+}
+
+.datumveld {
+  margin-top: 10px;
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  font-size: 15px;
+  color: var(--gedempt);
+}
+
+.datumveld input,
+.zoek input {
+  min-height: 46px;
+  padding: 0 12px;
+  border: 1px solid var(--rand);
+  border-radius: 8px;
+  background: transparent;
+  color: var(--inkt);
+  font: 16px Overpass, system-ui, sans-serif;
+}
+
+.zoek {
+  margin-top: 10px;
+  display: flex;
+  gap: 8px;
+}
+
+.zoek input {
+  flex: 1;
+}
+
+/* ---------- Gebouw kiezen ---------- */
+
+.gebouwen-raster {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(132px, 1fr));
+  gap: 10px;
+}
+
+.gebouwen-raster button {
+  padding: 12px 8px 9px;
+  border: 1px solid var(--rand);
+  border-radius: 10px;
+  background: light-dark(#dcebf3, #2a3560);
+  display: grid;
+  gap: 8px;
+  align-content: end;
+  font-size: 14px;
+  font-weight: 600;
+  line-height: 1.2;
+}
+
+.gebouwen-raster button[aria-pressed="true"] {
+  outline: 3px solid var(--bord);
+}
+
+.gebouwen-raster canvas {
+  width: 100%;
+  height: 96px;
+  object-fit: contain;
+  object-position: 50% 100%;
+}
+
+.poets-doek {
+  display: block;
+  width: 100%;
+  aspect-ratio: 132 / 52;
+  margin: 4px 0 16px;
+  touch-action: none;
+  cursor: grab;
+}
+
+.melding {
+  position: fixed;
+  left: 50%;
+  bottom: calc(env(safe-area-inset-bottom) + 28px);
+  z-index: 40;
+  width: max-content;
+  max-width: 88vw;
+  padding: 13px 20px 10px;
+  border-radius: 8px;
+  font-weight: 600;
+  text-align: center;
+  text-wrap: balance;
+  transform: translateX(-50%);
+}
+
+@media (min-width: 820px) {
+  .kop {
+    padding: 22px 28px 0;
+  }
+
+  .blad {
+    top: 50%;
+    bottom: auto;
+    max-height: 84dvh;
+    border-radius: 16px;
+    transform: translateY(-50%);
+  }
+
+  .blad.laag {
+    top: auto;
+    right: 24px;
+    bottom: 24px;
+    left: auto;
+    width: 400px;
+    height: auto;
+    max-height: calc(100dvh - 48px);
+    transform: none;
+  }
+
+  .dorp:has(~ #verzet:not([hidden])) {
+    bottom: 0;
+  }
+
+  .dorp:has(~ #verzet:not([hidden])) .kop-rij {
+    display: flex;
+  }
+}
+
+@media (max-height: 560px) {
+  .kop {
+    gap: 8px;
+  }
+
+  .plaatsnaam h1 {
+    font-size: 20px;
+  }
+
+  .datum {
+    top: 70px;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  * {
+    animation: none !important;
+  }
+}

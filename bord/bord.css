@@ -100,12 +100,6 @@ button {
   background: linear-gradient(var(--papier) 70%, var(--papier-weg));
 }
 
-.terug {
-  font-size: 13px;
-  color: var(--gedempt);
-  text-decoration: none;
-}
-
 .kop h1 {
   margin: 0;
   font: 700 34px/1 var(--hand);
