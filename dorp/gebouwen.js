@@ -1165,9 +1165,9 @@ export function supermarkt(p) {
   p.blok("#8fcbe8", 2, -48.4, B - 4, 2.2, { diep: 0.4, rand: 0 });
   p.vel.ramen.push({ x: 2, y: -48.4, w: B - 4, h: 2.2, kolommen: 1, rijen: 1, boog: 0, zacht: 1, kleur: "#a5dcf7", zaad: 0.02 });
   p.blok("#9ccbe0", B / 2 - 54, -70, 108, 19, { diep: 1, rond: 2 });
-  p.tekst("Albert Heijn", B / 2, -56, { maat: 13.6, kleur: "#1f3a52", dik: 800 });
+  p.tekst("SUPERMARKT", B / 2, -56, { maat: 13.6, kleur: "#1f3a52", dik: 800 });
   // 's Avonds is het bord zelf verlicht, dus dan komt de tekst er opnieuw overheen
-  p.vel.ramen.push({ x: B / 2 - 53, y: -69, w: 106, h: 17, kolommen: 1, rijen: 1, boog: 0, zacht: 0.96, kleur: "#b4def0", zaad: 0.02, bord: { tekst: "Albert Heijn", x: B / 2, y: -56, maat: 13.6, kleur: "#1f3a52" } });
+  p.vel.ramen.push({ x: B / 2 - 53, y: -69, w: 106, h: 17, kolommen: 1, rijen: 1, boog: 0, zacht: 0.96, kleur: "#b4def0", zaad: 0.02, bord: { tekst: "SUPERMARKT", x: B / 2, y: -56, maat: 13.6, kleur: "#1f3a52" } });
 }
 
 /** Betonnen bak met struiken voor de winkel. */
@@ -1387,7 +1387,7 @@ export function vrachtwagen(p) {
   p.blok("#a5dcf0", 36, -30, 93, 8, { diep: 0 });
   p.c.fillStyle = "rgba(30,40,60,0.1)";
   for (let i = 1; i < 6; i++) p.c.fillRect(36 + i * 15.5, -55, 0.7, 43);
-  p.tekst("SUPERMARKT", 82, -38, { maat: 11, kleur: "#1f3a52", dik: 800 });
+  p.tekst("AH", 82, -38, { maat: 11, kleur: "#1f3a52", dik: 800 });
   p.blok("#cfd6da", 127, -54, 3, 42, { diep: 0.5 });
   // Cabine
   p.vorm("#4f9fc9", (c) => {
