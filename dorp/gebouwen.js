@@ -1165,9 +1165,9 @@ export function supermarkt(p) {
   p.blok("#8fcbe8", 2, -48.4, B - 4, 2.2, { diep: 0.4, rand: 0 });
   p.vel.ramen.push({ x: 2, y: -48.4, w: B - 4, h: 2.2, kolommen: 1, rijen: 1, boog: 0, zacht: 1, kleur: "#a5dcf7", zaad: 0.02 });
   p.blok("#9ccbe0", B / 2 - 54, -70, 108, 19, { diep: 1, rond: 2 });
-  p.tekst("SUPERMARKT", B / 2, -56, { maat: 13.6, kleur: "#1f3a52", dik: 800 });
+  p.tekst("Albert Heijn", B / 2, -56, { maat: 13.6, kleur: "#1f3a52", dik: 800 });
   // 's Avonds is het bord zelf verlicht, dus dan komt de tekst er opnieuw overheen
-  p.vel.ramen.push({ x: B / 2 - 53, y: -69, w: 106, h: 17, kolommen: 1, rijen: 1, boog: 0, zacht: 0.96, kleur: "#b4def0", zaad: 0.02, bord: { tekst: "SUPERMARKT", x: B / 2, y: -56, maat: 13.6, kleur: "#1f3a52" } });
+  p.vel.ramen.push({ x: B / 2 - 53, y: -69, w: 106, h: 17, kolommen: 1, rijen: 1, boog: 0, zacht: 0.96, kleur: "#b4def0", zaad: 0.02, bord: { tekst: "Albert Heijn", x: B / 2, y: -56, maat: 13.6, kleur: "#1f3a52" } });
 }
 
 /** Betonnen bak met struiken voor de winkel. */
