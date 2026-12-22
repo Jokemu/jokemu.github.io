@@ -42,6 +42,12 @@ let nieuwWie = "";
 /** Naam van wie het zei: een van jullie twee, of een vrij ingevulde naam. */
 const wieNaam = (q) => (q.wie === IEMAND_ANDERS ? q.iemand || "Iemand" : naamVan(q.wie));
 
+/** Vandaag als "2026-12-22", volgens de klok hier (toISOString loopt een of twee uur achter). */
+function vandaag() {
+  const d = new Date();
+  return [d.getFullYear(), d.getMonth() + 1, d.getDate()].map((n) => String(n).padStart(2, "0")).join("-");
+}
+
 function datumTekst(iso) {
   if (!iso) return "";
   return new Date(`${iso}T12:00`).toLocaleDateString("nl-NL", {
@@ -167,7 +173,7 @@ function openNieuw() {
   $("nieuw-tekst").value = "";
   $("nieuw-iemand").value = "";
   $("nieuw-context").value = "";
-  $("nieuw-datum").value = new Date().toISOString().slice(0, 10);
+  $("nieuw-datum").value = vandaag();
   tekenWieKeuzes();
   openBlad("nieuw");
   setTimeout(() => $("nieuw-tekst").focus(), 50);
@@ -290,6 +296,8 @@ for (const knop of document.querySelectorAll("[data-sluit]"))
   knop.addEventListener("click", sluitBladen);
 for (const naam of ["nieuw", "bekijk"])
   $(`${naam}-achtergrond`).addEventListener("click", sluitBladen);
+
+document.addEventListener("keydown", (e) => e.key === "Escape" && sluitBladen());
 
 let stopLuisteren = null;
 

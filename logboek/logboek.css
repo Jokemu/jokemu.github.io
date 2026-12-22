@@ -244,6 +244,11 @@ main {
 .grafiek .gemiddelde-tekst {
   fill: var(--mute);
   font-size: 11px;
+  /* randje in de kleur van de kaart, voor als er toch een lijn achterlangs loopt */
+  paint-order: stroke;
+  stroke: var(--card);
+  stroke-width: 4;
+  stroke-linejoin: round;
 }
 
 .grafiek .lijn {

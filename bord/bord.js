@@ -67,6 +67,8 @@ function meetVak() {
     RUIMTE_BOVEN,
     document.querySelector(".kop").getBoundingClientRect().bottom,
   );
+  // Het plakboek begint ook onder de kop
+  $("plakboek").style.setProperty("--kop", `${document.querySelector(".kop").getBoundingClientRect().bottom}px`);
   const breedte = window.innerWidth;
   const hoogte = Math.max(window.innerHeight - bovenkant - RUIMTE_ONDER, 300);
   vak.factor = Math.min(breedte / VAK.breedte, hoogte / VAK.hoogte, MAX_VERGROTING);
@@ -104,16 +106,45 @@ function kleurVan(kleur) {
   return (KLEUREN.find((k) => k.id === kleur) || KLEUREN[0]).kleur;
 }
 
-/** Donkere eigen kleur? Dan witte tekst, anders donkere. */
+/** Hoe licht een kleur is voor het oog, van 0 (zwart) tot 1 (wit). */
+function helderheid(hex) {
+  const [r, g, b] = [1, 3, 5].map((i) => {
+    const deel = parseInt(hex.slice(i, i + 2), 16) / 255;
+    return deel <= 0.04 ? deel / 12.92 : ((deel + 0.055) / 1.055) ** 2.4;
+  });
+  return 0.2126 * r + 0.7152 * g + 0.0722 * b;
+}
+
+/** Witte of donkere tekst: welke van de twee steekt het meest af tegen deze kleur? */
 function tekstKleurVoor(hex) {
-  const [r, g, b] = [1, 3, 5].map((i) => parseInt(hex.slice(i, i + 2), 16));
-  return 0.299 * r + 0.587 * g + 0.114 * b < 140 ? "#fbf8f2" : "#2b2925";
+  const vlak = helderheid(hex) + 0.05;
+  const [wit, donker] = ["#fbf8f2", "#2b2925"];
+  return (helderheid(wit) + 0.05) / vlak > vlak / (helderheid(donker) + 0.05) ? wit : donker;
 }
 
 function geefKleur(element, kleur) {
   const achtergrond = kleurVan(kleur);
   element.style.background = achtergrond;
   element.style.color = tekstKleurVoor(achtergrond);
+}
+
+/** De kleur van het bord zelf, als [r, g, b]. Anders in licht en donker. */
+const kleurVanBord = () => getComputedStyle($("scherm")).backgroundColor.match(/\d+/g).map(Number);
+
+/**
+ * Een briefje vervaagt door steeds meer de kleur van het bord te krijgen. De tekst krijgt de
+ * kleur die daar het best op te lezen is, dus ook een donker briefje blijft leesbaar in het donker.
+ */
+function laatVervagen(element, kleur, zicht) {
+  const bord = kleurVanBord();
+  const vol = kleurVan(kleur);
+  const hex = [1, 3, 5]
+    .map((i, k) => Math.round(bord[k] + (parseInt(vol.slice(i, i + 2), 16) - bord[k]) * zicht))
+    .map((n) => n.toString(16).padStart(2, "0"))
+    .join("");
+  element.style.background = `#${hex}`;
+  element.style.color = tekstKleurVoor(`#${hex}`);
+  element.style.setProperty("--zicht", zicht);
 }
 
 /** Hoe lang een nieuw briefje blijft staan, in ms (null = altijd). */
@@ -209,8 +240,7 @@ function maakBriefje(briefje) {
   const knop = document.createElement("button");
   knop.type = "button";
   knop.className = "briefje";
-  geefKleur(knop, briefje.kleur);
-  knop.style.opacity = zichtbaarheid(briefje);
+  laatVervagen(knop, briefje.kleur, zichtbaarheid(briefje));
   knop.innerHTML = `<p class="briefje-tekst"></p><span class="briefje-info"></span>`;
   knop.querySelector(".briefje-tekst").textContent = briefje.tekst;
   knop.querySelector(".briefje-info").textContent = infoRegel(briefje);
@@ -263,7 +293,6 @@ function maakEnvelop(briefje) {
 
 function maakPlakboekItem(briefje) {
   const knop = maakBriefje(briefje);
-  knop.style.opacity = 1;
   knop.style.transform = `rotate(${briefje.draai || 0}deg)`;
   return knop;
 }
@@ -638,6 +667,8 @@ for (const knop of document.querySelectorAll("[data-sluit]"))
 for (const id of ["nieuw-achtergrond", "bekijk-achtergrond"])
   $(id).addEventListener("click", sluitBladen);
 window.addEventListener("resize", tekenAlles);
+matchMedia("(prefers-color-scheme: dark)").addEventListener("change", tekenAlles);
+document.addEventListener("keydown", (e) => e.key === "Escape" && sluitBladen());
 
 // Elke halve minuut opnieuw tekenen: briefjes vervagen, envelopjes gaan open
 setInterval(tekenAlles, 30 * 1000);

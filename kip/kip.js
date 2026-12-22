@@ -51,13 +51,25 @@ function weekId(datum) {
   return `${d.getUTCFullYear()}-W${String(nummer).padStart(2, "0")}`;
 }
 
-const DEZE_MAANDAG = maandagVan(new Date());
-const DEZE_WEEK = weekId(DEZE_MAANDAG);
-const VORIGE_WEEK = weekId(new Date(DEZE_MAANDAG.getTime() - 7 * 86400000));
-const VOLGENDE_WEEK = weekId(new Date(DEZE_MAANDAG.getTime() + 7 * 86400000));
+/** Een aantal dagen verder of terug. Via de kalender, want met de zomertijd duurt niet elke dag 24 uur. */
+function plusDagen(datum, dagen) {
+  const d = new Date(datum);
+  d.setDate(d.getDate() + dagen);
+  return d;
+}
+
+let DEZE_MAANDAG, DEZE_WEEK, VORIGE_WEEK, VOLGENDE_WEEK;
+
+function zetWeken() {
+  DEZE_MAANDAG = maandagVan(new Date());
+  DEZE_WEEK = weekId(DEZE_MAANDAG);
+  VORIGE_WEEK = weekId(plusDagen(DEZE_MAANDAG, -7));
+  VOLGENDE_WEEK = weekId(plusDagen(DEZE_MAANDAG, 7));
+}
+zetWeken();
 
 function weekLabel(maandag) {
-  const zondag = new Date(maandag.getTime() + 6 * 86400000);
+  const zondag = plusDagen(maandag, 6);
   const opties = { day: "numeric", month: "short" };
   const nummer = weekId(maandag).split("-W")[1];
   return `Week ${Number(nummer)} · ${maandag.toLocaleDateString("nl-NL", opties)} – ${zondag.toLocaleDateString("nl-NL", opties)}`;
@@ -354,7 +366,21 @@ function openKuiken(id) {
 // Acties
 // ---------------------------------------------------------------------------
 
+/** Staat de pagina open terwijl het maandag wordt? Dan komt het nieuwe ei erbij. */
+function kijkOfNieuweWeek() {
+  if (weekId(maandagVan(new Date())) === DEZE_WEEK) return;
+  // Ben je nog aan het typen? Dat antwoord hoort bij de vraag die er staat, dus die blijft even staan.
+  if (!$("orakel").hidden && !$("antwoord-form").hidden && $("antwoord-veld").value.trim()) return;
+  if (!$("vraag-blad").hidden) return;
+  zetWeken();
+  tikken = 0;
+  bewerken = false;
+  $("antwoord-veld").value = "";
+  tekenAlles();
+}
+
 function tikOpEi() {
+  kijkOfNieuweWeek();
   if (dezeWeek().geopend?.[ik]) return;
   tikken += 1;
   const ei = $("ei-knop");
@@ -559,6 +585,10 @@ for (const knop of document.querySelectorAll("[data-sluit]"))
   knop.addEventListener("click", sluitBladen);
 for (const naam of ["kuiken", "vraag"])
   $(`${naam}-achtergrond`).addEventListener("click", sluitBladen);
+
+document.addEventListener("keydown", (e) => e.key === "Escape" && sluitBladen());
+document.addEventListener("visibilitychange", () => !document.hidden && ik && kijkOfNieuweWeek());
+setInterval(() => ik && kijkOfNieuweWeek(), 30 * 1000);
 
 let stopLuisteren = null;
 

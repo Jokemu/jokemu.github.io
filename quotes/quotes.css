@@ -384,7 +384,7 @@ textarea:focus {
 
 .bekijk-tegel {
   width: min(100%, 320px);
-  margin: 6px auto 0;
+  margin: 34px auto 0; /* ruimte voor het kruisje */
 }
 
 .hulp {

@@ -338,9 +338,8 @@ button {
   padding: 0;
   border: 0;
   background: none;
-  font-size: 11px;
-  letter-spacing: 0.16em;
-  text-transform: uppercase;
+  /* kleiner dan 16px en een iPhone zoomt in zodra je erop tikt */
+  font-size: 16px;
   color: var(--gedempt);
 }
 
@@ -605,7 +604,6 @@ textarea.veld {
   margin: 0 -20px;
   padding: 2px 20px 6px;
   overflow-x: auto;
-  scroll-snap-type: x proximity;
   scrollbar-width: none;
 }
 
@@ -619,7 +617,6 @@ textarea.veld {
   width: 84px;
   height: 84px;
   border-radius: 12px;
-  scroll-snap-align: start;
 }
 
 .foto-duim {

@@ -622,19 +622,49 @@ function zetPlekNeer(event) {
 // Opslaan
 // ---------------------------------------------------------------------------
 
-const wachtendeOpslag = {};
+const wachtendeOpslag = {}; // sleutel -> { timer, doe }
 
 /** Bewaart een wijziging; bij typen pas na `wachttijd` ms stilte, zodat niet elke letter apart gaat. */
 function bewaar(id, wijziging, wachttijd = 500) {
   const sleutel = `${id}:${Object.keys(wijziging).join(",")}`;
-  clearTimeout(wachtendeOpslag[sleutel]);
-  wachtendeOpslag[sleutel] = setTimeout(() => {
-    setDoc(
+  clearTimeout(wachtendeOpslag[sleutel]?.timer);
+  const doe = () => {
+    clearTimeout(wachtendeOpslag[sleutel]?.timer);
+    delete wachtendeOpslag[sleutel];
+    return setDoc(
       doc(db, COLLECTIE, id),
       { ...wijziging, door: ikZelf, gewijzigd: serverTimestamp() },
       { merge: true },
     ).catch(() => meld("Opslaan lukte niet. Check je internet."));
-  }, wachttijd);
+  };
+  wachtendeOpslag[sleutel] = { timer: setTimeout(doe, wachttijd), doe };
+}
+
+/** Alles wat nog staat te wachten meteen opslaan, bijvoorbeeld als je de pagina verlaat. */
+const bewaarNu = () => Promise.all(Object.values(wachtendeOpslag).map(({ doe }) => doe()));
+
+function koppelWeggaan() {
+  document.querySelector(".terug").addEventListener("click", (event) => {
+    if (!Object.keys(wachtendeOpslag).length) return;
+    // Net nog iets getypt: eerst opslaan (hooguit een seconde), dan pas weg
+    event.preventDefault();
+    const weg = () => location.assign(event.target.href);
+    Promise.race([bewaarNu(), new Promise((klaar) => setTimeout(klaar, 1000))]).then(weg, weg);
+  });
+  document.addEventListener("visibilitychange", () => document.hidden && bewaarNu());
+  window.addEventListener("pagehide", bewaarNu);
+}
+
+/** Escape sluit wat er open staat, het bovenste eerst. */
+function koppelEscape() {
+  document.addEventListener("keydown", (event) => {
+    if (event.key !== "Escape") return;
+    if (!$("foto-kijker").hidden) return; // die sluit zichzelf (fotos.js)
+    if (gekozenId) sluitBlad();
+    else if (!$("overzicht").hidden) sluitOverzicht();
+    else if (routeKeuze) stopRoute();
+    else if (bezigMetNeerzetten) zetNeerzetten(false);
+  });
 }
 
 async function zetStartplekken() {
@@ -691,6 +721,8 @@ function meld(tekst, { knop = "", bijKlik = null } = {}) {
 $("eiland").setAttribute("d", EILAND);
 koppelBlad();
 koppelLijstje();
+koppelWeggaan();
+koppelEscape(); // vóór koppelFotos: anders is de foto al dicht als we kijken wat er open staat
 koppelFotos({ ikZelf: () => ikZelf, meld });
 $("route-aanpassen").addEventListener("click", startRoute);
 $("route-klaar").addEventListener("click", bewaarRoute);

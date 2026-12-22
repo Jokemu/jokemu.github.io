@@ -265,8 +265,9 @@ button {
 }
 
 .ei-knop.open .ei-boven {
-  transform-origin: 100% 100%;
-  transform: translate(18px, -34px) rotate(38deg);
+  /* recht omhoog en een beetje gekanteld, zodat hij ook op een telefoon in beeld blijft */
+  transform-origin: 50% 50%;
+  transform: translate(3px, -46px) rotate(19deg);
 }
 
 .ei-knop.open .scheur {

@@ -74,6 +74,26 @@ function tekenDashboard(v) {
   $("prijs").textContent = v.laatstePrijs ? `${euro(v.laatstePrijs)}/l` : "–";
 }
 
+/** Waar past "gemiddeld 9,1" langs de stippellijn, zo ver mogelijk van de rode lijn? */
+function plekVoorLabel(punten, gem, [links, rechts]) {
+  const breed = 84;
+  // Hoogte van de rode lijn op een bepaalde x
+  const lijnOp = (px) => {
+    const i = Math.max(1, punten.findIndex(([qx]) => qx >= px));
+    const [[x1, y1], [x2, y2]] = [punten[i - 1], punten[i]];
+    return y1 + ((y2 - y1) * (px - x1)) / (x2 - x1 || 1);
+  };
+  let beste = { ruimte: -Infinity };
+  for (let x = links + 4; x <= rechts - breed; x += 8)
+    for (const onder of [false, true]) {
+      const y = onder ? gem + 14 : gem - 6;
+      let ruimte = Infinity;
+      for (let px = x - 4; px <= x + breed + 4; px += 6) ruimte = Math.min(ruimte, Math.abs(lijnOp(px) - (y - 4)));
+      if (ruimte > beste.ruimte) beste = { x, y, ruimte };
+    }
+  return beste;
+}
+
 /** Lijngrafiek van km per liter per volle tank, met gemiddelde en tik-tooltip. */
 function tekenGrafiek(v) {
   const vak = $("grafiek-vak");
@@ -111,6 +131,7 @@ function tekenGrafiek(v) {
   const pad = punten.map((p, i) => `${i ? "L" : "M"}${x(i)},${y(p.kmPerLiter)}`).join(" ");
   const vlak = `${pad} L${x(punten.length - 1)},${H - marge.onder} L${x(0)},${H - marge.onder} Z`;
   const gem = y(v.gemiddeld);
+  const label = plekVoorLabel(punten.map((p, i) => [x(i), y(p.kmPerLiter)]), gem, [marge.links, B - marge.rechts]);
 
   // datums onderaan: eerste en laatste
   const datums = [0, punten.length - 1]
@@ -133,9 +154,9 @@ function tekenGrafiek(v) {
          aria-label="Verbruik per volle tank, van ${eenOp(waarden[0])} tot ${eenOp(waarden.at(-1))}. Gemiddeld ${eenOp(v.gemiddeld)}.">
       ${lijnen.join("")}
       <line class="gemiddelde" x1="${marge.links}" x2="${B - marge.rechts}" y1="${gem}" y2="${gem}" />
-      <text class="gemiddelde-tekst" x="${B - marge.rechts}" y="${gem - 6}" text-anchor="end">gemiddeld ${getal(v.gemiddeld, 1)}</text>
       <path class="vlak" d="${vlak}" />
       <path class="lijn" d="${pad}" />
+      <text class="gemiddelde-tekst" x="${label.x}" y="${label.y}">gemiddeld ${getal(v.gemiddeld, 1)}</text>
       <line class="kruis" id="kruis" y1="${marge.boven - 8}" y2="${H - marge.onder}" visibility="hidden" />
       ${punten.map((p, i) => `<circle class="punt" data-punt="${i}" cx="${x(i)}" cy="${y(p.kmPerLiter)}" r="4" />`).join("")}
       ${datums}
