@@ -11,7 +11,7 @@ import {
 import { db, naamVan, GEBRUIKERS } from "../gedeeld/firebase.js";
 import { bijInlogWijziging } from "../gedeeld/inloggen.js";
 import { VRAGEN } from "./vragen.js?v=1";
-import { kipSvg, eiSvg, kuikenVoor, kuikenSvg, toeval } from "./tekeningen.js?v=202612211200";
+import { kipSvg, eiSvg, kuikenVoor, kuikenSvg, toeval } from "./tekeningen.js?v=202612230900";
 import { markeerBezocht } from "../gedeeld/nieuw.js?v=202612202330";
 
 import {
@@ -72,7 +72,7 @@ function weekLabel(maandag) {
   const zondag = plusDagen(maandag, 6);
   const opties = { day: "numeric", month: "short" };
   const nummer = weekId(maandag).split("-W")[1];
-  return `Week ${Number(nummer)} · ${maandag.toLocaleDateString("nl-NL", opties)} – ${zondag.toLocaleDateString("nl-NL", opties)}`;
+  return `Week ${Number(nummer)}, ${maandag.toLocaleDateString("nl-NL", opties)} tot ${zondag.toLocaleDateString("nl-NL", opties)}`;
 }
 
 /** Weken tellen vanaf een vast punt, zodat elke week een eigen plek in de vragenlijst heeft. */
@@ -166,8 +166,8 @@ function tekenOrakel(week) {
   const ander = antwoorden[anderSleutel];
 
   $("orakel-label").textContent = week.vraag
-    ? `Het orakel spreekt · klaargelegd door ${naamVan(week.vraagDoor)}`
-    : "Het orakel spreekt"; // dat de vraag opnieuw geschud is, zie je bewust niet
+    ? `Klaargelegd door ${naamVan(week.vraagDoor)}`
+    : ""; // dat de vraag opnieuw geschud is, zie je bewust niet
   $("vraag").textContent = vraagVan(DEZE_WEEK, DEZE_MAANDAG);
   // Wie heeft er al geantwoord? Zo weet je het voordat je een andere vraag kiest.
   const aantal = Object.keys(antwoorden).length;
@@ -304,14 +304,16 @@ function tekenErf() {
   }
 
   // Erf groeit mee met het aantal kuikens
-  const rijen = Math.ceil(klaar.length / 4);
-  $("erf").style.height = `${Math.max(190, 70 + rijen * 78)}px`;
+  const kolommen = Math.max(4, Math.floor($("erf").clientWidth / 118));
+  const rijen = Math.ceil(klaar.length / kolommen);
+  $("erf").style.height = `${Math.max(200, 78 + rijen * 84)}px`;
+  const vak = 100 / kolommen;
 
   $("erf").replaceChildren(
     ...klaar.map((id, i) => {
       const k = kuikenVoor(id);
       const r = toeval(`plek-${id}`);
-      const rij = Math.floor(i / 4);
+      const rij = Math.floor(i / kolommen);
       const knop = document.createElement("button");
       knop.type = "button";
       knop.className = "kuiken";
@@ -319,8 +321,8 @@ function tekenErf() {
       knop.classList.toggle("nieuw", id === DEZE_WEEK);
       const breedte = 70 * k.grootte;
       knop.style.width = knop.style.height = `${breedte}px`;
-      knop.style.left = `calc(${(i % 4) * 24 + 2 + r() * 6}% )`;
-      knop.style.top = `${20 + rij * 78 + r() * 14}px`;
+      knop.style.left = `calc(${(i % kolommen) * vak}% + ${Math.round(6 + r() * 16)}px)`;
+      knop.style.top = `${6 + rij * 84 + r() * 18}px`;
       knop.style.animationDelay = `${(r() * 2.6).toFixed(2)}s`;
       knop.style.animationDuration = `${(2.2 + r() * 1.4).toFixed(2)}s`;
       knop.innerHTML = kuikenSvg(k);
@@ -621,3 +623,11 @@ bijInlogWijziging((gebruiker) => {
       ),
   );
 });
+
+// Op een breder erf passen meer kuikens naast elkaar
+let erfBreedte = 0;
+new ResizeObserver(([{ contentRect }]) => {
+  if (Math.abs(contentRect.width - erfBreedte) < 20) return;
+  erfBreedte = contentRect.width;
+  if (!$("pagina").hidden) tekenErf();
+}).observe($("erf"));

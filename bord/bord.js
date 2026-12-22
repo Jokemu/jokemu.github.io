@@ -10,7 +10,7 @@ import {
   setDoc,
   deleteField,
 } from "https://www.gstatic.com/firebasejs/12.11.0/firebase-firestore.js";
-import { db, naamVan } from "../gedeeld/firebase.js";
+import { db, naamVan, GEBRUIKERS } from "../gedeeld/firebase.js";
 import { bijInlogWijziging } from "../gedeeld/inloggen.js";
 import { markeerBezocht } from "../gedeeld/nieuw.js?v=202612202330";
 
@@ -50,15 +50,17 @@ const MINSTE_ZICHTBAARHEID = 0.25;
 const BRIEFJE_BREEDTE = 150;
 const BRIEFJE_HOOGTE = 110;
 const RUIMTE_BOVEN = 100; // kop
-const RUIMTE_ONDER = 100; // knop "+ Briefje"
+const RUIMTE_ONDER = 96; // blokje "+ Briefje"
+const RUIMTE_ONDER_BREED = 34;
 
 /**
- * Het bord is overal even groot: een vlak zo groot als een telefoonscherm, dat meeschaalt
- * met je scherm. Zo staan de briefjes op telefoon en pc precies op dezelfde plek
- * ten opzichte van elkaar. (Op een breed scherm staat het vlak in het midden.)
+ * Het vlak waar de briefjes op hangen. Op de telefoon is dat het hele scherm. Op een breed scherm
+ * wordt het bord ook breed: de briefjes houden dan hun volgorde (links blijft links, boven blijft
+ * boven), maar krijgen meer lucht.
  */
-const VAK = { breedte: 390, hoogte: 600 };
-const MAX_VERGROTING = 1.5;
+const TELEFOON = { breedte: 390, hoogte: 640 };
+const VAK = { ...TELEFOON };
+const MAX_VERGROTING = 1.35;
 const vak = { factor: 1, links: 0, boven: 0 };
 
 function meetVak() {
@@ -70,18 +72,26 @@ function meetVak() {
   // Het plakboek begint ook onder de kop
   $("plakboek").style.setProperty("--kop", `${document.querySelector(".kop").getBoundingClientRect().bottom}px`);
   const breedte = window.innerWidth;
-  const hoogte = Math.max(window.innerHeight - bovenkant - RUIMTE_ONDER, 300);
-  vak.factor = Math.min(breedte / VAK.breedte, hoogte / VAK.hoogte, MAX_VERGROTING);
+  const isBreed = breedte >= 900;
+  const onder = isBreed ? RUIMTE_ONDER_BREED : RUIMTE_ONDER;
+  const hoogte = Math.max(window.innerHeight - bovenkant - onder, 300);
+  const muur = isBreed ? 80 : 0;
+  vak.factor = Math.min((breedte - muur) / TELEFOON.breedte, hoogte / VAK.hoogte, MAX_VERGROTING);
+  // De breedte altijd helemaal gebruiken, ook op een laag telefoonscherm
+  VAK.breedte = Math.min((breedte - muur) / vak.factor, VAK.hoogte * 2);
   vak.links = (breedte - VAK.breedte * vak.factor) / 2;
   vak.boven = bovenkant + (hoogte - VAK.hoogte * vak.factor) / 2;
+
+  // Op een kleine telefoon krimpen de briefjes; de kleine lettertjes dan niet mee laten krimpen
+  $("bord").style.setProperty("--klein", Math.min(1.35, Math.max(1, 1 / vak.factor)));
 
   const rand = $("bord-vlak");
   rand.style.left = `${vak.links}px`;
   rand.style.top = `${vak.boven}px`;
   rand.style.width = `${VAK.breedte * vak.factor}px`;
   rand.style.height = `${VAK.hoogte * vak.factor}px`;
-  // Alleen een zichtbare rand als er ruimte naast het vlak over is (pc, tablet)
-  rand.classList.toggle("zichtbaar", vak.links > 24 && breedte >= 600);
+  // Op een breed scherm hangt het bord met een houten lijst aan de muur
+  $("scherm").classList.toggle("aan-de-muur", isBreed);
 }
 
 const $ = (id) => document.getElementById(id);
@@ -129,7 +139,7 @@ function geefKleur(element, kleur) {
 }
 
 /** De kleur van het bord zelf, als [r, g, b]. Anders in licht en donker. */
-const kleurVanBord = () => getComputedStyle($("scherm")).backgroundColor.match(/\d+/g).map(Number);
+const kleurVanBord = () => getComputedStyle($("bord-vlak")).backgroundColor.match(/\d+/g).map(Number);
 
 /**
  * Een briefje vervaagt door steeds meer de kleur van het bord te krijgen. De tekst krijgt de
@@ -189,22 +199,43 @@ function datumTekst(ms) {
  * Plek van een briefje op het scherm. x en y zijn opgeslagen als fractie (0 tot 1) van het
  * vrije deel van het vlak, dus waar de linkerbovenhoek van het briefje mag staan.
  */
-const VRIJ = { breedte: VAK.breedte - BRIEFJE_BREEDTE - 16, hoogte: VAK.hoogte - BRIEFJE_HOOGTE };
+const vrij = (v = VAK) => ({ breedte: v.breedte - BRIEFJE_BREEDTE - 28, hoogte: v.hoogte - BRIEFJE_HOOGTE - 30 });
 
 function naarScherm(briefje) {
   return {
-    links: vak.links + (8 + briefje.x * VRIJ.breedte) * vak.factor,
-    boven: vak.boven + briefje.y * VRIJ.hoogte * vak.factor,
+    links: vak.links + (14 + briefje.x * vrij().breedte) * vak.factor,
+    boven: vak.boven + (12 + briefje.y * vrij().hoogte) * vak.factor,
   };
 }
 
 function naarFractie(links, boven) {
   const binnen = (waarde) => Math.min(1, Math.max(0, waarde));
   return {
-    x: binnen(((links - vak.links) / vak.factor - 8) / VRIJ.breedte),
-    y: binnen((boven - vak.boven) / vak.factor / VRIJ.hoogte),
+    x: binnen(((links - vak.links) / vak.factor - 14) / vrij().breedte),
+    y: binnen(((boven - vak.boven) / vak.factor - 12) / vrij().hoogte),
   };
 }
+
+/** Zoekt voor een nieuw briefje de plek waar het zo min mogelijk over een ander heen hangt. */
+function vrijePlek() {
+  const { breedte, hoogte } = vrij(TELEFOON);
+  const rest = briefjes.filter((b) => !b.bewaard && !isVerlopen(b));
+  let beste = null;
+  for (let i = 0; i < 60; i++) {
+    const plek = { x: Math.random(), y: Math.random() * 0.94 };
+    const overlap = rest.reduce((som, b) => {
+      const dx = BRIEFJE_BREEDTE + 10 - Math.abs((plek.x - b.x) * breedte);
+      const dy = BRIEFJE_HOOGTE + 24 - Math.abs((plek.y - b.y) * hoogte);
+      return som + Math.max(0, dx) * Math.max(0, dy);
+    }, 0);
+    if (!beste || overlap < beste.overlap) beste = { ...plek, overlap };
+  }
+  return { x: beste.x, y: beste.y };
+}
+
+/** De kleur van de punaise vertelt wie het briefje heeft opgehangen. */
+const punaiseVan = (briefje) =>
+  String(Math.max(0, GEBRUIKERS.findIndex((g) => g.email.toLowerCase() === String(briefje.door || "").toLowerCase())));
 
 /** Schalen (zo groot als het vlak) en een tikje scheef, zoals opgeplakt. */
 const plakStand = (briefje) => `scale(${vak.factor}) rotate(${briefje.draai || 0}deg)`;
@@ -228,6 +259,7 @@ function tekenAlles() {
 function maakBordItem(briefje) {
   const element = isDicht(briefje) ? maakEnvelop(briefje) : maakBriefje(briefje);
   const { links, boven } = naarScherm(briefje);
+  element.dataset.punaise = punaiseVan(briefje);
   element.style.left = `${links}px`;
   element.style.top = `${boven}px`;
   element.style.transformOrigin = "0 0";
@@ -267,8 +299,8 @@ function maakEnvelop(briefje) {
   knop.type = "button";
   knop.className = "envelop";
   const tekst = vanAnder(briefje)
-    ? `Van ${naamVan(briefje.door)} · open op ${datumTekst(briefje.opentOp)}`
-    : `Jouw tijdcapsule · opent ${datumTekst(briefje.opentOp)}`;
+    ? `Van ${naamVan(briefje.door)}\nopen ${datumTekst(briefje.opentOp)}`
+    : `Van jou\nopen ${datumTekst(briefje.opentOp)}`;
   knop.innerHTML = `
     <svg class="flap" width="176" height="116" viewBox="0 0 176 116" aria-hidden="true">
       <path d="M0 0 L88 60 L176 0" fill="none" stroke="#cdbfa6" stroke-width="1.5" />
@@ -309,9 +341,9 @@ function zichtbaarheid(briefje) {
 
 function infoRegel(briefje) {
   const wie = naamVan(briefje.door);
-  if (briefje.bewaard) return `${wie} · bewaard`;
-  if (briefje.verloopt) return `${wie} · nog ${nogTeGaan(briefje.verloopt - nu())}`;
-  return `${wie} · blijft staan`;
+  if (briefje.bewaard) return `${wie}, bewaard`;
+  if (briefje.verloopt) return `${wie}, nog ${nogTeGaan(briefje.verloopt - nu())}`;
+  return `${wie}, blijft staan`;
 }
 
 /** Verlopen briefjes uit de database halen (wie het eerst ziet, ruimt op). */
@@ -488,9 +520,8 @@ async function plakBriefje(event) {
   const briefje = {
     tekst,
     kleur: nieuw.kleur,
-    x: 0.1 + Math.random() * 0.6,
-    y: 0.05 + Math.random() * 0.6,
-    draai: Math.round((Math.random() * 8 - 4) * 10) / 10,
+    ...vrijePlek(),
+    draai: Math.round((Math.random() * 6 - 3) * 10) / 10,
     door: ikZelf,
     gemaakt: nu(),
     zichtbaarVanaf: vanaf,

@@ -11,7 +11,7 @@ import {
 } from "https://www.gstatic.com/firebasejs/12.11.0/firebase-firestore.js";
 import { db, naamVan, GEBRUIKERS } from "../gedeeld/firebase.js";
 import { bijInlogWijziging } from "../gedeeld/inloggen.js";
-import { tegelStijl, tegelSvg } from "./tegel.js?v=1";
+import { figuurSvg, tegelStijl, tegelSvg } from "./tegel.js?v=2";
 import { markeerBezocht } from "../gedeeld/nieuw.js?v=202612202330";
 
 import {
@@ -79,7 +79,7 @@ function maakTegel(quote, { klikbaar = true } = {}) {
       <span class="tegel-wie"></span>
     </div>`;
   tegel.querySelector(".tegel-quote").textContent = `“${quote.tekst}”`;
-  tegel.querySelector(".tegel-wie").textContent = `— ${wieNaam(quote)}`;
+  tegel.querySelector(".tegel-wie").textContent = wieNaam(quote);
   const reacties = reactiesKlein(quote);
   if (reacties) tegel.querySelector(".tegel-wie").append(" ", reacties);
   tegel.setAttribute("aria-label", `“${quote.tekst}”, ${wieNaam(quote)}`);
@@ -96,11 +96,15 @@ function tekenAlles() {
       ? [{ id: IEMAND_ANDERS, naam: "Anderen" }]
       : []),
   ];
+  const vanWie = (id) => quotes.filter((q) => id === "iedereen" || q.wie === id);
   $("filters").replaceChildren(
     ...opties.map((optie) => {
       const knop = document.createElement("button");
       knop.type = "button";
       knop.textContent = optie.naam;
+      const aantal = document.createElement("small");
+      aantal.textContent = vanWie(optie.id).length;
+      knop.append(aantal);
       knop.setAttribute("aria-pressed", String(filter === optie.id));
       knop.addEventListener("click", () => {
         filter = optie.id;
@@ -110,34 +114,60 @@ function tekenAlles() {
     }),
   );
 
-  const zichtbaar = quotes
-    .filter((q) => filter === "iedereen" || q.wie === filter)
-    .sort((a, b) => (b.gemaakt || 0) - (a.gemaakt || 0));
+  const zichtbaar = vanWie(filter).sort((a, b) => (b.gemaakt || 0) - (a.gemaakt || 0));
+  if (!zichtbaar.some((q) => q.id === uitgelichtId)) kiesUitgelicht(zichtbaar);
+  const groot = zichtbaar.find((q) => q.id === uitgelichtId);
+  const rest = zichtbaar.filter((q) => q !== groot);
 
-  $("telling").textContent =
-    `${zichtbaar.length} ${zichtbaar.length === 1 ? "tegeltje" : "tegeltjes"}`;
-  $("muur").replaceChildren(...zichtbaar.map((q) => maakTegel(q)));
-  $("leeg").hidden = quotes.length > 0;
-  $("muur").hidden = zichtbaar.length === 0;
-
-  tekenUitgelicht();
+  $("muur").replaceChildren(
+    ...(groot ? [hoofdtegel(groot)] : []),
+    ...rest.map((q) => maakTegel(q)),
+    leegTegeltje(!zichtbaar.length),
+  );
+  $("ander-tegeltje").hidden = zichtbaar.length < 2;
 }
 
-function tekenUitgelicht() {
-  if (!quotes.length) {
-    $("uitgelicht").hidden = true;
-    return;
+/** Een paar losse plaatjes tussen de witte tegels boven de muur: [plaatje, kolom van rechts, rij]. */
+const LOSSE_TEGELTJES = [
+  ["molen", 1, 0],
+  ["scheepje", 4, 0, "breed"],
+  ["tulp", 6, 0, "breed"],
+];
+
+function hangLosseTegeltjes() {
+  for (const [plaatje, rechts, rij, breed] of LOSSE_TEGELTJES) {
+    const vak = document.createElement("span");
+    vak.className = breed ? "los los-breed" : "los";
+    vak.style.cssText = `right: calc(var(--u) * ${rechts - 1}); top: calc(var(--u) * ${rij})`;
+    vak.innerHTML = figuurSvg(plaatje);
+    document.querySelector(".kop").append(vak);
   }
-  if (!quotes.find((q) => q.id === uitgelichtId)) kiesUitgelicht();
-  const quote = quotes.find((q) => q.id === uitgelichtId);
-  $("uitgelicht").hidden = false;
-  $("uitgelicht-tegel").replaceChildren(maakTegel(quote));
-  $("ander-tegeltje").hidden = quotes.length < 2;
 }
 
-function kiesUitgelicht() {
-  const anderen = quotes.filter((q) => q.id !== uitgelichtId);
-  const lijst = anderen.length ? anderen : quotes;
+function hoofdtegel(quote) {
+  const tegel = maakTegel(quote);
+  tegel.classList.add("hoofdtegel");
+  return tegel;
+}
+
+/** Het tegeltje dat nog beschreven moet worden. */
+function leegTegeltje(muurIsLeeg) {
+  const knop = document.createElement("button");
+  knop.type = "button";
+  knop.className = "leeg-tegel";
+  knop.classList.toggle("groot", muurIsLeeg);
+  knop.innerHTML = `
+    <svg viewBox="0 0 40 40" aria-hidden="true">
+      <path d="M8 32c6-2 9-5 12-9L32 8c1-2-1-4-3-3L15 18c-4 3-6 7-7 14Z" /><path d="m17 17 5 5" />
+    </svg>`;
+  knop.append(muurIsLeeg ? "Nog geen tegeltjes. Wie zegt het eerste iets geks?" : "Dit tegeltje is nog leeg");
+  knop.addEventListener("click", openNieuw);
+  return knop;
+}
+
+function kiesUitgelicht(uit = quotes) {
+  const anderen = uit.filter((q) => q.id !== uitgelichtId);
+  const lijst = anderen.length ? anderen : uit;
   uitgelichtId = lijst[Math.floor(Math.random() * lijst.length)]?.id || null;
 }
 
@@ -288,9 +318,10 @@ function meld(tekst) {
 $("knop-nieuw").addEventListener("click", openNieuw);
 $("nieuw").addEventListener("submit", hangOp);
 $("bekijk-weg").addEventListener("click", haalWeg);
+hangLosseTegeltjes();
 $("ander-tegeltje").addEventListener("click", () => {
-  kiesUitgelicht();
-  tekenUitgelicht();
+  kiesUitgelicht(quotes.filter((q) => filter === "iedereen" || q.wie === filter));
+  tekenAlles();
 });
 for (const knop of document.querySelectorAll("[data-sluit]"))
   knop.addEventListener("click", sluitBladen);

@@ -8,7 +8,7 @@
       name="claude:search"
       content="Gedeelde klusjeslijst voor een klassieke sportauto, gemaakt voor de telefoon. Drie ronde wijzerplaten zoals in het dashboard van de auto tonen de voortgang per soort (Nodig, Comfort, Esthetisch) en werken als tabbladen, met een kilometerteller voor het totaal. Twee mensen vinken samen klussen af, voegen ze toe en passen ze aan, gesorteerd op prioriteit. Begint met een eenvoudige uitleg met oefenvoorbeelden."
     />
-    <meta name="theme-color" content="#0e0f10" data-licht="#f5f4f1" data-donker="#0e0f10" />
+    <meta name="theme-color" content="#141517" data-licht="#141517" data-donker="#141517" />
     <script src="../gedeeld/thema.js?v=1"></script>
     <meta name="apple-mobile-web-app-capable" content="yes" />
     <meta name="mobile-web-app-capable" content="yes" />
@@ -23,9 +23,9 @@
       href="https://fonts.googleapis.com/css2?family=Archivo:wdth,wght@100..125,300..800&display=swap"
       rel="stylesheet"
     />
-    <link rel="stylesheet" href="klussen.css?v=202612222200" />
+    <link rel="stylesheet" href="klussen.css?v=202612230900" />
     <link rel="stylesheet" href="../gedeeld/terug.css?v=1" />
-    <script type="module" src="klussen.js?v=202612222200"></script>
+    <script type="module" src="klussen.js?v=202612230900"></script>
   </head>
   <body>
     <svg width="0" height="0" style="position: absolute" aria-hidden="true">
@@ -64,32 +64,28 @@
     </section>
 
     <div id="shell">
-      <header class="wrap">
-        <div class="top">
-          <div>
-            <a class="terug" href="../">← Terug</a>
-            <h1>Porsche <em>924</em></h1>
-            <p>
-              Klusjeslijst<span id="hwho"></span
-              ><button class="out" id="out" hidden>Uitloggen</button>
-            </p>
-          </div>
+      <!-- Het dashboard: over de volle breedte, net als in de auto -->
+      <div class="dash">
+        <header class="wrap top">
+          <a class="terug" href="../">← Terug</a>
           <button class="pill" id="nav"></button>
-        </div>
-      </header>
+          <h1>Porsche <em>924</em></h1>
+        </header>
 
-      <section class="wrap" id="dashwrap" hidden>
-        <div class="dash">
-          <div class="dials" id="dials" role="tablist" aria-label="Kies een soort"></div>
+        <section class="wrap" id="dashwrap" hidden>
+          <div class="kast">
+            <div class="dials" id="dials" role="tablist" aria-label="Kies een soort"></div>
+          </div>
           <div class="odo">
             <span>Klaar</span>
             <div class="digits" id="odo" aria-hidden="true"></div>
             <span id="odotxt">van –</span>
           </div>
-        </div>
-      </section>
+        </section>
+      </div>
 
       <main class="wrap" id="main"></main>
+      <p class="wrap voet" id="voet"><span id="hwho"></span><button class="out" id="out" hidden>Uitloggen</button></p>
       <button class="fab" id="add" hidden><span>+</span> Nieuwe klus</button>
     </div>
 
@@ -160,10 +156,10 @@
           <div class="minidash">
             <div id="minidial"></div>
             <ul class="prio">
-              <li style="--c: #d5001c"><span></span><b>Eerst</b></li>
-              <li style="--c: #e07b24"><span></span><b>Binnenkort</b></li>
-              <li style="--c: #d1b23a"><span></span><b>Later</b></li>
-              <li style="--c: #9a9ea3"><span></span><b>Veel later</b></li>
+              <li style="--c: #d5001c"><span class="lamp" data-lamp="1"></span><b>Eerst</b></li>
+              <li style="--c: #e07b24"><span class="lamp" data-lamp="2"></span><b>Binnenkort</b></li>
+              <li style="--c: #d1b23a"><span class="lamp" data-lamp="3"></span><b>Later</b></li>
+              <li style="--c: #9a9ea3"><span class="lamp" data-lamp="4"></span><b>Veel later</b></li>
             </ul>
           </div>
         </div>

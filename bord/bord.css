@@ -3,7 +3,10 @@
 /* ---------- Basis ---------- */
 
 :root {
-  /* Licht: wit stippenpapier. Donker: een antraciet prikbord. */
+  /* Een prikbord van kurk. Op de telefoon vult het je scherm, op de pc hangt het aan de muur. */
+  --kurk: light-dark(#d2ac7d, #3a2b1f);
+  --muur: light-dark(#e9e6df, #17181b);
+  --strook: light-dark(#fffdf7, #e9e2d3);
   color-scheme: light dark;
   --papier: light-dark(#f6f4ef, #1c1d21);
   --papier-weg: light-dark(rgba(246, 244, 239, 0), rgba(28, 29, 33, 0));
@@ -80,9 +83,11 @@ button {
 .scherm {
   position: fixed;
   inset: 0;
-  background-color: var(--papier);
-  background-image: radial-gradient(var(--stip) 1.2px, transparent 1.2px);
-  background-size: 22px 22px;
+  background: var(--kurk) url("kurk.svg");
+}
+
+.scherm.aan-de-muur {
+  background: var(--muur);
 }
 
 /* ---------- Kop ---------- */
@@ -93,16 +98,69 @@ button {
   left: 0;
   right: 0;
   z-index: 20;
-  padding: calc(env(safe-area-inset-top) + 18px) 18px 12px;
+  padding: calc(env(safe-area-inset-top) + 16px) 16px 4px;
   display: flex;
   justify-content: space-between;
-  align-items: center;
-  background: linear-gradient(var(--papier) 70%, var(--papier-weg));
+  align-items: flex-start;
+  pointer-events: none;
 }
 
+.kop > * {
+  pointer-events: auto;
+}
+
+/* De titel staat op een papieren strookje */
 .kop h1 {
-  margin: 0;
-  font: 700 34px/1 var(--hand);
+  position: relative;
+  width: max-content;
+  margin: 4px 0 0;
+  padding: 7px 18px 9px 30px;
+  background: var(--strook);
+  color: #2b2925;
+  font: 700 32px/1 var(--hand);
+  transform: rotate(-1.2deg);
+  box-shadow: 0 6px 12px -8px rgba(50, 30, 10, 0.7);
+}
+
+/* Wat bij de titel hoort loopt over de knop rechts heen, op de telefoon is daar geen plek naast */
+.kop > div {
+  width: 0;
+}
+
+.kop .terug {
+  width: max-content;
+}
+
+/* Punaise: op de titel, de briefjes en de enveloppen */
+.kop h1::before,
+.bord .briefje::after,
+.bord .envelop::after {
+  content: "";
+  position: absolute;
+  top: -6px;
+  left: calc(50% - 8px);
+  width: 16px;
+  height: 16px;
+  border-radius: 50%;
+  background: radial-gradient(circle at 36% 30%, #fff 0 9%, transparent 26%), var(--punaise, #e0a92e);
+  box-shadow:
+    inset -2px -2px 3px rgba(0, 0, 0, 0.28),
+    2px 5px 4px -1px rgba(40, 22, 6, 0.5);
+}
+
+.kop h1::before {
+  top: calc(50% - 7px);
+  left: 9px;
+  width: 13px;
+  height: 13px;
+}
+
+[data-punaise="0"] {
+  --punaise: #2d6cb0;
+}
+
+[data-punaise="1"] {
+  --punaise: #c93a2b;
 }
 
 .knop-bewaard {
@@ -148,14 +206,21 @@ button {
    Op een breed scherm zie je er een zachte rand omheen. */
 .bord-vlak {
   position: absolute;
-  border-radius: 18px;
+  background: var(--kurk) url("kurk.svg");
+  opacity: 0;
   pointer-events: none;
 }
 
-.bord-vlak.zichtbaar {
-  border: 1px dashed var(--stip);
-  background: color-mix(in srgb, var(--papier) 60%, transparent);
-  box-shadow: 0 0 0 9999px color-mix(in srgb, var(--stip) 18%, transparent);
+/* Aan de muur: een eikenhouten lijst eromheen */
+.aan-de-muur .bord-vlak {
+  opacity: 1;
+  border-radius: 2px;
+  outline: 14px solid light-dark(#a8763f, #6b4a29);
+  box-shadow:
+    inset 0 5px 12px -4px rgba(50, 28, 8, 0.6),
+    inset 0 0 0 1px rgba(50, 28, 8, 0.35),
+    0 0 0 15px light-dark(#7d5429, #46301a),
+    0 34px 44px -18px rgba(30, 20, 10, 0.55);
 }
 
 .leeg {
@@ -166,7 +231,11 @@ button {
   margin: 0;
   padding: 0 32px;
   text-align: center;
-  font: 500 26px/1.2 var(--hand);
+  font: 700 28px/1.2 var(--hand);
+  color: var(--inkt);
+}
+
+.plakboek .leeg {
   color: var(--gedempt);
 }
 
@@ -175,8 +244,8 @@ button {
 .briefje {
   position: absolute;
   width: 150px;
-  min-height: 96px;
-  padding: 14px 14px 10px;
+  min-height: 104px;
+  padding: 18px 14px 10px;
   border: 0;
   text-align: left;
   display: flex;
@@ -184,14 +253,14 @@ button {
   justify-content: space-between;
   gap: 8px;
   /* --zicht: 1 = net geplakt, 0.25 = bijna weg (bord.js) */
-  box-shadow: 0 8px 18px -10px rgba(60, 50, 20, calc(0.5 * var(--zicht, 1)));
+  box-shadow: 0 9px 14px -9px rgba(50, 30, 10, calc(0.35 + 0.45 * var(--zicht, 1)));
   touch-action: none;
   user-select: none;
   -webkit-user-select: none;
 }
 
 .briefje > * {
-  opacity: calc(0.9 + 0.1 * var(--zicht, 1));
+  opacity: 1;
 }
 
 .briefje.slepen {
@@ -202,15 +271,23 @@ button {
 
 .briefje-tekst {
   margin: 0;
-  font: 500 23px/1.05 var(--hand);
+  font: 700 23px/1.05 var(--hand);
   overflow-wrap: anywhere;
+}
+
+/* Lange briefjes hangen dubbelgevouwen; tik erop voor de rest */
+.bord .briefje-tekst {
+  display: -webkit-box;
+  -webkit-box-orient: vertical;
+  -webkit-line-clamp: 5;
+  overflow: hidden;
 }
 
 .briefje-info {
   display: inline-flex;
   align-items: center;
   gap: 5px;
-  font-size: 11px;
+  font-size: calc(12px * var(--klein, 1));
 }
 
 .kleur-geel {
@@ -234,8 +311,7 @@ button {
   padding: 0;
   border: 0;
   background: #ece3d3;
-  box-shadow: 0 10px 22px -12px rgba(60, 40, 20, 0.55);
-  overflow: hidden;
+  box-shadow: 0 10px 16px -10px rgba(50, 30, 10, 0.75);
   touch-action: none;
   user-select: none;
 }
@@ -248,19 +324,21 @@ button {
 .envelop .zegel {
   position: absolute;
   left: 50%;
-  top: 38px;
-  width: 40px;
-  height: 40px;
-  margin-left: -20px;
+  top: 26px;
+  width: 38px;
+  height: 38px;
+  margin-left: -19px;
 }
 
 .envelop-tekst {
   position: absolute;
   left: 0;
   right: 0;
-  bottom: 8px;
+  bottom: 9px;
+  white-space: pre-line;
+  line-height: 1.35;
   text-align: center;
-  font-size: 11px;
+  font-size: calc(12px * min(var(--klein, 1), 1.15));
   font-weight: 500;
   color: #5c4a32;
 }
@@ -280,13 +358,13 @@ button {
 
 .plakboek {
   overflow-y: auto;
-  padding: calc(var(--kop, 92px) + 6px) 18px 110px;
+  padding: calc(var(--kop, 92px) + 22px) max(18px, calc((100vw - 1160px) / 2)) 110px;
   background: var(--plakboek);
 }
 
 .plakboek-uitleg {
   margin: 0 0 18px;
-  font-size: 13px;
+  font-size: 15px;
   color: var(--gedempt);
 }
 
@@ -316,21 +394,23 @@ button {
 
 /* ---------- Knop onderin ---------- */
 
+/* Een blokje gele briefjes, klaar om er een van af te scheuren */
 .knop-nieuw {
   position: absolute;
-  left: 50%;
-  bottom: calc(env(safe-area-inset-bottom) + 22px);
+  right: 18px;
+  bottom: calc(env(safe-area-inset-bottom) + 20px);
   z-index: 20;
-  min-height: 56px;
-  padding: 0 28px;
+  min-height: 58px;
+  padding: 0 22px;
   border: 0;
-  border-radius: 28px;
-  background: var(--inkt);
-  color: var(--op-inkt);
-  font-size: 16px;
-  font-weight: 600;
-  box-shadow: 0 14px 30px -14px rgba(0, 0, 0, 0.5);
-  transform: translateX(-50%);
+  background: #ffe37a;
+  color: #2b2925;
+  font: 700 26px/1 var(--hand);
+  box-shadow:
+    2px 2px 0 #f3d05a,
+    4px 4px 0 #e2bb45,
+    4px 14px 18px -6px rgba(40, 22, 6, 0.65);
+  transform: rotate(-1.5deg);
 }
 
 /* ---------- Bladen (nieuw briefje, briefje bekijken) ---------- */
@@ -393,7 +473,7 @@ button {
   border: 0;
   background: transparent;
   resize: none;
-  font: 500 26px/1.1 var(--hand);
+  font: 700 26px/1.1 var(--hand);
 }
 
 .voorbeeld textarea:focus {
@@ -402,7 +482,7 @@ button {
 
 .voorbeeld.groot p {
   margin: 0;
-  font: 500 30px/1.1 var(--hand);
+  font: 700 30px/1.1 var(--hand);
   overflow-wrap: anywhere;
 }
 
@@ -642,10 +722,8 @@ select.veld {
 
 .terug-regel b {
   font-family: Inter, system-ui, sans-serif;
-  font-size: 11px;
+  font-size: 13px;
   font-weight: 600;
-  letter-spacing: 0.08em;
-  text-transform: uppercase;
   color: var(--gedempt);
   margin-right: 4px;
   vertical-align: 3px;
@@ -697,4 +775,54 @@ select.veld {
   stroke: currentColor;
   stroke-width: 1.8;
   stroke-linejoin: round;
+}
+
+/* Op een breed scherm staan de vensters in het midden */
+@media (min-width: 900px) {
+  .kop {
+    padding: 20px 40px 8px;
+    align-items: center;
+  }
+
+  .kop > div {
+    width: auto;
+    display: flex;
+    align-items: center;
+    gap: 18px;
+  }
+
+  .kop .terug,
+  .kop h1 {
+    margin: 0;
+  }
+
+  .kop {
+    padding-right: 196px;
+  }
+
+  .scherm:has(.knop-nieuw[hidden]) .kop {
+    padding-right: 40px;
+  }
+
+  .knop-nieuw {
+    top: 20px;
+    right: 42px;
+    bottom: auto;
+    min-height: 50px;
+  }
+
+  .blad {
+    top: 50%;
+    bottom: auto;
+    border-radius: 20px;
+    transform: translateY(-50%);
+  }
+}
+
+@media (max-width: 360px) {
+  #duren button {
+    padding: 0 4px;
+    font-size: 14px;
+    white-space: nowrap;
+  }
 }

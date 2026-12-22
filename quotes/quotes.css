@@ -6,8 +6,9 @@
   color-scheme: light dark;
   --blauw: #1f4e9a;
   --blauw-donker: #163a75;
-  --muur: light-dark(#eef1f6, #0f1a2e);
-  --voeg: light-dark(#d9dde6, #1a2740);
+  --muur: light-dark(#eef0ee, #131f36);
+  --voeg: light-dark(#cfd3d3, #0a1222);
+  --glans: light-dark(rgba(255, 255, 255, 0.95), rgba(120, 150, 205, 0.09));
   --tekst: light-dark(#14284d, #e4ebf7);
   --gedempt: light-dark(#5a6a87, #9fb0cf);
   --vak: light-dark(#fff, #16233b);
@@ -39,13 +40,6 @@ body {
     -apple-system,
     sans-serif;
   -webkit-font-smoothing: antialiased;
-  /* Een muur van witte tegeltjes met voegen */
-  background-color: var(--muur);
-  background-image:
-    linear-gradient(var(--voeg) 2px, transparent 2px),
-    linear-gradient(90deg, var(--voeg) 2px, transparent 2px);
-  background-size: 64px 64px;
-  background-attachment: fixed;
 }
 
 button,
@@ -77,34 +71,228 @@ button {
   clip: rect(0 0 0 0);
 }
 
-.pagina {
-  max-width: 760px;
-  margin: 0 auto;
-  padding: calc(env(safe-area-inset-top) + 22px) 18px calc(env(safe-area-inset-bottom) + 110px);
-  display: flex;
-  flex-direction: column;
-  gap: 18px;
+/* ---------- De muur ----------
+   De hele pagina is één tegelwand. --u is een klein wit tegeltje; een quote is er 2 bij 2, het
+   grote tegeltje 4 bij 4. Alles past dus precies in de voegen. */
+
+html,
+body {
+  background: var(--muur);
 }
 
-/* ---------- Kop ---------- */
+.pagina {
+  --kolommen: 4;
+  --u: calc(min(100cqw, 1240px) / var(--kolommen));
+  position: relative;
+  isolation: isolate;
+  container-type: inline-size;
+  min-height: 100dvh;
+  padding-bottom: 130px;
+  overflow: hidden;
+}
+
+@media (min-width: 640px) {
+  .pagina {
+    --kolommen: 8;
+  }
+}
+
+@media (min-width: 1000px) {
+  .pagina {
+    --kolommen: 12;
+  }
+}
+
+.pagina::before {
+  content: "";
+  position: absolute;
+  inset: 0;
+  z-index: -1;
+  background-image:
+    linear-gradient(var(--voeg) 2px, transparent 2px),
+    linear-gradient(90deg, var(--voeg) 2px, transparent 2px),
+    radial-gradient(120% 90% at 26% 16%, var(--glans), transparent 58%);
+  background-size: var(--u) var(--u);
+  background-position: calc(50% + var(--u) / 2) 0;
+}
+
+.pagina > * {
+  width: calc(var(--u) * var(--kolommen));
+  margin-inline: auto;
+}
+
+/* Losse figuurtegeltjes tussen de witte, zoals in een oude keuken */
+.los {
+  position: absolute;
+  width: calc(var(--u) - 2px);
+  height: calc(var(--u) - 2px);
+  margin: 2px 0 0 2px;
+}
 
 .kop {
-  padding: 16px 18px;
-  border-radius: 18px;
-  background: var(--vak);
-  border: 1px solid var(--rand);
+  position: relative;
+  height: calc(var(--u) * 2);
+  padding: calc(env(safe-area-inset-top) + 18px) 18px 0;
 }
 
+.los svg {
+  display: block;
+  width: 100%;
+  height: 100%;
+}
+
+@media (max-width: 999px) {
+  .los-breed {
+    display: none;
+  }
+}
+
+/* Met de kwast op de tweede rij tegels geschilderd */
 .kop h1 {
-  margin: 4px 0 2px;
-  font: italic 600 42px/1.05 var(--fell);
+  position: absolute;
+  left: 18px;
+  right: 10px;
+  top: var(--u);
+  height: var(--u);
+  margin: 0;
+  display: flex;
+  align-items: center;
+  font: italic 600 clamp(34px, 10.4cqw, 60px) / 0.96 var(--fell);
+  letter-spacing: -0.01em;
   color: light-dark(var(--blauw), #9fbdf0);
 }
 
-.kop p {
-  margin: 0;
-  font-size: 14px;
+.rij {
+  min-height: var(--u);
+  padding: 0 14px;
+  display: flex;
+  flex-wrap: wrap;
+  align-content: center;
+  align-items: center;
+  justify-content: space-between;
+  gap: 2px 14px;
+}
+
+.filters {
+  display: flex;
+  gap: 2px;
+}
+
+.filters button,
+.husselen {
+  min-height: 40px;
+  padding: 0 9px;
+  border: 0;
+  border-radius: 6px;
+  background: transparent;
   color: var(--gedempt);
+  font-size: 15px;
+  font-weight: 500;
+}
+
+.filters button[aria-pressed="true"] {
+  color: var(--tekst);
+  box-shadow: inset 0 -2px 0 light-dark(var(--blauw), #9fbdf0);
+  border-radius: 0;
+}
+
+.filters small {
+  margin-left: 3px;
+  font-size: 13px;
+  font-variant-numeric: tabular-nums;
+  opacity: 0.75;
+}
+
+.husselen {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  color: light-dark(var(--blauw), #9fbdf0);
+}
+
+.husselen svg {
+  width: 20px;
+  height: 20px;
+  fill: none;
+  stroke: currentColor;
+  stroke-width: 1.7;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+}
+
+@media (min-width: 640px) {
+  .kop h1 {
+    left: 24px;
+  }
+
+  .rij {
+    padding: 0 18px;
+  }
+}
+
+/* Op de computer staan de knoppen naast de titel, dan begint de muur eerder */
+@media (min-width: 1000px) {
+  .rij {
+    position: absolute;
+    top: var(--u);
+    left: 0;
+    right: 0;
+    justify-content: flex-end;
+    pointer-events: none;
+  }
+
+  .rij > * {
+    pointer-events: auto;
+  }
+}
+
+.muur {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, calc(var(--u) * 2));
+  grid-auto-rows: calc(var(--u) * 2);
+  grid-auto-flow: dense;
+}
+
+.muur > :is(.tegel, .leeg-tegel) {
+  /* 2px kleiner: daar zit de voeg */
+  width: calc(100% - 2px);
+  height: calc(100% - 2px);
+  margin: 2px 0 0 2px;
+  aspect-ratio: auto;
+}
+
+.muur > .hoofdtegel {
+  grid-column: span 2;
+  grid-row: span 2;
+}
+
+/* Het laatste tegeltje is nog leeg: daar kan jouw quote op */
+.leeg-tegel {
+  border: 0;
+  background: none;
+  display: grid;
+  place-content: center;
+  justify-items: center;
+  gap: 10px;
+  padding: 16px;
+  text-align: center;
+  font: italic 500 20px/1.15 var(--fell);
+  color: var(--gedempt);
+}
+
+.leeg-tegel svg {
+  width: 40px;
+  height: 40px;
+  fill: none;
+  stroke: currentColor;
+  stroke-width: 1.4;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+}
+
+.leeg-tegel.groot {
+  grid-column: span 2;
+  font-size: 28px;
 }
 
 /* ---------- Het tegeltje ---------- */
@@ -112,14 +300,12 @@ button {
 .tegel {
   position: relative;
   aspect-ratio: 1;
+  transition: filter 0.2s;
   width: 100%;
   padding: 0;
   border: 0;
   background: none;
-  border-radius: 3px;
-  box-shadow:
-    0 1px 0 rgba(255, 255, 255, 0.6) inset,
-    0 6px 16px -10px rgba(10, 30, 70, 0.55);
+  border-radius: 2px;
   overflow: hidden;
   text-align: center;
   color: var(--blauw);
@@ -173,100 +359,41 @@ button {
   font-size: 5.2cqi;
 }
 
-/* ---------- Uitgelicht ---------- */
-
-.uitgelicht {
-  display: grid;
-  justify-items: center;
-  gap: 12px;
-}
-
-.uitgelicht-tegel {
-  width: min(100%, 340px);
-  transform: rotate(-1.5deg);
-}
-
-.uitgelicht-tegel .tegel {
-  box-shadow:
-    0 1px 0 rgba(255, 255, 255, 0.6) inset,
-    0 22px 40px -22px rgba(10, 30, 70, 0.7);
-}
-
-/* ---------- Balk en filters ---------- */
-
-.balk {
-  display: flex;
-  justify-content: space-between;
-  align-items: center;
-  flex-wrap: wrap;
-  gap: 10px;
-  padding: 8px 10px 8px 16px;
-  border-radius: 16px;
-  background: var(--vak);
-  border: 1px solid var(--rand);
-  font-size: 14px;
-  color: var(--gedempt);
-}
-
-.filters {
-  display: flex;
-  gap: 6px;
-  flex-wrap: wrap;
-}
-
-.filters button,
+/* Keuzeknoppen in het formulier */
 .keuzes button {
-  min-height: 40px;
-  padding: 0 14px;
+  min-height: 42px;
+  padding: 0 15px;
   border: 1px solid var(--rand);
-  border-radius: 20px;
+  border-radius: 21px;
   background: transparent;
-  font-size: 14px;
+  font-size: 15px;
   font-weight: 500;
 }
 
-.filters button[aria-pressed="true"],
 .keuzes button[aria-pressed="true"] {
   background: var(--blauw);
   border-color: var(--blauw);
   color: #fff;
 }
 
-/* ---------- De muur ---------- */
-
-.muur {
-  display: grid;
-  grid-template-columns: repeat(auto-fill, minmax(150px, 1fr));
-  gap: 4px;
-  padding: 4px;
-  border-radius: 6px;
-  background: var(--voeg);
-}
-
-.leeg {
-  margin: 0;
-  text-align: center;
-  font: italic 500 24px/1.3 var(--fell);
-  color: var(--gedempt);
-}
-
 /* ---------- Knoppen ---------- */
 
 .knop-nieuw {
   position: fixed;
-  left: 50%;
-  bottom: calc(env(safe-area-inset-bottom) + 22px);
+  right: max(16px, calc((100vw - 1240px) / 2 + 16px));
+  bottom: calc(env(safe-area-inset-bottom) + 18px);
   z-index: 20;
   min-height: 56px;
-  padding: 0 28px;
+  padding: 0 24px;
   border: 0;
-  border-radius: 28px;
-  background: var(--blauw);
+  border-radius: 4px;
+  background: linear-gradient(160deg, #2d62b8, var(--blauw) 55%);
   color: #fff;
   font-size: 16px;
   font-weight: 600;
-  box-shadow: 0 14px 30px -14px rgba(10, 30, 70, 0.7);
-  transform: translateX(-50%);
+  box-shadow:
+    inset 0 0 0 1px rgba(255, 255, 255, 0.16),
+    0 14px 26px -12px rgba(10, 30, 70, 0.75);
 }
 
 .knop-hoofd {
@@ -379,7 +506,12 @@ textarea:focus {
 .twee {
   display: grid;
   grid-template-columns: repeat(2, minmax(0, 1fr));
+  align-items: end;
   gap: 10px;
+}
+
+.bekijk-tegel .tegel {
+  box-shadow: 0 22px 40px -24px rgba(10, 30, 70, 0.7);
 }
 
 .bekijk-tegel {
@@ -413,16 +545,36 @@ textarea:focus {
 
 /* In het donker de tegeltjes een fractie dimmen (wit glazuur blijft anders fel) */
 @media (prefers-color-scheme: dark) {
-  :root:not([data-theme="light"]) .tegel {
-    filter: brightness(0.9);
+  :root:not([data-theme="light"]) :is(.tegel, .los) {
+    filter: brightness(0.86);
   }
 }
 
-:root[data-theme="dark"] .tegel {
-  filter: brightness(0.9);
+:root[data-theme="dark"] :is(.tegel, .los) {
+  filter: brightness(0.86);
 }
 
 /* Reacties onder een geopend tegeltje */
 .bekijk-reacties .reacties {
   justify-content: center;
+}
+
+@media (max-width: 370px) {
+  .rij {
+    padding: 0 8px;
+  }
+
+  .filters button {
+    padding: 0 6px;
+    font-size: 14px;
+  }
+}
+
+@media (min-width: 900px) {
+  .blad {
+    top: 50%;
+    bottom: auto;
+    border-radius: 20px;
+    transform: translateY(-50%);
+  }
 }

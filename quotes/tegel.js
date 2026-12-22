@@ -100,3 +100,15 @@ export function tegelSvg({ hoek, plaatje }) {
     <ellipse cx="62" cy="40" rx="44" ry="16" fill="#fff" opacity=".35" transform="rotate(-24 62 40)" />
   </svg>`;
 }
+
+/** Een klein tegeltje met alleen een plaatje, voor tussen de witte tegels. */
+export function figuurSvg(plaatje) {
+  const hoekje = `<path d="M5 5h13c-3 5-8 10-13 13Z" fill="${BLAUW}" opacity=".85" />`;
+  return `
+  <svg viewBox="0 0 100 100" aria-hidden="true">
+    <rect width="100" height="100" rx="1.5" fill="#f8f7f1" />
+    <path d="M0 0h100v100Z" fill="#fff" opacity=".6" />
+    ${[0, 90, 180, 270].map((d) => `<g transform="rotate(${d} 50 50)">${hoekje}</g>`).join("")}
+    <g transform="translate(50 50) scale(1.75)">${PLAATJES[plaatje]}</g>
+  </svg>`;
+}

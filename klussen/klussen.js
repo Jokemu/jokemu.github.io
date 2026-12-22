@@ -96,6 +96,14 @@ const B = {
 const SOORTEN = ["Nodig", "Comfort", "Esthetisch"];
 const PRIO = { 1: "Eerst", 2: "Binnenkort", 3: "Later", 4: "Veel later" };
 const PC = { 1: "#d5001c", 2: "#e07b24", 3: "#d1b23a", 4: "#9a9ea3" };
+// Controlelampjes zoals in het dashboard: olie, temperatuur, klok en de handrem (die kan wachten)
+const LAMP = {
+  1: '<path d="M2.5 9.5h2.3l1.7 2H11l5.5-3 1 1.3L13 15H6V11.5M8 11.5V9.3h2.5M19 12.5c.9 1.2 1.3 1.9 1.3 2.5a1.3 1.3 0 0 1-2.6 0c0-.6.4-1.3 1.3-2.5Z"/>',
+  2: '<path d="M12 4v8.5M12 4h3M12 7h3M3 17c1.5-1.2 3-1.2 4.5 0s3 1.2 4.5 0 3-1.2 4.5 0 3 1.2 4.5 0"/><circle cx="12" cy="13.2" r="1.7"/>',
+  3: '<circle cx="12" cy="12" r="7.5"/><path d="M12 7.5V12l3 2"/>',
+  4: '<circle cx="12" cy="12" r="6"/><path d="M10.5 15V9h2a1.8 1.8 0 0 1 0 3.6h-2M4.5 6.5a9.5 9.5 0 0 0 0 11M19.5 6.5a9.5 9.5 0 0 1 0 11"/>',
+};
+const lamp = (p) => `<svg viewBox="0 0 24 24" aria-hidden="true">${LAMP[p] || LAMP[4]}</svg>`;
 const WIE = ["Zelf", "Garage", "Zelf of garage"];
 const VIEWS = ["uitleg", "nodig", "comfort", "esthetisch"];
 const $ = (id) => document.getElementById(id);
@@ -157,7 +165,7 @@ function dialSVG(label, mini) {
   <circle cx="50" cy="50" r="30" fill="none" stroke="#fff" stroke-opacity=".08" stroke-width="2.4" stroke-dasharray="${ARC.toFixed(2)} 999" transform="rotate(135 50 50)" stroke-linecap="round"/>
   <circle class="arc" cx="50" cy="50" r="30" fill="none" stroke="#d5001c" stroke-width="2.4" stroke-dasharray="0 999" transform="rotate(135 50 50)" stroke-linecap="round"/>
   ${t}
-  ${mini ? "" : `<text class="cnt" x="50" y="72" text-anchor="middle">–</text><text class="lbl" x="50" y="84" text-anchor="middle">${label}</text>`}
+  ${mini ? "" : `<text class="cnt" x="50" y="77" text-anchor="middle">–</text>`}
   <g class="ndl" style="transform-origin:50px 50px;transform:rotate(135deg)"><path d="M47 50 L50 48.6 L88 50 L50 51.4 Z" fill="#ff2a3a"/><path d="M50 49 L41 50 L50 51 Z" fill="#ff2a3a" fill-opacity=".7"/></g>
   <circle cx="50" cy="50" r="5.2" fill="#1b1c1f" stroke="#45484d" stroke-width=".8"/><circle cx="50" cy="50" r="1.5" fill="#d5001c"/>
   <ellipse cx="50" cy="30" rx="34" ry="20" fill="url(#gGlass)"/>
@@ -173,7 +181,7 @@ function setDial(el, p, txt) {
 }
 $("dials").innerHTML = SOORTEN.map(
   (s) =>
-    `<button class="dial" role="tab" data-v="${s.toLowerCase()}" aria-label="${s}">${dialSVG(s)}</button>`,
+    `<button class="dial" role="tab" data-v="${s.toLowerCase()}" aria-label="${s}">${dialSVG(s)}<b class="lbl">${s}</b></button>`,
 ).join("");
 $("ldial").innerHTML = dialSVG("", true);
 $("odo").innerHTML = [0, 0, 0]
@@ -234,8 +242,10 @@ function render() {
   if (loginScreen) return;
   const ux = view === "uitleg";
   $("out").hidden = B.kind !== "firebase";
-  $("hwho").textContent = me && me.name ? ` · ${me.name}` : "";
-  $("nav").innerHTML = ux ? "Naar de lijst <b>→</b>" : "Uitleg";
+  $("hwho").textContent = me && me.name ? `Ingelogd als ${me.name}` : "";
+  $("nav").textContent = ux ? "Naar de lijst" : "Uitleg";
+  $("voet").hidden = ux;
+  document.body.classList.toggle("ux-open", ux);
   $("dashwrap").hidden = ux;
   $("add").hidden = ux || st !== "ready";
   if (ux) {
@@ -253,6 +263,9 @@ function renderUitleg() {
     $("main").append($("uitleg").content.cloneNode(true));
     uxShown = true;
     $("minidial").innerHTML = dialSVG("", true);
+    $("main")
+      .querySelectorAll("[data-lamp]")
+      .forEach((el) => (el.innerHTML = lamp(el.dataset.lamp)));
     if (!reduce) {
       const m = $("minidial");
       setTimeout(() => setDial(m, 0.62), 400);
@@ -262,8 +275,7 @@ function renderUitleg() {
   $("me").textContent = me && me.name ? `Ingelogd als ${me.name}` : "";
 }
 function renderList() {
-  const M = $("main"),
-    soort = SOORTEN.find((s) => s.toLowerCase() === view);
+  const M = $("main");
   if (st === "loading") {
     M.innerHTML = '<p class="msg">Even opwarmen…</p>';
     return;
@@ -282,6 +294,15 @@ function renderList() {
       : `<p class="msg">De lijst is nog helemaal leeg.<br><button class="big red" id="seed">Startlijst neerzetten (${SEED.length} klussen)</button></p>`;
     return;
   }
+  // Op een breed scherm staan de drie lijsten naast elkaar, elk onder zijn eigen meter
+  const soorten = breed.matches ? SOORTEN : SOORTEN.filter((s) => s.toLowerCase() === view);
+  M.innerHTML = soorten.map((s) => `<section class="kolom">${lijstHtml(s)}</section>`).join("");
+  popId = null;
+}
+const breed = matchMedia("(min-width: 1000px)");
+breed.addEventListener("change", () => render());
+
+function lijstHtml(soort) {
   const k = stats(soort);
   const list = items
     .filter((i) => i.soort === soort)
@@ -298,7 +319,7 @@ function renderList() {
     if (i.prio !== cur) {
       cur = i.prio;
       const g = list.filter((x) => x.prio === cur);
-      h += `<h3 class="grp" style="--c:${PC[cur] || "#999"}"><span></span>${PRIO[cur] || "Overig"}<em>${g.filter((x) => x.klaar).length} / ${g.length}</em></h3>`;
+      h += `<h3 class="grp" style="--c:${PC[cur] || "#999"}"><span class="lamp">${lamp(cur)}</span>${PRIO[cur] || "Overig"}<em>${g.filter((x) => x.klaar).length} van ${g.length}</em></h3>`;
     }
     const open = openId === i.id,
       id = esc(i.id);
@@ -318,8 +339,7 @@ function renderList() {
    }
   </div>`;
   }
-  M.innerHTML = h;
-  popId = null;
+  return h;
 }
 function go(v) {
   if (v !== "uitleg") markeer();
@@ -331,6 +351,7 @@ function go(v) {
 }
 function toast(t, undo) {
   $("toasttxt").textContent = t;
+  $("toast").classList.toggle("boven", !$("sheet").hidden);
   $("undo").hidden = !undo;
   $("toast").hidden = false;
   clearTimeout(toastT);
@@ -565,6 +586,7 @@ function openForm(id) {
   fWie = i ? i.wie || "" : "Zelf";
   segs();
   $("sheet").hidden = false;
+  $("toast").classList.add("boven");
   if (!i) setTimeout(() => $("f_titel").focus(), 80);
 }
 const closeForm = () => {

@@ -82,6 +82,7 @@ bord/                             Ons bord
   index.html                      opbouw (bord, plakboek, nieuw briefje, briefje bekijken)
   bord.css                        opmaak
   bord.js                         werking (vervagen, tijdcapsules, bewaren, slepen)
+  kurk.svg                        de kurk van het prikbord
 kip/                              Ei van de week (de orakelkip)
   index.html                      opbouw (kip, ei, orakel, erf)
   kip.css                         opmaak en animaties

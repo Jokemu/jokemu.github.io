@@ -75,8 +75,12 @@ const binnenKaart = (punt) => ({
   y: Math.min(KAART_HOOGTE - 44, Math.max(60, punt.y)),
 });
 
-/** Hoe het 390 x 844-ontwerp op het scherm staat: de hele kaart past altijd in beeld (zoals CSS "contain"). */
+/** Hoe het 390 x 844-ontwerp op het scherm staat. Het eiland past altijd helemaal in beeld. */
 const schaal = { factor: 1, links: 0, boven: 0 };
+
+/** Op een breed scherm staat de lijst altijd open, links naast de kaart. */
+const breed = matchMedia("(min-width: 1000px) and (min-height: 520px)");
+const PANEEL = 412;
 
 const gekozenPlek = () => plekken.find((plek) => plek.id === gekozenId);
 const naarScherm = (plek) => ({
@@ -88,23 +92,75 @@ const naarKaart = (schermX, schermY) => ({
   y: Math.round((schermY - schaal.boven) / schaal.factor),
 });
 
-function meetScherm() {
+/** Legt het eiland zo groot mogelijk op het scherm; de zee eromheen loopt gewoon door. */
+function zetSchaal() {
   const { innerWidth: breedte, innerHeight: hoogte } = window;
-  schaal.factor = Math.min(breedte / KAART_BREEDTE, hoogte / KAART_HOOGTE);
-  schaal.links = (breedte - KAART_BREEDTE * schaal.factor) / 2;
-  schaal.boven = (hoogte - KAART_HOOGTE * schaal.factor) / 2;
+  const vanaf = breed.matches ? PANEEL : 0;
+  let top = breed.matches ? 0 : 40; // onder de titel beginnen
+  const bodem = breed.matches ? hoogte : hoogte - 84; // boven de onderbalk blijven
 
-  // Titel rechtsboven op het papier houden, ook als er tafel naast de kaart zichtbaar is
-  const kop = document.querySelector(".kop");
-  kop.style.right = `${schaal.links + 22}px`;
-  kop.style.top = `calc(env(safe-area-inset-top) + ${Math.max(schaal.boven, 0) + 22}px)`;
+  // Het eiland zelf, plus spelden die iemand verder in zee heeft gezet
+  const y0 = Math.min(breed.matches ? 112 : 84, ...plekken.map((p) => p.y - 48));
+  const y1 = Math.max(breed.matches ? 748 : 716, ...plekken.map((p) => p.y + 26));
 
-  // "← Terug" linksboven, net als op de andere pagina's
-  const terug = document.querySelector(".terug");
-  terug.style.left = `${schaal.links + 16}px`;
-  terug.style.top = `calc(env(safe-area-inset-top) + ${Math.max(schaal.boven, 0) + 5}px)`;
+  schaal.factor = Math.min((breedte - vanaf) / KAART_BREEDTE, (bodem - top) / (y1 - y0));
+  // Klein scherm: de noordkust mag niet onder de titel schuiven
+  if (!breed.matches) {
+    top = Math.max(40, 126 - (150 - y0) * schaal.factor);
+    schaal.factor = Math.min(breedte / KAART_BREEDTE, (bodem - top) / (y1 - y0));
+  }
+  schaal.links = vanaf + (breedte - vanaf - KAART_BREEDTE * schaal.factor) / 2;
+  schaal.boven = top + (bodem - top - (y1 - y0) * schaal.factor) / 2 - y0 * schaal.factor;
 
+  const f = schaal.factor;
+  $("kaart").setAttribute(
+    "viewBox",
+    [-schaal.links / f, -schaal.boven / f, breedte / f, hoogte / f].map((n) => n.toFixed(2)).join(" "),
+  );
+
+  // Kompas, schip en zeeslang staan op een vaste plek op het scherm
+  const zet = (id, x, y, maat) =>
+    $(id).setAttribute(
+      "transform",
+      `translate(${(x - schaal.links) / f} ${(y - schaal.boven) / f}) scale(${maat / f})`,
+    );
+  if (breed.matches) {
+    const zeeRechts = breedte - (schaal.links + KAART_BREEDTE * f);
+    zet("kompas", breedte - Math.min(110, Math.max(76, zeeRechts / 2)), hoogte - 118, 1.6);
+    zet("zeeslang", breedte - Math.max(98, zeeRechts / 2), hoogte * 0.3, 0.95);
+    zet("schip", PANEEL + Math.max(72, (schaal.links - PANEEL) / 2), hoogte * 0.7, 1.05);
+  } else {
+    // Op een laag scherm schuift het eilandje rechtsboven omhoog, dan een kleiner kompas in de hoek
+    if (f < 0.95 && breedte < 600) zet("kompas", breedte - 36, 38, 0.6);
+    else zet("kompas", breedte - 56, 62, 0.86);
+  }
+}
+
+function meetScherm() {
+  zetSchaal();
   tekenSpelden();
+  paneel();
+}
+
+/** Breed scherm en niets anders open? Dan staat de lijst er. */
+function paneel() {
+  document.body.classList.toggle("breed", breed.matches);
+  if (!breed.matches) return;
+  $("overzicht").hidden = !$("blad").hidden;
+  if (!$("overzicht").hidden) tekenOverzicht();
+}
+
+/** Koerslijnen vanuit het kompas en de vouwen in het papier: één keer tekenen. */
+function tekenZee() {
+  $("koerslijnen").innerHTML = Array.from({ length: 16 }, (_, i) => {
+    const hoek = (i * Math.PI) / 8;
+    const [c, z] = [Math.cos(hoek), Math.sin(hoek)];
+    return `<line x1="${c * 34}" y1="${z * 34}" x2="${c * 2600}" y2="${z * 2600}" />`;
+  }).join("");
+  $("vouwen").innerHTML = Array.from(
+    { length: 22 },
+    (_, i) => `<rect x="${128 + (i - 11) * 130}" y="-600" width="16" height="2100" fill="url(#vouw)" />`,
+  ).join("");
 }
 
 // ---------------------------------------------------------------------------
@@ -124,6 +180,7 @@ function speldSvg(bezocht) {
 
 function tekenSpelden() {
   if (sleepActief) return;
+  if (breed.matches) zetSchaal(); // een nieuwe speld kan net buiten beeld vallen
 
   const route = routeKeuze
     ? routeKeuze.map((id) => plekken.find((plek) => plek.id === id)).filter(Boolean)
@@ -193,6 +250,8 @@ function overzichtRij(plek) {
       `${items.filter((i) => i.gedaan).length}/${items.length} gedaan`;
   }
   knop.addEventListener("click", () => {
+    if (routeKeuze) return kiesVoorRoute(plek.id);
+    if (bezigMetNeerzetten) return;
     sluitOverzicht({ hintTerug: false });
     openBlad(plek.id);
   });
@@ -228,6 +287,7 @@ function openOverzicht() {
 function sluitOverzicht({ hintTerug = true } = {}) {
   $("overzicht").hidden = true;
   if (hintTerug) $("hint").hidden = bezigMetNeerzetten;
+  paneel();
 }
 
 function maakSpeld(plek) {
@@ -374,6 +434,7 @@ function stopRoute() {
   $("route-balk").hidden = true;
   $("hint").hidden = false;
   tekenSpelden();
+  paneel();
 }
 
 async function bewaarRoute() {
@@ -424,6 +485,7 @@ function sluitBlad() {
   $("blad").hidden = true;
   $("hint").hidden = bezigMetNeerzetten;
   tekenSpelden();
+  paneel();
 }
 
 function vulBlad() {
@@ -582,6 +644,7 @@ function zetNeerzetten(aan) {
     gekozenId = null;
     $("blad").hidden = true;
     tekenSpelden();
+    paneel();
   }
 }
 
@@ -661,7 +724,7 @@ function koppelEscape() {
     if (event.key !== "Escape") return;
     if (!$("foto-kijker").hidden) return; // die sluit zichzelf (fotos.js)
     if (gekozenId) sluitBlad();
-    else if (!$("overzicht").hidden) sluitOverzicht();
+    else if (!$("overzicht").hidden && !breed.matches) sluitOverzicht();
     else if (routeKeuze) stopRoute();
     else if (bezigMetNeerzetten) zetNeerzetten(false);
   });
@@ -746,6 +809,7 @@ bijInlogWijziging((gebruiker) => {
 
   ikZelf = String(gebruiker.email || "").toLowerCase();
   $("podium").hidden = false;
+  tekenZee();
   meetScherm();
 
   stopLuisteren = onSnapshot(

@@ -64,14 +64,42 @@ function tekenDashboard(v) {
       : "Tank twee keer vol om te beginnen";
   }
 
-  $("kmstand").textContent = v.kmStand != null ? `${getal(v.kmStand)} km` : "–";
-  $("gereden").textContent = v.gereden ? `${getal(v.gereden)} km` : "–";
-  $("totaal").textContent = v.totaalBedrag
-    ? euro(v.totaalBedrag)
-    : v.totaalLiters
-      ? `${getal(v.totaalLiters, 1)} l`
-      : "–";
-  $("prijs").textContent = v.laatstePrijs ? `${euro(v.laatstePrijs)}/l` : "–";
+  rol("kmstand", v.kmStand != null ? getal(v.kmStand) : "", "", "km", true);
+  if (v.totaalBedrag) rol("totaal", getal(v.totaalBedrag, 2), "€", "");
+  else rol("totaal", v.totaalLiters ? getal(v.totaalLiters, 1) : "", "", "liter");
+  rol("prijs", v.laatstePrijs ? getal(v.laatstePrijs, 2) : "", "€", "per liter");
+}
+
+/** Zet een getal op rolletjes, zoals de telwerken in een oude pomp. */
+function rol(id, tekst, voor, na, teller = false) {
+  const vak = $(id);
+  if (!tekst) {
+    vak.textContent = "–";
+    vak.removeAttribute("aria-label");
+    return;
+  }
+  const tekens = [...tekst];
+  const cijfers = [...vak.querySelectorAll(".rol i")];
+  // Zelfde vorm als net? Dan alleen de rolletjes laten draaien
+  if (vak.dataset.vorm !== tekst.replace(/\d/g, "0") + voor + na) {
+    vak.dataset.vorm = tekst.replace(/\d/g, "0") + voor + na;
+    vak.innerHTML =
+      `<span class="eenheid">${voor}</span><span class="telwerk${teller ? " teller" : ""}" aria-hidden="true">` +
+      tekens
+        .map((t) =>
+          /\d/.test(t)
+            ? `<span class="rol"><i>${[..."0123456789"].join("<br>")}</i></span>`
+            : `<span class="komma">${t}</span>`,
+        )
+        .join("") +
+      `</span><span class="eenheid">${na}</span>`;
+    cijfers.splice(0, cijfers.length, ...vak.querySelectorAll(".rol i"));
+    vak.offsetWidth; // eerst op nul laten staan, dan draaien
+  }
+  vak.setAttribute("aria-label", `${voor} ${tekst} ${na}`.trim());
+  tekens
+    .filter((t) => /\d/.test(t))
+    .forEach((t, i) => (cijfers[i].style.transform = `translateY(${-t * 10}%)`));
 }
 
 /** Waar past "gemiddeld 9,1" langs de stippellijn, zo ver mogelijk van de rode lijn? */
@@ -103,7 +131,7 @@ function tekenGrafiek(v) {
 
   // Teken op ware grootte, zodat de letters niet meeschalen
   const B = Math.max(260, Math.round($("grafiek").clientWidth || 320));
-  const H = 190;
+  const H = B > 560 ? 260 : 200;
   const marge = { links: 26, rechts: 6, boven: 44, onder: 24 };
   const waarden = punten.map((p) => p.kmPerLiter);
   let laag = Math.floor(Math.min(...waarden, v.gemiddeld) - 0.5);

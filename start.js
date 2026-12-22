@@ -16,23 +16,25 @@ import {
 import { laatstBezocht, tijdVan, laatsteReactieVan } from "./gedeeld/nieuw.js?v=202612202330";
 import { berekenVerbruik, eenOp, getal, korteDatum } from "./gedeeld/verbruik.js?v=202612211200";
 import { maakDorpTegel } from "./dorp/tegel.js?v=2";
+import { kipSvg } from "./kip/tekeningen.js?v=202612230900";
+import { tegelStijl, tegelSvg } from "./quotes/tegel.js?v=2";
 
 // ---------------------------------------------------------------------------
 // Onderdelen op de startpagina
 //
 // Iets nieuws toevoegen? Zet er een regel bij. Zonder eigen stijl krijgt het
-// automatisch een witte tegel ("algemeen"), bijvoorbeeld:
+// automatisch een gewone tegel ("algemeen") onderaan, bijvoorbeeld:
 //   { id: "recepten", label: "Samen koken", titel: "Recepten", sub: "Wat eten we?", link: "recepten/" }
 // ---------------------------------------------------------------------------
 
 const ONDERDELEN = [
   { id: "klussen", stijl: "porsche", titel: "De 924", link: "klussen/" },
-  { id: "logboek", stijl: "logboek", titel: "Benzineverslaving", link: "logboek/", breed: true },
+  { id: "logboek", stijl: "logboek", titel: "Benzineverslaving", link: "logboek/" },
   { id: "kaart", stijl: "kaart", titel: "Wordt vervolgd", link: "kaart/" },
   { id: "bord", stijl: "bord", titel: "Thought experiments", link: "bord/" },
   { id: "kip", stijl: "kip", titel: "Ei van de week", link: "kip/" },
   { id: "quotes", stijl: "quotes", titel: "Dat moet op een tegeltje", link: "quotes/" },
-  { id: "dorp", stijl: "dorp", titel: "Bebouwde kom", link: "dorp/", breed: true },
+  { id: "dorp", stijl: "dorp", titel: "Bebouwde kom", link: "dorp/" },
 ];
 
 const SOORTEN_KLUSSEN = ["Nodig", "Comfort", "Esthetisch"];
@@ -43,161 +45,91 @@ const $ = (id) => document.getElementById(id);
 // Tegels opbouwen
 // ---------------------------------------------------------------------------
 
+// Elke tegel is een stukje van de pagina erachter: het dashboard, de pomp, het prikbord, de schuur…
+const naam = (tekst) => `<h2 class="naam">${tekst}</h2>`;
+
 const TEGELS = {
   porsche: () => `
     <div class="tegel-inhoud">
-      <div class="porsche-kop">
-        <div>
-          <div class="bovenschrift">Klusjeslijst</div>
-          <div class="porsche-titel">De <em>924</em></div>
-        </div>
-        ${wijzerSvg("tegel")}
+      <div class="tegel-kop">
+        ${naam("De <em>924</em>")}
+        <span class="stand" id="klussen-samenvatting">Laden…</span>
       </div>
-      <div class="balken">
+      <div class="kastje">
         ${SOORTEN_KLUSSEN.map(
-          (soort) => `
-          <div class="balk">
-            <span>${soort}</span>
-            <span class="balk-spoor"><span class="balk-vulling" data-balk="${soort}"></span></span>
-            <span class="balk-telling" data-telling="${soort}">–</span>
-          </div>`,
+          (soort) => `<div class="metertje">${wijzerSvg(`tegel-${soort}`)}<span>${soort}</span></div>`,
         ).join("")}
       </div>
-      <div class="tegel-voet">
-        <span id="klussen-samenvatting">Laden…</span>
-        ${pijlSvg("#efede8")}
+    </div>`,
+
+  logboek: () => `
+    <div class="tegel-inhoud">
+      <div class="tegel-kop">
+        ${naam("Benzine&shy;verslaving")}
+        <span class="stand" id="logboek-regel">Laden…</span>
+      </div>
+      <div class="venster">
+        <span class="venster-getal" id="logboek-getal">–</span>
+        <svg class="logboek-lijn" id="logboek-lijn" viewBox="0 0 120 34" aria-hidden="true"></svg>
       </div>
     </div>`,
 
   kaart: (onderdeel) => `
     <div class="minikaart" aria-hidden="true">${minikaartSvg()}</div>
     <div class="tegel-inhoud">
-      <div>
-        <div class="bovenschrift">Plannen</div>
-        <div class="kaart-titel">${veiligeTekst(onderdeel.titel)}</div>
+      <div class="tegel-kop">
+        ${naam(veiligeTekst(onderdeel.titel))}
+        <span class="stand" id="kaart-samenvatting">Laden…</span>
       </div>
       <div class="volgende" id="kaart-volgende"></div>
-      <div class="tegel-voet">
-        <div>
-          <div class="stippen" id="kaart-stippen"></div>
-          <div id="kaart-samenvatting">Laden…</div>
-        </div>
-        ${pijlSvg("currentColor")}
-      </div>
     </div>`,
 
   bord: (onderdeel) => `
-    <div class="bord-briefjes" aria-hidden="true">
-      <span class="mini-briefje" style="background: #f6e7a8; transform: rotate(-6deg)"></span>
-      <span class="mini-briefje" style="background: #cfe0ee; transform: rotate(5deg); opacity: .55"></span>
-      <span class="mini-envelop"></span>
-    </div>
     <div class="tegel-inhoud">
-      <div>
-        <div class="bovenschrift">Briefjes</div>
-        <div class="bord-titel">${veiligeTekst(onderdeel.titel)}</div>
-      </div>
-      <div class="tegel-voet">
-        <span id="bord-samenvatting">Laden…</span>
-        ${pijlSvg("currentColor")}
-      </div>
+      ${naam(veiligeTekst(onderdeel.titel))}
+      <div class="bord-briefjes" id="bord-briefjes" aria-hidden="true"></div>
+      <span class="stand" id="bord-samenvatting">Laden…</span>
     </div>`,
 
   kip: (onderdeel) => `
-    <svg class="kip-ei" viewBox="0 0 70 92" aria-hidden="true">
-      <defs>
-        <radialGradient id="tegel-ei" gradientUnits="userSpaceOnUse" cx="27" cy="28" r="78">
-          <stop offset="0" stop-color="#fff8e2" /><stop offset=".45" stop-color="#f3d68e" /><stop offset="1" stop-color="#c8913a" />
-        </radialGradient>
-      </defs>
-      <path d="M35 2 C58 2 70 40 70 58 C70 78 55 90 35 90 C15 90 0 78 0 58 C0 40 12 2 35 2 Z" fill="url(#tegel-ei)" />
-      <ellipse cx="24" cy="24" rx="7" ry="11" fill="#fff" opacity=".35" transform="rotate(-20 24 24)" />
-    </svg>
     <div class="tegel-inhoud">
-      <div>
-        <div class="bovenschrift">Elke week</div>
-        <div class="kip-titel">${veiligeTekst(onderdeel.titel)}</div>
-      </div>
-      <div class="tegel-voet">
-        <span id="kip-samenvatting">Laden…</span>
-        ${pijlSvg("#f4ead6")}
-      </div>
+      ${naam(veiligeTekst(onderdeel.titel))}
+      <span class="stand" id="kip-samenvatting">Laden…</span>
+      <div class="kip-op-balk" aria-hidden="true">${kipSvg()}</div>
     </div>`,
 
   quotes: (onderdeel) => `
     <div class="tegel-inhoud">
-      <div>
-        <div class="bovenschrift">Quotes</div>
-        <div class="quotes-titel">${veiligeTekst(onderdeel.titel)}</div>
-      </div>
-      <p class="mini-tegeltje" id="quotes-voorbeeld">“…”</p>
-      <div class="tegel-voet">
-        <span id="quotes-samenvatting">Laden…</span>
-        ${pijlSvg("currentColor")}
-      </div>
-    </div>`,
-
-  logboek: () => `
-    <div class="tegel-inhoud">
-      <div class="logboek-tekst">
-        <div class="bovenschrift">Logboek</div>
-        <div class="logboek-titel">Benzine&shy;<em>verslaving</em></div>
-        <div class="logboek-regel" id="logboek-regel">Openen</div>
-      </div>
-      <div class="logboek-meter">
-        <div class="logboek-getal" id="logboek-getal">–</div>
-        <svg class="logboek-lijn" id="logboek-lijn" viewBox="0 0 120 34" aria-hidden="true"></svg>
-      </div>
-      ${pijlSvg("#efede8")}
+      ${naam(veiligeTekst(onderdeel.titel))}
+      <div class="delfts" id="quotes-voorbeeld"></div>
+      <span class="stand" id="quotes-samenvatting">Laden…</span>
     </div>`,
 
   dorp: (onderdeel) => `
     <canvas class="dorp-doek" id="dorp-doek" aria-hidden="true"></canvas>
     <div class="tegel-inhoud">
-      <div class="dorp-bord">
-        <div class="bovenschrift">Het dorp</div>
-        <div class="dorp-titel">${veiligeTekst(onderdeel.titel)}</div>
-      </div>
-      <div class="dorp-voet">
-        <span id="dorp-weer"></span>
-        ${pijlSvg("#ffffff")}
-      </div>
+      <div class="dorp-bord">${naam(veiligeTekst(onderdeel.titel))}</div>
+      <span class="stand" id="dorp-weer"></span>
     </div>`,
 
   algemeen: (onderdeel) => `
     <div class="tegel-inhoud">
-      <div>
-        <div class="bovenschrift">${veiligeTekst(onderdeel.label)}</div>
-        <div class="algemeen-titel">${veiligeTekst(onderdeel.titel || onderdeel.id)}</div>
-      </div>
-      <div class="tegel-voet">
-        <span>${veiligeTekst(onderdeel.sub || "Openen")}</span>
-        ${pijlSvg("currentColor")}
-      </div>
+      ${naam(veiligeTekst(onderdeel.titel || onderdeel.id))}
+      <span class="stand">${veiligeTekst(onderdeel.sub || onderdeel.label || "Openen")}</span>
     </div>`,
 };
 
 function tekenTegels() {
-  const vak = $("tegels");
-  const weinig = ONDERDELEN.length <= 2;
-  vak.classList.toggle("weinig", weinig);
-
-  vak.replaceChildren(
-    ...ONDERDELEN.map((onderdeel, i) => {
+  $("tegels").replaceChildren(
+    ...ONDERDELEN.map((onderdeel) => {
       const stijl = TEGELS[onderdeel.stijl] ? onderdeel.stijl : "algemeen";
       const tegel = document.createElement("a");
       tegel.href = onderdeel.link;
       tegel.className = `tegel tegel-${stijl}`;
-      tegel.classList.toggle("groot", weinig || i === 0);
-      tegel.classList.toggle("breed", !weinig && i > 0 && Boolean(onderdeel.breed));
       tegel.setAttribute("aria-label", onderdeel.titel || onderdeel.id);
-      tegel.innerHTML = TEGELS[stijl](onderdeel);
-      tegel
-        .querySelector(".bovenschrift")
-        ?.insertAdjacentHTML(
-          "beforeend",
-          `<span class="nieuw" data-nieuw="${onderdeel.id}" hidden>Nieuw</span>`,
-        );
+      tegel.innerHTML =
+        TEGELS[stijl](onderdeel) +
+        `<span class="nieuw" data-nieuw="${onderdeel.id}" hidden>Nieuw</span>`;
       return tegel;
     }),
   );
@@ -206,16 +138,6 @@ function tekenTegels() {
 // ---------------------------------------------------------------------------
 // Tekeningen
 // ---------------------------------------------------------------------------
-
-function pijlSvg(kleur) {
-  return `
-    <span class="pijl" aria-hidden="true">
-      <svg width="16" height="16" viewBox="0 0 16 16">
-        <path d="M3 8h10M9 4l4 4-4 4" fill="none" stroke="${kleur}" stroke-width="1.6"
-              stroke-linecap="round" stroke-linejoin="round" />
-      </svg>
-    </span>`;
-}
 
 /** Ronde teller zoals in het dashboard van de 924. `naam` maakt de id's uniek (er kunnen er twee op de pagina staan). */
 function wijzerSvg(naam) {
@@ -254,8 +176,8 @@ function wijzerSvg(naam) {
       <circle class="wijzer-boog" id="${naam}-boog" cx="50" cy="50" r="30" fill="none" stroke="#e0102b"
               stroke-width="2.4" stroke-dasharray="0 999" transform="rotate(135 50 50)" stroke-linecap="round" />
       ${streepjes}
-      <text id="${naam}-procent" x="50" y="74" text-anchor="middle"
-            style="font: 700 10px Archivo, sans-serif; font-stretch: 125%; fill: #fff">–</text>
+      <text id="${naam}-procent" x="50" y="79" text-anchor="middle"
+            style="font: 700 15px Archivo, sans-serif; font-stretch: 112%; fill: #fff">–</text>
       <g class="wijzer-naald" id="${naam}-naald">
         <path d="M47 50 L50 48.6 L86 50 L50 51.4 Z" fill="#ff2a3a" />
       </g>
@@ -284,7 +206,7 @@ function minikaartSvg() {
     .join("");
 
   return `
-    <svg viewBox="0 120 390 610" preserveAspectRatio="xMaxYMid meet">
+    <svg viewBox="-6 128 400 612" preserveAspectRatio="xMidYMid meet">
       <defs><path id="mini-eiland" d="${EILAND}" /></defs>
       ${ringen}
       <use href="#mini-eiland" style="fill: var(--m-land)" />
@@ -319,26 +241,19 @@ function zetWijzer(naam, deel) {
 function werkKlussenBij(klussen) {
   const klaar = klussen.filter((klus) => klus.klaar).length;
   const totaal = klussen.length;
-  const deel = totaal ? klaar / totaal : 0;
   const open = totaal - klaar;
-
-  zetWijzer("tegel", deel);
-  const procent = $("tegel-procent");
-  if (procent) procent.textContent = `${Math.round(deel * 100)}%`;
 
   for (const soort of SOORTEN_KLUSSEN) {
     const vanSoort = klussen.filter((klus) => klus.soort === soort);
     const klaarVanSoort = vanSoort.filter((klus) => klus.klaar).length;
-    const vulling = document.querySelector(`[data-balk="${soort}"]`);
-    const telling = document.querySelector(`[data-telling="${soort}"]`);
-    if (vulling)
-      vulling.style.width = `${vanSoort.length ? (klaarVanSoort / vanSoort.length) * 100 : 0}%`;
-    if (telling) telling.textContent = `${klaarVanSoort}/${vanSoort.length}`;
+    zetWijzer(`tegel-${soort}`, vanSoort.length ? klaarVanSoort / vanSoort.length : 0);
+    const tekst = $(`tegel-${soort}-procent`);
+    if (tekst) tekst.textContent = `${klaarVanSoort}/${vanSoort.length}`;
   }
 
   const samenvatting = $("klussen-samenvatting");
   if (samenvatting)
-    samenvatting.innerHTML = `<strong>${open}</strong> ${open === 1 ? "klus" : "klussen"} open`;
+    samenvatting.textContent = `${open} ${open === 1 ? "klus" : "klussen"} open`;
 }
 
 function werkKaartBij(allePlekken) {
@@ -349,17 +264,10 @@ function werkKaartBij(allePlekken) {
   const spelden = $("mini-spelden");
   if (spelden) spelden.innerHTML = plekken.map(miniSpeld).join("");
 
-  const stippen = $("kaart-stippen");
-  if (stippen) {
-    stippen.innerHTML = plekken
-      .map((plek) => `<span class="stip${plek.bezocht ? " bezocht" : ""}"></span>`)
-      .join("");
-  }
-
   const samenvatting = $("kaart-samenvatting");
   if (samenvatting) {
     samenvatting.textContent = plekken.length
-      ? `${bezocht} van ${plekken.length} plekken bezocht`
+      ? `${bezocht} van ${plekken.length} bezocht`
       : "Nog geen plekken";
   }
 
@@ -396,13 +304,9 @@ function werkLogboekBij(tankbeurten) {
   const getalVak = $("logboek-getal");
   if (!getalVak) return;
   const v = berekenVerbruik(tankbeurten);
-  getalVak.innerHTML = v.gemiddeld
-    ? `${eenOp(v.gemiddeld)}<small>gemiddeld</small>`
-    : `${tankbeurten.length}<small>${tankbeurten.length === 1 ? "tankbeurt" : "tankbeurten"}</small>`;
+  getalVak.textContent = v.gemiddeld ? eenOp(v.gemiddeld) : tankbeurten.length ? `${tankbeurten.length}×` : "–";
   $("logboek-regel").textContent =
-    v.kmStand != null
-      ? `${getal(v.kmStand)} km · ${korteDatum(v.laatsteDatum)}`
-      : "Nog niks bijgeschreven";
+    v.kmStand != null ? `${getal(v.kmStand)} km op ${korteDatum(v.laatsteDatum)}` : "Nog niks getankt";
 
   // Klein lijntje van het verbruik per tank
   const punten = v.metingen.slice(-8).map((m) => m.kmPerLiter);
@@ -424,10 +328,14 @@ function werkQuotesBij(quotes) {
   const voorbeeld = $("quotes-voorbeeld");
   if (samenvatting)
     samenvatting.textContent = quotes.length === 1 ? "1 tegeltje" : `${quotes.length} tegeltjes`;
-  if (voorbeeld) {
-    const quote = quotes[Math.floor(Math.random() * quotes.length)];
-    voorbeeld.textContent = quote ? `“${quote.tekst}”` : "“Nog niemand heeft iets geks gezegd.”";
-  }
+  if (!voorbeeld) return;
+  // Steeds een ander tegeltje, maar niet verspringen als er alleen iets wijzigt
+  const quote = quotes.find((q) => q.id === voorbeeld.dataset.id) || quotes[Math.floor(Math.random() * quotes.length)];
+  voorbeeld.dataset.id = quote?.id || "";
+  const tekst = quote ? `“${quote.tekst}”` : "Nog leeg";
+  voorbeeld.dataset.lengte = tekst.length > 80 ? "lang" : tekst.length > 34 ? "middel" : "kort";
+  voorbeeld.innerHTML = `${tegelSvg(tegelStijl(quote?.id || "leeg"))}<p></p>`;
+  voorbeeld.querySelector("p").textContent = tekst;
 }
 
 function werkBordBij(briefjes) {
@@ -439,19 +347,44 @@ function werkBordBij(briefjes) {
   const open = actief.length - dicht;
   samenvatting.textContent =
     `${open} ${open === 1 ? "briefje" : "briefjes"}` +
-    (dicht ? ` · ${dicht} ${dicht === 1 ? "envelop" : "enveloppen"}` : "");
+    (dicht ? `, ${dicht} ${dicht === 1 ? "envelop" : "enveloppen"}` : "");
+
+  // De nieuwste briefjes hangen echt op het bord
+  const kleuren = { geel: "#f6e7a8", blauw: "#cfe0ee", groen: "#cfe0c3", roze: "#f3d0c8" };
+  const opVolgordeVanNieuw = [...actief].sort((a, b) => (b.gemaakt || 0) - (a.gemaakt || 0));
+  const leesbaar = opVolgordeVanNieuw.find((b) => !(b.opentOp > nu));
+  const nieuwste = [leesbaar, ...opVolgordeVanNieuw.filter((b) => b !== leesbaar)].filter(Boolean).slice(0, 2);
+  $("bord-briefjes").replaceChildren(
+    ...nieuwste.map((b) => {
+      const vak = document.createElement("span");
+      const gesloten = b.opentOp && b.opentOp > nu;
+      vak.className = gesloten ? "mini-envelop" : "mini-briefje";
+      vak.dataset.punaise = String(Math.max(0, GEBRUIKERS.findIndex((g) => g.email === b.door)));
+      if (!gesloten) {
+        vak.style.background = kleuren[b.kleur] || (/^#[0-9a-f]{6}$/i.test(b.kleur) ? b.kleur : kleuren.geel);
+        const tekst = document.createElement("span");
+        tekst.textContent = b.tekst;
+        // Donkere kleur gekozen? Dan lichte letters
+        const licht = [1, 3, 5].map((i) => parseInt((/^#/.test(b.kleur) ? b.kleur : "#ffffff").slice(i, i + 2), 16));
+        if (licht[0] * 0.3 + licht[1] * 0.59 + licht[2] * 0.11 < 120) tekst.style.color = "#fbf8f2";
+        vak.append(tekst);
+      }
+      return vak;
+    }),
+  );
 }
 
 /** Eerstvolgende plek met een datum; anders de eerste met een jaar of seizoen. */
 function volgendeStopHtml(plekken) {
-  const vandaag = new Date().toISOString().slice(0, 10);
+  const nu = new Date();
+  const vandaag = `${nu.getFullYear()}-${String(nu.getMonth() + 1).padStart(2, "0")}-${String(nu.getDate()).padStart(2, "0")}`;
   const nogTeGaan = plekken.filter((plek) => !plek.bezocht);
   const metDatum = nogTeGaan
     .filter((plek) => plek.datum && plek.datum >= vandaag)
     .sort((a, b) => a.datum.localeCompare(b.datum));
   const plek = metDatum[0] || nogTeGaan.find((p) => p.wanneer);
 
-  if (!plek) return nogTeGaan.length ? "Nog niets gepland<b>Prik een datum</b>" : "";
+  if (!plek) return "";
 
   const wanneer =
     plek.datum && plek.datum >= vandaag
@@ -462,7 +395,7 @@ function volgendeStopHtml(plekken) {
         })
       : plek.wanneer;
 
-  return `Volgende stop<b>${veiligeTekst(plek.naam || "Nieuwe plek")}</b>${veiligeTekst(wanneer)}`;
+  return `<b>${veiligeTekst(plek.naam || "Nieuwe plek")}</b>${veiligeTekst(wanneer)}`;
 }
 
 // ---------------------------------------------------------------------------
@@ -482,6 +415,19 @@ function werkNieuwBij(id, tijd) {
     // Nog nooit geweest op dit apparaat? Dan niet meteen alles als nieuw tonen.
     stip.hidden = !bezocht || !((laatsteVanAnder[onderdeel] || 0) > bezocht);
   });
+  schrijfNieuws();
+}
+
+/** Onder "Hoi Jochem": waar de ander mee bezig is geweest. */
+function schrijfNieuws() {
+  const wat = [...document.querySelectorAll("[data-nieuw]:not([hidden])")]
+    .map((stip) => ONDERDELEN.find((o) => o.id === stip.dataset.nieuw))
+    .filter(Boolean);
+  const vak = $("nieuws");
+  if (!wat.length) return (vak.textContent = "Niks nieuws sinds je er voor het laatst was.");
+  const links = wat.map((o) => `<a href="${o.link}">${veiligeTekst(o.titel)}</a>`);
+  const rij = links.length > 1 ? `${links.slice(0, -1).join(", ")} en ${links.at(-1)}` : links[0];
+  vak.innerHTML = `${veiligeTekst(naamVan(anderEmail))} was bezig met ${rij}.`;
 }
 
 // Terug naar de startpagina (ook via de terugknop): opnieuw kijken
@@ -625,7 +571,7 @@ bijInlogWijziging((gebruiker) => {
     onSnapshot(
       collection(db, "quotes"),
       (snapshot) => {
-        const quotes = snapshot.docs.map((d) => d.data());
+        const quotes = snapshot.docs.map((d) => ({ id: d.id, ...d.data() }));
         naarDorp("quotes", snapshot);
         werkQuotesBij(quotes);
         werkNieuwBij("quotes", ACTIES_VAN_ANDER.quotes(quotes));

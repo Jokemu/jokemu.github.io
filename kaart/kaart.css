@@ -99,12 +99,10 @@ button {
   position: fixed;
   inset: 0;
   overflow: hidden;
-  /* Tafel rondom de kaart, zichtbaar als het scherm breder of lager is dan de kaart */
-  background: var(--tafel);
+  background: var(--achtergrond);
 }
 
 .kaart {
-  filter: drop-shadow(0 10px 30px rgba(0, 0, 0, 0.35));
   position: absolute;
   inset: 0;
   display: block;
@@ -135,24 +133,25 @@ button {
   text-anchor: middle;
 }
 
+.alleen-breed {
+  display: none;
+}
+
 .kop {
   position: absolute;
-  top: calc(env(safe-area-inset-top) + 22px);
-  right: 22px;
-  text-align: right;
+  top: calc(env(safe-area-inset-top) + 58px);
+  left: 18px;
   pointer-events: none;
 }
 
 .kop h1 {
   margin: 0;
-  font: italic 500 34px/1 var(--serif);
+  font: italic 500 36px/1 var(--serif);
 }
 
 .kop p {
-  margin: 6px 0 0;
-  font-size: 12px;
-  letter-spacing: 0.14em;
-  text-transform: uppercase;
+  margin: 5px 0 0;
+  font-size: 14px;
   color: var(--gedempt);
 }
 
@@ -160,8 +159,8 @@ button {
 .terug {
   position: absolute;
   z-index: 3;
-  top: calc(env(safe-area-inset-top) + 5px);
-  left: 16px;
+  top: calc(env(safe-area-inset-top) + 12px);
+  left: 14px;
 }
 
 /* ---------- Spelden ---------- */
@@ -274,6 +273,52 @@ button {
   font: italic 500 19px var(--serif);
 }
 
+/* Drie knoppen naast elkaar, samen even breed als het kaartje */
+.rust-balk {
+  padding: 5px;
+  gap: 0;
+}
+
+.rust-balk button {
+  flex: 1 1 auto;
+  min-height: 52px;
+  padding: 0 10px;
+  border: 0;
+  border-radius: 5px;
+  background: none;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  font-size: 15px;
+  font-weight: 500;
+  white-space: nowrap;
+}
+
+.rust-balk button + button {
+  border-left: 1px solid var(--rand);
+  border-radius: 0 5px 5px 0;
+}
+
+.rust-balk svg {
+  flex: none;
+  width: 21px;
+  height: 21px;
+  fill: none;
+  stroke: var(--roest);
+  stroke-width: 1.7;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+}
+
+@media (max-width: 350px) {
+  .rust-balk button {
+    padding: 0 6px;
+    gap: 6px;
+    font-size: 14px;
+  }
+}
+
 .knoppen {
   display: flex;
   gap: 8px;
@@ -376,7 +421,7 @@ button {
 label {
   display: grid;
   gap: 5px;
-  font-size: 12px;
+  font-size: 13px;
   color: var(--gedempt);
 }
 
@@ -748,32 +793,9 @@ textarea.veld {
 
 /* ---------- Alle plannen op een rijtje ---------- */
 
-.knop-rond {
-  width: 44px;
-  padding: 0;
-  display: grid;
-  place-items: center;
-}
-
-.knop-rond svg {
-  width: 20px;
-  height: 20px;
-  fill: none;
-  stroke: currentColor;
-  stroke-width: 1.6;
-  stroke-linecap: round;
-}
-
-.knop-rond svg circle {
-  fill: currentColor;
-  stroke: none;
-}
-
 .overzicht-sub {
-  font-size: 11px;
-  font-weight: 600;
-  letter-spacing: 0.14em;
-  text-transform: uppercase;
+  order: 1;
+  font-size: 14px;
   color: var(--gedempt);
 }
 
@@ -833,10 +855,8 @@ textarea.veld {
 }
 
 .overzicht-soort {
-  font-size: 10.5px;
-  font-weight: 600;
-  letter-spacing: 0.14em;
-  text-transform: uppercase;
+  order: 1;
+  font-size: 13px;
   color: var(--gedempt);
 }
 
@@ -845,7 +865,7 @@ textarea.veld {
 }
 
 .overzicht-naam {
-  font: italic 500 20px/1.2 var(--serif);
+  font: 600 20px/1.2 var(--serif);
   overflow: hidden;
   text-overflow: ellipsis;
   white-space: nowrap;
@@ -864,7 +884,7 @@ textarea.veld {
 }
 
 .overzicht-lijstje {
-  font-size: 11.5px;
+  font-size: 13px;
   color: var(--gedempt);
 }
 
@@ -873,14 +893,109 @@ textarea.veld {
 }
 
 .overzicht-tussenkop {
-  padding: 16px 8px 4px;
-  font-size: 11px;
-  font-weight: 600;
-  letter-spacing: 0.14em;
-  text-transform: uppercase;
+  padding: 20px 8px 4px;
+  font: italic 500 20px/1.2 var(--serif);
   color: var(--gedempt);
 }
 
 .overzicht-lijst li + .overzicht-tussenkop {
   border-top: 0;
+}
+
+/* ---------- Op een breed scherm ----------
+   De zee vult het hele scherm. Links ligt de legenda: alle plannen, en de gekozen plek. */
+.breed .alleen-breed {
+  display: initial;
+}
+
+.breed .podium::after {
+  content: "";
+  position: absolute;
+  inset: 20px auto 20px 20px;
+  width: 372px;
+  border: 1px solid var(--rand);
+  border-radius: 6px;
+  background: var(--kaartje);
+  box-shadow: 0 18px 44px -24px rgba(59, 51, 38, 0.8);
+}
+
+.breed :is(.terug, .kop, .kaartje) {
+  z-index: 2;
+}
+
+.breed .terug {
+  top: 36px;
+  left: 36px;
+}
+
+.breed .kop {
+  top: 92px;
+  left: 42px;
+}
+
+.breed .kop h1 {
+  font-size: 44px;
+}
+
+.breed .kaartje {
+  left: 21px;
+  right: auto;
+  bottom: 21px;
+  width: 370px;
+  margin: 0;
+  border: 0;
+  border-radius: 5px;
+  box-shadow: none;
+}
+
+.breed .onderbalk {
+  z-index: 3;
+  border-top: 1px solid var(--rand);
+  border-radius: 0 0 5px 5px;
+}
+
+.breed #overzicht-knop,
+.breed .overzicht .blad-kop {
+  display: none;
+}
+
+.breed #route-aanpassen {
+  border-left: 0;
+}
+
+.breed .overzicht {
+  top: 176px;
+  bottom: 86px;
+  max-height: none;
+  padding: 0 20px;
+  align-content: start;
+}
+
+.breed #blad {
+  top: 21px;
+  max-height: none;
+  padding: 24px 24px 20px;
+  align-content: start;
+  z-index: 4;
+}
+
+.breed .overzicht-rij {
+  min-height: 60px;
+}
+
+.breed .overzicht-rij:hover {
+  background: color-mix(in srgb, var(--rand) 28%, transparent);
+}
+
+.breed .speld {
+  cursor: pointer;
+}
+
+.breed .speld span {
+  max-width: 230px;
+  font-size: 17px;
+}
+
+.breed .zeenaam text {
+  font-size: 13px;
 }

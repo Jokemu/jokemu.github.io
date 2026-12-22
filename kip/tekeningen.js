@@ -252,7 +252,8 @@ export function kuikenVoor(weekId) {
 export function kuikenSvg(k, label = "") {
   const { lijf, buik, donker } = k.vacht;
   const a = k.accent;
-  const aria = label ? `role="img" aria-label="${label}"` : `aria-hidden="true"`;
+  const veilig = label.replace(/[&<>"]/g, (t) => `&#${t.charCodeAt(0)};`); // namen kies je zelf
+  const aria = label ? `role="img" aria-label="${veilig}"` : `aria-hidden="true"`;
 
   const patroon = {
     geen: "",

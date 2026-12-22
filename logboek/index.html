@@ -4,7 +4,7 @@
     <meta charset="utf-8" />
     <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover" />
     <title>Benzineverslaving · 924</title>
-    <meta name="theme-color" content="#f5f4f1" data-licht="#f5f4f1" data-donker="#0e0f10" />
+    <meta name="theme-color" content="#c3001b" data-licht="#c3001b" data-donker="#8a0013" />
     <script src="../gedeeld/thema.js?v=1"></script>
     <meta name="apple-mobile-web-app-capable" content="yes" />
     <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
@@ -15,33 +15,26 @@
       href="https://fonts.googleapis.com/css2?family=Archivo:wdth,wght@100..125,300..800&display=swap"
       rel="stylesheet"
     />
-    <link rel="stylesheet" href="logboek.css?v=202612222300" />
+    <link rel="stylesheet" href="logboek.css?v=202612230900" />
     <link rel="stylesheet" href="../gedeeld/terug.css?v=1" />
-    <script type="module" src="logboek.js?v=202612222300"></script>
+    <script type="module" src="logboek.js?v=202612230900"></script>
   </head>
   <body>
-    <header class="wrap">
+    <!-- De pomp: op de telefoon bovenaan, op een breed scherm links -->
+    <section class="pomp" aria-label="Verbruik">
       <a class="terug" href="../">← Terug</a>
-      <h1>Benzine&shy;<em>verslaving</em></h1>
-      <p class="sub">Porsche 924 · tanken en kilometers</p>
-    </header>
+      <h1>Benzine&shy;verslaving</h1>
 
-    <main class="wrap">
-      <!-- Het verbruik, groot, zoals op een dashboard -->
-      <section class="dashboard" aria-label="Verbruik">
-        <div class="held">
-          <span class="label">Gemiddeld verbruik</span>
+      <div class="glas">
+        <p class="held">
           <span class="held-getal" id="gemiddeld">–</span>
           <span class="held-sub" id="gemiddeld-sub">Tank twee keer vol om te beginnen</span>
-        </div>
+        </p>
+        <!-- Rolletjes met cijfers, zoals in een oude pomp (logboek.js) -->
         <dl class="tellers">
           <div>
             <dt>Kilometerstand</dt>
             <dd id="kmstand">–</dd>
-          </div>
-          <div>
-            <dt>Gereden</dt>
-            <dd id="gereden">–</dd>
           </div>
           <div>
             <dt>Getankt</dt>
@@ -52,8 +45,25 @@
             <dd id="prijs">–</dd>
           </div>
         </dl>
-      </section>
+      </div>
 
+      <div class="pomp-voet">
+        <svg class="pistool" viewBox="0 0 330 250" aria-hidden="true">
+          <path class="slang" d="M262 96C326 118 338 214 262 236S96 226 40 262" />
+          <path class="slang-glans" d="M260 92C322 114 332 206 260 230S96 220 36 256" />
+          <path class="tuit" d="M112 62C76 62 52 74 40 118" />
+          <path class="tuit-glans" d="M110 57C74 57 48 70 35 115" />
+          <path class="ring" d="M106 48h16v28h-16z" />
+          <path class="lijf" d="M120 40h58c14 0 22 6 32 16l58 34c12 8 10 28-6 30l-64-14c-10-2-16-4-24-4h-54z" />
+          <path class="lijf-glans" d="M126 46h50c12 0 20 6 29 15l54 32" />
+          <path class="beugel" d="M150 102c2 34 26 50 74 28l28-14" />
+          <path class="trekker" d="M172 100c2 16 10 24 30 24" />
+          <circle class="dop" cx="150" cy="66" r="11" />
+        </svg>
+      </div>
+    </section>
+
+    <main>
       <!-- Verbruik per volle tank (logboek.js tekent de lijn) -->
       <section class="grafiek-vak" id="grafiek-vak" hidden>
         <div class="vak-kop">

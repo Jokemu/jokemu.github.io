@@ -31,7 +31,7 @@ body {
     -apple-system,
     sans-serif;
   overflow-x: clip;
-  padding: env(safe-area-inset-top) 0 calc(120px + env(safe-area-inset-bottom));
+  padding: 0 0 calc(120px + env(safe-area-inset-bottom));
   -webkit-font-smoothing: antialiased;
 }
 h1,
@@ -169,26 +169,47 @@ header h1 em {
   margin: 0;
 }
 
-header.wrap {
-  padding-top: 28px;
-  padding-bottom: 18px;
-}
-.terug {
-  margin: -6px 0 8px;
+/* ---------- Het dashboard ----------
+   Altijd zwart, ook overdag: het is de binnenkant van de auto. */
+
+.dash {
+  padding: calc(env(safe-area-inset-top) + 18px) 0 18px;
+  background:
+    radial-gradient(90% 70% at 50% 0%, rgba(255, 255, 255, 0.09), transparent 70%),
+    linear-gradient(#1b1c1f, #0c0d0e 62%);
+  color: #efede8;
 }
 .top {
-  display: flex;
-  justify-content: space-between;
+  display: grid;
+  grid-template-columns: 1fr auto;
   align-items: center;
-  gap: 12px;
+  gap: 6px 12px;
 }
-header h1 {
-  font-size: clamp(28px, 8vw, 40px);
+.top .terug {
+  justify-self: start;
+  margin: 0;
+}
+.top h1 {
+  grid-column: 1 / -1;
+  font-size: clamp(33px, 9.6vw, 44px);
   font-weight: 800;
-  letter-spacing: -0.01em;
+  letter-spacing: -0.015em;
 }
-header p {
-  margin: 4px 0 0;
+.top h1 em {
+  font-style: normal;
+  color: #f0142f;
+}
+.pill {
+  min-height: 40px;
+  padding: 0 16px;
+  border-radius: 20px;
+  border: 1px solid rgba(255, 255, 255, 0.18);
+  background: none;
+  font-size: 14px;
+  font-weight: 500;
+}
+.voet {
+  margin-top: 40px;
   color: var(--mute);
   font-size: 14px;
 }
@@ -197,37 +218,22 @@ header p {
   background: none;
   color: var(--mute);
   font-size: 14px;
-  min-height: 36px;
+  min-height: 44px;
   padding: 0 0 0 10px;
   text-decoration: underline;
   text-underline-offset: 3px;
 }
-.pill {
-  flex: none;
-  min-height: 44px;
-  padding: 0 18px;
-  border-radius: 22px;
-  border: 1px solid var(--line);
-  background: var(--card);
-  font-size: 15px;
-  font-weight: 500;
-  display: flex;
-  align-items: center;
-  gap: 8px;
-}
-.pill b {
-  color: var(--red);
-  font-weight: 700;
-}
 
-.dash {
-  background: linear-gradient(#17181a, #09090a);
-  border-radius: 26px;
-  padding: 16px 12px 14px;
+/* De kap over de meters */
+.kast {
+  margin: 14px -8px 0;
+  padding: 16px 10px 12px;
+  border-radius: 74px 74px 18px 18px / 58px 58px 18px 18px;
+  background: linear-gradient(#050506, #0a0a0b);
   box-shadow:
-    inset 0 1px 0 rgba(255, 255, 255, 0.07),
-    0 24px 48px -28px rgba(0, 0, 0, 0.6);
-  color: #e9e7e2;
+    inset 0 9px 14px -6px #000,
+    inset 0 -1px 0 rgba(255, 255, 255, 0.06),
+    0 -1px 0 rgba(255, 255, 255, 0.16);
 }
 .dials {
   display: grid;
@@ -237,13 +243,16 @@ header p {
 .dial {
   border: 0;
   background: none;
-  padding: 4px;
-  border-radius: 50%;
-  display: block;
+  padding: 2px 2px 0;
+  display: grid;
+  justify-items: center;
+  gap: 5px;
   position: relative;
+  color: #a4a7ac;
 }
 .dial svg {
   width: 100%;
+  max-width: 230px;
   height: auto;
   display: block;
 }
@@ -254,11 +263,17 @@ header p {
 .dial[aria-selected="true"] .sel {
   opacity: 1;
 }
-.dial[aria-selected="true"] .lbl {
-  fill: #fff;
+.dial .lbl {
+  padding: 3px 10px 5px;
+  font-size: 15px;
+  font-weight: 600;
+  font-stretch: 112%;
 }
-.dial[aria-selected="false"] {
-  opacity: 0.72;
+.dial[aria-selected="true"] {
+  color: #fff;
+}
+.dial[aria-selected="true"] .lbl {
+  box-shadow: inset 0 -2px 0 #f0142f;
 }
 .ndl {
   transition: transform 1s cubic-bezier(0.25, 0.9, 0.25, 1);
@@ -268,31 +283,24 @@ header p {
 }
 .cnt {
   font:
-    700 11px Archivo,
+    700 14px Archivo,
     sans-serif;
-  font-stretch: 125%;
+  font-stretch: 118%;
   fill: #fff;
 }
 .cnt tspan {
   font-weight: 400;
-  fill: #8d9196;
-  font-size: 8px;
-}
-.lbl {
-  font:
-    500 7.5px Archivo,
-    sans-serif;
-  font-stretch: 112%;
   fill: #a4a7ac;
+  font-size: 11px;
 }
 .odo {
   display: flex;
   justify-content: center;
   align-items: center;
   gap: 10px;
-  margin-top: 10px;
-  font-size: 13px;
-  color: #a4a7ac;
+  margin-top: 14px;
+  font-size: 14px;
+  color: #b9bbbf;
 }
 .digits {
   display: flex;
@@ -325,8 +333,11 @@ header p {
   color: #111;
 }
 
-main.wrap {
-  padding-top: 6px;
+/* De telefoon toont één lijst; de meter erboven zegt al welke */
+@media (max-width: 999px) {
+  .lh h2 {
+    font-size: 26px;
+  }
 }
 .lh {
   display: flex;
@@ -357,20 +368,38 @@ main.wrap {
   display: flex;
   align-items: center;
   gap: 10px;
-  margin: 26px 0 2px;
-  font-size: 13px;
-  font-weight: 600;
-  color: var(--mute);
+  margin: 28px 0 2px;
+  font-size: 16px;
+  font-weight: 650;
+  color: var(--ink);
   font-stretch: 112%;
 }
-.grp span {
-  width: 9px;
-  height: 9px;
+/* Een controlelampje in het dashboard */
+.lamp {
+  flex: none;
+  width: 30px;
+  height: 30px;
   border-radius: 50%;
-  background: var(--c);
+  display: grid;
+  place-items: center;
+  background: radial-gradient(circle at 50% 35%, #2a2b2e, #0b0c0d 70%);
+  color: color-mix(in srgb, var(--c) 78%, #fff);
+  box-shadow: inset 0 0 0 1px rgba(255, 255, 255, 0.1);
+}
+.lamp svg {
+  width: 21px;
+  height: 21px;
+  fill: none;
+  stroke: currentColor;
+  stroke-width: 1.7;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+  filter: drop-shadow(0 0 3px var(--c));
 }
 .grp em {
   font-style: normal;
+  font-size: 14px;
+  color: var(--mute);
   font-weight: 400;
   margin-left: auto;
   font-variant-numeric: tabular-nums;
@@ -431,6 +460,9 @@ main.wrap {
   gap: 3px;
 }
 .t {
+  overflow-wrap: anywhere;
+  hyphens: auto;
+  hyphenate-limit-chars: 18 6 6;
   font-size: 16px;
   font-weight: 500;
   line-height: 1.35;
@@ -494,9 +526,8 @@ main.wrap {
 }
 .fab {
   position: fixed;
-  left: 50%;
-  transform: translateX(-50%);
-  bottom: calc(22px + env(safe-area-inset-bottom));
+  right: 16px;
+  bottom: calc(18px + env(safe-area-inset-bottom));
   z-index: 6;
   min-height: 56px;
   padding: 0 28px;
@@ -623,13 +654,6 @@ main.wrap {
   display: flex;
   align-items: center;
   gap: 10px;
-}
-.prio li span {
-  width: 12px;
-  height: 12px;
-  border-radius: 50%;
-  background: var(--c);
-  flex: none;
 }
 .prio b {
   font-weight: 600;
@@ -809,9 +833,14 @@ main.wrap {
   gap: 12px;
   align-items: center;
   font-size: 14.5px;
+  width: max-content;
   max-width: calc(100% - 32px);
   animation: fade 0.2s;
-  white-space: nowrap;
+}
+/* Staat het formulier open? Dan bovenin, anders ligt de melding over de knoppen */
+.toast.boven {
+  bottom: auto;
+  top: calc(16px + env(safe-area-inset-top));
 }
 .toast button {
   min-height: 38px;
@@ -822,4 +851,72 @@ main.wrap {
   font-weight: 600;
   padding: 0 14px;
   font-size: 14px;
+}
+
+/* ---------- Op een breed scherm ----------
+   De drie lijsten naast elkaar, elk onder zijn eigen meter. */
+@media (min-width: 1000px) {
+  .wrap {
+    max-width: 1240px;
+    padding: 0 32px;
+  }
+  .ux-open main.wrap {
+    max-width: 700px;
+  }
+  .top {
+    grid-template-columns: auto 1fr auto;
+    gap: 20px;
+  }
+  .top h1 {
+    grid-column: 2;
+    grid-row: 1;
+    font-size: 36px;
+  }
+  .kast {
+    margin: 18px 0 0;
+    padding: 22px 0 16px;
+    border-radius: 150px 150px 22px 22px / 110px 110px 22px 22px;
+  }
+  .dials {
+    gap: 44px;
+  }
+  .dial {
+    cursor: default;
+    pointer-events: none;
+    color: #fff;
+  }
+  .dial .sel {
+    opacity: 0 !important;
+  }
+  .dial .lbl {
+    display: none;
+  }
+  main.wrap {
+    display: grid;
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    align-items: start;
+    gap: 44px;
+  }
+  .ux-open main.wrap {
+    display: block;
+  }
+  main.wrap > .msg {
+    grid-column: 1 / -1;
+  }
+  .kolom .lh h2 {
+    font-size: 27px;
+  }
+  .fab {
+    right: max(32px, calc((100vw - 1240px) / 2 + 32px));
+  }
+  .sheet {
+    align-items: center;
+  }
+  .panel {
+    padding-top: 28px;
+    border-radius: 24px;
+  }
+  .panel .grab {
+    display: none;
+  }
 }

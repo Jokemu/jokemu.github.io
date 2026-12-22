@@ -6,7 +6,7 @@
     <title>Ei van de week</title>
 
     <!-- Als app op het beginscherm -->
-    <meta name="theme-color" content="#15110d" data-licht="#f4ecdb" data-donker="#15110d" />
+    <meta name="theme-color" content="#d9b57c" data-licht="#d9b57c" data-donker="#2a1d13" />
     <script src="../gedeeld/thema.js?v=1"></script>
     <meta name="apple-mobile-web-app-capable" content="yes" />
     <meta name="mobile-web-app-capable" content="yes" />
@@ -21,31 +21,48 @@
       href="https://fonts.googleapis.com/css2?family=Fraunces:ital,opsz,wght@0,9..144,400;0,9..144,600;1,9..144,400;1,9..144,600&family=Inter:wght@400;500;600&display=swap"
     />
     <link rel="stylesheet" href="../gedeeld/reacties.css?v=202612202330" />
-    <link rel="stylesheet" href="kip.css?v=202612222300" />
+    <link rel="stylesheet" href="kip.css?v=202612230900" />
     <link rel="stylesheet" href="../gedeeld/terug.css?v=1" />
-    <script type="module" src="kip.js?v=202612222300"></script>
+    <script type="module" src="kip.js?v=202612230900"></script>
   </head>
 
   <body>
     <main class="pagina" id="pagina" hidden>
-      <header class="kop">
-        <a class="terug" href="../">← Terug</a>
-        <p class="week" id="week-label"></p>
-        <h1>Ei van de week</h1>
-      </header>
+      <!-- De schuur: planken wand, een balk met de kip erop, en de vraag aan de muur -->
+      <div class="stal">
+        <div class="stal-in">
+          <div class="nestkant">
+            <header class="kop">
+              <a class="terug" href="../">← Terug</a>
+              <h1>Ei van de week</h1>
+              <p class="week" id="week-label"></p>
+            </header>
 
-      <!-- De kip met haar ei (kip.js tekent ze) -->
-      <section class="toneel" aria-label="De kip en het ei van deze week">
-        <div class="stralen" aria-hidden="true"></div>
-        <div class="kip-plek" id="kip-plek"></div>
-        <button class="ei-knop" id="ei-knop" type="button" aria-label="Tik op het ei"></button>
-      </section>
+            <svg class="raam" viewBox="0 0 120 120" aria-hidden="true">
+              <rect class="raam-kozijn" width="120" height="120" rx="3" />
+              <rect class="raam-lucht" x="10" y="10" width="100" height="100" />
+              <circle class="raam-bol" cx="80" cy="40" r="15" />
+              <path class="raam-heuvel" d="M10 92C34 74 58 78 78 86S102 84 110 80V110H10Z" />
+              <path class="raam-spijl" d="M60 10V110M10 60H110" />
+            </svg>
 
-      <p class="aanwijzing" id="aanwijzing"></p>
+            <!-- De kip met haar ei (kip.js tekent ze) -->
+            <section class="toneel" aria-label="De kip en het ei van deze week">
+              <div class="stralen" aria-hidden="true"></div>
+              <div class="kip-plek" id="kip-plek"></div>
+              <button class="ei-knop" id="ei-knop" type="button" aria-label="Tik op het ei"></button>
+              <div class="balk" aria-hidden="true">
+                <svg viewBox="0 0 390 40" preserveAspectRatio="xMidYMin meet">
+                  <path d="M20 5l34-7M42 6l20 14M60 4l38-4M104 5l-16 17M120 6l42-9M150 4l12 20M182 5l36-5M214 5l-10 14M236 6l34-10M262 4l18 18M300 5l30-6M318 5l-12 12M344 5l28-5" />
+                </svg>
+              </div>
+            </section>
+            <p class="aanwijzing" id="aanwijzing"></p>
+          </div>
 
       <!-- Het orakel spreekt: de vraag en de antwoorden -->
       <section class="orakel" id="orakel" hidden aria-labelledby="vraag">
-        <p class="orakel-label" id="orakel-label">Het orakel spreekt</p>
+        <p class="orakel-label" id="orakel-label"></p>
         <h2 class="vraag" id="vraag"></h2>
         <p class="wie-al" id="wie-al"></p>
         <button class="opnieuw-schudden" id="opnieuw-schudden" type="button" hidden>
@@ -72,22 +89,29 @@
         <div class="antwoorden" id="antwoorden"></div>
       </section>
 
+          <button class="eigen-vraag" id="eigen-vraag-knop" type="button">
+            Zelf een vraag klaarzetten voor volgende week
+          </button>
+        </div>
+      </div>
+
       <!-- Het erf met alle kuikens -->
       <section class="erf-blok" aria-labelledby="erf-titel">
-        <div class="erf-kop">
-          <h2 id="erf-titel">Het erf</h2>
-          <span id="erf-telling"></span>
+        <div class="erf-in">
+          <div class="erf-kop">
+            <h2 id="erf-titel">Het erf</h2>
+            <span id="erf-telling"></span>
+          </div>
+          <p class="erf-uitleg">
+            Elke week dat jullie allebei antwoorden, komt er een kuiken uit. Tik erop om die week
+            terug te lezen.
+          </p>
         </div>
-        <p class="erf-uitleg">
-          Elke week dat jullie allebei antwoorden, komt er een kuiken uit. Geen twee zijn hetzelfde.
-          Tik op een kuiken om die week terug te lezen.
-        </p>
-        <div class="erf" id="erf"></div>
+        <div class="weide">
+          <div class="hek" aria-hidden="true"></div>
+          <div class="erf" id="erf"></div>
+        </div>
       </section>
-
-      <button class="eigen-vraag" id="eigen-vraag-knop" type="button">
-        Zelf een vraag klaarzetten voor volgende week
-      </button>
     </main>
 
     <!-- Blad: een kuiken bekijken -->

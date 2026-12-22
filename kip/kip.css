@@ -1,4 +1,4 @@
-/* De orakelkip: warm en elegant. Donker als een kaarslicht-avond, licht als oud perkament. */
+/* De orakelkip: een schuur van warm hout. Overdag zon door het raam, in het donker de maan en een gloeiend ei. */
 
 /* ---------- Basis ---------- */
 
@@ -9,16 +9,16 @@
   --gloed-boven: light-dark(rgba(255, 248, 228, 1), rgba(52, 39, 28, 1));
   --gloed-boven-weg: light-dark(rgba(255, 248, 228, 0), rgba(52, 39, 28, 0));
   --room: light-dark(#2e2216, #f4ead6);
-  --gedempt: light-dark(#7c6a52, #b9a88f);
+  --gedempt: light-dark(#66553f, #b9a88f);
   --placeholder: light-dark(#a8977d, #8b7c66);
-  --goud: light-dark(#a06d1c, #e6b65a);
+  --goud: light-dark(#85560e, #e6b65a);
   --goud-licht: light-dark(#8a5a12, #f3d999);
   --lijn: light-dark(rgba(160, 109, 28, 0.3), rgba(230, 182, 90, 0.28));
   --vak: light-dark(rgba(255, 252, 244, 0.7), rgba(244, 234, 214, 0.06));
   --kaart-van: light-dark(rgba(255, 252, 244, 0.85), rgba(244, 234, 214, 0.09));
   --kaart-tot: light-dark(rgba(255, 250, 238, 0.55), rgba(244, 234, 214, 0.03));
   --veld: light-dark(rgba(255, 253, 248, 0.9), rgba(0, 0, 0, 0.25));
-  --antwoord: light-dark(rgba(255, 251, 242, 0.8), rgba(0, 0, 0, 0.22));
+  --antwoord: light-dark(#f6ecd6, rgba(244, 234, 214, 0.07));
   --weide-rand: light-dark(rgba(46, 34, 22, 0.1), rgba(244, 234, 214, 0.08));
   --weide-van: light-dark(rgba(255, 252, 244, 0.7), rgba(244, 234, 214, 0.04));
   --weide-tot: light-dark(rgba(255, 252, 244, 0.4), rgba(244, 234, 214, 0.02));
@@ -29,6 +29,20 @@
   --ei-gloed-open: light-dark(rgba(214, 160, 60, 0.6), rgba(243, 214, 142, 0.7));
   --stralen: light-dark(rgba(232, 184, 90, 0.4), rgba(243, 217, 153, 0.35));
   --stralen-weg: light-dark(rgba(232, 184, 90, 0), rgba(243, 217, 153, 0));
+  /* Schuur en erf */
+  --hout: light-dark(#d9b57c, #2a1d13);
+  --hout-donker: light-dark(rgba(110, 68, 24, 0.42), rgba(0, 0, 0, 0.6));
+  --hout-a: light-dark(rgba(122, 76, 28, 0.13), rgba(0, 0, 0, 0.2));
+  --hout-b: light-dark(rgba(255, 238, 205, 0.2), rgba(255, 214, 160, 0.035));
+  --balk: light-dark(#9a6430, #4a3018);
+  --balk-licht: light-dark(#c08a4c, #6a4724);
+  --papier: light-dark(#fffaf0, #211811);
+  --lucht: light-dark(#bfe0ea, #16202c);
+  --lucht-laag: light-dark(#e6f1e4, #22323a);
+  --gras-kleur: light-dark(#8fb35a, #35491f);
+  --gras-achter: light-dark(#a9c777, #2b3d1f);
+  --hek: light-dark(#fffaf0, #8a7a62);
+  --op-hout: light-dark(#2e1f0f, #f4ead6);
   --serif: "Fraunces", Georgia, serif;
 }
 
@@ -52,10 +66,7 @@ body {
   /* De gloed achter het ei mag niet buiten het scherm uitsteken: anders wordt de
      pagina breder dan je telefoon en moet je uitzoomen om een blad goed te zien */
   overflow-x: clip;
-  background:
-    radial-gradient(120% 60% at 50% 0%, var(--gloed-boven) 0%, var(--gloed-boven-weg) 70%),
-    var(--nacht);
-  background-attachment: fixed;
+  background: var(--gras-kleur);
   color: var(--room);
   font:
     16px/1.5 Inter,
@@ -95,44 +106,118 @@ button {
 }
 
 .pagina {
-  max-width: 480px;
-  margin: 0 auto;
-  padding: calc(env(safe-area-inset-top) + 22px) 20px calc(env(safe-area-inset-bottom) + 32px);
+  min-height: 100dvh;
   display: flex;
   flex-direction: column;
-  gap: 18px;
 }
 
-/* ---------- Kop ---------- */
+/* ---------- De schuur ---------- */
 
-.week {
-  margin: 14px 0 2px;
-  font-size: 11px;
-  font-weight: 600;
-  letter-spacing: 0.2em;
-  text-transform: uppercase;
-  color: var(--goud);
+.stal {
+  position: relative;
+  overflow: hidden;
+  color: var(--op-hout);
+  background:
+    radial-gradient(90% 420px at 78% 330px, var(--stralen), var(--stralen-weg)),
+    linear-gradient(90deg, var(--hout-donker) 2px, transparent 2px) 0 0 / 65px 100%,
+    linear-gradient(90deg, var(--hout-a) 65px, transparent 65px 130px, var(--hout-b) 130px 195px, transparent 195px) 0 0 / 260px 100%,
+    var(--hout);
+  box-shadow: inset 0 -16px 0 var(--balk);
+}
+
+.stal-in {
+  max-width: 480px;
+  margin: 0 auto;
+  padding: calc(env(safe-area-inset-top) + 18px) 16px 46px;
+  display: grid;
+  gap: 24px;
+}
+
+.nestkant {
+  position: relative;
 }
 
 .kop h1 {
-  margin: 0;
-  font: italic 400 44px/1 var(--serif);
-  letter-spacing: -0.01em;
+  max-width: 5.2em;
+  margin: 6px 0 0;
+  font: italic 400 46px/0.98 var(--serif);
+  letter-spacing: -0.015em;
+}
+
+.week {
+  margin: 10px 0 0;
+  font-size: 15px;
+}
+
+/* Raam: overdag de zon, in het donker de maan */
+.raam {
+  position: absolute;
+  top: 4px;
+  right: 2px;
+  width: 112px;
+  filter: drop-shadow(0 3px 3px rgba(60, 34, 8, 0.35));
+}
+
+.raam-kozijn {
+  fill: var(--balk);
+}
+
+.raam-lucht {
+  fill: var(--lucht);
+}
+
+.raam-bol {
+  fill: light-dark(#ffd766, #f3ead2);
+}
+
+.raam-heuvel {
+  fill: var(--gras-kleur);
+}
+
+.raam-spijl {
+  stroke: var(--balk);
+  stroke-width: 6;
 }
 
 /* ---------- Toneel: kip en ei ---------- */
 
 .toneel {
   position: relative;
-  height: 290px;
-  margin: 0 -10px;
+  height: 268px;
+  margin: 18px -6px 0;
+}
+
+/* De balk waar het nest op staat, met wat stro eroverheen */
+.balk {
+  position: absolute;
+  left: -60vw;
+  right: -60vw;
+  bottom: -22px;
+  height: 26px;
+  background: linear-gradient(var(--balk-licht) 5px, var(--balk) 5px);
+  box-shadow: 0 9px 14px -4px rgba(50, 28, 6, 0.5);
+}
+
+.balk svg {
+  position: absolute;
+  left: 50%;
+  top: 0;
+  width: 390px;
+  height: 40px;
+  margin-left: -195px;
+  overflow: visible;
+  fill: none;
+  stroke: light-dark(#e9c67f, #a5803f);
+  stroke-width: 2;
+  stroke-linecap: round;
 }
 
 .kip-plek {
   position: absolute;
   left: 0;
-  bottom: 0;
-  width: 82%;
+  bottom: -5px;
+  z-index: 1;
+  width: 80%;
 }
 
 .kip {
@@ -191,10 +276,11 @@ button {
 /* Het ei */
 .ei-knop {
   position: absolute;
-  right: 4%;
-  bottom: 22px;
-  width: 92px;
-  height: 116px;
+  right: 3%;
+  bottom: 0;
+  z-index: 2;
+  width: 88px;
+  height: 111px;
   padding: 0;
   border: 0;
   background: none;
@@ -300,19 +386,24 @@ button {
 }
 
 .aanwijzing {
-  margin: -6px 0 0;
+  margin: 44px 0 0;
   text-align: center;
-  font: italic 400 19px/1.35 var(--serif);
-  color: var(--goud-licht);
+  font: italic 400 24px/1.25 var(--serif);
+}
+
+.aanwijzing:empty {
+  display: none;
 }
 
 /* ---------- Het orakel ---------- */
 
 .orakel {
-  padding: 22px 20px;
-  border: 1px solid var(--lijn);
-  border-radius: 22px;
-  background: linear-gradient(160deg, var(--kaart-van), var(--kaart-tot));
+  margin-top: 14px;
+  padding: 24px 20px 20px;
+  border-radius: 6px;
+  background: var(--papier);
+  color: var(--room);
+  box-shadow: 0 16px 26px -16px rgba(50, 28, 6, 0.75);
   display: flex;
   flex-direction: column;
   gap: 16px;
@@ -328,16 +419,17 @@ button {
 
 .orakel-label {
   margin: 0;
-  font-size: 11px;
-  font-weight: 600;
-  letter-spacing: 0.2em;
-  text-transform: uppercase;
-  color: var(--goud);
+  font-size: 14px;
+  color: var(--gedempt);
+}
+
+.orakel-label:empty {
+  display: none;
 }
 
 .vraag {
-  margin: -6px 0 0;
-  font: italic 400 30px/1.15 var(--serif);
+  margin: 0;
+  font: italic 400 31px/1.12 var(--serif);
   overflow-wrap: anywhere;
 }
 
@@ -443,10 +535,8 @@ textarea:focus {
   justify-content: space-between;
   align-items: baseline;
   gap: 10px;
-  font-size: 12px;
+  font-size: 14px;
   font-weight: 600;
-  letter-spacing: 0.08em;
-  text-transform: uppercase;
   color: var(--goud);
 }
 
@@ -455,9 +545,8 @@ textarea:focus {
   min-height: 32px;
   border: 0;
   background: none;
-  font-size: 12px;
-  letter-spacing: 0;
-  text-transform: none;
+  font-size: 14px;
+  font-weight: 400;
   color: var(--gedempt);
   text-decoration: underline;
   text-underline-offset: 3px;
@@ -483,42 +572,70 @@ textarea:focus {
 /* ---------- Het erf ---------- */
 
 .erf-blok {
-  display: grid;
-  gap: 8px;
+  flex: 1;
+  display: flex;
+  flex-direction: column;
+  background: linear-gradient(var(--lucht), var(--lucht-laag) 190px);
+}
+
+.erf-in {
+  width: 100%;
+  max-width: 1160px;
+  margin: 0 auto;
+  padding: 30px 20px 26px;
 }
 
 .erf-kop {
   display: flex;
-  justify-content: space-between;
   align-items: baseline;
+  gap: 12px;
 }
 
 .erf-kop h2 {
   margin: 0;
-  font: italic 400 28px/1 var(--serif);
+  font: italic 400 34px/1 var(--serif);
 }
 
 .erf-kop span {
-  font-size: 13px;
-  color: var(--gedempt);
+  font-size: 16px;
 }
 
 .erf-uitleg {
-  margin: 0;
-  font-size: 13px;
-  color: var(--gedempt);
+  max-width: 44em;
+  text-wrap: balance;
+  margin: 8px 0 0;
+  font-size: 15px;
+}
+
+/* Wei met een hek erachter */
+.weide {
+  position: relative;
+  flex: 1;
+  margin-top: 34px;
+  padding: 26px 12px calc(env(safe-area-inset-bottom) + 36px);
+  background:
+    radial-gradient(60% 46px at 24% 0, var(--gras-achter) 98%, transparent) 0 -22px no-repeat,
+    linear-gradient(var(--gras-achter), var(--gras-kleur) 120px);
+}
+
+.hek {
+  position: absolute;
+  left: 0;
+  right: 0;
+  top: -40px;
+  height: 52px;
+  background:
+    linear-gradient(var(--hek), var(--hek)) 0 13px / 100% 6px no-repeat,
+    linear-gradient(var(--hek), var(--hek)) 0 32px / 100% 6px no-repeat,
+    linear-gradient(90deg, transparent 13px, var(--hek) 13px 25px, transparent 25px) 0 0 / 38px 100%;
+  filter: drop-shadow(0 2px 0 rgba(40, 50, 10, 0.22));
 }
 
 .erf {
   position: relative;
-  min-height: 190px;
-  margin-top: 6px;
-  border-radius: 22px;
-  background:
-    radial-gradient(120% 80% at 50% 110%, var(--gras), rgba(126, 150, 82, 0) 70%),
-    linear-gradient(180deg, var(--weide-van), var(--weide-tot));
-  border: 1px solid var(--weide-rand);
-  overflow: hidden;
+  max-width: 1160px;
+  min-height: 200px;
+  margin: 0 auto;
 }
 
 .erf-leeg {
@@ -528,8 +645,7 @@ textarea:focus {
   place-items: center;
   padding: 24px;
   text-align: center;
-  font: italic 400 17px/1.4 var(--serif);
-  color: var(--gedempt);
+  font: italic 400 20px/1.35 var(--serif);
 }
 
 .kuiken {
@@ -576,12 +692,11 @@ textarea:focus {
 }
 
 .eigen-vraag {
-  align-self: center;
+  justify-self: center;
   min-height: 44px;
   border: 0;
   background: none;
-  color: var(--gedempt);
-  font-size: 14px;
+  font-size: 15px;
   text-decoration: underline;
   text-underline-offset: 3px;
 }
@@ -651,10 +766,8 @@ textarea:focus {
 .kuiken-week {
   margin: -6px 0 0;
   text-align: center;
-  font-size: 12px;
-  letter-spacing: 0.12em;
-  text-transform: uppercase;
-  color: var(--goud);
+  font-size: 15px;
+  color: var(--gedempt);
 }
 
 .kuiken-vraag {
@@ -739,8 +852,7 @@ textarea:focus {
 }
 
 .opnieuw-schudden .eenmalig {
-  opacity: 0.7;
-  font-size: 11px;
+  font-size: 13px;
 }
 
 .opnieuw-schudden .eenmalig::before {
@@ -804,4 +916,75 @@ textarea:focus {
 .hernoem-form .knop-goud {
   min-height: 48px;
   padding: 0 18px;
+}
+
+/* ---------- Op een breed scherm ----------
+   Links de kip op haar balk, rechts de vraag. */
+@media (min-width: 900px) {
+  .stal-in {
+    max-width: 1160px;
+    padding: 28px 32px 56px;
+    grid-template-columns: minmax(0, 1.05fr) minmax(0, 1fr);
+    gap: 14px 72px;
+    align-items: start;
+  }
+
+  .nestkant {
+    grid-row: 1 / span 2;
+  }
+
+  /* Nog geen vraag? Dan staat de kip in het midden */
+  .stal-in:has(.orakel[hidden]) {
+    max-width: 640px;
+    grid-template-columns: 1fr;
+  }
+
+  .kop h1 {
+    max-width: none;
+    margin-top: 18px;
+    font-size: 58px;
+  }
+
+  .raam {
+    width: 132px;
+  }
+
+  .toneel {
+    height: 400px;
+    margin-top: 20px;
+  }
+
+  .toneel .ei-knop {
+    width: 118px;
+    height: 149px;
+  }
+
+  .orakel {
+    margin-top: 30px;
+    padding: 34px 34px 28px;
+    transform: rotate(0.4deg);
+    z-index: 1;
+  }
+
+  .vraag {
+    font-size: 40px;
+  }
+
+  .erf-in {
+    padding-inline: 32px;
+  }
+
+  .blad {
+    top: 50%;
+    bottom: auto;
+    border-radius: 20px;
+    border-bottom: 1px solid var(--lijn);
+    transform: translateY(-50%);
+  }
+}
+
+@media (max-width: 370px) {
+  .raam {
+    width: 88px;
+  }
 }
