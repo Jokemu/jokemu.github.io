@@ -104,6 +104,7 @@ dorp/                             Bebouwde kom (het dorp dat groeit uit alle and
   gebouwen.js                     de tekening van elk gebouw, de 924, bomen en borden
   kerstauto.js                    de 924 met kerst (boom op het dak, rendier) en de klaplampen
   verkleed.js                     de 924 verkleed op feestdagen: lak, hoeden, een spooklaken
+  sneeuwpop.js                    sneeuwpop maken: losse sneeuw, ballen rollen, en de pop in het dorp
   kade.js                         tostikraam, visser en de biefstuk van drie uur 's nachts
   papier.js                       de papierstijl waarin alles getekend is
   beeld.js                        lucht, water, licht en weer op het scherm zetten

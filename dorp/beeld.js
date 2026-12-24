@@ -6,9 +6,10 @@ import { tekenMaan, tekenNoorderlicht, tekenPlaneten, tekenRegenboog, tekenSterr
 import * as G from "./gebouwen.js?v=6";
 import { DAKMAAT, klaplampen, rodeNeus } from "./kerstauto.js?v=3";
 import { PAKKEN } from "./verkleed.js?v=1";
+import { popOpMaat, tekenPop } from "./sneeuwpop.js?v=1";
 import { VISSER, isOpen, kringen, leefBiefstuk, leefTosti, leefVisser } from "./kade.js?v=1";
-import { momentVan } from "./feestdagen.js?v=4";
-import { discokleur, vuurpijl } from "./knop.js?v=2";
+import { momentVan } from "./feestdagen.js?v=5";
+import { discokleur, vuurpijl } from "./knop.js?v=3";
 import { loopRond, tekenBewoner } from "./bewoners.js?v=2";
 import { maakWolken } from "./wolken.js?v=2";
 import { kipSvg, kuikenSvg } from "../kip/tekeningen.js?v=202612211200";
@@ -522,6 +523,21 @@ export function maakBeeld(doek, { tegel = false } = {}) {
     /** Om drie uur 's nachts gaat er bij één huis nog licht aan. */
     nachtkok(i, t) {
       if (i.open) leefBiefstuk(c, velVan(i).ramen, { t, gloei: b.gloei, stil: rustig.matches });
+    },
+    /** Door jullie zelf gemaakt. Dooit het, dan zakt hij in tot er een plas overblijft. */
+    sneeuwpop(i) {
+      const { smelt = 0, groot = 1 } = i.pop;
+      c.translate(i.breed / 2, 0);
+      if (smelt > 0.05) {
+        c.fillStyle = inLicht("#9fc0d8");
+        c.globalAlpha = 0.75;
+        c.beginPath();
+        c.ellipse(0, 0.6, 8 + smelt * 14, 1 + smelt * 1.8, 0, 0, 7);
+        c.fill();
+        c.globalAlpha = 1;
+      }
+      c.scale(1 + smelt * 0.35, 1);
+      tekenPop(c, popOpMaat(i.pop, (30 + 20 * groot) * (1 - smelt * 0.72)), inLicht);
     },
     kerstboom: (i, t) => boomlampjes(G.KERSTLAMPJES, 1.5, t),
     lantaarn() {
@@ -1047,7 +1063,8 @@ export function maakBeeld(doek, { tegel = false } = {}) {
     let datum = b.klok();
     if (effectT != null && b.effect.klok) datum = new Date(datum.getTime() + b.effect.klok(effectT, datum) * 3600000);
     // 4 mei, acht uur: twee minuten staat alles stil
-    const moment = tegel ? { vuurwerk: 0, stilte: false } : momentVan(datum);
+    const moment = momentVan(datum);
+    if (tegel) Object.assign(moment, { vuurwerk: moment.vuurwerk * 0.6, stilte: false }); // op de startpagina wat rustiger
     if (moment.stilte) t = b.stilSinds ??= t;
     else b.stilSinds = null;
     b.stilte = moment.stilte;
@@ -1099,7 +1116,7 @@ export function maakBeeld(doek, { tegel = false } = {}) {
       c.save();
       c.translate(b.B / 2 - b.camX * b.zoom, b.grond);
       c.scale(b.zoom, b.zoom);
-      const banen = Math.ceil(moment.vuurwerk * 9);
+      const banen = Math.ceil(moment.vuurwerk * 13);
       for (let i = 0; i < banen; i++) {
         const ronde = t / 2600 + i * 0.37;
         const nr = Math.floor(ronde);

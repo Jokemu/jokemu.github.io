@@ -602,6 +602,122 @@ button {
   transform: translateX(-50%);
 }
 
+/* ---------- Sneeuwpop maken ---------- */
+
+.knop-sneeuwpop {
+  position: fixed;
+  left: 50%;
+  bottom: calc(env(safe-area-inset-bottom) + 24px);
+  z-index: 3;
+  min-height: 48px;
+  padding: 3px 22px 0;
+  border: 0;
+  border-radius: 24px;
+  font-weight: 700;
+  white-space: nowrap;
+  transform: translateX(-50%);
+}
+
+/* Een kaartje of blad gaat voor */
+.dorp:has(.kaartje:not([hidden])) ~ .knop-sneeuwpop,
+body:has(.blad:not([hidden])) .knop-sneeuwpop {
+  visibility: hidden;
+}
+
+.sneeuwveld {
+  position: fixed;
+  inset: 0;
+  z-index: 35;
+  display: flex;
+  flex-direction: column;
+}
+
+body:has(.sneeuwveld:not([hidden])) .kop {
+  display: none;
+}
+
+.sneeuw-doek {
+  flex: 1;
+  display: block;
+  width: 100%;
+  min-height: 0;
+  touch-action: none;
+  cursor: grab;
+}
+
+.sneeuw-doek:active {
+  cursor: grabbing;
+}
+
+.sneeuw-paneel {
+  padding: 14px 16px calc(env(safe-area-inset-bottom) + 14px);
+  display: grid;
+  gap: 12px;
+  justify-items: center;
+}
+
+.sneeuw-paneel p {
+  margin: 0;
+  min-height: 2.6em;
+  max-width: 44ch;
+  display: grid;
+  place-content: center;
+  font-weight: 600;
+  line-height: 1.3;
+  text-align: center;
+  text-wrap: balance;
+}
+
+.sneeuw-spullen {
+  max-width: 100%;
+  display: flex;
+  gap: 8px;
+  overflow-x: auto;
+  overscroll-behavior: contain;
+  scrollbar-width: none;
+}
+
+.sneeuw-spullen button {
+  flex: none;
+  min-height: 44px;
+  padding: 3px 15px 0;
+  border: 1.5px solid var(--rand);
+  border-radius: 22px;
+  background: none;
+  font-size: 16px;
+}
+
+.sneeuw-spullen button[aria-pressed="true"] {
+  border-color: var(--bord);
+  background: var(--bord);
+  color: #fff;
+}
+
+.sneeuw-spullen button:disabled {
+  opacity: 0.45;
+  cursor: default;
+}
+
+.sneeuw-knoppen {
+  display: flex;
+  align-items: center;
+  gap: 18px;
+}
+
+.sneeuw-knoppen .link {
+  min-height: 44px;
+  padding: 3px 4px 0;
+  border: 0;
+  background: none;
+  text-decoration: underline;
+  text-underline-offset: 3px;
+}
+
+.sneeuw-knoppen .knop:disabled {
+  opacity: 0.45;
+  cursor: default;
+}
+
 @media (min-width: 820px) {
   .kop {
     padding: 22px 28px 0;

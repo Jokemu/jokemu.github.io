@@ -4,17 +4,18 @@ import { collection, doc, onSnapshot, setDoc } from "https://www.gstatic.com/fir
 import { db, naamVan } from "../gedeeld/firebase.js";
 import { bijInlogWijziging } from "../gedeeld/inloggen.js";
 import { laatstBezocht, markeerBezocht } from "../gedeeld/nieuw.js?v=202612202330";
-import { maakBeeld } from "./beeld.js?v=8";
-import { bouwWereld, datumTekst } from "./wereld.js?v=6";
+import { maakBeeld } from "./beeld.js?v=9";
+import { bouwWereld, datumTekst } from "./wereld.js?v=7";
 import { PLEKKEN, WEERKEUZES, gekozenWeer, haalWeer, kiesPlek, plekNu, uurVoor, weerZin, zoekPlek, zonNu } from "./lucht.js?v=2";
 import { haalNoorderlicht, hemelVan, kalender, klokTijd, laadSterren } from "./sterren.js?v=2";
-import { effectVanVandaag } from "./knop.js?v=2";
+import { effectVanVandaag } from "./knop.js?v=3";
 import { klem, maakVel } from "./papier.js?v=2";
-import { dakVan, feestVan, komende } from "./feestdagen.js?v=4";
+import { dakVan, feestVan, komende } from "./feestdagen.js?v=5";
 import { PLEKGEBOUWEN } from "./reserve.js?v=6";
 import * as G from "./gebouwen.js?v=6";
 import { PAKKEN } from "./verkleed.js?v=1";
 import { VISSER, gevangen } from "./kade.js?v=1";
+import { SPULLEN, maakSneeuwveld } from "./sneeuwpop.js?v=1";
 
 const vorigBezoek = laatstBezocht("dorp");
 markeerBezocht("dorp");
@@ -52,7 +53,7 @@ let laatsteTijd = 0;
 // ---------------------------------------------------------------------------
 
 function herbouw() {
-  const wereld = bouwWereld(gegevens, { nu: beeld.klok(), naamVan, vuil: vuilNu() });
+  const wereld = bouwWereld(gegevens, { nu: beeld.klok(), naamVan, vuil: vuilNu(), sneeuwpop: popNu() });
   beeld.wereld = wereld;
   const ids = new Set(wereld.items.map((i) => i.id));
 
@@ -83,6 +84,7 @@ async function werkWeerBij() {
   } catch {
     $("weer").textContent = "Geen weerbericht, dus we gokken";
   }
+  werkPopBij();
 }
 
 let getoondeDag = "";
@@ -300,6 +302,7 @@ function toonKaartje(item) {
         ? toonQuote(info)
         : info.tekst + (item.id.startsWith("bouw-") ? ` Het wordt: ${(PLEKGEBOUWEN[info.gebouw]?.naam || "een gewoon huis").toLowerCase()}.` : "") + (item.slaapt ? " Slaapt nu." : "") + (info.poetsen && vuilNu() >= 0.5 ? " Hij mag wel eens gepoetst worden." : "");
   $("kaartje-poets").hidden = !info.poetsen || !vuilNu();
+  $("kaartje-pop").hidden = !info.pop;
   $("kaartje-lampen").hidden = !info.poetsen;
   $("kaartje-lampen").textContent = beeld.lampen.open ? "Lampen dicht" : "Lampen open";
   $("kaartje-ander").hidden = !(info.quotes?.length > 1);
@@ -361,7 +364,7 @@ function tekenNieuws() {
     }),
   );
 
-  const opvallend = items.filter((i) => i.info && !i.info.knop && /^(hok|super|huis-bakker|tosti|visser|telescoop|plek-|kerk|tegelhuis|bouw-|garage|auto|ballon-|molen-1$)/.test(i.id));
+  const opvallend = items.filter((i) => i.info && !i.info.knop && /^(hok|super|huis-bakker|tosti|visser|sneeuwpop|telescoop|plek-|kerk|tegelhuis|bouw-|garage|auto|ballon-|molen-1$)/.test(i.id));
   $("register").replaceChildren(
     ...opvallend.map((i) => {
       const knop = document.createElement("button");
@@ -788,6 +791,110 @@ function openGebouwen() {
 }
 
 // ---------------------------------------------------------------------------
+// Sneeuwpop maken
+//
+// De pop staat op dit apparaat, en ook in de database zodat jullie hem allebei zien. Mag dat niet van
+// de regels (zie firestore.rules, "dorp"), dan blijft hij gewoon alleen op dit apparaat staan.
+// ---------------------------------------------------------------------------
+
+const POP = "dorp-sneeuwpop";
+const SMELT = 36 * 3600000; // zo lang doet hij erover als het dooit
+const popPlek = () => doc(db, "dorp", "sneeuwpop");
+let ik = "";
+let veld = null;
+
+function popHier() {
+  try {
+    return JSON.parse(localStorage.getItem(POP) || "null");
+  } catch {
+    return null;
+  }
+}
+
+function bewaarHier(pop) {
+  try {
+    if (pop) localStorage.setItem(POP, JSON.stringify(pop));
+    else localStorage.removeItem(POP);
+  } catch {}
+}
+
+/** De pop met hoe ver hij gesmolten is, of null als er geen (meer) staat. */
+function popNu() {
+  const pop = popHier();
+  if (!pop?.ballen?.length) return null;
+  const smelt = beeld.weer.sneeuwdek > 0.15 ? 0 : klem((Date.now() - Math.max(pop.koud || 0, pop.gemaakt)) / SMELT);
+  return smelt < 1 ? { ...pop, smelt } : null;
+}
+
+const ligtSneeuw = () => beeld.weer.sneeuwdek > 0.25 || beeld.weer.sneeuw > 0.3;
+
+let popGetekend = "";
+/** Bij ander weer: mag je bouwen, en is de pop al aan het smelten? */
+function werkPopBij() {
+  $("knop-sneeuwpop").hidden = !ligtSneeuw();
+  const pop = popHier();
+  if (pop && !verzet.soort && (beeld.weer.sneeuwdek > 0.15 || beeld.weer.temp <= 0)) bewaarHier({ ...pop, koud: Date.now() });
+  const nu = popNu();
+  const sleutel = nu ? `${nu.gemaakt}|${Math.round(nu.smelt * 20)}` : "";
+  if (sleutel !== popGetekend) {
+    popGetekend = sleutel;
+    if (begonnen) bouwStraks(0);
+  }
+}
+
+function tekenSpullen(aan, mag) {
+  $("sneeuw-spullen").replaceChildren(
+    ...Object.entries(SPULLEN).map(([naam, wat]) => {
+      const knop = keuzeKnop(wat.naam, "", !!aan[naam], () => tekenSpullen(veld.zetAan(naam), true));
+      knop.disabled = !mag;
+      return knop;
+    }),
+  );
+}
+
+function openSneeuw() {
+  sluitBladen();
+  sluitKaartje();
+  $("sneeuwveld").hidden = false;
+  const uitleg = (n) => {
+    $("sneeuw-uitleg").textContent =
+      n >= 2 ? "Trek hem wat aan. Zit het scheef? Dan sleep je het goed."
+      : n ? "Mooi. Rol er nog een, en til die op de eerste."
+      : "Rol met je vinger door de sneeuw, dan groeit de bal.";
+    $("sneeuw-klaar").disabled = n < 2;
+    tekenSpullen(veld?.aan() || {}, n >= 2);
+  };
+  veld = maakSneeuwveld($("sneeuw-doek"), { nacht: () => beeld.licht?.nacht || 0, verandert: uitleg, rustig: rustig.matches });
+  uitleg(0);
+}
+
+function sluitSneeuw() {
+  veld?.stop();
+  veld = null;
+  $("sneeuwveld").hidden = true;
+}
+
+function zetPopInDorp() {
+  const pop = veld?.pop();
+  if (!pop) return;
+  const nieuw = { ...pop, gemaakt: Date.now(), door: ik };
+  bewaarHier(nieuw);
+  setDoc(popPlek(), nieuw).catch(() => {});
+  sluitSneeuw();
+  popGetekend = "";
+  werkPopBij();
+  herbouw();
+  gaNaar("sneeuwpop");
+}
+
+function haalPopWeg() {
+  bewaarHier(null);
+  setDoc(popPlek(), { ballen: [], gemaakt: Date.now(), door: ik }).catch(() => {});
+  sluitKaartje();
+  werkPopBij();
+}
+
+// ---------------------------------------------------------------------------
 // Bladen en meldingen
 // ---------------------------------------------------------------------------
 
@@ -842,6 +949,11 @@ $("v-zoek").addEventListener("submit", zoek);
 $("kaartje-gebouw").addEventListener("click", openGebouwen);
 $("kaartje-dicht").addEventListener("click", sluitKaartje);
 $("kaartje-poets").addEventListener("click", openPoets);
+$("kaartje-pop").addEventListener("click", haalPopWeg);
+$("knop-sneeuwpop").addEventListener("click", openSneeuw);
+$("sneeuw-klaar").addEventListener("click", zetPopInDorp);
+$("sneeuw-opnieuw").addEventListener("click", () => veld?.opnieuw());
+$("sneeuw-stop").addEventListener("click", sluitSneeuw);
 $("kaartje-lampen").addEventListener("click", klapLampen);
 $("kaartje-ander").addEventListener("click", () => gekozen && toonKaartje(gekozen));
 $("knop-nieuws").addEventListener("click", () => {
@@ -866,6 +978,7 @@ for (const knop of document.querySelectorAll(".blad [data-sluit], .achtergrond")
 document.addEventListener("keydown", (e) => {
   if (e.key !== "Escape") return;
   if (terugspelen) stopTerugspelen();
+  if (veld) sluitSneeuw();
   sluitBladen();
   sluitKaartje();
 });
@@ -889,7 +1002,21 @@ bijInlogWijziging((gebruiker) => {
   }
 
   $("dorp").hidden = false;
+  ik = gebruiker.email;
   werkWeerBij();
+  stopLuisteren.push(
+    onSnapshot(
+      popPlek(),
+      (snapshot) => {
+        const pop = snapshot.data();
+        // De nieuwste wint, ook als die op het andere apparaat gemaakt is
+        if (!pop || pop.gemaakt <= (popHier()?.gemaakt || 0)) return;
+        bewaarHier(pop.ballen?.length ? pop : null);
+        werkPopBij();
+      },
+      () => {},
+    ),
+  );
   const weerTimer = setInterval(werkWeerBij, 20 * 60 * 1000);
   // Een bouwplaats telt af en een boom groeit, ook als er niks verandert in de database
   const uurTimer = setInterval(herbouw, 60 * 60 * 1000);

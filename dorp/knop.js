@@ -25,6 +25,80 @@ const opEnNeer = (t, rand = 0.2) => zacht(klem(Math.min(t, 1 - t) / rand));
 
 const VUURKLEUREN = ["#ffd36b", "#ff7d5c", "#8fd0ff", "#b6f29a", "#f7a8d8"];
 
+const uitwaaier = (q) => 1 - (1 - q) ** 3;
+
+/** Wat er na de knal gebeurt. `null` is de gewone bol. */
+const SIERVUURWERK = [
+  null,
+  null,
+  /** Treurwilg: lange gouden slierten die naar beneden zakken. */
+  (c, beeld, { x, y, q, groot }) => {
+    c.strokeStyle = "#ffdf8f";
+    c.lineCap = "round";
+    for (let k = 0; k < 18; k++) {
+      const h = (k / 18) * Math.PI * 2;
+      const plek = (d) => {
+        const s = 74 * groot * uitwaaier(d);
+        return [x + Math.cos(h) * s, y + Math.sin(h) * s * 0.8 + d * d * 74];
+      };
+      c.lineWidth = 2.2 * (1 - q * 0.6);
+      c.beginPath();
+      for (let i = 0; i <= 5; i++) c.lineTo(...plek(Math.max(0, q - 0.3 + i * 0.06)));
+      c.stroke();
+    }
+  },
+  /** Twee ringen in elkaar, een beetje gekanteld. */
+  (c, beeld, { x, y, q, groot, kleur, tweede, r }) => {
+    const scheef = 0.35 + r() * 0.5;
+    const draai = r() * 3;
+    for (const [maat, tint, n] of [[84, kleur, 26], [44, tweede, 14]]) {
+      c.fillStyle = tint;
+      for (let k = 0; k < n; k++) {
+        const h = (k / n) * Math.PI * 2;
+        const s = maat * groot * uitwaaier(q);
+        const [a, b] = [Math.cos(h) * s, Math.sin(h) * s * scheef];
+        c.beginPath();
+        c.arc(x + a * Math.cos(draai) - b * Math.sin(draai), y + a * Math.sin(draai) + b * Math.cos(draai) + q * q * 20, 3 * (1 - q * 0.5), 0, 7);
+        c.fill();
+      }
+    }
+  },
+  /** Knetters: een bol die op het eind in kleine sterretjes uiteenspat. */
+  (c, beeld, { x, y, q, groot, kleur, r }) => {
+    for (let k = 0; k < 16; k++) {
+      const h = (k / 16) * Math.PI * 2 + r() * 0.2;
+      const s = 70 * groot * uitwaaier(Math.min(1, q * 1.5));
+      const [px, py] = [x + Math.cos(h) * s, y + Math.sin(h) * s + q * q * 18];
+      if (q < 0.5) {
+        c.fillStyle = kleur;
+        c.beginPath();
+        c.arc(px, py, 2.6, 0, 7);
+        c.fill();
+        continue;
+      }
+      c.fillStyle = "#fff6d8";
+      for (let i = 0; i < 5; i++) {
+        const [dh, ds] = [r() * 7, 13 * (q - 0.5) * 2 * r()];
+        c.fillRect(px + Math.cos(dh) * ds - 0.8, py + Math.sin(dh) * ds - 0.8, 1.7, 1.7);
+      }
+    }
+  },
+  /** Palmboom: een paar dikke armen met een staart. */
+  (c, beeld, { x, y, q, groot, kleur, tweede }) => {
+    for (let k = 0; k < 9; k++) {
+      const h = -Math.PI / 2 + (k - 4) * 0.42;
+      for (let i = 0; i < 7; i++) {
+        const d = Math.max(0, q - i * 0.035);
+        const s = 88 * groot * uitwaaier(d);
+        c.fillStyle = i ? tweede : kleur;
+        c.beginPath();
+        c.arc(x + Math.cos(h) * s, y + Math.sin(h) * s + d * d * 66, (4 - i * 0.45) * (1 - q * 0.5), 0, 7);
+        c.fill();
+      }
+    }
+  },
+];
+
 /** Eén vuurpijl: `p` loopt van 0 (lont) tot 1 (uitgedoofd). Ook gebruikt met oud en nieuw. */
 export function vuurpijl(c, beeld, zaad, p) {
   if (p < 0 || p > 1) return;
@@ -42,7 +116,9 @@ export function vuurpijl(c, beeld, zaad, p) {
     const q = (p - 0.3) / 0.7;
     const groot = 0.75 + r() * 0.5;
     c.globalAlpha = 1 - q;
-    for (let k = 0; k < 26; k++) {
+    const soort = SIERVUURWERK[Math.floor(r() * SIERVUURWERK.length)];
+    if (soort) soort(c, beeld, { x, y: -hoog, q, groot, kleur, tweede: VUURKLEUREN[Math.floor(r() * 5)], r });
+    else for (let k = 0; k < 26; k++) {
       const h = (k / 26) * Math.PI * 2;
       const s = (k % 2 ? 78 : 50) * groot * (1 - (1 - q) ** 3);
       c.beginPath();

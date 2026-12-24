@@ -25,6 +25,10 @@ service cloud.firestore {
     match /tankbeurten/{tankbeurt} {
       allow read, write: if magErin();
     }
+    // Dingen die jullie samen in het dorp zetten, zoals de sneeuwpop
+    match /dorp/{ding} {
+      allow read, write: if magErin();
+    }
     // Foto's bij plekken op de kaart (verkleind, max. ~1 MB per foto)
     match /fotos/{foto} {
       allow read, delete: if magErin();

@@ -131,7 +131,9 @@ export function momentVan(datum) {
   const md = (datum.getMonth() + 1) * 100 + datum.getDate();
   const uur = datum.getHours() + datum.getMinutes() / 60;
   let vuurwerk = 0;
-  if (md === 1231 && uur >= 18) vuurwerk = uur > 23.9 ? 1 : 0.16;
-  if (md === 101 && uur < 2) vuurwerk = uur < 0.75 ? 1 : 0.35;
+  // De hele avond en nacht door, met de piek om twaalf uur: [vanaf hoe laat, hoeveel]
+  const druk = (lijst) => lijst.reduce((nu, [vanaf, hoeveel]) => (uur >= vanaf ? hoeveel : nu), 0);
+  if (md === 1231) vuurwerk = druk([[16.5, 0.22], [19, 0.34], [21, 0.46], [22.5, 0.6], [23.5, 0.75], [23.95, 1]]);
+  if (md === 101) vuurwerk = druk([[0, 1], [0.75, 0.8], [2, 0.6], [3.5, 0.42], [5, 0.28], [6.5, 0.14], [7.75, 0]]);
   return { vuurwerk, stilte: md === 504 && datum.getHours() === 20 && datum.getMinutes() < 2 };
 }

@@ -21,8 +21,8 @@
       href="https://fonts.googleapis.com/css2?family=Caveat:wght@700&family=Inter:wght@500&family=Overpass:wght@400;600;700;800&display=swap"
     />
     <link rel="stylesheet" href="../gedeeld/terug.css?v=1" />
-    <link rel="stylesheet" href="dorp.css?v=3" />
-    <script type="module" src="dorp.js?v=8"></script>
+    <link rel="stylesheet" href="dorp.css?v=4" />
+    <script type="module" src="dorp.js?v=9"></script>
   </head>
 
   <body>
@@ -86,6 +86,7 @@
         <div class="kaartje-knoppen">
           <button class="knop" id="kaartje-lampen" type="button" hidden>Lampen open</button>
           <button class="knop" id="kaartje-poets" type="button" hidden>Poetsen</button>
+          <button class="knop" id="kaartje-pop" type="button" hidden>Weghalen</button>
           <button class="knop" id="kaartje-ander" type="button" hidden>Ander tegeltje</button>
           <button class="knop" id="kaartje-gebouw" type="button" hidden>Ander gebouw</button>
           <a class="link" id="kaartje-link" href="../"></a>
@@ -214,6 +215,21 @@
       <p id="poets-zin">Wrijf met je vinger over de auto.</p>
       <canvas class="poets-doek" id="poets-doek" role="img" aria-label="De vieze 924"></canvas>
       <button class="knop" id="poets-klaar" type="button">Laat de buurjongen het doen</button>
+    </section>
+
+    <!-- Een sneeuwpop maken, alleen als er sneeuw ligt -->
+    <button class="knop-sneeuwpop papier" id="knop-sneeuwpop" type="button" hidden>Sneeuwpop maken</button>
+    <section class="sneeuwveld" id="sneeuwveld" hidden aria-labelledby="sneeuw-uitleg">
+      <canvas class="sneeuw-doek" id="sneeuw-doek" role="img" aria-label="Een veld met verse sneeuw"></canvas>
+      <div class="sneeuw-paneel papier">
+        <p id="sneeuw-uitleg" aria-live="polite"></p>
+        <div class="sneeuw-spullen" id="sneeuw-spullen" role="group" aria-label="Wat hij aanheeft"></div>
+        <div class="sneeuw-knoppen">
+          <button class="knop" id="sneeuw-klaar" type="button" disabled>Zet in het dorp</button>
+          <button class="link" id="sneeuw-opnieuw" type="button">Opnieuw</button>
+          <button class="link" id="sneeuw-stop" type="button">Sluiten</button>
+        </div>
+      </div>
     </section>
 
     <div class="melding papier" id="melding" role="status" hidden></div>

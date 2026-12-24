@@ -12,7 +12,7 @@ import { klem, toeval } from "./papier.js?v=2";
 import { seizoenVan } from "./lucht.js?v=2";
 import * as G from "./gebouwen.js?v=6";
 import { PLEKGEBOUWEN, gebouwVoor } from "./reserve.js?v=6";
-import { feestVan, sfeerVan } from "./feestdagen.js?v=4";
+import { feestVan, sfeerVan } from "./feestdagen.js?v=5";
 import { PAKKEN } from "./verkleed.js?v=1";
 import { BIEFSTUK, TOSTI, VISSER, isOpen, tekenTosti, tekenVisser } from "./kade.js?v=1";
 import { kuikenVoor } from "../kip/tekeningen.js?v=202612211200";
@@ -59,7 +59,7 @@ const maandagVan = (id) => {
  *   start      waar je binnenkomt
  *   nieuws     wat er wanneer bij kwam, nieuwste eerst
  */
-export function bouwWereld(gegevens, { nu = new Date(), naamVan = String, vuil = 0 } = {}) {
+export function bouwWereld(gegevens, { nu = new Date(), naamVan = String, vuil = 0, sneeuwpop = null } = {}) {
   const { klussen = [], tankbeurten = [], weken = {}, plekken = [], briefjes = [], quotes = [] } = gegevens;
   const seizoen = seizoenVan(nu);
   const sfeer = sfeerVan(nu);
@@ -336,6 +336,14 @@ export function bouwWereld(gegevens, { nu = new Date(), naamVan = String, vuil =
     id: "visser", soort: "visser", x: kadeBegin + 72, y: 24, laag: "voor", breed: VISSER.breed, hoog: VISSER.hoog, uren: VISSER.uren, teken: tekenVisser, vel: "visser",
     info: { titel: "De visser", vangst: true, dicht: "Slaapt nu. Vanaf negen uur zit hij er weer." },
   });
+
+  if (sneeuwpop) {
+    const wie = sneeuwpop.door ? ` door ${naamVan(sneeuwpop.door)}` : "";
+    zet({
+      id: "sneeuwpop", soort: "sneeuwpop", x: plein + 48, y: 14, laag: "voor", breed: 34, hoog: 50, pop: sneeuwpop,
+      info: { titel: "Sneeuwpop", tekst: `Gemaakt${wie} op ${datumTekst(sneeuwpop.gemaakt)}.${sneeuwpop.smelt > 0.55 ? " Er is niet veel meer van over." : sneeuwpop.smelt > 0.08 ? " Hij begint te smelten." : ""}`, pop: true },
+    });
+  }
 
   // ---------- Feestdagen ----------
   const lampen = items.filter((i) => i.soort === "lantaarn").sort((a, b) => a.x - b.x);
