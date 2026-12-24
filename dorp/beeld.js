@@ -3,8 +3,9 @@
 import { doorzichtig, klem, kleurVel, maakVel, meng, raamInhoud, toeval, tussen, zetVel } from "./papier.js?v=2";
 import { maakWeer, maanfase, plekNu, stemming, zonNu } from "./lucht.js?v=2";
 import { tekenMaan, tekenNoorderlicht, tekenPlaneten, tekenRegenboog, tekenSterren, tekenVallend, tekenZon } from "./hemel.js?v=2";
-import * as G from "./gebouwen.js?v=2";
-import { momentVan } from "./feestdagen.js?v=2";
+import * as G from "./gebouwen.js?v=3";
+import { DAKEN, DAKMAAT, klaplampen, rodeNeus } from "./kerstauto.js?v=1";
+import { momentVan } from "./feestdagen.js?v=3";
 import { discokleur, vuurpijl } from "./knop.js?v=2";
 import { loopRond, tekenBewoner } from "./bewoners.js?v=2";
 import { maakWolken } from "./wolken.js?v=2";
@@ -62,6 +63,7 @@ export function maakBeeld(doek, { tegel = false } = {}) {
     tot: Infinity, // bij het terugspelen: alleen tonen wat er toen al was
     opgekomen: new Map(), // id → moment waarop hij omhoog klapt
     effect: null, // { ...EFFECTEN[n], begin }
+    lampen: { open: false, sinds: -Infinity }, // de klaplampen van de 924
     geraakt: [],
     links: 0, breed: 0, hoog: 0,
     kop: null, // { breed, hoog }: hoeveel van de lucht achter het plaatsnaambord zit
@@ -296,6 +298,25 @@ export function maakBeeld(doek, { tegel = false } = {}) {
     c.fill();
   }
 
+  /** Twinkelende lampjes in een kerstboom: `lijst` is [x, y, kleur]. */
+  function boomlampjes(lijst, straal, t) {
+    const aan = klem(licht.nacht * 1.4 + 0.25);
+    const ver = straal * 5.33;
+    lijst.forEach(([x, y, kleur], k) => {
+      const f = rustig.matches ? 0.8 : 0.62 + 0.38 * Math.sin(t / 620 + k * 1.9);
+      c.globalAlpha = aan * f;
+      c.fillStyle = kleur;
+      c.beginPath();
+      c.arc(x, y, straal, 0, 7);
+      c.fill();
+      c.globalCompositeOperation = "lighter";
+      c.globalAlpha = aan * f * 0.4;
+      c.drawImage(gloed(kleur), x - ver, y - ver, ver * 2, ver * 2);
+      c.globalCompositeOperation = "source-over";
+    });
+    c.globalAlpha = 1;
+  }
+
   /** Wapperende vlag aan zijn linkerkant vast, in stroken zodat hij golft. */
   function nederlandseVlag(x, y, w, h, t) {
     const wind = klem(b.weer.wind / 11, 0.16, 1);
@@ -465,22 +486,22 @@ export function maakBeeld(doek, { tegel = false } = {}) {
       c.fill();
       c.restore();
     },
-    kerstboom(i, t) {
-      const aan = klem(licht.nacht * 1.4 + 0.25);
-      G.KERSTLAMPJES.forEach(([x, y, kleur], k) => {
-        const f = rustig.matches ? 0.8 : 0.62 + 0.38 * Math.sin(t / 620 + k * 1.9);
-        c.globalAlpha = aan * f;
-        c.fillStyle = kleur;
-        c.beginPath();
-        c.arc(x, y, 1.5, 0, 7);
-        c.fill();
-        c.globalCompositeOperation = "lighter";
-        c.globalAlpha = aan * f * 0.4;
-        c.drawImage(gloed(kleur), x - 8, y - 8, 16, 16);
-        c.globalCompositeOperation = "source-over";
-      });
-      c.globalAlpha = 1;
+    /** De 924: met kerst iets op het dak, en klaplampen die open en dicht gaan. */
+    auto(i, t) {
+      if (i.dak) {
+        const { teken, lampjes } = DAKEN[i.dak];
+        const naam = `dak-${i.dak}`;
+        if (!vellen.has(naam)) vellen.set(naam, maakVel(DAKMAAT.breed, DAKMAAT.hoog, (p) => { p.c.translate(DAKMAAT.links, 0); teken(p); }, { onder: 2, res: res() }));
+        zetVel(c, vellen.get(naam), gekleurd(vellen.get(naam), "voor"), -DAKMAAT.links, 0);
+        if (lampjes) boomlampjes(lampjes, 1, t);
+      }
+      const deel = rustig.matches ? 1 : klem((t - b.lampen.sinds) / 420);
+      const zacht = 1 - (1 - deel) ** 3;
+      const lamp = { licht: inLicht, nacht: licht.nacht, gloei: b.gloei, vuil: i.vuil, ogen: i.dak === "rendier" };
+      klaplampen(c, b.lampen.open ? zacht : 1 - zacht, lamp);
+      if (i.dak === "rendier") rodeNeus(c, lamp);
     },
+    kerstboom: (i, t) => boomlampjes(G.KERSTLAMPJES, 1.5, t),
     lantaarn() {
       if (licht.nacht < 0.1) return;
       c.globalCompositeOperation = "lighter";
@@ -772,7 +793,9 @@ export function maakBeeld(doek, { tegel = false } = {}) {
     c.save();
     c.translate(x, y);
     if (terug) c.scale(-1, 1);
-    zetVel(c, vel, gekleurd(vel, "voor"), -auto.breed / 2, 0);
+    c.translate(-auto.breed / 2, 0);
+    zetVel(c, vel, gekleurd(vel, "voor"), 0, 0);
+    EXTRA.auto(auto, performance.now());
     c.restore();
   };
 
@@ -1137,6 +1160,13 @@ export function maakBeeld(doek, { tegel = false } = {}) {
     // Kleine dingen eerst: een vlaggetje hangt vóór de garage
     return raak.sort((p, q) => p.w * p.h - q.w * q.h)[0]?.item || null;
   };
+
+  /** Tik je op de neus van de 924? Dan bedoel je de klaplampen. */
+  b.opNeus = (x) => {
+    const auto = b.geraakt.find((g) => g.item.id === "auto");
+    return !!auto && x > auto.x + auto.w * 0.76;
+  };
+  b.wisselLampen = () => (b.lampen = { open: !b.lampen.open, sinds: performance.now() });
 
   /** Alles klapt op, vanaf het midden van het scherm naar buiten. */
   b.klapOp = (t, ids = null) => {

@@ -4,15 +4,15 @@ import { collection, doc, onSnapshot, setDoc } from "https://www.gstatic.com/fir
 import { db, naamVan } from "../gedeeld/firebase.js";
 import { bijInlogWijziging } from "../gedeeld/inloggen.js";
 import { laatstBezocht, markeerBezocht } from "../gedeeld/nieuw.js?v=202612202330";
-import { maakBeeld } from "./beeld.js?v=4";
-import { bouwWereld, datumTekst } from "./wereld.js?v=2";
+import { maakBeeld } from "./beeld.js?v=5";
+import { bouwWereld, datumTekst } from "./wereld.js?v=3";
 import { PLEKKEN, WEERKEUZES, gekozenWeer, haalWeer, kiesPlek, plekNu, uurVoor, weerZin, zoekPlek, zonNu } from "./lucht.js?v=2";
 import { haalNoorderlicht, hemelVan, kalender, klokTijd, laadSterren } from "./sterren.js?v=2";
 import { effectVanVandaag } from "./knop.js?v=2";
 import { klem, maakVel } from "./papier.js?v=2";
-import { feestVan, komende } from "./feestdagen.js?v=2";
-import { PLEKGEBOUWEN } from "./reserve.js?v=2";
-import * as G from "./gebouwen.js?v=2";
+import { dakVan, feestVan, komende } from "./feestdagen.js?v=3";
+import { PLEKGEBOUWEN } from "./reserve.js?v=3";
+import * as G from "./gebouwen.js?v=3";
 
 const vorigBezoek = laatstBezocht("dorp");
 markeerBezocht("dorp");
@@ -84,9 +84,15 @@ async function werkWeerBij() {
 }
 
 let getoondeDag = "";
+let getoondDak = null;
 /** De datum op het bord, met de feestdag erbij als het er een is. */
 function werkDagBij() {
   const nu = beeld.klok();
+  // Op kerstavond verandert de 924 midden op de dag, dus niet alleen na middernacht kijken
+  if (dakVan(nu) !== getoondDak) {
+    getoondDak = dakVan(nu);
+    if (begonnen) bouwStraks(0);
+  }
   const dag = nu.toLocaleDateString("nl-NL", { weekday: "long", day: "numeric", month: "long" });
   const tekst = beeld.stilte ? "Twee minuten stilte" : [dag, feestVan(nu)].filter(Boolean).join(", ");
   if (tekst === getoondeDag) return;
@@ -180,7 +186,7 @@ function koppelDoek() {
     sleep = null;
     if (!ver) {
       snelheid = 0;
-      if (e.type === "pointerup") tik(beeld.wat(e.offsetX, e.offsetY));
+      if (e.type === "pointerup") tik(beeld.wat(e.offsetX, e.offsetY), e.offsetX);
     } else if (e.timeStamp - tijd > 90 || rustig.matches) snelheid = 0;
   };
   doek.addEventListener("pointerup", los);
@@ -200,12 +206,20 @@ function koppelDoek() {
   });
 }
 
-function tik(item) {
+function tik(item, x) {
   if (terugspelen) return stopTerugspelen();
   if (!item?.info) return sluitKaartje();
+  if (item.id === "auto" && beeld.opNeus(x)) return klapLampen();
   if (item.info.knop) return drukOpKnop();
   if (item.info.hemel) return openSterren();
   toonKaartje(item);
+}
+
+/** De klaplampen van de 924 open of dicht: tik op de neus, of gebruik de knop op het kaartje. */
+function klapLampen() {
+  sluitKaartje(); // anders hangt het kaartje voor de auto
+  navigator.vibrate?.(15);
+  beeld.wisselLampen();
 }
 
 /** Loop naar iets toe en vertel erover. */
@@ -262,6 +276,8 @@ function toonKaartje(item) {
         ? toonQuote(info)
         : info.tekst + (item.id.startsWith("bouw-") ? ` Het wordt: ${(PLEKGEBOUWEN[info.gebouw]?.naam || "een gewoon huis").toLowerCase()}.` : "") + (item.slaapt ? " Slaapt nu." : "") + (info.poetsen && vuilNu() >= 0.5 ? " Hij mag wel eens gepoetst worden." : "");
   $("kaartje-poets").hidden = !info.poetsen || !vuilNu();
+  $("kaartje-lampen").hidden = !info.poetsen;
+  $("kaartje-lampen").textContent = beeld.lampen.open ? "Lampen dicht" : "Lampen open";
   $("kaartje-ander").hidden = !(info.quotes?.length > 1);
   $("kaartje-gebouw").hidden = !info.plek;
   $("kaartje-link").hidden = !info.link;
@@ -801,6 +817,7 @@ $("v-zoek").addEventListener("submit", zoek);
 $("kaartje-gebouw").addEventListener("click", openGebouwen);
 $("kaartje-dicht").addEventListener("click", sluitKaartje);
 $("kaartje-poets").addEventListener("click", openPoets);
+$("kaartje-lampen").addEventListener("click", klapLampen);
 $("kaartje-ander").addEventListener("click", () => gekozen && toonKaartje(gekozen));
 $("knop-nieuws").addEventListener("click", () => {
   sluitKaartje();

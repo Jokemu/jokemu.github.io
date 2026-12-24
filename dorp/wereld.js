@@ -10,9 +10,10 @@
 
 import { klem, toeval } from "./papier.js?v=2";
 import { seizoenVan } from "./lucht.js?v=2";
-import * as G from "./gebouwen.js?v=2";
-import { PLEKGEBOUWEN, gebouwVoor } from "./reserve.js?v=2";
-import { feestVan, sfeerVan } from "./feestdagen.js?v=2";
+import * as G from "./gebouwen.js?v=3";
+import { PLEKGEBOUWEN, gebouwVoor } from "./reserve.js?v=3";
+import { feestVan, sfeerVan } from "./feestdagen.js?v=3";
+import { DAKEN } from "./kerstauto.js?v=1";
 import { kuikenVoor } from "../kip/tekeningen.js?v=202612211200";
 import { maakBewoners } from "./bewoners.js?v=2";
 import { getal } from "../gedeeld/verbruik.js?v=202612211200";
@@ -250,9 +251,9 @@ export function bouwWereld(gegevens, { nu = new Date(), naamVan = String, vuil =
   if (klaar.length >= 5) zet({ id: "pomp", x: x + maatG.breed + 14, y: 5, breed: 28, hoog: 56, teken: G.pomp, vel: "pomp", info: { titel: "De pomp", tekst: "Super voor 1,98. Gulden, uiteraard." } });
   const laatste = [...tankbeurten].filter((b) => Number.isFinite(b.km)).sort((a, b) => a.km - b.km).at(-1);
   zet({
-    id: "auto", soort: "auto", laag: "voor", x: x + maatG.breed + (klaar.length >= 5 ? 44 : 12), y: 17, breed: G.AUTO.breed, hoog: G.AUTO.hoog, vel: `auto-${vuil}`,
+    id: "auto", soort: "auto", laag: "voor", x: x + maatG.breed + (klaar.length >= 5 ? 44 : 12), y: 17, breed: G.AUTO.breed, hoog: G.AUTO.hoog + (sfeer.dak ? 22 : 0), vel: `auto-${vuil}`, vuil, dak: sfeer.dak,
     teken: (p) => { G.auto(p); if (vuil) G.vuil(p, vuil); },
-    info: { titel: "De 924", tekst: laatste ? `${getal(laatste.km)} km op de teller.` : "Staat klaar voor een rondje.", link: "../logboek/", linkTekst: "Naar het logboek", poetsen: true },
+    info: { titel: "De 924", tekst: (laatste ? `${getal(laatste.km)} km op de teller.` : "Staat klaar voor een rondje.") + (sfeer.dak ? ` ${DAKEN[sfeer.dak].zin}` : ""), link: "../logboek/", linkTekst: "Naar het logboek", poetsen: true },
   });
 
   // De slinger: per klus een vlaggetje, in rijen van 15

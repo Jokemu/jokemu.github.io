@@ -102,6 +102,7 @@ dorp/                             Bebouwde kom (het dorp dat groeit uit alle and
   dorp.js                         werking (lopen, tikken, dorpsnieuws, terugspelen, poetsen)
   wereld.js                       van gegevens naar dorp: wat staat waar, en waarom
   gebouwen.js                     de tekening van elk gebouw, de 924, bomen en borden
+  kerstauto.js                    de 924 met kerst (boom op het dak, rendier) en de klaplampen
   papier.js                       de papierstijl waarin alles getekend is
   beeld.js                        lucht, water, licht en weer op het scherm zetten
   wolken.js                       de soorten wolken, welke er bij welk weer voorbijkomen en hoe ze drijven

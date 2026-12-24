@@ -2,6 +2,7 @@
 // en tekent met de voet op y = 0. Breedtes staan in de layout (wereld.js).
 
 import { kies, toeval } from "./papier.js?v=2";
+import { kapnaad } from "./kerstauto.js?v=1";
 
 const WIT = "#f5f0e4";
 const STEEN = ["#a9533f", "#8c4038", "#c2744f", "#d6a069", "#74403c", "#b8644a"];
@@ -462,6 +463,7 @@ export function auto(p) {
   p.blok("#f0a02c", 103, -17.6, 3.6, 2, { diep: 0, rand: 0 });
   p.blok("#e8e4d6", 117, -15.8, 4, 2.4, { diep: 0, rand: 0 });
   p.blok("#1b1d22", 1.6, -14.8, 8, 3.4, { diep: 0, rand: 0, rond: 1 });
+  kapnaad(p); // de klaplampen zelf tekent beeld.js, want die bewegen
   // wielen met spaakvelgen
   for (const x of [26, 96]) {
     c.fillStyle = "#15161b";

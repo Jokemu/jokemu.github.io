@@ -77,6 +77,13 @@ export function komende(datum, aantal = 8) {
   return [...feestdagen(j), ...feestdagen(j + 1)].filter((f) => f.datum > datum).slice(0, aantal);
 }
 
+/** Wat er op het dak van de 924 ligt (zie kerstauto.js). Het rendier alleen op kerstavond. */
+export function dakVan(datum) {
+  const md = (datum.getMonth() + 1) * 100 + datum.getDate();
+  if (md === 1224 && datum.getHours() >= 17) return "rendier";
+  return { 1225: "net", 1226: "opgetuigd" }[md] || null;
+}
+
 /** Wat er deze dag in het dorp hangt en staat. */
 export function sfeerVan(datum) {
   const j = datum.getFullYear();
@@ -91,6 +98,7 @@ export function sfeerVan(datum) {
   return {
     kerst: md >= 1206 || md <= 106,
     pakjesOnderBoom: tussen(1224, 1226),
+    dak: dakVan(datum),
     oliebollen: tussen(1227, 1231),
     snippers: md === 101,
     sint: dag >= intocht && md <= 1205,

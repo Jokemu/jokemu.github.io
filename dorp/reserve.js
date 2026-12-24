@@ -5,7 +5,7 @@
 // Een nieuw gebouw toevoegen? Zet er hier een bij: naam, maat, zoekwoorden en een tekening.
 
 import { toeval } from "./papier.js?v=2";
-import { PLEK_MAAT, PLEK_TEKENING, deur } from "./gebouwen.js?v=2";
+import { PLEK_MAAT, PLEK_TEKENING, deur } from "./gebouwen.js?v=3";
 
 const WIT = "#f5f0e4";
 
