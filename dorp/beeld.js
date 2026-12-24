@@ -1,7 +1,7 @@
 // De tekenmotor: lucht, verte, dorp, water en weer. Gebruikt door de dorpspagina én de tegel op de startpagina.
 
 import { doorzichtig, klem, kleurVel, maakVel, meng, raamInhoud, toeval, tussen, zetVel } from "./papier.js?v=2";
-import { maakWeer, maanfase, stemming, zonNu } from "./lucht.js?v=2";
+import { maakWeer, maanfase, plekNu, stemming, zonNu } from "./lucht.js?v=2";
 import { tekenMaan, tekenNoorderlicht, tekenPlaneten, tekenRegenboog, tekenSterren, tekenVallend, tekenZon } from "./hemel.js?v=2";
 import * as G from "./gebouwen.js?v=2";
 import { momentVan } from "./feestdagen.js?v=2";
@@ -9,6 +9,13 @@ import { discokleur, vuurpijl } from "./knop.js?v=2";
 import { loopRond, tekenBewoner } from "./bewoners.js?v=2";
 import { maakWolken } from "./wolken.js?v=2";
 import { kipSvg, kuikenSvg } from "../kip/tekeningen.js?v=202612211200";
+
+/** Hoe hoog de zon vandaag om 12 uur 's middags komt (in graden), voor de boog van de zon. */
+function hoogsteZon(datum) {
+  const dag = (Date.UTC(datum.getUTCFullYear(), datum.getUTCMonth(), datum.getUTCDate()) - Date.UTC(datum.getUTCFullYear(), 0, 0)) / 86400000;
+  const helling = 23.45 * Math.sin(((2 * Math.PI) / 365) * (dag - 81));
+  return 90 - Math.abs(plekNu().breedte - helling);
+}
 
 const WATERLIJN = 46; // zoveel onder de straat begint het water
 const LAGEN = { ver: 0.22, midden: 0.52, straat: 1, voor: 1, water: 1, lucht: 0.42 };
@@ -179,7 +186,10 @@ export function maakBeeld(doek, { tegel = false } = {}) {
     }
     if (b.zon.hoogte > -3 && helder > 0.3) {
       const kleur = meng("#ff9a56", "#fff0b8", klem(b.zon.hoogte / 14));
-      tekenZon(c, { ...vrij(B * tussen(0.12, 0.88, b.zon.deel), boven * (0.92 - klem(b.zon.hoogte / 52) * 0.78), 27 * maat, hemel.hap), kleur, gloed, sterk: klem(helder * 1.4), hap: hemel.hap, lucht: licht.midden });
+      // Mooi in plaats van echt: elke dag een boog die 's middags hoog uitkomt (net als de maan),
+      // ook in de winter. Op- en ondergaan blijft op de echte tijd.
+      const boog = klem(b.zon.hoogte / Math.max(hoogsteZon(datum), 5));
+      tekenZon(c, { ...vrij(B * tussen(0.12, 0.88, b.zon.deel), boven * (0.92 - boog * 0.64), 27 * maat, hemel.hap), kleur, gloed, sterk: klem(helder * 1.4), hap: hemel.hap, lucht: licht.midden });
     }
   }
 
