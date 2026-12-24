@@ -3,8 +3,9 @@
 import { doorzichtig, klem, kleurVel, maakVel, meng, raamInhoud, toeval, tussen, zetVel } from "./papier.js?v=2";
 import { maakWeer, maanfase, plekNu, stemming, zonNu } from "./lucht.js?v=2";
 import { tekenMaan, tekenNoorderlicht, tekenPlaneten, tekenRegenboog, tekenSterren, tekenVallend, tekenZon } from "./hemel.js?v=2";
-import * as G from "./gebouwen.js?v=4";
+import * as G from "./gebouwen.js?v=5";
 import { DAKEN, DAKMAAT, klaplampen, rodeNeus } from "./kerstauto.js?v=2";
+import { VISSER, isOpen, kringen, leefBiefstuk, leefTosti, leefVisser } from "./kade.js?v=1";
 import { momentVan } from "./feestdagen.js?v=3";
 import { discokleur, vuurpijl } from "./knop.js?v=2";
 import { loopRond, tekenBewoner } from "./bewoners.js?v=2";
@@ -20,6 +21,9 @@ function hoogsteZon(datum) {
 
 const WATERLIJN = 46; // zoveel onder de straat begint het water
 const LAGEN = { ver: 0.22, midden: 0.52, straat: 1, voor: 1, water: 1, lucht: 0.42 };
+/** Geen dingen op de kade, maar je kunt er wel op tikken. */
+const ZON = { id: "zon", achter: 1, info: { titel: "Bright yellow fucker" } };
+const WATER = { id: "water", achter: 1, info: { titel: "Doorzichtige splashy stuff" } };
 const BASIS = { ver: -20, midden: -9 }; // hoe hoog de verte boven de straat ligt
 
 const rustig = matchMedia("(prefers-reduced-motion: reduce)");
@@ -193,7 +197,9 @@ export function maakBeeld(doek, { tegel = false } = {}) {
       // Mooi in plaats van echt: elke dag een boog die 's middags hoog uitkomt (net als de maan),
       // ook in de winter. Op- en ondergaan blijft op de echte tijd.
       const boog = klem(b.zon.hoogte / Math.max(hoogsteZon(datum), 5));
-      tekenZon(c, { ...vrij(B * (smal ? tussen(0.6, 0.9, b.zon.deel) : tussen(0.12, 0.88, b.zon.deel)), boven * (0.92 - boog * 0.64), 27 * maat, hemel.hap), kleur, gloed, sterk: klem(helder * 1.4), hap: hemel.hap, lucht: licht.midden });
+      const plek = vrij(B * (smal ? tussen(0.6, 0.9, b.zon.deel) : tussen(0.12, 0.88, b.zon.deel)), boven * (0.92 - boog * 0.64), 27 * maat, hemel.hap);
+      b.geraakt.push({ item: ZON, x: plek.x - plek.r, y: plek.y - plek.r, w: plek.r * 2, h: plek.r * 2 });
+      tekenZon(c, { ...plek, kleur, gloed, sterk: klem(helder * 1.4), hap: hemel.hap, lucht: licht.midden });
     }
   }
 
@@ -501,6 +507,12 @@ export function maakBeeld(doek, { tegel = false } = {}) {
       klaplampen(c, b.lampen.open ? zacht : 1 - zacht, lamp);
       if (i.dak === "rendier") rodeNeus(c, lamp);
     },
+    tosti: (i, t) => leefTosti(c, { t, open: i.open, licht: inLicht, nacht: licht.nacht, gloei: b.gloei, stil: rustig.matches }),
+    visser: (i, t, datum) => leefVisser(c, { t, datum, licht: inLicht, nacht: licht.nacht, gloei: b.gloei, water: WATERLIJN - i.y, stil: rustig.matches }),
+    /** Om drie uur 's nachts gaat er bij één huis nog licht aan. */
+    nachtkok(i, t) {
+      if (i.open) leefBiefstuk(c, velVan(i).ramen, { t, gloei: b.gloei, stil: rustig.matches });
+    },
     kerstboom: (i, t) => boomlampjes(G.KERSTLAMPJES, 1.5, t),
     lantaarn() {
       if (licht.nacht < 0.1) return;
@@ -721,7 +733,7 @@ export function maakBeeld(doek, { tegel = false } = {}) {
   }
 
   function rook(item, t) {
-    if (!item.rook || b.weer.temp > 15 || rustig.matches) return;
+    if (!item.rook || (b.weer.temp > 15 && !item.bakt) || rustig.matches) return; // een bakker stookt ook in de zomer
     const wind = (b.weer.richting > 180 ? 1 : -1) * (3 + b.weer.wind * 2.6);
     c.fillStyle = inLicht("#f1eee8");
     const eigen = toeval(item.id)() * 3000;
@@ -893,6 +905,9 @@ export function maakBeeld(doek, { tegel = false } = {}) {
       uit.globalAlpha = 1;
     }
 
+    const visser = b.wereld.items.find((i) => i.soort === "visser" && i.zicht);
+    if (visser && ijs < 0.5 && !rustig.matches) kringen(uit, naarScherm(visser.x + VISSER.dobber, "voor"), y0 + 2, b.zoom, t, meng(licht.onder, "#ffffff", 0.6));
+
     // Eenden en bootjes liggen in het water, dus na de weerspiegeling
     for (const i of b.wereld.items) {
       if (i.laag !== "water") continue;
@@ -1037,7 +1052,14 @@ export function maakBeeld(doek, { tegel = false } = {}) {
     b.breed = b.B / b.zoom;
     b.hoog = b.grond / b.zoom;
     b.geraakt = [];
+    b.geraakt.push({ item: WATER, x: 0, y: b.water, w: b.B, h: b.H - b.water });
     loopRond(b.wereld.items, t, datum, b.weer, rustig.matches);
+    for (const i of b.wereld.items) {
+      if (!i.uren) continue;
+      i.open = isOpen(i.uren, datum);
+      if (i.soort === "tosti") i.vel = i.open ? "tosti-open" : "tosti-dicht";
+      if (i.soort === "visser") i.zicht = i.open ? 1 : 0;
+    }
     rijdVrachtwagen(t, datum);
 
     c.setTransform(b.dpr, 0, 0, b.dpr, 0, 0);
@@ -1157,8 +1179,8 @@ export function maakBeeld(doek, { tegel = false } = {}) {
   b.wat = (x, y) => {
     const ruim = 7;
     const raak = b.geraakt.filter((g) => x > g.x - ruim && x < g.x + g.w + ruim && y > g.y - ruim && y < g.y + g.h + ruim);
-    // Kleine dingen eerst: een vlaggetje hangt vóór de garage
-    return raak.sort((p, q) => p.w * p.h - q.w * q.h)[0]?.item || null;
+    // Kleine dingen eerst: een vlaggetje hangt vóór de garage. De zon en het water zitten overal achter.
+    return raak.sort((p, q) => (p.item.achter || 0) - (q.item.achter || 0) || p.w * p.h - q.w * q.h)[0]?.item || null;
   };
 
   /** Tik je op de neus van de 924? Dan bedoel je de klaplampen. */

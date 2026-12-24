@@ -4,15 +4,16 @@ import { collection, doc, onSnapshot, setDoc } from "https://www.gstatic.com/fir
 import { db, naamVan } from "../gedeeld/firebase.js";
 import { bijInlogWijziging } from "../gedeeld/inloggen.js";
 import { laatstBezocht, markeerBezocht } from "../gedeeld/nieuw.js?v=202612202330";
-import { maakBeeld } from "./beeld.js?v=6";
-import { bouwWereld, datumTekst } from "./wereld.js?v=4";
+import { maakBeeld } from "./beeld.js?v=7";
+import { bouwWereld, datumTekst } from "./wereld.js?v=5";
 import { PLEKKEN, WEERKEUZES, gekozenWeer, haalWeer, kiesPlek, plekNu, uurVoor, weerZin, zoekPlek, zonNu } from "./lucht.js?v=2";
 import { haalNoorderlicht, hemelVan, kalender, klokTijd, laadSterren } from "./sterren.js?v=2";
 import { effectVanVandaag } from "./knop.js?v=2";
 import { klem, maakVel } from "./papier.js?v=2";
 import { dakVan, feestVan, komende } from "./feestdagen.js?v=3";
-import { PLEKGEBOUWEN } from "./reserve.js?v=4";
-import * as G from "./gebouwen.js?v=4";
+import { PLEKGEBOUWEN } from "./reserve.js?v=5";
+import * as G from "./gebouwen.js?v=5";
+import { VISSER, gevangen } from "./kade.js?v=1";
 
 const vorigBezoek = laatstBezocht("dorp");
 markeerBezocht("dorp");
@@ -166,7 +167,7 @@ function koppelDoek() {
   });
   doek.addEventListener("pointermove", (e) => {
     if (!sleep) {
-      if (e.pointerType === "mouse") doek.style.cursor = beeld.wat(e.offsetX, e.offsetY) ? "pointer" : "";
+      if (e.pointerType === "mouse") doek.style.cursor = (beeld.wat(e.offsetX, e.offsetY)?.id ?? "water") === "water" ? "" : "pointer";
       return;
     }
     if (Math.abs(e.clientX - sleep.beginX) > 6 && !sleep.ver) {
@@ -208,7 +209,7 @@ function koppelDoek() {
 
 function tik(item, x) {
   if (terugspelen) return stopTerugspelen();
-  if (!item?.info) return sluitKaartje();
+  if (!item?.info || (item.achter && gekozen)) return sluitKaartje(); // naast een open kaartje tikken sluit het
   if (item.id === "auto" && beeld.opNeus(x)) return klapLampen();
   if (item.info.knop) return drukOpKnop();
   if (item.info.hemel) return openSterren();
@@ -256,6 +257,18 @@ function kerkTekst() {
   return `De klok loopt gelijk. De haan staat naar het ${WINDSTREEK[Math.round(beeld.weer.richting / 45) % 8]}. Zon op om ${zonsmoment(nu, false)}, onder om ${zonsmoment(nu, true)}.`;
 }
 
+function zonTekst() {
+  const nu = beeld.klok();
+  const op = zonNu(nu).deel < 0.5;
+  return op ? `Kwam op om ${zonsmoment(nu, false)}. Zonnebril op.` : `Gaat onder om ${zonsmoment(nu, true)}. Dan heb je er geen last meer van.`;
+}
+
+function vangstTekst() {
+  const n = gevangen(beeld.klok());
+  if (n < VISSER.vangst) return `Nu ${n} in de emmer. Om half één zijn het er ${VISSER.vangst}.`;
+  return `${VISSER.vangst} vissen in ${String(VISSER.duur).replace(".", ",")} uur. De emmer is vol, maar hij wil van geen ophouden weten.`;
+}
+
 function toonQuote(info) {
   const quote = info.quotes[Math.floor(Math.random() * info.quotes.length)];
   if (!quote) return "Nog geen tegeltjes in de gevel.";
@@ -268,7 +281,15 @@ function toonKaartje(item) {
   gekozen = item;
   $("melding").hidden = true;
   $("kaartje-titel").textContent = info.titel;
-  $("kaartje-tekst").textContent = info.kerk
+  $("kaartje-tekst").textContent = item.uren && !item.open
+    ? info.dicht
+    : item.id === "zon"
+    ? zonTekst()
+    : item.id === "water"
+    ? beeld.weer.vorst ? "Bevroren, dus vandaag even niet splashy." : "Een beetje per dag drinken schijnt goed te zijn. Dit hier liever niet."
+    : info.vangst
+    ? vangstTekst()
+    : info.kerk
     ? kerkTekst()
     : info.molen
       ? `Draait op de wind van dit moment: ${Math.round(beeld.weer.wind)} meter per seconde.`
@@ -337,7 +358,7 @@ function tekenNieuws() {
     }),
   );
 
-  const opvallend = items.filter((i) => i.info && !i.info.knop && /^(hok|super|telescoop|plek-|kerk|tegelhuis|bouw-|garage|auto|ballon-|molen-1$)/.test(i.id));
+  const opvallend = items.filter((i) => i.info && !i.info.knop && /^(hok|super|huis-bakker|tosti|visser|telescoop|plek-|kerk|tegelhuis|bouw-|garage|auto|ballon-|molen-1$)/.test(i.id));
   $("register").replaceChildren(
     ...opvallend.map((i) => {
       const knop = document.createElement("button");

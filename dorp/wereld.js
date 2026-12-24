@@ -10,10 +10,11 @@
 
 import { klem, toeval } from "./papier.js?v=2";
 import { seizoenVan } from "./lucht.js?v=2";
-import * as G from "./gebouwen.js?v=4";
-import { PLEKGEBOUWEN, gebouwVoor } from "./reserve.js?v=4";
+import * as G from "./gebouwen.js?v=5";
+import { PLEKGEBOUWEN, gebouwVoor } from "./reserve.js?v=5";
 import { feestVan, sfeerVan } from "./feestdagen.js?v=3";
 import { DAKEN } from "./kerstauto.js?v=2";
+import { BIEFSTUK, TOSTI, VISSER, isOpen, tekenTosti, tekenVisser } from "./kade.js?v=1";
 import { kuikenVoor } from "../kip/tekeningen.js?v=202612211200";
 import { maakBewoners } from "./bewoners.js?v=2";
 import { getal } from "../gedeeld/verbruik.js?v=202612211200";
@@ -180,7 +181,19 @@ export function bouwWereld(gegevens, { nu = new Date(), naamVan = String, vuil =
     });
     x += breed + 14;
   }
-  huis("bakker", { titel: "De bakker", tekst: "Begint om vier uur 's nachts." }).vroeg = true;
+  x += 8;
+  huizen.push(zet({ id: "huis-bakker", x, ...G.BAKKERIJ, teken: G.bakkerij, vel: "bakkerij", rook: [70.5, -130], bakt: true, vroeg: true, info: { titel: "De bakkerij", tekst: "Emma bakt hier brood. Kan ook met hagelslag. De oven gaat om vier uur 's nachts aan." } }));
+  x += G.BAKKERIJ.breed + 20;
+  const kraam = zet({
+    id: "tosti", soort: "tosti", x, y: 5, breed: TOSTI.breed, hoog: TOSTI.hoog, uren: TOSTI.uren, open: isOpen(TOSTI.uren, nu), tot: 28,
+    teken: (p) => tekenTosti(p, kraam.open), vel: "tosti-dicht",
+    info: {
+      titel: "De tostikraam",
+      tekst: "Open tot vier uur 's nachts. Wie met de 924 helpt, krijgt een levenslang abonnement op late night tosti's.",
+      dicht: "Overdag dicht. Vanaf negen uur 's avonds zijn er late night tosti's.",
+    },
+  });
+  x += TOSTI.breed + 14;
 
   // ---------- Het plein ----------
   x += 16;
@@ -204,7 +217,7 @@ export function bouwWereld(gegevens, { nu = new Date(), naamVan = String, vuil =
   });
   for (const q of opVolgorde) meld(tijd(q.gemaakt), "Een nieuw tegeltje in de gevel van het tegelhuis", "tegelhuis");
   x += maatT.breed + 5;
-  huis("tuinstraat", { titel: "Tuinstraat 7", tekst: "Kijkt uit op de bouwplaats." });
+  Object.assign(huis("tuinstraat", { titel: "Tuinstraat 7", tekst: "Er bakt nu iemand een biefstuk. Uit de vriezer.", dicht: "Kijkt uit op de bouwplaats." }), { soort: "nachtkok", uren: BIEFSTUK });
   // Op dinsdag staan alle bakken aan de weg
   for (const [i, h] of (nu.getDay() === 2 ? huizen : huizen.slice(-1)).entries()) zet({ id: `kliko-${i}`, x: h.x + h.breed - 30, y: 7, laag: "voor", breed: 29, hoog: 24, teken: G.klikos, vel: "kliko" });
 
@@ -309,7 +322,7 @@ export function bouwWereld(gegevens, { nu = new Date(), naamVan = String, vuil =
   let vorige = -Infinity;
   const plekkenLicht = kieren.filter((k) => k - vorige > 118 && (vorige = k));
   for (const [i, lx] of plekkenLicht.entries()) zet({ id: `lantaarn-${i}`, soort: "lantaarn", x: lx, y: 22, laag: "voor", scheef: i % 5 === 3 ? 0.035 : 0, breed: 18, hoog: 86, teken: G.lantaarn, vel: "lantaarn" });
-  const fietsplek = [huizen[0].x + 3, huizen.find((h) => h.id === "huis-bakker").x + 2, items.find((i) => i.id === "tegelhuis").x - 46];
+  const fietsplek = [huizen[0].x + 3, plein - 38, items.find((i) => i.id === "tegelhuis").x - 46];
   ["#a5352b", "#2f5d5b", "#d8a746"].forEach((kleur, i) =>
     zet({ id: `fiets-${i}`, x: fietsplek[i], y: 8, laag: "voor", breed: 40, hoog: 26, teken: (p) => G.fiets(p, kleur), vel: `fiets-${i}` }));
   const water = toeval("water");
@@ -317,6 +330,11 @@ export function bouwWereld(gegevens, { nu = new Date(), naamVan = String, vuil =
     zet({ id: `water-${i}`, soort, laag: "water", nummer: i, x: soort === "sloep" ? kadeBegin + 170 + i * 120 : 90 + (lengte - 300) * water(), y: soort === "sloep" ? 5 : 16 + water() * 26, breed, hoog: 26, teken: (p) => (soort === "sloep" ? G.sloep(p) : G.eend(p, soort)), vel: soort }));
 
   zet({ id: "graffiti", x: kadeBegin + 300, y: 0, laag: "voor", breed: 60, hoog: 2, onder: 46, teken: G.graffiti, vel: "graffiti" });
+
+  zet({
+    id: "visser", soort: "visser", x: kadeBegin + 72, y: 24, laag: "voor", breed: VISSER.breed, hoog: VISSER.hoog, uren: VISSER.uren, teken: tekenVisser, vel: "visser",
+    info: { titel: "De visser", vangst: true, dicht: "Slaapt nu. Vanaf negen uur zit hij er weer." },
+  });
 
   // ---------- Feestdagen ----------
   const lampen = items.filter((i) => i.soort === "lantaarn").sort((a, b) => a.x - b.x);

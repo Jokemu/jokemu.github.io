@@ -1341,6 +1341,160 @@ export function supermarkt(p) {
   p.vel.ramen.push({ x: B / 2 - 53, y: -69, w: 106, h: 17, kolommen: 1, rijen: 1, boog: 0, zacht: 0.96, kleur: "#b4def0", zaad: 0.02, bord: { tekst: "SUPERMARKT", x: B / 2, y: -56, maat: 13.6, kleur: "#1f3a52" } });
 }
 
+// ---------------------------------------------------------------------------
+// De bakkerij: de gevel is een snee brood met hagelslag
+// ---------------------------------------------------------------------------
+
+export const BAKKERIJ = { breed: 92, hoog: 128 };
+
+function bruinbrood(p, x, y, w, h, kleur, sneden = 3) {
+  p.vorm(kleur, (c) => {
+    c.moveTo(x, y);
+    c.quadraticCurveTo(x - 0.8, y - h, x + w * 0.2, y - h);
+    c.lineTo(x + w * 0.8, y - h);
+    c.quadraticCurveTo(x + w + 0.8, y - h, x + w, y);
+    c.closePath();
+  }, { diep: 0.4, rand: 0.35 });
+  for (let i = 1; i <= sneden; i++) p.lijn("rgba(255,240,205,0.75)", 0.6, [[x + (w * i) / (sneden + 1) - 0.8, y - h + 0.9], [x + (w * i) / (sneden + 1) + 0.8, y - h * 0.5]]);
+}
+
+export function bakkerij(p) {
+  const { c } = p;
+  const r = toeval("hagelslag");
+  // Schoorsteen
+  p.blok("#8c4038", 65, -126, 11, 44);
+  p.stenen(66, -124, 9, 30, r);
+  p.blok("#5e3833", 63.4, -128, 14.2, 3.6);
+  p.sneeuw([[64, -128], [77, -128]], 3);
+
+  // De snee brood: korst, kruim en een laag hagelslag met een rand die uitloopt
+  const snee = (k, d) => {
+    k.moveTo(7 + d, 0);
+    k.lineTo(7 + d, -70);
+    k.bezierCurveTo(-3 + d, -74, -4 + d, -108 + d, 22, -112 + d);
+    k.bezierCurveTo(36, -116 + d, 56, -116 + d, 70, -112 + d);
+    k.bezierCurveTo(96 - d, -108 + d, 95 - d, -74, 85 - d, -70);
+    k.lineTo(85 - d, 0);
+    k.closePath();
+  };
+  p.vorm("#a8662f", (k) => snee(k, 0), { diep: 1.6 });
+  p.vorm("#f1dcae", (k) => snee(k, 3.4), { diep: 0.3 });
+  c.fillStyle = "rgba(190,140,80,0.35)";
+  for (let i = 0; i < 46; i++) {
+    c.beginPath();
+    c.ellipse(13 + r() * 66, -46 - r() * 60, 0.5 + r() * 0.9, 0.4 + r() * 0.5, r() * 3, 0, 7);
+    c.fill();
+  }
+  c.save();
+  c.beginPath();
+  snee(c, 5);
+  c.clip();
+  // boter
+  p.vorm("#f6e08e", (k) => {
+    k.moveTo(-4, -120);
+    k.lineTo(96, -120);
+    k.lineTo(96, -82);
+    for (const [bx, by] of [[84, -74], [70, -83], [58, -75], [45, -84], [32, -76], [18, -83], [6, -75]]) k.quadraticCurveTo(bx + 7, by, bx, by - 3);
+    k.lineTo(-4, -80);
+    k.closePath();
+  }, { diep: 0.5 });
+  const korrels = ["#3a2119", "#4b2a1d", "#5d3524", "#2c1812"];
+  c.lineCap = "round";
+  for (let i = 0; i < 470; i++) {
+    const [x, y, h] = [6 + r() * 80, -112 + r() ** 0.9 * 31, r() * 3.1];
+    c.strokeStyle = korrels[i % 4];
+    c.lineWidth = 1.05;
+    c.beginPath();
+    c.moveTo(x - Math.cos(h) * 1.3, y - Math.sin(h) * 1.3);
+    c.lineTo(x + Math.cos(h) * 1.3, y + Math.sin(h) * 1.3);
+    c.stroke();
+    if (i % 3 === 0) {
+      c.strokeStyle = "rgba(255,225,190,0.3)";
+      c.lineWidth = 0.3;
+      c.beginPath();
+      c.moveTo(x - Math.cos(h) * 0.9, y - Math.sin(h) * 0.9 - 0.3);
+      c.lineTo(x + Math.cos(h) * 0.9, y + Math.sin(h) * 0.9 - 0.3);
+      c.stroke();
+    }
+  }
+  c.restore();
+  p.sneeuw([[9, -106], [22, -112], [45, -115], [64, -113]], 4.4);
+  p.sneeuw([[79, -109], [87, -102]], 3.6);
+
+  // Zolderraam in de hagelslag, en een bord
+  p.raam(39, -103, 14, 14, { boog: 6, rijen: 2 });
+  p.blok("#fbf7ec", 16, -66, 60, 12.5, { rond: 2.4 });
+  p.tekst("BAKKERIJ", 46, -56.6, { maat: 9.4, kleur: "#7a3f1c", dik: 800 });
+
+  // Etalage met brood
+  p.blok("#7a3f1c", 11, -45, 43, 39, { diep: 0.7 });
+  p.blok("#5b3a28", 13.4, -42.6, 38.2, 33, { diep: 0, rand: 0 });
+  p.blok("#a87446", 13.4, -28.6, 38.2, 1.8, { diep: 0.5 });
+  p.blok("#a87446", 13.4, -11.6, 38.2, 2.2, { diep: 0.5 });
+  bruinbrood(p, 15.4, -28.6, 10.6, 6.4, "#c07c3c");
+  bruinbrood(p, 27.6, -28.6, 10.6, 6.4, "#a3602b");
+  p.bol("#cf914a", 44.6, -31.6, 3.5, { diep: 0.4 });
+  p.lijn("rgba(255,240,205,0.75)", 0.6, [[42.8, -33], [46.4, -30.4]]);
+  p.lijn("rgba(255,240,205,0.75)", 0.6, [[46.4, -33], [42.8, -30.4]]);
+  // boterhammen met hagelslag, op een bordje
+  for (const x of [16, 28.4]) {
+    p.vorm("#b9763a", (k) => { k.moveTo(x, -12); k.lineTo(x, -19); k.quadraticCurveTo(x - 1.6, -23.6, x + 5, -23.6); k.quadraticCurveTo(x + 11.6, -23.6, x + 10, -19); k.lineTo(x + 10, -12); k.closePath(); }, { diep: 0.5 });
+    p.vorm("#f1dcae", (k) => { k.moveTo(x + 1, -12.6); k.lineTo(x + 1, -19); k.quadraticCurveTo(x, -22.6, x + 5, -22.6); k.quadraticCurveTo(x + 10, -22.6, x + 9, -19); k.lineTo(x + 9, -12.6); k.closePath(); }, { diep: 0, rand: 0 });
+    c.strokeStyle = "#3f241a";
+    c.lineWidth = 0.75;
+    for (let i = 0; i < 34; i++) {
+      const [bx, by, h] = [x + 1.9 + r() * 6.2, -21.2 + r() * 7.8, r() * 3.1];
+      c.beginPath();
+      c.moveTo(bx - Math.cos(h) * 0.6, by - Math.sin(h) * 0.6);
+      c.lineTo(bx + Math.cos(h) * 0.6, by + Math.sin(h) * 0.6);
+      c.stroke();
+    }
+  }
+  // stokbroden in een mand
+  for (const [dx, h] of [[0, -0.2], [2.6, 0], [5.2, 0.18]]) p.lijn("#c98a45", 2, [[43.4 + dx, -13], [43.4 + dx + h * 14, -25.6]], { diep: 0.4 });
+  p.veel("#8a5f3a", [[41.4, -18], [51, -18], [49.8, -11.8], [42.6, -11.8]], { diep: 0.4 });
+  c.fillStyle = "rgba(255,255,255,0.13)";
+  c.beginPath();
+  c.moveTo(13.4, -20);
+  c.lineTo(33, -42.6);
+  c.lineTo(22, -42.6);
+  c.lineTo(13.4, -32);
+  c.fill();
+  p.vel.ramen.push({ x: 13.4, y: -42.6, w: 38.2, h: 33, kolommen: 1, rijen: 1, boog: 0, zacht: 0.34, zaad: 0.05 });
+
+  deur(p, 63, 27, "#7a3f1c", { w: 14 });
+
+  // Luifel
+  for (let i = 0; i < 8; i++)
+    p.vorm(i % 2 ? WIT : "#c98a45", (k) => {
+      const x = 6.4 + i * 6.4;
+      k.moveTo(x, -50);
+      k.lineTo(x + 6.4, -50);
+      k.lineTo(x + 6.4, -40);
+      k.arc(x + 3.2, -40, 3.2, 0, Math.PI);
+      k.closePath();
+    }, { diep: 0.7, rand: 0.25 });
+  p.sneeuw([[7, -50], [57, -50]], 3);
+
+  // Krakeling aan een stang, zoals dat hoort bij een bakker
+  p.lijn("#2b2320", 1.2, [[85, -60], [98, -60]]);
+  p.lijn("#2b2320", 0.8, [[94, -60], [94, -56]]);
+  c.save();
+  c.translate(94, -49.4);
+  for (const [kleur, dik] of [["#8a4f1f", 3], ["#e0a245", 2]]) {
+    c.strokeStyle = kleur;
+    c.lineWidth = dik;
+    c.beginPath();
+    c.moveTo(-3.6, 5.2);
+    c.bezierCurveTo(7, -1, 7.4, -7, 3.4, -6.6);
+    c.bezierCurveTo(1, -6.4, 0.2, -4, 0, -3);
+    c.bezierCurveTo(-0.2, -4, -1, -6.4, -3.4, -6.6);
+    c.bezierCurveTo(-7.4, -7, -7, -1, 3.6, 5.2);
+    c.stroke();
+  }
+  c.restore();
+}
+
 /** Betonnen bak met struiken voor de winkel. */
 export function plantenbak(p, seizoen) {
   const r = toeval("plantenbak");
