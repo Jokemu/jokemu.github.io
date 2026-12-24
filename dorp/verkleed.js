@@ -6,7 +6,7 @@
 //   leef     → wat beweegt of licht geeft, elk beeldje opnieuw
 //   zweef    → zoveel hangt hij boven de straat
 //   doppen   → iets op de wielen; die blijven staan als de koets veert
-//   muziek   → "pop" of "techno": de radio staat aan en de auto veert mee (zie autoradio.js)
+//   muziek   → "pop" of "techno": op welke maat de auto staat te veren (zie veren.js)
 //   lampenOp → de klaplampen staan vanzelf omhoog
 //
 // Maten zijn die van de auto: x van 0 (achterlicht) tot 124 (neus), het dak ligt op y = -38, de grond op y = 0.
@@ -200,7 +200,7 @@ export const VERKLEED = {
   /** 19 januari */
   jochem: {
     naam: "Jochem is jarig",
-    zin: "Trui aan, katten mee, en de jaren 80 op tien.",
+    zin: "Trui aan, katten mee, en hij kan niet stilstaan.",
     muziek: "pop",
     lak: "#7a2536",
     verf(p) {
@@ -336,7 +336,7 @@ export const VERKLEED = {
   /** 23 juni: haar rode coltrui met een donkere broek, een riem en een zwarte tas */
   emma: {
     naam: "Emma is jarig",
-    zin: "Rode coltrui aan, planten mee, techno op standje buren.",
+    zin: "Rode coltrui aan, planten mee, en hij gaat helemaal los.",
     lak: "#b5232b",
     muziek: "techno",
     verf(p) {

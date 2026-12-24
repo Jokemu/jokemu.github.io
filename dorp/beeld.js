@@ -4,9 +4,9 @@ import { doorzichtig, klem, kleurVel, maakVel, meng, raamInhoud, toeval, tussen,
 import { maakWeer, maanfase, plekNu, stemming, zonNu } from "./lucht.js?v=2";
 import { tekenMaan, tekenNoorderlicht, tekenPlaneten, tekenRegenboog, tekenSterren, tekenVallend, tekenZon } from "./hemel.js?v=2";
 import * as G from "./gebouwen.js?v=7";
-import { telZonderGeluid, veerstand } from "./autoradio.js?v=1";
+import { telVan, veerstand } from "./veren.js?v=1";
 import { DAKMAAT, klaplampen, rodeNeus } from "./kerstauto.js?v=3";
-import { PAKKEN } from "./verkleed.js?v=3";
+import { PAKKEN } from "./verkleed.js?v=4";
 import { popOpMaat, tekenPop } from "./sneeuwpop.js?v=1";
 import { VISSER, isOpen, kringen, leefBiefstuk, leefTosti, leefVisser } from "./kade.js?v=1";
 import { momentVan } from "./feestdagen.js?v=7";
@@ -503,7 +503,7 @@ export function maakBeeld(doek, { tegel = false } = {}) {
         if (!vellen.has(naam)) vellen.set(naam, maakVel(breed, hoog, (p) => { p.c.translate(links, 0); teken(p); }, { onder: 14, res: res() }));
         zetVel(c, vellen.get(naam), gekleurd(vellen.get(naam), "voor"), -links, 0);
       };
-      const tel = pak?.muziek ? b.radio?.tel() ?? telZonderGeluid(pak.muziek, t) : 0;
+      const tel = pak?.muziek ? telVan(pak.muziek, t) : 0;
       c.save();
       if (pak?.muziek) {
         const v = stil ? { y: 0, draai: 0, wiel: 0, plat: 1 } : veerstand(pak.muziek, tel);
