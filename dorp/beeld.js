@@ -180,16 +180,18 @@ export function maakBeeld(doek, { tegel = false } = {}) {
       return { x, y: onder ? Math.max(y, onder + r * 1.7) : y, r };
     };
     const uur = datum.getHours() + datum.getMinutes() / 60;
+    // Op een smal scherm staan het bord en de kerktoren in de weg: zon en maan dan rechts houden
+    const smal = B < 700;
     if (licht.nacht > 0.2 && helder > 0.05) {
       const deel = klem(((uur - 16 + 24) % 24) / 16);
-      tekenMaan(c, { ...vrij(B * tussen(0.2, 0.86, deel), boven * (0.4 - 0.12 * Math.sin(deel * Math.PI)), 21 * maat, hemel.schaduw || hemel.buur || hemel.vol), fase: maanfase(datum), gloed, sterk: klem((licht.nacht - 0.2) * 2) * klem(helder * 1.5), hemel });
+      tekenMaan(c, { ...vrij(B * (smal ? tussen(0.6, 0.9, deel) : tussen(0.2, 0.86, deel)), boven * (0.4 - 0.12 * Math.sin(deel * Math.PI)), 21 * maat, hemel.schaduw || hemel.buur || hemel.vol), fase: maanfase(datum), gloed, sterk: klem((licht.nacht - 0.2) * 2) * klem(helder * 1.5), hemel });
     }
     if (b.zon.hoogte > -3 && helder > 0.3) {
       const kleur = meng("#ff9a56", "#fff0b8", klem(b.zon.hoogte / 14));
       // Mooi in plaats van echt: elke dag een boog die 's middags hoog uitkomt (net als de maan),
       // ook in de winter. Op- en ondergaan blijft op de echte tijd.
       const boog = klem(b.zon.hoogte / Math.max(hoogsteZon(datum), 5));
-      tekenZon(c, { ...vrij(B * tussen(0.12, 0.88, b.zon.deel), boven * (0.92 - boog * 0.64), 27 * maat, hemel.hap), kleur, gloed, sterk: klem(helder * 1.4), hap: hemel.hap, lucht: licht.midden });
+      tekenZon(c, { ...vrij(B * (smal ? tussen(0.6, 0.9, b.zon.deel) : tussen(0.12, 0.88, b.zon.deel)), boven * (0.92 - boog * 0.64), 27 * maat, hemel.hap), kleur, gloed, sterk: klem(helder * 1.4), hap: hemel.hap, lucht: licht.midden });
     }
   }
 
