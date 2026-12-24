@@ -104,7 +104,9 @@ function werkDagBij() {
   if (tekst === getoondeDag) return;
   const nieuweDag = getoondeDag && begonnen;
   getoondeDag = tekst;
-  $("dag").textContent = tekst;
+  // Op de telefoon is er alleen plek voor "do 24 dec"
+  const kort = tekst.replace(/^(\S{2})\S*( \d+ \S{3})[^\s,]*/, "$1$2");
+  $("dag").innerHTML = `<span class="lang">${tekst}</span><span class="kort">${kort}</span>`;
   werkHemelBij();
   if (nieuweDag) bouwStraks(0); // na middernacht kan er andere versiering hangen
 }
@@ -130,8 +132,8 @@ let kopGemeten = -Infinity;
 function meetKop(t) {
   kopGemeten = t;
   const vak = $("dorp").querySelector(".plaatsnaam").getBoundingClientRect();
-  const nu = $("naar-nu").hidden ? vak : $("naar-nu").getBoundingClientRect();
-  beeld.kop = { breed: vak.right, hoog: nu.bottom };
+  const onder = ["naar-nu", "knop-sterren"].map((id) => ($(id).hidden ? 0 : $(id).getBoundingClientRect().bottom));
+  beeld.kop = { breed: vak.right, hoog: Math.max(vak.bottom, ...onder) };
 }
 
 function beeldje(t) {
