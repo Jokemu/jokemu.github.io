@@ -3,8 +3,8 @@
 import { doorzichtig, klem, kleurVel, maakVel, meng, raamInhoud, toeval, tussen, zetVel } from "./papier.js?v=2";
 import { maakWeer, maanfase, plekNu, stemming, zonNu } from "./lucht.js?v=2";
 import { tekenMaan, tekenNoorderlicht, tekenPlaneten, tekenRegenboog, tekenSterren, tekenVallend, tekenZon } from "./hemel.js?v=2";
-import * as G from "./gebouwen.js?v=3";
-import { DAKEN, DAKMAAT, klaplampen, rodeNeus } from "./kerstauto.js?v=1";
+import * as G from "./gebouwen.js?v=4";
+import { DAKEN, DAKMAAT, klaplampen, rodeNeus } from "./kerstauto.js?v=2";
 import { momentVan } from "./feestdagen.js?v=3";
 import { discokleur, vuurpijl } from "./knop.js?v=2";
 import { loopRond, tekenBewoner } from "./bewoners.js?v=2";

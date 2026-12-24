@@ -78,8 +78,8 @@ function boom(p, { van, via, naar, half, onder, zaad, stam = 8, hoek = 0.62, sta
 
 function dakdragers(p) {
   for (const x of [36, 54]) {
-    p.blok("#15171b", x, -41.8, 2.4, 3.6, { diep: 0.4, rand: 0.2 });
-    p.bol("#8d9097", x + 1.2, -39.4, 0.7, { diep: 0, rand: 0 });
+    p.blok("#15171b", x, -41.8, 2.4, 4.4, { diep: 0.4, rand: 0.2 });
+    p.bol("#8d9097", x + 1.2, -38.6, 0.7, { diep: 0, rand: 0 });
   }
 }
 
@@ -208,7 +208,7 @@ function rendier(p) {
     strik(p, x - 0.8, y + 0.4, 4);
   }
   c.restore();
-  for (const [ox, oy, maat, kleur] of [[74, -31, 0.86, "#6b4b30"], [66, -33.6, 1, "#96693f"]]) {
+  for (const [ox, oy, maat, kleur] of [[71, -31.2, 0.86, "#6b4b30"], [63.6, -34.6, 1, "#96693f"]]) {
     const steel = (dik, ...q) => {
       // schaduwkant, hout, en een lichtstreepje
       for (const [verf, d, naast] of [[meng(kleur, "#1a1018", 0.45), dik + 0.7, 0.5], [kleur, dik, 0], [meng(kleur, "#f3d9b0", 0.3), dik * 0.3, -dik * 0.22]]) {
@@ -246,14 +246,14 @@ export const DAKEN = {
 // Klaplampen. Die bewegen, dus deze worden elk beeldje opnieuw getekend.
 // ---------------------------------------------------------------------------
 
-const LAK = "#777a84";
+const LAK = "#777a82";
 /** De kap draait om `scharnier`; `rand` is de voorrand als hij dicht ligt. */
-const KAP = { scharnier: [99.4, -24.3], rand: [112.4, -21], hoek: 0.84 };
+const KAP = { scharnier: [109.4, -22.5], rand: [120, -18.1], hoek: 0.64 };
 
 /** Naad in de motorkap, zodat je ziet dat daar iets open kan. */
 export function kapnaad(p) {
   const { scharnier, rand } = KAP;
-  p.lijn("rgba(20,20,32,0.55)", 0.6, [scharnier, [100.4, -22.7], [111.8, -19.4], rand]);
+  p.lijn("rgba(20,20,32,0.5)", 0.32, [scharnier, [109.8, -21.4], [119.6, -17.2], rand]);
 }
 
 function lamp(c, dx, dy, op, { licht, donker = 0, vuil = 0, oog = false, wimpers = false }) {
@@ -271,22 +271,20 @@ function lamp(c, dx, dy, op, { licht, donker = 0, vuil = 0, oog = false, wimpers
   c.lineTo(vx - 0.4, vy + 0.6);
   c.quadraticCurveTo(vx + 1.1, vy + 4 * op, nx + 0.2, ny + 1.4);
   c.closePath();
-  c.fillStyle = lak(0.2);
-  c.fill();
-  c.fillStyle = "rgba(10,10,24,0.24)";
+  c.fillStyle = licht("#2b2d33"); // de bak zelf is zwart, alleen het deksel is gespoten
   c.fill();
 
   // Zwarte lijst, chroom en glas
   c.fillStyle = licht("#17191d");
   c.beginPath();
   c.moveTo(vx - 0.7, vy + 0.2);
-  c.lineTo(vx + 3 * op, vy + 1);
-  c.quadraticCurveTo(vx + 4.3 * op, (vy + ny) / 2, nx + 2.6 * op, ny + 1.7);
-  c.lineTo(nx - 0.6, ny + 1.2);
-  c.quadraticCurveTo(vx + 1, (vy + ny) / 2, vx - 0.7, vy + 0.2);
+  c.lineTo(vx + 2.3 * op, vy + 0.7);
+  c.quadraticCurveTo(vx + 3.1 * op, (vy + ny) / 2, nx + 2 * op, ny + 1.3);
+  c.lineTo(nx - 0.6, ny + 0.9);
+  c.quadraticCurveTo(vx + 0.6, (vy + ny) / 2, vx - 0.7, vy + 0.2);
   c.fill();
-  const [mx, my] = [(vx + nx) / 2 + 1.9 * op, (vy + ny) / 2 + 0.9];
-  const [rx, ry] = [2.1 * op, Math.max(0, (ny - vy) / 2 - 0.9)];
+  const [mx, my] = [(vx + nx) / 2 + 1.35 * op, (vy + ny) / 2 + 0.7];
+  const [rx, ry] = [1.65 * op, Math.max(0, (ny - vy) / 2 - 0.7)];
   const rondje = (kleur, a, b, x = mx, y = my) => {
     c.fillStyle = kleur;
     c.beginPath();
@@ -294,25 +292,25 @@ function lamp(c, dx, dy, op, { licht, donker = 0, vuil = 0, oog = false, wimpers
     c.fill();
   };
   if (ry > 0) {
-    rondje(licht("#d9dbe0"), rx + 0.45, ry + 0.45);
+    rondje(licht("#d9dbe0"), rx + 0.35, ry + 0.35);
     rondje(oog ? "#fffaf0" : "#ffeebd", rx, ry);
     if (oog) {
-      rondje("#1a1310", 1.05 * op, 1.9 * op, mx + 0.7, my + 0.5);
-      rondje("#ffffff", 0.5 * op, 0.5 * op, mx + 0.95, my - 0.4);
+      rondje("#1a1310", 0.85 * op, 1.5 * op, mx + 0.5, my + 0.4);
+      rondje("#ffffff", 0.4 * op, 0.4 * op, mx + 0.7, my - 0.3);
     } else {
       rondje("#fffbee", rx * 0.62, ry * 0.66);
-      rondje("rgba(255,255,255,0.9)", 0.45 * op, 0.9 * op, mx - 0.6, my - ry * 0.5);
+      rondje("rgba(255,255,255,0.9)", 0.35 * op, 0.7 * op, mx - 0.5, my - ry * 0.5);
     }
   }
 
   // De kap zelf, met dikte en een lichtrandje
   c.lineCap = "round";
-  for (const [kleur, dik, zak, begin] of [[lak(0.28), 2.3, 0.3, 0], [lak(0), 1.5, -0.1, 0], ["rgba(255,255,255,0.34)", 0.4, -0.8, 1]]) {
+  for (const [kleur, dik, zak, begin] of [[lak(0.28), 1.8, 0.2, 0], [lak(0), 1.2, -0.1, 0], ["rgba(255,255,255,0.34)", 0.35, -0.6, 1]]) {
     c.strokeStyle = kleur;
     c.lineWidth = dik;
     c.beginPath();
     c.moveTo(sx + begin, sy + zak);
-    c.lineTo(vx + 1.1 - begin * 0.4, vy + zak);
+    c.lineTo(vx + 0.9 - begin * 0.4, vy + zak);
     c.stroke();
   }
   if (wimpers && op > 0.5) {
@@ -367,7 +365,7 @@ function bundel(c, [x, y, ry], sterk) {
  */
 export function klaplampen(c, op, { licht, nacht, gloei, vuil = 0, ogen = false }) {
   if (op <= 0.02) return;
-  const verste = lamp(c, 3.2, -1.6, op, { licht, vuil, donker: 0.25, oog: ogen });
+  const verste = lamp(c, 2.4, -1.1, op, { licht, vuil, donker: 0.25, oog: ogen });
   const voorste = lamp(c, 0, 0, op, { licht, vuil, oog: ogen, wimpers: ogen });
   const sterk = op * (0.22 + nacht * 0.78) * (ogen ? 0.55 : 1);
   if (nacht > 0.4) bundel(c, verste, sterk * 0.5);
@@ -377,7 +375,7 @@ export function klaplampen(c, op, { licht, nacht, gloei, vuil = 0, ogen = false 
 
 /** De rode neus van het rendier. */
 export function rodeNeus(c, { licht, nacht, gloei }) {
-  const [x, y] = [122.6, -13];
+  const [x, y] = [124.2, -13];
   c.fillStyle = nacht > 0.4 ? "#ff3b2e" : licht("#d6301f");
   c.beginPath();
   c.arc(x, y, 3.5, 0, ROND);

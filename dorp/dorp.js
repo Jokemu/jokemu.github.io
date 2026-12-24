@@ -4,15 +4,15 @@ import { collection, doc, onSnapshot, setDoc } from "https://www.gstatic.com/fir
 import { db, naamVan } from "../gedeeld/firebase.js";
 import { bijInlogWijziging } from "../gedeeld/inloggen.js";
 import { laatstBezocht, markeerBezocht } from "../gedeeld/nieuw.js?v=202612202330";
-import { maakBeeld } from "./beeld.js?v=5";
-import { bouwWereld, datumTekst } from "./wereld.js?v=3";
+import { maakBeeld } from "./beeld.js?v=6";
+import { bouwWereld, datumTekst } from "./wereld.js?v=4";
 import { PLEKKEN, WEERKEUZES, gekozenWeer, haalWeer, kiesPlek, plekNu, uurVoor, weerZin, zoekPlek, zonNu } from "./lucht.js?v=2";
 import { haalNoorderlicht, hemelVan, kalender, klokTijd, laadSterren } from "./sterren.js?v=2";
 import { effectVanVandaag } from "./knop.js?v=2";
 import { klem, maakVel } from "./papier.js?v=2";
 import { dakVan, feestVan, komende } from "./feestdagen.js?v=3";
-import { PLEKGEBOUWEN } from "./reserve.js?v=3";
-import * as G from "./gebouwen.js?v=3";
+import { PLEKGEBOUWEN } from "./reserve.js?v=4";
+import * as G from "./gebouwen.js?v=4";
 
 const vorigBezoek = laatstBezocht("dorp");
 markeerBezocht("dorp");

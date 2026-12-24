@@ -10,10 +10,10 @@
 
 import { klem, toeval } from "./papier.js?v=2";
 import { seizoenVan } from "./lucht.js?v=2";
-import * as G from "./gebouwen.js?v=3";
-import { PLEKGEBOUWEN, gebouwVoor } from "./reserve.js?v=3";
+import * as G from "./gebouwen.js?v=4";
+import { PLEKGEBOUWEN, gebouwVoor } from "./reserve.js?v=4";
 import { feestVan, sfeerVan } from "./feestdagen.js?v=3";
-import { DAKEN } from "./kerstauto.js?v=1";
+import { DAKEN } from "./kerstauto.js?v=2";
 import { kuikenVoor } from "../kip/tekeningen.js?v=202612211200";
 import { maakBewoners } from "./bewoners.js?v=2";
 import { getal } from "../gedeeld/verbruik.js?v=202612211200";
