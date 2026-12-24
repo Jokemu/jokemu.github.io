@@ -76,14 +76,14 @@ function boom(p, { van, via, naar, half, onder, zaad, stam = 8, hoek = 0.62, sta
   return { plek, breedte };
 }
 
-function dakdragers(p) {
+export function dakdragers(p) {
   for (const x of [36, 54]) {
     p.blok("#15171b", x, -41.8, 2.4, 4.4, { diep: 0.4, rand: 0.2 });
     p.bol("#8d9097", x + 1.2, -38.6, 0.7, { diep: 0, rand: 0 });
   }
 }
 
-const band = (p, x, boven, onder, kleur, dik = 1.5) =>
+export const band = (p, x, boven, onder, kleur, dik = 1.5) =>
   p.lijn(kleur, dik, [[x - 1.5, boven], [x + 0.9, (boven + onder) / 2], [x + 0.2, onder]], { diep: 0.5 });
 
 function kerstbal(p, x, y, s, kleur) {
@@ -100,7 +100,7 @@ function kerstbal(p, x, y, s, kleur) {
   c.fill();
 }
 
-function ster(p, x, y, s, draai) {
+export function ster(p, x, y, s, draai) {
   p.vorm("#f5c84c", (c) => {
     for (let i = 0; i < 10; i++) {
       const h = draai + (i / 10) * ROND;
@@ -111,8 +111,7 @@ function ster(p, x, y, s, draai) {
   }, { diep: 0.8 });
 }
 
-function strik(p, x, y, s) {
-  const rood = "#c8372c";
+export function strik(p, x, y, s, rood = "#c8372c") {
   for (const k of [-1, 1]) {
     p.vorm(rood, (c) => {
       c.moveTo(x, y);
@@ -121,7 +120,7 @@ function strik(p, x, y, s) {
     }, { diep: 0.5 });
     p.veel(rood, [[x, y], [x + k * s * 0.35, y + s * 1.5], [x + k * s * 0.75, y + s * 1.15], [x + k * s * 0.25, y]], { diep: 0.4 });
   }
-  p.bol("#a92e25", x, y, s * 0.3, { diep: 0.4 });
+  p.bol(meng(rood, "#1a1018", 0.16), x, y, s * 0.3, { diep: 0.4 });
 }
 
 // ---------------------------------------------------------------------------
@@ -229,8 +228,8 @@ function rendier(p) {
   }
 }
 
-/** De punt steekt achter de auto uit, dus dit vel begint `links` eerder dan de auto. */
-export const DAKMAAT = { breed: 140, hoog: 82, links: 26 };
+/** Alles mag rondom uitsteken, dus dit vel is groter dan de auto en begint `links` eerder. */
+export const DAKMAAT = { breed: 178, hoog: 114, links: 28 };
 export const DAKEN = {
   net: { teken: inHetNet, zin: "Met een kerstboom op het dak, nog in het net." },
   opgetuigd: {
@@ -256,9 +255,9 @@ export function kapnaad(p) {
   p.lijn("rgba(20,20,32,0.5)", 0.32, [scharnier, [109.8, -21.4], [119.6, -17.2], rand]);
 }
 
-function lamp(c, dx, dy, op, { licht, donker = 0, vuil = 0, oog = false, wimpers = false }) {
+function lamp(c, dx, dy, op, { licht, donker = 0, vuil = 0, oog = false, wimpers = false, kleur = LAK }) {
   const [[sx, sy], [nx, ny]] = [KAP.scharnier, KAP.rand];
-  const lak = (extra) => licht(meng(meng(LAK, "#7a5c38", vuil * 0.25), "#14141f", extra + donker));
+  const lak = (extra) => licht(meng(meng(kleur, "#7a5c38", vuil * 0.25), "#14141f", extra + donker));
   const lang = Math.hypot(nx - sx, ny - sy);
   const h = Math.atan2(ny - sy, nx - sx) - KAP.hoek * op;
   const [vx, vy] = [sx + Math.cos(h) * lang, sy + Math.sin(h) * lang];
@@ -363,10 +362,10 @@ function bundel(c, [x, y, ry], sterk) {
  * Tekent de lampen, `op` loopt van 0 (dicht) tot 1 (open).
  * `licht` kleurt mee met het uur van de dag, `nacht` is hoe donker het is, `gloei` tekent een lichtvlek.
  */
-export function klaplampen(c, op, { licht, nacht, gloei, vuil = 0, ogen = false }) {
+export function klaplampen(c, op, { licht, nacht, gloei, vuil = 0, ogen = false, kleur }) {
   if (op <= 0.02) return;
-  const verste = lamp(c, 2.4, -1.1, op, { licht, vuil, donker: 0.25, oog: ogen });
-  const voorste = lamp(c, 0, 0, op, { licht, vuil, oog: ogen, wimpers: ogen });
+  const verste = lamp(c, 2.4, -1.1, op, { licht, vuil, donker: 0.25, oog: ogen, kleur });
+  const voorste = lamp(c, 0, 0, op, { licht, vuil, oog: ogen, wimpers: ogen, kleur });
   const sterk = op * (0.22 + nacht * 0.78) * (ogen ? 0.55 : 1);
   if (nacht > 0.4) bundel(c, verste, sterk * 0.5);
   bundel(c, voorste, sterk);

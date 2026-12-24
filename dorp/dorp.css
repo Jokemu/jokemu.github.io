@@ -172,11 +172,45 @@ button {
   line-height: 1.35;
 }
 
+/* De klok staat naast de naam, de regels eronder mogen de hele breedte gebruiken */
+.plaatsnaam {
+  display: grid;
+  grid-template-columns: 1fr auto;
+  align-items: start;
+  column-gap: 14px;
+  row-gap: 0;
+}
+
+.plaatsnaam > div {
+  display: contents;
+}
+
+#klok {
+  grid-area: 1 / 2;
+  padding-right: 11px;
+  font-size: 22px;
+  font-weight: 700;
+  line-height: 30px;
+  text-align: right;
+  font-variant-numeric: tabular-nums;
+}
+
+.plaatsnaam #dag {
+  grid-column: 1 / 3;
+  padding-right: 12px;
+}
+
+.plaatsnaam .hemelregel {
+  justify-self: start;
+}
+
 #knop-verzet {
-  flex: none;
+  grid-area: 3 / 2 / 5 / 3;
+  align-self: center;
+  justify-self: end;
   width: 44px;
   height: 44px;
-  margin-top: -4px;
+  margin: -10px 0 -4px;
   border: 0;
   border-radius: 6px;
   background: none;
@@ -598,6 +632,17 @@ button {
 
   .dorp:has(~ #verzet:not([hidden])) .kop-rij {
     display: flex;
+  }
+}
+
+@media (max-width: 350px) {
+  .plaatsnaam h1 {
+    font-size: 23px;
+    line-height: 30px;
+  }
+
+  #klok {
+    font-size: 19px;
   }
 }
 

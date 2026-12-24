@@ -77,11 +77,24 @@ export function komende(datum, aantal = 8) {
   return [...feestdagen(j), ...feestdagen(j + 1)].filter((f) => f.datum > datum).slice(0, aantal);
 }
 
-/** Wat er op het dak van de 924 ligt (zie kerstauto.js). Het rendier alleen op kerstavond. */
+const PAK = {
+  Nieuwjaarsdag: "nieuwjaar", Carnaval: "carnaval", "Eerste paasdag": "pasen", "Tweede paasdag": "pasen", Koningsdag: "koningsdag",
+  Dodenherdenking: "herdenking", Bevrijdingsdag: "bevrijding", Hemelvaartsdag: "hemelvaart", Moederdag: "moederdag",
+  "Eerste pinksterdag": "pinksteren", "Tweede pinksterdag": "pinksteren", Vaderdag: "vaderdag", Prinsjesdag: "prinsjesdag",
+  Dierendag: "dierendag", "Sint-Maarten": "sintmaarten", Pakjesavond: "pakjesavond",
+  "Eerste kerstdag": "net", "Tweede kerstdag": "opgetuigd", Oudjaarsdag: "oudjaar",
+};
+/** Vallen er twee samen, dan gaan deze voor. */
+const VOOR = ["Dodenherdenking", "Koningsdag", "Bevrijdingsdag"];
+
+/** Wat de 924 vandaag aanheeft (zie verkleed.js en kerstauto.js). Het rendier alleen op kerstavond. */
 export function dakVan(datum) {
   const md = (datum.getMonth() + 1) * 100 + datum.getDate();
   if (md === 1224 && datum.getHours() >= 17) return "rendier";
-  return { 1225: "net", 1226: "opgetuigd" }[md] || null;
+  const dag = new Date(datum.getFullYear(), datum.getMonth(), datum.getDate());
+  if (dag <= plus(pasen(dag.getFullYear()), -47) && dag >= plus(pasen(dag.getFullYear()), -49)) return "carnaval";
+  const namen = feestdagen(dag.getFullYear()).filter((f) => zelfdeDag(f.datum, dag) && PAK[f.naam]).map((f) => f.naam);
+  return PAK[VOOR.find((n) => namen.includes(n)) || namen[0]] || null;
 }
 
 /** Wat er deze dag in het dorp hangt en staat. */

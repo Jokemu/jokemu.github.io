@@ -1,8 +1,8 @@
 // Alles wat er in het dorp staat, getekend in papier. Elke functie krijgt een Papier (zie papier.js)
 // en tekent met de voet op y = 0. Breedtes staan in de layout (wereld.js).
 
-import { kies, toeval } from "./papier.js?v=2";
-import { kapnaad } from "./kerstauto.js?v=2";
+import { kies, meng, toeval } from "./papier.js?v=2";
+import { kapnaad } from "./kerstauto.js?v=3";
 
 const WIT = "#f5f0e4";
 const STEEN = ["#a9533f", "#8c4038", "#c2744f", "#d6a069", "#74403c", "#b8644a"];
@@ -409,9 +409,9 @@ export function pomp(p) {
 // ---------------------------------------------------------------------------
 
 export const AUTO = { breed: 124, hoog: 40 };
-const WIELEN = [[29, -8.9], [103, -8.9]];
+export const WIELEN = [[29, -8.9], [103, -8.9]];
 
-function koets(k) {
+export function koets(k) {
   k.moveTo(2, -25);
   k.lineTo(4.4, -27.9);
   k.quadraticCurveTo(16, -28.7, 27, -30);
@@ -461,32 +461,36 @@ function wiel(p, x, y) {
   for (let i = 0; i < 4; i++) p.bol("#3a3b3f", x + Math.cos(0.8 + i * 1.571) * 1.85, y + Math.sin(0.8 + i * 1.571) * 1.85, 0.36, { diep: 0, rand: 0 });
 }
 
-export function auto(p) {
+/** `jas` is wat hij op een feestdag aanheeft: een andere kleur lak en een patroon erop (zie verkleed.js). */
+export function auto(p, { lak = "#777a82", verf = null, zweef = 0 } = {}) {
   const { c } = p;
   const zwart = "#1b1d21";
   // schaduw, uitlaat en de zwarte dorpel
-  c.fillStyle = "rgba(15,14,28,0.34)";
-  c.beginPath();
-  c.ellipse(64, -0.4, 58, 1.7, 0, 0, 7);
-  c.fill();
+  if (!zweef) {
+    c.fillStyle = "rgba(15,14,28,0.34)";
+    c.beginPath();
+    c.ellipse(64, -0.4, 58, 1.7, 0, 0, 7);
+    c.fill();
+  }
   p.veel("#4a4540", [[3, -12], [12, -10.4], [18, -9.4], [18, -7.6], [11, -8.6], [3, -10.2]], { diep: 0.4, rand: 0.2 });
   p.veel(zwart, [[16, -9.4], [116, -9], [113, -5.6], [91, -4.7], [40, -4.8], [18, -6.6]], { diep: 0.6, rand: 0.12 });
 
   // Koets, met de spiegeling van de lucht boven en het donkere stuk onder de vouw
-  p.vorm("#777a82", koets, { diep: 1.2, rand: 0.5 });
+  p.vorm(lak, koets, { diep: 1.2, rand: 0.5 });
   c.save();
   c.beginPath();
   koets(c);
   c.clip();
-  const verf = c.createLinearGradient(0, -31, 0, -7.6);
-  verf.addColorStop(0, "rgba(168,184,214,0.3)");
-  verf.addColorStop(0.36, "rgba(180,194,220,0.38)");
-  verf.addColorStop(0.42, "rgba(236,232,236,0.5)");
-  verf.addColorStop(0.5, "rgba(228,222,222,0.36)");
-  verf.addColorStop(0.64, "rgba(210,206,206,0.12)");
-  verf.addColorStop(0.655, "rgba(34,38,38,0.24)");
-  verf.addColorStop(1, "rgba(24,28,28,0.44)");
-  c.fillStyle = verf;
+  verf?.(p);
+  const glans = c.createLinearGradient(0, -31, 0, -7.6);
+  glans.addColorStop(0, "rgba(168,184,214,0.3)");
+  glans.addColorStop(0.36, "rgba(180,194,220,0.38)");
+  glans.addColorStop(0.42, "rgba(236,232,236,0.5)");
+  glans.addColorStop(0.5, "rgba(228,222,222,0.36)");
+  glans.addColorStop(0.64, "rgba(210,206,206,0.12)");
+  glans.addColorStop(0.655, "rgba(34,38,38,0.24)");
+  glans.addColorStop(1, "rgba(24,28,28,0.44)");
+  c.fillStyle = glans;
   c.fillRect(0, -40, 124, 34);
   // de lucht spiegelt ook in de motorkap en het voorscherm
   const kap = c.createLinearGradient(80, 0, 122, 0);
@@ -635,7 +639,7 @@ export function auto(p) {
   p.veel("#f0911c", [[2, -23.8], [4.5, -23.8], [5.1, -21.5], [2.2, -21.5]], { diep: 0, rand: 0 });
   p.veel("#b81d2c", [[2.3, -21.2], [5.2, -21.2], [5.8, -18.9], [2.5, -18.9]], { diep: 0, rand: 0 });
   for (const [x, y] of [[2.6, -23.4], [2.9, -20.8]]) p.lijn("rgba(255,255,255,0.4)", 0.22, [[x, y], [x + 1.7, y]]);
-  p.vorm("#6c6f76", (k) => { k.moveTo(1.7, -17.2); k.lineTo(6.8, -16.3); k.lineTo(8.3, -12); k.lineTo(2.2, -13); k.quadraticCurveTo(0.3, -13.4, 0.2, -15); k.quadraticCurveTo(0.2, -16.9, 1.7, -17.2); }, { diep: 0.5, rand: 0.3 });
+  p.vorm(meng(lak, "#14141f", 0.1), (k) => { k.moveTo(1.7, -17.2); k.lineTo(6.8, -16.3); k.lineTo(8.3, -12); k.lineTo(2.2, -13); k.quadraticCurveTo(0.3, -13.4, 0.2, -15); k.quadraticCurveTo(0.2, -16.9, 1.7, -17.2); }, { diep: 0.5, rand: 0.3 });
   p.vorm(zwart, (k) => k.roundRect(0.1, -15.7, 6.5, 1.5, 0.7), { diep: 0.2, rand: 0 });
   p.lijn(naad, 0.45, [[6.2, -18.6], [8.5, -11.2]]);
 

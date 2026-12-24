@@ -3,10 +3,11 @@
 import { doorzichtig, klem, kleurVel, maakVel, meng, raamInhoud, toeval, tussen, zetVel } from "./papier.js?v=2";
 import { maakWeer, maanfase, plekNu, stemming, zonNu } from "./lucht.js?v=2";
 import { tekenMaan, tekenNoorderlicht, tekenPlaneten, tekenRegenboog, tekenSterren, tekenVallend, tekenZon } from "./hemel.js?v=2";
-import * as G from "./gebouwen.js?v=5";
-import { DAKEN, DAKMAAT, klaplampen, rodeNeus } from "./kerstauto.js?v=2";
+import * as G from "./gebouwen.js?v=6";
+import { DAKMAAT, klaplampen, rodeNeus } from "./kerstauto.js?v=3";
+import { PAKKEN } from "./verkleed.js?v=1";
 import { VISSER, isOpen, kringen, leefBiefstuk, leefTosti, leefVisser } from "./kade.js?v=1";
-import { momentVan } from "./feestdagen.js?v=3";
+import { momentVan } from "./feestdagen.js?v=4";
 import { discokleur, vuurpijl } from "./knop.js?v=2";
 import { loopRond, tekenBewoner } from "./bewoners.js?v=2";
 import { maakWolken } from "./wolken.js?v=2";
@@ -492,19 +493,28 @@ export function maakBeeld(doek, { tegel = false } = {}) {
       c.fill();
       c.restore();
     },
-    /** De 924: met kerst iets op het dak, en klaplampen die open en dicht gaan. */
+    /** De 924: verkleed op feestdagen, en klaplampen die open en dicht gaan. */
     auto(i, t) {
-      if (i.dak) {
-        const { teken, lampjes } = DAKEN[i.dak];
+      const pak = PAKKEN[i.dak];
+      if (pak) {
+        const { teken, lampjes, zweef } = pak;
+        if (zweef) {
+          c.fillStyle = "rgba(15,14,28,0.2)";
+          c.beginPath();
+          c.ellipse(64, zweef - 0.4, 44, 1.6, 0, 0, 7);
+          c.fill();
+        }
         const naam = `dak-${i.dak}`;
-        if (!vellen.has(naam)) vellen.set(naam, maakVel(DAKMAAT.breed, DAKMAAT.hoog, (p) => { p.c.translate(DAKMAAT.links, 0); teken(p); }, { onder: 2, res: res() }));
+        if (!vellen.has(naam)) vellen.set(naam, maakVel(DAKMAAT.breed, DAKMAAT.hoog, (p) => { p.c.translate(DAKMAAT.links, 0); teken(p); }, { onder: 14, res: res() }));
         zetVel(c, vellen.get(naam), gekleurd(vellen.get(naam), "voor"), -DAKMAAT.links, 0);
         if (lampjes) boomlampjes(lampjes, 1, t);
       }
       const deel = rustig.matches ? 1 : klem((t - b.lampen.sinds) / 420);
       const zacht = 1 - (1 - deel) ** 3;
-      const lamp = { licht: inLicht, nacht: licht.nacht, gloei: b.gloei, vuil: i.vuil, ogen: i.dak === "rendier" };
-      klaplampen(c, b.lampen.open ? zacht : 1 - zacht, lamp);
+      const lamp = { licht: inLicht, nacht: licht.nacht, gloei: b.gloei, vuil: i.vuil, ogen: i.dak === "rendier", kleur: pak?.lak };
+      const op = b.lampen.open ? zacht : 1 - zacht;
+      if (!pak?.laken) klaplampen(c, op, lamp); // onder een laken schijnen ze door de ooggaten
+      pak?.leef?.(c, { ...lamp, t, op, stil: rustig.matches });
       if (i.dak === "rendier") rodeNeus(c, lamp);
     },
     tosti: (i, t) => leefTosti(c, { t, open: i.open, licht: inLicht, nacht: licht.nacht, gloei: b.gloei, stil: rustig.matches }),
@@ -1055,6 +1065,7 @@ export function maakBeeld(doek, { tegel = false } = {}) {
     b.geraakt.push({ item: WATER, x: 0, y: b.water, w: b.B, h: b.H - b.water });
     loopRond(b.wereld.items, t, datum, b.weer, rustig.matches);
     for (const i of b.wereld.items) {
+      if (i.zweef && !rustig.matches) i.y = 17 - i.zweef - Math.sin(t / 1500) * 1.8;
       if (!i.uren) continue;
       i.open = isOpen(i.uren, datum);
       if (i.soort === "tosti") i.vel = i.open ? "tosti-open" : "tosti-dicht";

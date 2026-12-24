@@ -4,15 +4,16 @@ import { collection, doc, onSnapshot, setDoc } from "https://www.gstatic.com/fir
 import { db, naamVan } from "../gedeeld/firebase.js";
 import { bijInlogWijziging } from "../gedeeld/inloggen.js";
 import { laatstBezocht, markeerBezocht } from "../gedeeld/nieuw.js?v=202612202330";
-import { maakBeeld } from "./beeld.js?v=7";
-import { bouwWereld, datumTekst } from "./wereld.js?v=5";
+import { maakBeeld } from "./beeld.js?v=8";
+import { bouwWereld, datumTekst } from "./wereld.js?v=6";
 import { PLEKKEN, WEERKEUZES, gekozenWeer, haalWeer, kiesPlek, plekNu, uurVoor, weerZin, zoekPlek, zonNu } from "./lucht.js?v=2";
 import { haalNoorderlicht, hemelVan, kalender, klokTijd, laadSterren } from "./sterren.js?v=2";
 import { effectVanVandaag } from "./knop.js?v=2";
 import { klem, maakVel } from "./papier.js?v=2";
-import { dakVan, feestVan, komende } from "./feestdagen.js?v=3";
-import { PLEKGEBOUWEN } from "./reserve.js?v=5";
-import * as G from "./gebouwen.js?v=5";
+import { dakVan, feestVan, komende } from "./feestdagen.js?v=4";
+import { PLEKGEBOUWEN } from "./reserve.js?v=6";
+import * as G from "./gebouwen.js?v=6";
+import { PAKKEN } from "./verkleed.js?v=1";
 import { VISSER, gevangen } from "./kade.js?v=1";
 
 const vorigBezoek = laatstBezocht("dorp");
@@ -95,6 +96,8 @@ function werkDagBij() {
     if (begonnen) bouwStraks(0);
   }
   const dag = nu.toLocaleDateString("nl-NL", { weekday: "long", day: "numeric", month: "long" });
+  const tijd = nu.toLocaleTimeString("nl-NL", { hour: "2-digit", minute: "2-digit" });
+  if ($("klok").textContent !== tijd) $("klok").textContent = tijd;
   const tekst = beeld.stilte ? "Twee minuten stilte" : [dag, feestVan(nu)].filter(Boolean).join(", ");
   if (tekst === getoondeDag) return;
   const nieuweDag = getoondeDag && begonnen;
@@ -483,8 +486,9 @@ function openPoets() {
   doek.height = vak.height * dpr;
   const res = doek.width / 142;
   const maak = (teken) => maakVel(G.AUTO.breed, G.AUTO.hoog, teken, { res, onder: 6 });
-  const schoon = maak(G.auto).basis;
-  const vies = maak((p) => { G.auto(p); G.vuil(p, Math.max(0.6, vuilNu())); }).basis;
+  const pak = PAKKEN[dakVan(beeld.klok())];
+  const schoon = maak((p) => G.auto(p, pak)).basis;
+  const vies = maak((p) => { G.auto(p, pak); G.vuil(p, Math.max(0.6, vuilNu())); }).basis;
   poetsbeurt = { doek, dpr, schoon, vies, vorige: null, glans: [], klaar: false };
   tekenPoets();
 }
