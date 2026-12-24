@@ -125,6 +125,7 @@ gedeeld/                          code die meerdere pagina's gebruiken
   inloggen.js                     inlogformulier en uitloggen
   kaart.js                        vorm van het eiland + hulpfuncties voor de kaart
   thema.js                        licht/donker (volgt je apparaat, of je keuze op de startpagina)
+  geheim.js                       laadt geheim/ op twee dagen per jaar, en doet anders niets
   nieuw.js                        onthoudt je laatste bezoek, voor de "Nieuw"-bolletjes
   terug.css                       de "← Terug"-knop, op elke pagina hetzelfde
   reacties.js, reacties.css       hartje, lach, ster en duim

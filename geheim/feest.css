@@ -1,0 +1,1086 @@
+/* VERRASSING. Wil je er zelf achter komen, op 19 januari of 23 juni? Lees dan niet verder.
+   Alles hier begint met .feest, zodat het de gewone pagina's niet in de weg zit. */
+
+.feest-slinger,
+.feest-hoek,
+.feest-melding,
+.feest-blad,
+.feest-cadeau,
+.feest-slot,
+.feest-klus,
+.feest-briefje,
+.feest-tegel {
+  --fpapier: #fdf8ec;
+  --finkt: #2b2530;
+  font-family: Overpass, "Helvetica Neue", Arial, sans-serif;
+  -webkit-tap-highlight-color: transparent;
+}
+
+.papier-schaduw,
+:is(.taart, .cadeau, .feest-toef, .feest-hoedje, .feest-luchtballon) .papier {
+  filter: drop-shadow(0.6px 1.4px 1.2px rgba(22, 18, 44, 0.4));
+}
+
+#feest-lucht {
+  position: fixed;
+  inset: 0;
+  z-index: 900;
+  width: 100%;
+  height: 100%;
+  pointer-events: none;
+}
+
+/* ---------- Slinger ---------- */
+
+.feest-slinger {
+  position: absolute;
+  top: env(safe-area-inset-top);
+  left: 0;
+  right: 0;
+  z-index: 60;
+  height: 34px;
+  overflow: hidden;
+  pointer-events: none;
+}
+
+.feest-slinger svg {
+  display: block;
+  filter: drop-shadow(0 2px 2px rgba(20, 16, 40, 0.3));
+}
+
+.feest-slinger path + path {
+  animation: feest-wapper 3.4s ease-in-out infinite;
+}
+
+@keyframes feest-wapper {
+  0%,
+  100% {
+    transform: rotate(-5deg);
+  }
+  50% {
+    transform: rotate(5deg);
+  }
+}
+
+/* ---------- De taart in de hoek ---------- */
+
+.feest-hoek {
+  position: fixed;
+  left: 12px;
+  bottom: calc(env(safe-area-inset-bottom) + 14px);
+  z-index: 14;
+  width: 78px;
+  height: 78px;
+  padding: 0;
+  border: 0;
+  border-radius: 50%;
+  background: var(--fpapier);
+  box-shadow: 0 8px 22px -8px rgba(20, 14, 40, 0.65);
+  cursor: pointer;
+}
+
+/* Niet over de knoppen van de kaart en het kaartje in het dorp heen */
+.feest-op-kaart .feest-hoek {
+  bottom: calc(env(safe-area-inset-bottom) + 88px);
+}
+
+@media (min-width: 900px) {
+  .feest-op-kaart .feest-hoek {
+    left: auto;
+    right: 16px;
+    bottom: 200px;
+  }
+}
+
+.dorp:has(#kaartje:not([hidden])) ~ .feest-hoek {
+  display: none;
+}
+
+.feest-hoek .taart {
+  position: absolute;
+  left: 6px;
+  top: 2px;
+  width: 66px;
+}
+
+.feest-hoek b {
+  position: absolute;
+  right: -6px;
+  top: -4px;
+  padding: 5px 8px 3px;
+  border-radius: 12px;
+  background: var(--f1);
+  color: #fff;
+  font-size: 14px;
+  font-weight: 800;
+  line-height: 1;
+}
+
+.feest-hoek.bons {
+  animation: feest-bons 0.7s cubic-bezier(0.3, 1.6, 0.5, 1);
+}
+
+@keyframes feest-bons {
+  30% {
+    transform: scale(1.32) rotate(-7deg);
+  }
+  60% {
+    transform: scale(0.94) rotate(4deg);
+  }
+}
+
+.vlam > g {
+  animation: feest-vlam 1.1s ease-in-out infinite alternate;
+  transform-origin: 0 0;
+}
+
+.kaars:nth-child(2n) .vlam > g {
+  animation-duration: 0.8s;
+}
+
+@keyframes feest-vlam {
+  from {
+    transform: scale(0.92, 1) rotate(-4deg);
+  }
+  to {
+    transform: scale(1.04, 1.14) rotate(4deg);
+  }
+}
+
+.kaarsje {
+  display: block;
+  width: 28px;
+  overflow: visible;
+}
+
+.feest-vlieg {
+  position: fixed;
+  left: 0;
+  top: 0;
+  z-index: 910;
+  pointer-events: none;
+}
+
+.feest-vlieg .kaarsje {
+  width: 40px;
+  filter: drop-shadow(0 0 14px rgba(255, 196, 90, 0.95));
+}
+
+.feest-melding {
+  position: fixed;
+  left: 50%;
+  bottom: calc(env(safe-area-inset-bottom) + 34px);
+  z-index: 905;
+  margin: 0;
+  padding: 13px 22px 10px;
+  border-radius: 26px;
+  background: var(--f1);
+  color: #fff;
+  font-size: 18px;
+  font-weight: 800;
+  line-height: 1.2;
+  white-space: nowrap;
+  transform: translateX(-50%);
+  transition: opacity 0.4s;
+  animation: feest-op 0.4s cubic-bezier(0.3, 1.5, 0.5, 1);
+}
+
+.feest-melding.weg {
+  opacity: 0;
+}
+
+@keyframes feest-op {
+  from {
+    opacity: 0;
+    transform: translate(-50%, 24px);
+  }
+}
+
+/* ---------- Het blad met de hints ---------- */
+
+.feest-blad {
+  box-sizing: border-box;
+  width: min(440px, 100vw - 24px);
+  max-height: min(820px, 100dvh - 24px);
+  margin: auto;
+  padding: 14px 22px 18px;
+  overflow: auto;
+  border: 0;
+  border-radius: 22px;
+  background: var(--fpapier);
+  color: var(--finkt);
+  text-align: center;
+  box-shadow: 0 30px 80px -20px rgba(10, 6, 30, 0.7);
+}
+
+.feest-blad::backdrop {
+  background: rgba(20, 14, 40, 0.55);
+}
+
+.feest-blad .taart {
+  width: min(230px, 58vw);
+}
+
+.feest-blad h2 {
+  margin: 0;
+  font: 800 27px/1.15 Overpass, sans-serif;
+  letter-spacing: -0.01em;
+}
+
+.feest-blad p {
+  margin: 4px 0 12px;
+  font-size: 16px;
+  line-height: 1.4;
+}
+
+.feest-blad ol {
+  margin: 0;
+  padding: 0;
+  list-style: none;
+  text-align: left;
+}
+
+.feest-blad li {
+  display: grid;
+  grid-template-columns: 30px 1fr;
+  align-items: center;
+  border-top: 1.5px solid rgba(43, 37, 48, 0.1);
+}
+
+.feest-blad li .kaarsje {
+  width: 18px;
+  filter: grayscale(1);
+  opacity: 0.35;
+}
+
+.feest-blad li .vlam {
+  visibility: hidden;
+}
+
+.feest-blad li.op .kaarsje {
+  filter: none;
+  opacity: 1;
+}
+
+.feest-blad li.op .vlam {
+  visibility: visible;
+}
+
+.feest-blad li a {
+  display: block;
+  padding: 10px 0 7px;
+  color: inherit;
+  text-decoration: none;
+}
+
+.feest-blad li b {
+  display: block;
+  font-size: 16px;
+  font-weight: 800;
+  line-height: 1.2;
+}
+
+.feest-blad li span {
+  font-size: 15px;
+  line-height: 1.3;
+  opacity: 0.75;
+}
+
+.feest-groot {
+  min-height: 52px;
+  padding: 5px 28px 0;
+  border: 0;
+  border-radius: 26px;
+  background: var(--f1);
+  color: #fff;
+  font: 800 18px/1 Overpass, sans-serif;
+  cursor: pointer;
+}
+
+.feest-dichtknop {
+  display: block;
+  min-height: 44px;
+  margin: 8px auto 0;
+  padding: 0 18px;
+  border: 0;
+  background: none;
+  color: inherit;
+  font: 600 16px/1 Overpass, sans-serif;
+  text-decoration: underline;
+  text-underline-offset: 3px;
+  cursor: pointer;
+}
+
+/* ---------- Het cadeau ---------- */
+
+.feest-cadeau {
+  box-sizing: border-box;
+  width: 100vw;
+  max-width: none;
+  height: 100dvh;
+  max-height: none;
+  margin: 0;
+  padding: 24px 20px calc(env(safe-area-inset-bottom) + 28px);
+  border: 0;
+  overflow: hidden;
+  background: #1b2147;
+  color: #fff;
+  text-align: center;
+}
+
+.feest-cadeau[open] {
+  display: grid;
+  grid-template-rows: 1fr auto minmax(96px, auto) 64px;
+  justify-items: center;
+}
+
+.feest-emma .feest-cadeau {
+  background: #3f7f62;
+}
+
+.feest-cadeau .stralen {
+  position: absolute;
+  left: 50%;
+  top: 56%;
+  width: 220vmax;
+  height: 220vmax;
+  margin: -110vmax;
+  background: repeating-conic-gradient(rgba(255, 255, 255, 0.07) 0 9deg, transparent 9deg 18deg);
+  animation: feest-draai 90s linear infinite;
+}
+
+@keyframes feest-draai {
+  to {
+    transform: rotate(360deg);
+  }
+}
+
+.feest-cadeau > :not(.stralen, canvas) {
+  position: relative;
+  z-index: 1;
+}
+
+.feest-cadeau h1 {
+  align-self: end;
+  margin: 0 0 min(92px, 12dvh);
+  font: 800 min(66px, 15.5vw) / 0.95 Overpass, sans-serif;
+}
+
+.feest-cadeau h1 span {
+  display: inline-block;
+  margin: 0 1px;
+  padding: 0.16em 0.11em 0;
+  border-radius: 0.1em;
+  background: var(--k);
+  color: #fff;
+  box-shadow: 0 5px 10px -4px rgba(0, 0, 0, 0.5);
+  transform: rotate(calc((var(--i) - 2.5) * 2.4deg + 1deg));
+  animation: feest-letter 0.7s cubic-bezier(0.3, 1.7, 0.5, 1) backwards;
+  animation-delay: calc(0.25s + var(--i) * 0.08s);
+}
+
+.feest-cadeau h1 span:nth-child(4n) {
+  color: #3a2d20;
+}
+
+.feest-cadeau h1 em {
+  display: block;
+  margin-top: 0.34em;
+  font-size: 0.62em;
+  font-style: normal;
+  animation: feest-letter 0.7s 0.8s backwards;
+}
+
+@keyframes feest-letter {
+  from {
+    opacity: 0;
+    transform: translateY(90px) scale(0.3) rotate(40deg);
+  }
+}
+
+.feest-cadeau p {
+  max-width: 21em;
+  margin: 18px 0 0;
+  font-size: 19px;
+  font-weight: 600;
+  line-height: 1.35;
+  text-wrap: balance;
+}
+
+.feest-cadeau .feest-groot {
+  align-self: end;
+  background: #fff;
+  color: #2b2530;
+}
+
+.feest-cadeau .pak {
+  position: relative;
+  grid-row: 2;
+  width: min(270px, 64vw, 34dvh);
+  padding: 0;
+  border: 0;
+  background: none;
+  outline: none;
+  cursor: pointer;
+}
+
+.feest-cadeau h1 {
+  grid-row: 1;
+}
+
+.feest-cadeau p {
+  grid-row: 3;
+}
+
+.feest-cadeau .feest-groot {
+  grid-row: 4;
+}
+
+.cadeau {
+  position: relative;
+  z-index: 1;
+  display: block;
+  width: 100%;
+  overflow: visible;
+}
+
+.pak .deksel {
+  transform-origin: 50% 90px;
+  transition: transform 0.9s cubic-bezier(0.2, 0.7, 0.4, 1), opacity 0.5s 0.6s;
+}
+
+.pak.schud {
+  animation: feest-schud 0.45s;
+}
+
+.pak[data-tik="1"] .deksel {
+  transform: translateY(-4px) rotate(-3deg);
+}
+
+.pak[data-tik="2"] .deksel {
+  transform: translateY(-12px) rotate(5deg);
+}
+
+.open .pak .deksel {
+  transform: translate(150px, -340px) rotate(150deg);
+  opacity: 0;
+}
+
+@keyframes feest-schud {
+  20% {
+    transform: translateX(-9px) rotate(-4deg);
+  }
+  45% {
+    transform: translateX(9px) rotate(4deg);
+  }
+  70% {
+    transform: translateX(-5px) rotate(-2deg);
+  }
+}
+
+.pak .pop {
+  position: absolute;
+  left: 50%;
+  bottom: 40%;
+  width: 78%;
+  height: 0;
+}
+
+.pak .pop canvas {
+  position: absolute;
+  left: 0;
+  bottom: 0;
+  width: 100%;
+  transform: translate(-50%, 74%) scale(0.6);
+  opacity: 0;
+  transition: transform 0.9s 0.1s cubic-bezier(0.3, 1.5, 0.5, 1), opacity 0.1s 0.1s;
+}
+
+.open .pak .pop canvas {
+  transform: translate(-50%, 0);
+  opacity: 1;
+}
+
+.open .pak {
+  cursor: default;
+}
+
+/* ---------- Het slot ---------- */
+
+.feest-dicht {
+  overflow: hidden;
+}
+
+.feest-slot {
+  --donker: 0;
+  position: fixed;
+  inset: 0;
+  z-index: 950;
+  display: grid;
+  place-items: center;
+  overflow: hidden;
+  background: color-mix(in srgb, #05060f calc(var(--donker) * 100%), #2b2f5c);
+  color: #fff;
+  touch-action: none;
+  user-select: none;
+  -webkit-user-select: none;
+  transition: background 0.6s;
+}
+
+.feest-emma .feest-slot {
+  background: color-mix(in srgb, #0b0a08 calc(var(--donker) * 100%), #3f7f62);
+}
+
+.feest-slot canvas {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  touch-action: none;
+  animation: feest-verschijn 1.6s;
+}
+
+@keyframes feest-verschijn {
+  from {
+    opacity: 0;
+  }
+}
+
+.feest-blaas {
+  width: min(430px, 88vw, 70dvh);
+  filter: brightness(calc(1 - var(--donker) * 0.88));
+  transition: filter 0.6s;
+  touch-action: none;
+}
+
+.feest-blaas .taart {
+  display: block;
+  width: 100%;
+  overflow: visible;
+}
+
+.feest-blaas .vlam {
+  filter: drop-shadow(0 0 7px rgba(255, 190, 80, 0.95));
+}
+
+.feest-blaas .kaars.uit .vlam {
+  opacity: 0;
+  transition: opacity 0.2s;
+}
+
+.feest-regel {
+  position: absolute;
+  left: 0;
+  right: 0;
+  top: calc(env(safe-area-inset-top) + 62px);
+  z-index: 2;
+  max-width: 24em;
+  margin: 0 auto;
+  padding: 0 24px;
+  font-size: 19px;
+  font-weight: 800;
+  line-height: 1.3;
+  text-align: center;
+  text-wrap: balance;
+  pointer-events: none;
+}
+
+.feest-slot.scene .feest-regel:not(:empty) {
+  top: auto;
+  bottom: calc(env(safe-area-inset-bottom) + 14px);
+  width: fit-content;
+  max-width: min(24em, 100vw - 32px);
+  box-sizing: border-box;
+  padding: 11px 20px 8px;
+  border-radius: 20px;
+  background: rgba(16, 18, 46, 0.78);
+  font-size: 17px;
+}
+
+.feest-slot.scene.tuin .feest-regel:not(:empty) {
+  background: rgba(253, 248, 236, 0.94);
+  color: #2b2530;
+}
+
+.feest-regel.nieuw {
+  animation: feest-regel 0.5s;
+}
+
+@keyframes feest-regel {
+  from {
+    opacity: 0;
+    translate: 0 10px;
+  }
+}
+
+.feest-mic {
+  position: absolute;
+  bottom: calc(env(safe-area-inset-bottom) + 32px);
+  min-height: 48px;
+  padding: 4px 24px 0;
+  border: 2px solid rgba(255, 255, 255, 0.7);
+  border-radius: 24px;
+  background: none;
+  color: #fff;
+  font: 800 17px/1 Overpass, sans-serif;
+  cursor: pointer;
+}
+
+.feest-knoppen {
+  position: absolute;
+  left: 12px;
+  right: 12px;
+  top: calc(env(safe-area-inset-top) + 10px);
+  z-index: 3;
+  display: flex;
+  justify-content: space-between;
+  pointer-events: none;
+}
+
+.feest-knoppen button {
+  min-height: 40px;
+  padding: 3px 16px 0;
+  border: 0;
+  border-radius: 20px;
+  background: rgba(16, 18, 46, 0.55);
+  color: #fff;
+  font: 600 15px/1 Overpass, sans-serif;
+  pointer-events: auto;
+  cursor: pointer;
+}
+
+/* ---------- Verstopplekken ---------- */
+
+/* Klussen: een klus die vandaag af moet */
+.feest-klus {
+  box-sizing: border-box;
+  display: grid;
+  grid-template-columns: 30px 1fr;
+  gap: 14px;
+  align-items: center;
+  width: min(100% - 32px, 640px);
+  margin: 16px auto 0;
+  padding: 14px 16px;
+  border: 0;
+  border-radius: 12px;
+  background: var(--fpapier);
+  color: var(--finkt);
+  text-align: left;
+  cursor: pointer;
+  transition: opacity 0.4s, transform 0.4s;
+}
+
+.feest-klus .vink {
+  width: 28px;
+  height: 28px;
+  border: 2.5px solid var(--f1);
+  border-radius: 8px;
+  display: grid;
+  place-items: center;
+}
+
+.feest-klus b {
+  display: block;
+  font-size: 18px;
+  font-weight: 800;
+  line-height: 1.2;
+}
+
+.feest-klus small {
+  font-size: 14px;
+  line-height: 1.3;
+  opacity: 0.75;
+}
+
+.feest-klus.klaar .vink {
+  background: var(--f1);
+}
+
+.feest-klus.klaar .vink::before {
+  content: "";
+  width: 6px;
+  height: 13px;
+  margin-top: -4px;
+  border: solid #fff;
+  border-width: 0 3px 3px 0;
+  transform: rotate(42deg);
+}
+
+.feest-klus.klaar b {
+  text-decoration: line-through;
+}
+
+.feest-klus.weg {
+  opacity: 0;
+  transform: translateX(60px);
+}
+
+/* Logboek: het glas van de pomp, en een toef slagroom */
+.glas:has(.feest-pomp) {
+  position: relative;
+}
+
+.feest-pomp {
+  position: absolute;
+  inset: 0;
+  z-index: 2;
+  width: 100%;
+  border: 0;
+  background: none;
+  cursor: pointer;
+}
+
+.feest-toef {
+  position: fixed;
+  left: 50%;
+  bottom: -10px;
+  z-index: 40;
+  width: min(300px, 74vw);
+  pointer-events: none;
+  transform: translate(-50%, 110%);
+  transition: transform 1.5s cubic-bezier(0.3, 1.1, 0.5, 1);
+}
+
+.feest-toef.vol {
+  transform: translate(-50%, 0);
+}
+
+.feest-toef svg {
+  display: block;
+  width: 100%;
+}
+
+.feest-toef span {
+  position: absolute;
+  left: 50%;
+  top: 0;
+  transform: translate(-50%, -62%);
+}
+
+.feest-toef .kaarsje {
+  width: 40px;
+}
+
+/* Kaart: een kruisje */
+.feest-kruis {
+  cursor: pointer;
+  outline: none;
+  transition: opacity 0.4s;
+}
+
+.feest-kruis .spoor {
+  fill: none;
+  stroke: #b0342a;
+  stroke-width: 2.4;
+  stroke-linecap: round;
+  stroke-dasharray: 5 7;
+  opacity: 0.8;
+}
+
+.feest-kruis .kruis {
+  fill: none;
+  stroke: #b0342a;
+  stroke-width: 5;
+  stroke-linecap: round;
+}
+
+.feest-kruis:focus-visible .kruis {
+  stroke-width: 7;
+}
+
+.feest-kruis :is(.kuil, .kist) {
+  opacity: 0;
+  transform: translateY(12px) scale(0.4);
+  transition: transform 0.4s cubic-bezier(0.3, 1.6, 0.5, 1), opacity 0.15s;
+}
+
+.feest-kruis .kuil ellipse {
+  fill: #6e5128;
+}
+
+.feest-kruis[data-schep] .kuil {
+  opacity: 1;
+  transform: scale(0.6);
+}
+
+.feest-kruis[data-schep="2"] .kuil {
+  transform: scale(0.85);
+}
+
+.feest-kruis[data-schep="3"] :is(.kuil, .kist) {
+  opacity: 1;
+  transform: none;
+}
+
+.feest-kruis[data-schep="3"] .kruis {
+  opacity: 0;
+}
+
+.feest-kruis .k1 {
+  fill: #a8713f;
+}
+
+.feest-kruis .k2 {
+  fill: #c08a50;
+}
+
+.feest-kruis .k3 {
+  fill: #f0c04a;
+  stroke: #7a4e27;
+  stroke-width: 2;
+}
+
+.feest-kruis.weg {
+  opacity: 0;
+}
+
+/* Bord: een briefje dat je niet mag omdraaien */
+.feest-briefje {
+  position: absolute;
+  right: 16px;
+  bottom: calc(env(safe-area-inset-bottom) + 96px);
+  z-index: 12;
+  width: 132px;
+  height: 132px;
+  padding: 0;
+  border: 0;
+  background: none;
+  transform: rotate(6deg);
+  transform-style: preserve-3d;
+  transition: transform 0.8s cubic-bezier(0.4, 0, 0.3, 1.2), opacity 0.6s;
+  cursor: pointer;
+}
+
+.feest-briefje > span {
+  position: absolute;
+  inset: 0;
+  box-sizing: border-box;
+  padding: 16px 12px;
+  display: grid;
+  place-content: center;
+  justify-items: center;
+  background: var(--kleur);
+  color: #2b2530;
+  font: 700 25px/1 Caveat, cursive;
+  backface-visibility: hidden;
+  -webkit-backface-visibility: hidden;
+  box-shadow: 0 12px 18px -10px rgba(50, 30, 10, 0.7);
+}
+
+.feest-briefje .achter {
+  font-size: 20px;
+  transform: rotateY(180deg);
+}
+
+.feest-briefje i {
+  margin-top: 6px;
+}
+
+.feest-briefje.om {
+  transform: perspective(700px) rotate(-3deg) rotateY(180deg);
+}
+
+.feest-briefje.weg {
+  opacity: 0;
+  transform: perspective(700px) translateY(280px) rotate(30deg) rotateY(180deg);
+}
+
+/* Kip: een feesthoedje */
+.feest-hoedje {
+  position: absolute;
+  z-index: 3;
+  padding: 0;
+  border: 0;
+  background: none;
+  cursor: pointer;
+}
+
+.feest-hoedje svg:first-child {
+  display: block;
+  width: 100%;
+  transform-origin: 50% 100%;
+  transition: transform 0.9s cubic-bezier(0.2, 0.6, 0.4, 1), opacity 0.4s 0.5s;
+}
+
+.feest-hoedje.wip svg:first-child {
+  animation: feest-schud 0.45s;
+}
+
+.feest-hoedje.af svg:first-child {
+  transform: translate(90px, -170px) rotate(200deg);
+  opacity: 0;
+}
+
+.feest-hoedje i {
+  position: absolute;
+  left: 50%;
+  bottom: 4px;
+  z-index: -1;
+  transform: translateX(-50%) scale(0.2);
+  opacity: 0;
+  transition: transform 0.5s 0.2s cubic-bezier(0.3, 1.6, 0.5, 1), opacity 0.1s 0.2s;
+}
+
+.feest-hoedje.af i {
+  transform: translateX(-50%);
+  opacity: 1;
+}
+
+/* Tegeltjes: er zit er een los */
+.muur > .feest-tegel {
+  position: relative;
+  width: calc(100% - 2px);
+  height: calc(100% - 2px);
+  margin: 2px 0 0 2px;
+  padding: 0;
+  border: 0;
+  background: none;
+  cursor: pointer;
+}
+
+.feest-tegel > span {
+  position: absolute;
+  inset: 0;
+  display: grid;
+  place-items: center;
+}
+
+.feest-tegel .gat {
+  background: #574a40;
+  box-shadow: inset 0 6px 16px rgba(0, 0, 0, 0.7);
+}
+
+.feest-tegel .gat .kaarsje {
+  width: 44px;
+}
+
+.feest-tegel .tegel {
+  box-sizing: border-box;
+  padding: 16%;
+  background: #f8faf8;
+  color: #1f4a9a;
+  border: 3px solid #cfd9ea;
+  box-shadow: 0 3px 8px rgba(20, 30, 60, 0.35);
+  transform: rotate(-4deg);
+  transform-origin: 12% 6%;
+  overflow: visible;
+}
+
+.feest-tegel .tegel b {
+  font: italic 600 min(21px, 5.2vw) / 1.12 "Cormorant Garamond", Georgia, serif;
+}
+
+.feest-tegel .tegel::before {
+  content: "";
+  position: absolute;
+  inset: 9px;
+  border: 2px solid #1f4a9a;
+  border-radius: 50%;
+  opacity: 0.4;
+}
+
+.feest-tegel.valt {
+  z-index: 5;
+}
+
+.feest-tegel.valt .tegel {
+  animation: feest-val 1.1s cubic-bezier(0.6, 0, 0.9, 0.6) forwards;
+}
+
+@keyframes feest-val {
+  25% {
+    transform: rotate(28deg);
+  }
+  40% {
+    transform: rotate(16deg);
+  }
+  50% {
+    transform: rotate(24deg);
+  }
+  100% {
+    transform: translateY(110vh) rotate(70deg);
+  }
+}
+
+/* Dorp: een luchtballon */
+.feest-luchtballon {
+  position: fixed;
+  left: 0;
+  top: 27dvh;
+  z-index: 4;
+  width: 92px;
+  padding: 0;
+  border: 0;
+  background: none;
+  cursor: pointer;
+  animation: feest-drijf 34s linear infinite;
+}
+
+.feest-luchtballon svg:first-child {
+  display: block;
+  width: 100%;
+}
+
+@keyframes feest-drijf {
+  0% {
+    transform: translate(-110px, 20px);
+  }
+  25% {
+    transform: translate(25vw, -8px);
+  }
+  50% {
+    transform: translate(calc(50vw - 30px), 14px);
+  }
+  75% {
+    transform: translate(75vw, -10px);
+  }
+  100% {
+    transform: translate(calc(100vw + 20px), 12px);
+  }
+}
+
+.feest-luchtballon.raak {
+  animation-play-state: paused;
+}
+
+.feest-luchtballon i {
+  position: absolute;
+  left: 50%;
+  bottom: 8%;
+  z-index: -1;
+  transform: translate(-50%, 0) scale(0.4);
+  opacity: 0;
+  transition: transform 1s cubic-bezier(0.3, 1.3, 0.5, 1), opacity 0.1s;
+}
+
+.feest-luchtballon.raak i {
+  z-index: 1;
+  opacity: 1;
+  transform: translate(-50%, 70px);
+}
+
+.feest-luchtballon svg:first-child {
+  transition: transform 3s ease-in;
+}
+
+.feest-luchtballon.weg svg:first-child {
+  transform: translateY(-90dvh);
+}
+
+:is(.feest-klus, .feest-briefje, .feest-tegel, .feest-hoedje, .feest-luchtballon, .feest-hoek, .feest-groot, .feest-pomp):focus-visible {
+  outline: 3px solid var(--f2);
+  outline-offset: 3px;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .feest-slinger path + path,
+  .feest-cadeau .stralen,
+  .vlam > g {
+    animation: none;
+  }
+
+  .feest-luchtballon {
+    animation: none;
+    transform: translate(18vw, 0);
+  }
+}
