@@ -4,16 +4,17 @@ import { collection, doc, onSnapshot, setDoc } from "https://www.gstatic.com/fir
 import { db, naamVan } from "../gedeeld/firebase.js";
 import { bijInlogWijziging } from "../gedeeld/inloggen.js";
 import { laatstBezocht, markeerBezocht } from "../gedeeld/nieuw.js?v=202612202330";
-import { maakBeeld } from "./beeld.js?v=9";
-import { bouwWereld, datumTekst } from "./wereld.js?v=7";
+import { maakRadio } from "./autoradio.js?v=1";
+import { maakBeeld } from "./beeld.js?v=10";
+import { bouwWereld, datumTekst } from "./wereld.js?v=8";
 import { PLEKKEN, WEERKEUZES, gekozenWeer, haalWeer, kiesPlek, plekNu, uurVoor, weerZin, zoekPlek, zonNu } from "./lucht.js?v=2";
 import { haalNoorderlicht, hemelVan, kalender, klokTijd, laadSterren } from "./sterren.js?v=2";
 import { effectVanVandaag } from "./knop.js?v=3";
 import { klem, maakVel } from "./papier.js?v=2";
-import { dakVan, feestVan, komende } from "./feestdagen.js?v=5";
-import { PLEKGEBOUWEN } from "./reserve.js?v=6";
-import * as G from "./gebouwen.js?v=6";
-import { PAKKEN } from "./verkleed.js?v=1";
+import { dakVan, feestVan, komende } from "./feestdagen.js?v=6";
+import { PLEKGEBOUWEN } from "./reserve.js?v=7";
+import * as G from "./gebouwen.js?v=7";
+import { PAKKEN } from "./verkleed.js?v=2";
 import { VISSER, gevangen } from "./kade.js?v=1";
 import { SPULLEN, maakSneeuwveld } from "./sneeuwpop.js?v=1";
 
@@ -139,7 +140,7 @@ function meetKop(t) {
 function beeldje(t) {
   requestAnimationFrame(beeldje);
   if (document.hidden || !beeld.wereld || $("dorp").hidden) return;
-  const beweegt = sleep || doel != null || Math.abs(snelheid) > 0.05 || beeld.effect || beeld.opgekomen.size || terugspelen;
+  const beweegt = sleep || doel != null || Math.abs(snelheid) > 0.05 || beeld.effect || beeld.opgekomen.size || terugspelen || (!rustig.matches && beeld.danst());
   // In rust is 30 beeldjes per seconde genoeg, dat scheelt batterij
   if (t - laatsteTijd < (beweegt ? 0 : rustig.matches ? 1000 : 32)) return;
   const stap = Math.min(3, (t - laatsteTijd) / 16.7);
@@ -157,7 +158,42 @@ function beeldje(t) {
   if (t - kopGemeten > 400) meetKop(t);
   beeld.teken(t);
   werkDagBij();
+  werkRadioBij();
 }
+
+// ---------------------------------------------------------------------------
+// De radio van de 924: op verjaardagen staat hij aan (zie autoradio.js)
+// ---------------------------------------------------------------------------
+
+const GELUID = "dorp-geluid"; // "uit" als iemand het zachtjes wil houden
+const radio = maakRadio();
+beeld.radio = radio;
+let gedempt = false;
+try {
+  gedempt = localStorage.getItem(GELUID) === "uit";
+} catch {}
+
+function werkRadioBij() {
+  const auto = beeld.wereld.items.find((i) => i.id === "auto");
+  const soort = auto?.info.muziek;
+  $("knop-geluid").hidden = !soort;
+  $("knop-geluid").setAttribute("aria-pressed", String(!gedempt));
+  if (!soort || gedempt || document.querySelector(".feest-slot")) return radio.uit();
+  radio.aan(soort);
+  // Verderop hoor je hem ook nog, maar zachter en doffer
+  const ver = Math.abs(beeld.camX - auto.x - auto.breed / 2);
+  radio.afstand(Math.max(0.32, 1 - Math.max(0, ver - 90) / 800));
+}
+
+// Een browser laat geluid pas door als je de pagina een keer hebt aangeraakt
+for (const soort of ["pointerdown", "pointerup", "touchend", "click", "keydown"]) document.addEventListener(soort, () => radio.wek(), true);
+document.addEventListener("visibilitychange", () => document.hidden && radio.uit());
+$("knop-geluid").addEventListener("click", () => {
+  gedempt = !gedempt;
+  try {
+    localStorage.setItem(GELUID, gedempt ? "uit" : "aan");
+  } catch {}
+});
 
 // ---------------------------------------------------------------------------
 // Lopen en tikken
@@ -306,7 +342,7 @@ function toonKaartje(item) {
   $("kaartje-poets").hidden = !info.poetsen || !vuilNu();
   $("kaartje-pop").hidden = !info.pop;
   $("kaartje-lampen").hidden = !info.poetsen;
-  $("kaartje-lampen").textContent = beeld.lampen.open ? "Lampen dicht" : "Lampen open";
+  $("kaartje-lampen").textContent = beeld.lampenOp() ? "Lampen dicht" : "Lampen open";
   $("kaartje-ander").hidden = !(info.quotes?.length > 1);
   $("kaartje-gebouw").hidden = !info.plek;
   $("kaartje-link").hidden = !info.link;

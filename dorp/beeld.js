@@ -3,12 +3,13 @@
 import { doorzichtig, klem, kleurVel, maakVel, meng, raamInhoud, toeval, tussen, zetVel } from "./papier.js?v=2";
 import { maakWeer, maanfase, plekNu, stemming, zonNu } from "./lucht.js?v=2";
 import { tekenMaan, tekenNoorderlicht, tekenPlaneten, tekenRegenboog, tekenSterren, tekenVallend, tekenZon } from "./hemel.js?v=2";
-import * as G from "./gebouwen.js?v=6";
+import * as G from "./gebouwen.js?v=7";
+import { telZonderGeluid, veerstand } from "./autoradio.js?v=1";
 import { DAKMAAT, klaplampen, rodeNeus } from "./kerstauto.js?v=3";
-import { PAKKEN } from "./verkleed.js?v=1";
+import { PAKKEN } from "./verkleed.js?v=2";
 import { popOpMaat, tekenPop } from "./sneeuwpop.js?v=1";
 import { VISSER, isOpen, kringen, leefBiefstuk, leefTosti, leefVisser } from "./kade.js?v=1";
-import { momentVan } from "./feestdagen.js?v=5";
+import { momentVan } from "./feestdagen.js?v=6";
 import { discokleur, vuurpijl } from "./knop.js?v=3";
 import { loopRond, tekenBewoner } from "./bewoners.js?v=2";
 import { maakWolken } from "./wolken.js?v=2";
@@ -494,9 +495,32 @@ export function maakBeeld(doek, { tegel = false } = {}) {
       c.fill();
       c.restore();
     },
-    /** De 924: verkleed op feestdagen, en klaplampen die open en dicht gaan. */
+    /** De 924: verkleed op feestdagen, met klaplampen die open en dicht gaan. Op verjaardagen staat hij te veren. */
     auto(i, t) {
       const pak = PAKKEN[i.dak];
+      const stil = rustig.matches;
+      const los = (naam, teken, breed, hoog, links = 0) => {
+        if (!vellen.has(naam)) vellen.set(naam, maakVel(breed, hoog, (p) => { p.c.translate(links, 0); teken(p); }, { onder: 14, res: res() }));
+        zetVel(c, vellen.get(naam), gekleurd(vellen.get(naam), "voor"), -links, 0);
+      };
+      const tel = pak?.muziek ? b.radio?.tel() ?? telZonderGeluid(pak.muziek, t) : 0;
+      c.save();
+      if (pak?.muziek) {
+        const v = stil ? { y: 0, draai: 0, wiel: 0, plat: 1 } : veerstand(pak.muziek, tel);
+        c.translate(0, v.wiel);
+        const veer = () => {
+          c.translate(66, v.y);
+          c.rotate(v.draai);
+          c.scale(1, v.plat);
+          c.translate(-66, 0);
+        };
+        c.save();
+        veer();
+        los(`koets-${i.vel}`, i.koets, i.breed, i.hoog);
+        c.restore();
+        los(`wielen-${i.vel}`, i.wielen, i.breed, i.hoog);
+        veer();
+      }
       if (pak) {
         const { teken, lampjes, zweef } = pak;
         if (zweef) {
@@ -505,18 +529,17 @@ export function maakBeeld(doek, { tegel = false } = {}) {
           c.ellipse(64, zweef - 0.4, 44, 1.6, 0, 0, 7);
           c.fill();
         }
-        const naam = `dak-${i.dak}`;
-        if (!vellen.has(naam)) vellen.set(naam, maakVel(DAKMAAT.breed, DAKMAAT.hoog, (p) => { p.c.translate(DAKMAAT.links, 0); teken(p); }, { onder: 14, res: res() }));
-        zetVel(c, vellen.get(naam), gekleurd(vellen.get(naam), "voor"), -DAKMAAT.links, 0);
+        los(`dak-${i.dak}`, teken, DAKMAAT.breed, DAKMAAT.hoog, DAKMAAT.links);
         if (lampjes) boomlampjes(lampjes, 1, t);
       }
-      const deel = rustig.matches ? 1 : klem((t - b.lampen.sinds) / 420);
+      const deel = stil ? 1 : klem((t - b.lampen.sinds) / 420);
       const zacht = 1 - (1 - deel) ** 3;
       const lamp = { licht: inLicht, nacht: licht.nacht, gloei: b.gloei, vuil: i.vuil, ogen: i.dak === "rendier", kleur: pak?.lak };
-      const op = b.lampen.open ? zacht : 1 - zacht;
-      if (!pak?.laken) klaplampen(c, op, lamp); // onder een laken schijnen ze door de ooggaten
-      pak?.leef?.(c, { ...lamp, t, op, stil: rustig.matches });
+      const op = b.lampenOp() ? zacht : 1 - zacht;
+      klaplampen(c, op, lamp);
+      pak?.leef?.(c, { ...lamp, t, op, tel, stil });
       if (i.dak === "rendier") rodeNeus(c, lamp);
+      c.restore();
     },
     tosti: (i, t) => leefTosti(c, { t, open: i.open, licht: inLicht, nacht: licht.nacht, gloei: b.gloei, stil: rustig.matches }),
     visser: (i, t, datum) => leefVisser(c, { t, datum, licht: inLicht, nacht: licht.nacht, gloei: b.gloei, water: WATERLIJN - i.y, stil: rustig.matches }),
@@ -1216,6 +1239,10 @@ export function maakBeeld(doek, { tegel = false } = {}) {
     const auto = b.geraakt.find((g) => g.item.id === "auto");
     return !!auto && x > auto.x + auto.w * 0.76;
   };
+  /** Staan de lampen omhoog? Met een laken eroverheen staan ze dat vanzelf. */
+  b.lampenOp = () => b.lampen.open !== !!PAKKEN[b.wereld.items.find((i) => i.id === "auto")?.dak]?.lampenOp;
+  /** Staat de auto in beeld te dansen? Dan zijn er meer beeldjes nodig. */
+  b.danst = () => b.geraakt.some((g) => g.item.id === "auto" && g.item.info.muziek && g.x < b.B && g.x + g.w > 0);
   b.wisselLampen = () => (b.lampen = { open: !b.lampen.open, sinds: performance.now() });
 
   /** Alles klapt op, vanaf het midden van het scherm naar buiten. */

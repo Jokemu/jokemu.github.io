@@ -22,8 +22,8 @@
       href="https://fonts.googleapis.com/css2?family=Caveat:wght@700&family=Inter:wght@500&family=Overpass:wght@400;600;700;800&display=swap"
     />
     <link rel="stylesheet" href="../gedeeld/terug.css?v=1" />
-    <link rel="stylesheet" href="dorp.css?v=5" />
-    <script type="module" src="dorp.js?v=10"></script>
+    <link rel="stylesheet" href="dorp.css?v=6" />
+    <script type="module" src="dorp.js?v=11"></script>
   </head>
 
   <body>
@@ -71,6 +71,15 @@
       </header>
 
       <p class="datum" id="datum" hidden aria-live="off"></p>
+
+      <!-- Alleen als de radio van de 924 aan staat -->
+      <button class="knop-geluid papier" id="knop-geluid" type="button" aria-label="Muziek" hidden>
+        <svg width="22" height="22" viewBox="0 0 22 22" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+          <path d="M3 8.5v5h3.5L11 17.5v-13L6.5 8.5z" fill="currentColor" />
+          <path class="aan" d="M14 8a4.5 4.5 0 0 1 0 6M16.5 5.5a8 8 0 0 1 0 11" />
+          <path class="uit" d="M14.5 8.5l5 5M19.5 8.5l-5 5" />
+        </svg>
+      </button>
 
       <!-- Uitleg bij waar je op tikt -->
       <section class="kaartje papier" id="kaartje" hidden aria-live="polite">

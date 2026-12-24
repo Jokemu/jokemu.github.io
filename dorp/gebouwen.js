@@ -461,17 +461,26 @@ function wiel(p, x, y) {
   for (let i = 0; i < 4; i++) p.bol("#3a3b3f", x + Math.cos(0.8 + i * 1.571) * 1.85, y + Math.sin(0.8 + i * 1.571) * 1.85, 0.36, { diep: 0, rand: 0 });
 }
 
-/** `jas` is wat hij op een feestdag aanheeft: een andere kleur lak en een patroon erop (zie verkleed.js). */
-export function auto(p, { lak = "#777a82", verf = null, zweef = 0 } = {}) {
+/**
+ * Wat hij op een feestdag aanheeft komt mee: een andere kleur lak en een patroon erop (zie verkleed.js).
+ * Met `deel` teken je alleen de schaduw ("onder"), de koets ("boven") of de wielen, voor als hij staat te veren.
+ */
+export function auto(p, { lak = "#777a82", verf = null, zweef = 0, doppen = null } = {}, deel = null) {
   const { c } = p;
   const zwart = "#1b1d21";
+  const wielen = () => {
+    for (const [x, y] of WIELEN) wiel(p, x, y);
+    doppen?.(p);
+  };
+  if (deel === "wielen") return wielen();
   // schaduw, uitlaat en de zwarte dorpel
-  if (!zweef) {
+  if (!zweef && deel !== "boven") {
     c.fillStyle = "rgba(15,14,28,0.34)";
     c.beginPath();
     c.ellipse(64, -0.4, 58, 1.7, 0, 0, 7);
     c.fill();
   }
+  if (deel === "onder") return;
   p.veel("#4a4540", [[3, -12], [12, -10.4], [18, -9.4], [18, -7.6], [11, -8.6], [3, -10.2]], { diep: 0.4, rand: 0.2 });
   p.veel(zwart, [[16, -9.4], [116, -9], [113, -5.6], [91, -4.7], [40, -4.8], [18, -6.6]], { diep: 0.6, rand: 0.12 });
 
@@ -659,7 +668,7 @@ export function auto(p, { lak = "#777a82", verf = null, zweef = 0 } = {}) {
   p.lijn("#74777d", 0.35, [[120.9, -11.2], [123.8, -11.5]]);
   kapnaad(p); // de klaplampen zelf tekent beeld.js, want die bewegen
 
-  for (const [x, y] of WIELEN) wiel(p, x, y);
+  if (!deel) wielen();
   p.sneeuw([[37, -37.6], [58, -37.9]], 3.4);
   p.sneeuw([[86, -26], [110, -22]], 3);
   p.sneeuw([[10, -30.8], [28, -35.6]], 2.6);

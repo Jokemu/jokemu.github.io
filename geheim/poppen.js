@@ -225,94 +225,169 @@ export function tekenJochem(p, { hoed = true, links = [[-33, -24], [-20, -4]], r
   if (rechts) arm(p, jas, thuis ? "#5c1c2a" : "#c3beb0", [27, -44], ...rechts);
 }
 
-function regenjas(p, rand) {
+// Emma's haar: lang en honingblond, met een scheiding net naast het midden, veel slag en grote krullen.
+const HAAR = { diep: "#7f5a35", basis: "#9d7244", licht: "#bd9059", glans: "#dcb27a" };
+
+/** Losse plukken in een lichtere kleur: elke pluk is een kromme van vier punten. */
+function plukken(p, kleur, dikte, lijst) {
   const { c } = p;
-  // trui met col
-  p.veel("#f6efe0", [[-11, -55], [11, -55], [0, -26]], { diep: 0.3 });
-  p.blok(HUID_DONKER, -6.5, -72, 13, 19, { diep: 0, rond: 5 });
-  p.vorm("#f6efe0", (q) => q.roundRect(-9.5, -61, 19, 9, 4), { diep: 0.4 });
-  // revers
-  p.veel(rand, [[-20, -54], [-9, -57], [-2, -28], [-13, -36], [-17, -33], [-21, -42]], { diep: 0.7 });
-  p.veel(rand, [[20, -54], [9, -57], [2, -28], [13, -36], [17, -33], [21, -42]], { diep: 0.7 });
-  // ceintuur en knopen
-  p.blok(rand, -27.5, -15, 55, 7.5, { diep: 0.4 });
-  p.blok("#4a3626", -6, -16.4, 12, 10, { diep: 0.3, rond: 2 });
-  p.blok(rand, -3.4, -13.8, 6.8, 4.8, { diep: 0 });
-  c.fillStyle = "#3c2c22";
-  for (const [x, y] of [[-6, -22], [7, -22], [-6, -2], [7, -2]]) {
+  c.strokeStyle = kleur;
+  c.lineWidth = dikte;
+  c.lineCap = "round";
+  c.beginPath();
+  for (const [x, y, ...rest] of lijst) {
+    c.moveTo(x, y);
+    c.bezierCurveTo(...rest);
+  }
+  c.stroke();
+}
+
+function haarAchter(p) {
+  p.vorm(HAAR.diep, (q) => {
+    q.moveTo(4, -119);
+    q.bezierCurveTo(-24, -122, -32, -102, -33, -86);
+    q.bezierCurveTo(-34, -74, -43, -66, -40, -52);
+    q.bezierCurveTo(-38, -42, -46, -34, -38, -22);
+    q.bezierCurveTo(-28, -18, -16, -30, 0, -32);
+    q.bezierCurveTo(16, -30, 26, -24, 34, -32);
+    q.bezierCurveTo(40, -42, 32, -50, 36, -62);
+    q.bezierCurveTo(40, -74, 31, -80, 31, -92);
+    q.bezierCurveTo(30, -108, 22, -119, 4, -119);
+  });
+}
+
+function haarBoven(p) {
+  // vanaf de scheiding in een boog naar buiten, om haar gezicht heen
+  p.vorm(HAAR.basis, (q) => {
+    q.moveTo(5, -119);
+    q.bezierCurveTo(-20, -123, -32, -106, -31, -90);
+    q.bezierCurveTo(-31, -82, -34, -76, -32, -70);
+    q.bezierCurveTo(-25, -72, -20, -78, -19.4, -87);
+    q.bezierCurveTo(-18, -97, -8, -103, 5, -112);
+    q.closePath();
+  }, { diep: 0.7 });
+  p.vorm(HAAR.basis, (q) => {
+    q.moveTo(4, -119);
+    q.bezierCurveTo(22, -121, 31, -107, 30, -92);
+    q.bezierCurveTo(30, -84, 33, -79, 31, -73);
+    q.bezierCurveTo(24, -76, 20, -81, 19.4, -89);
+    q.bezierCurveTo(18, -99, 12, -106, 4, -112);
+    q.closePath();
+  }, { diep: 0.7 });
+  plukken(p, HAAR.licht, 2, [[3, -116.6, -14, -117, -25, -107, -27, -90], [2, -113.6, -10, -109, -21, -103, -23.6, -84], [6, -116.4, 18, -115, 26, -105, 26.4, -90]]);
+  plukken(p, HAAR.glans, 1.1, [[0, -117.4, -14, -116, -24, -107, -25, -95], [3, -112, -8, -107, -19, -101, -22, -88], [8, -115, 17, -112, 22.6, -104, 23.6, -91]]);
+}
+
+function haarVoor(p) {
+  // links valt alles over haar schouder, met krullen tot haar middel
+  p.vorm(HAAR.basis, (q) => {
+    q.moveTo(-20, -88);
+    q.bezierCurveTo(-34, -84, -28, -74, -36, -66);
+    q.bezierCurveTo(-44, -58, -33, -52, -40, -43);
+    q.bezierCurveTo(-47, -34, -37, -30, -42, -22);
+    q.bezierCurveTo(-39, -14, -32, -17, -30, -12);
+    q.bezierCurveTo(-24, -12, -25, -19, -19, -21);
+    q.bezierCurveTo(-11, -26, -17, -33, -13, -40);
+    q.bezierCurveTo(-9, -48, -17, -53, -14, -61);
+    q.bezierCurveTo(-12, -68, -19, -74, -19, -80);
+    q.closePath();
+  }, { diep: 0.9 });
+  // rechts een dunnere lok
+  p.vorm(HAAR.basis, (q) => {
+    q.moveTo(20, -90);
+    q.bezierCurveTo(33, -84, 27, -76, 33, -67);
+    q.bezierCurveTo(39, -58, 30, -52, 35, -43);
+    q.bezierCurveTo(37, -36, 30, -34, 29, -29);
+    q.bezierCurveTo(23, -31, 26, -38, 22, -44);
+    q.bezierCurveTo(18, -52, 25, -57, 22, -65);
+    q.bezierCurveTo(19, -73, 21, -80, 19, -86);
+    q.closePath();
+  }, { diep: 0.7 });
+  plukken(p, HAAR.licht, 2.4, [
+    [-24, -84, -34, -74, -22, -66, -31, -56], [-31, -56, -38, -48, -27, -44, -34, -33], [-34, -33, -39, -26, -30, -23, -33, -16],
+    [-18, -72, -22, -62, -14, -56, -20, -46], [-20, -46, -25, -38, -15, -34, -22, -25],
+    [24, -84, 32, -74, 24, -66, 30, -56], [30, -56, 34, -48, 26, -44, 30, -34],
+  ]);
+  plukken(p, HAAR.glans, 1.1, [
+    [-26, -80, -34, -70, -25, -63, -34, -53], [-36, -50, -40, -41, -31, -38, -37, -27], [-21, -66, -25, -57, -17, -52, -23, -41], [-24, -38, -28, -30, -20, -28, -26, -19],
+    [27, -78, 33, -69, 27, -62, 32, -52],
+  ]);
+  // krulletjes onderaan
+  const { c } = p;
+  c.strokeStyle = HAAR.licht;
+  c.lineWidth = 1.7;
+  for (const [x, y, m, van] of [[-41, -20, 3.4, 0.4], [-31, -12.4, 3.2, 1.2], [-19, -20, 3, 5.4], [30, -29, 2.8, 1.8]]) {
     c.beginPath();
-    c.arc(x, y, 1.9, 0, 7);
-    c.fill();
+    c.arc(x, y, m, van, van + 4.2);
+    c.stroke();
   }
 }
 
-/** Een schort met blauwe takjes over haar trui. */
-function schort(p) {
+/** Emma tot haar middel: rode coltrui, donkere broek met een riem, en haar haar los. */
+export function tekenEmma(p, { hoed = false, links = [[-33, -24], [-19, -8]], rechts = [[33, -24], [19, -8]], lach = 1 } = {}) {
   const { c } = p;
-  p.blok(HUID_DONKER, -6.5, -72, 13, 19, { diep: 0, rond: 5 });
-  p.vorm("#34353f", (q) => q.roundRect(-10, -61, 20, 9, 4), { diep: 0.4 });
+  const trui = "#b5232b";
+  const boord = "#98191f";
+  haarAchter(p);
+  // broek met riem
+  p.blok("#34353b", -24, -8, 48, 14, { diep: 0.6 });
+  p.blok("#15161a", -24.6, -8.6, 49.2, 4, { diep: 0.3 });
+  p.blok("#dfe2e6", -4, -9.4, 8, 5.6, { diep: 0.3, rond: 1.2, rand: 0.6 });
+  p.blok("#15161a", -2, -8, 4, 2.8, { diep: 0, rand: 0 });
+  // wijde trui, aan de voorkant een stukje ingestopt
   const vorm = (q) => {
-    q.moveTo(-12, -44);
-    q.lineTo(12, -44);
-    q.quadraticCurveTo(14, -30, 24, -24);
-    q.lineTo(26, 6);
-    q.lineTo(-26, 6);
-    q.lineTo(-24, -24);
-    q.quadraticCurveTo(-14, -30, -12, -44);
+    q.moveTo(-29, -3);
+    q.bezierCurveTo(-30, -18, -34, -44, -21, -54);
+    q.quadraticCurveTo(0, -62, 21, -54);
+    q.bezierCurveTo(34, -44, 30, -18, 29, -3);
+    q.quadraticCurveTo(20, -1, 11, -6);
+    q.quadraticCurveTo(1, -13, -8, -7);
+    q.quadraticCurveTo(-18, -1, -29, -3);
   };
-  p.lijn("#f3ead8", 3, [[-11, -44], [-9, -56]]);
-  p.lijn("#f3ead8", 3, [[11, -44], [9, -56]]);
-  p.vorm("#f6efe0", vorm, { diep: 0.7 });
+  p.vorm(trui, vorm);
   c.save();
   c.beginPath();
   vorm(c);
   c.clip();
-  for (let i = 0; i < 17; i++) {
-    const [x, y] = [-22 + ((i * 13) % 46), -40 + ((i * 17) % 46)];
-    c.strokeStyle = "#7f9a6b";
-    c.lineWidth = 0.9;
+  c.lineCap = "round";
+  c.lineWidth = 0.8;
+  for (const [kleur, dx] of [["rgba(255, 176, 160, 0.24)", 0], ["rgba(70, 4, 10, 0.28)", 1]]) {
+    c.strokeStyle = kleur;
     c.beginPath();
-    c.moveTo(x - 3, y + 3);
-    c.lineTo(x + 3, y - 3);
+    for (let y = -56; y < -8; y += 3.6)
+      for (let x = -34; x < 34; x += 4.4) {
+        c.moveTo(x + dx, y);
+        c.lineTo(x + 1.5 + dx, y + 2.4);
+        c.lineTo(x + 3 + dx, y);
+      }
     c.stroke();
-    c.fillStyle = "#4a62a8";
-    for (const [a, b] of [[3, -3], [0, -2.6], [2.6, 0.4]]) {
-      c.beginPath();
-      c.arc(x + a, y + b, 1.5, 0, 7);
-      c.fill();
-    }
   }
+  c.strokeStyle = "rgba(70, 4, 10, 0.5)";
+  c.lineWidth = 0.9;
+  c.beginPath();
+  for (let x = -30; x < 31; x += 2.8) {
+    c.moveTo(x, -9);
+    c.lineTo(x, 0);
+  }
+  c.stroke();
   c.restore();
-}
-
-/** Emma tot haar middel. */
-export function tekenEmma(p, { hoed = false, links = [[-32, -24], [-19, -4]], rechts = [[32, -24], [19, -4]], lach = 1, thuis = false } = {}) {
-  const { c } = p;
-  const jas = thuis ? "#2b2c36" : "#d9bd92"; // thuis een zwarte trui en haar schort
-  const rand = thuis ? "#3a3b47" : "#c4a477";
-  const haar = "#6b4630";
-  const lok = "#80573c";
-  // lang golvend haar achter
-  p.vorm("#583826", (q) => {
-    q.moveTo(-20, -104);
-    q.bezierCurveTo(-32, -92, -25, -80, -31, -68);
-    q.bezierCurveTo(-37, -56, -29, -48, -33, -36);
-    q.bezierCurveTo(-24, -28, -14, -34, 0, -34);
-    q.bezierCurveTo(14, -34, 24, -28, 33, -36);
-    q.bezierCurveTo(29, -48, 37, -56, 31, -68);
-    q.bezierCurveTo(25, -80, 32, -92, 20, -104);
-    q.closePath();
-  });
-  // trenchcoat
-  p.vorm(jas, (q) => {
-    q.moveTo(-28, 6);
-    q.bezierCurveTo(-24, -14, -32, -44, -20, -54);
-    q.quadraticCurveTo(0, -62, 20, -54);
-    q.bezierCurveTo(32, -44, 24, -14, 28, 6);
-    q.closePath();
-  });
-  if (thuis) schort(p);
-  else regenjas(p, rand);
+  // dikke col
+  p.blok(HUID_DONKER, -6.5, -72, 13, 12, { diep: 0, rond: 5 });
+  const col = (q) => q.roundRect(-14.5, -68, 29, 14.5, 6.5);
+  p.vorm("#c12a32", col, { diep: 0.9 });
+  c.save();
+  c.beginPath();
+  col(c);
+  c.clip();
+  c.strokeStyle = "rgba(70, 4, 10, 0.45)";
+  c.lineWidth = 0.9;
+  c.beginPath();
+  for (let x = -14; x < 15; x += 2.7) {
+    c.moveTo(x, -69);
+    c.quadraticCurveTo(x * 1.12, -61, x, -53);
+  }
+  c.stroke();
+  c.restore();
   // hoofd
   const hoofd = (q) => {
     q.moveTo(-18, -98);
@@ -321,68 +396,19 @@ export function tekenEmma(p, { hoed = false, links = [[-32, -24], [-19, -4]], re
     q.bezierCurveTo(15, -114, -15, -114, -18, -98);
   };
   p.vorm("#f3ccae", hoofd);
-  gezicht(p, { lach, wimpers: true, lippen: "#c65a5c" });
-  p.lijn(haar, 1.8, [[-12.4, -99], [-8, -101], [-4, -99.6]]);
-  p.lijn(haar, 1.8, [[12.4, -99], [8, -101], [4, -99.6]]);
-  // grote roze bril met gouden rand
-  c.lineWidth = 1.6;
+  gezicht(p, { lach, wimpers: true, lippen: "#c65a5c", ogen: "#38424f" });
+  p.lijn("#7a5538", 2, [[-13, -98], [-8.4, -100], [-4, -98.6]]);
+  p.lijn("#7a5538", 2, [[13, -98], [8.4, -100], [4, -98.6]]);
+  haarBoven(p);
+  // dun oorbelletje
   for (const k of [-1, 1]) {
-    c.beginPath();
-    c.moveTo(k * 2, -96);
-    c.quadraticCurveTo(k * 10, -100, k * 17.6, -96.4);
-    c.quadraticCurveTo(k * 18.8, -86, k * 13, -83);
-    c.quadraticCurveTo(k * 5, -81.6, k * 2.6, -87.4);
-    c.closePath();
-    c.fillStyle = "rgba(232, 120, 124, 0.42)";
-    c.fill();
-    c.strokeStyle = "#c99a3f";
-    c.stroke();
-    c.strokeStyle = "rgba(255,255,255,0.6)";
-    c.lineWidth = 1.2;
-    c.beginPath();
-    c.moveTo(k * 10 - 4, -95);
-    c.lineTo(k * 10 - 6.4, -90.6);
-    c.stroke();
-    c.lineWidth = 1.6;
+    p.lijn("#d9dbe0", 0.9, [[k * 18.2, -84], [k * 18.4, -75]]);
+    p.bol("#e8eaee", k * 18.4, -73.8, 1.6, { diep: 0.2, rand: 0.6 });
   }
-  c.strokeStyle = "#c99a3f";
-  c.beginPath();
-  c.moveTo(-2, -94.4);
-  c.quadraticCurveTo(0, -96, 2, -94.4);
-  c.stroke();
-  // haar voor: strak uit het gezicht, lokken langs de wangen
-  p.vorm(haar, (q) => {
-    q.moveTo(-20, -90);
-    q.bezierCurveTo(-26, -118, 26, -118, 20, -90);
-    q.bezierCurveTo(18, -102, 12, -108, 0, -108.4);
-    q.bezierCurveTo(-12, -108, -18, -102, -20, -90);
-  }, { diep: 0.6 });
-  for (const k of [-1, 1]) {
-    p.vorm(lok, (q) => {
-      q.moveTo(k * 17, -103);
-      q.bezierCurveTo(k * 27, -94, k * 20, -84, k * 25, -72);
-      q.bezierCurveTo(k * 31, -60, k * 22, -52, k * 27, -40);
-      q.bezierCurveTo(k * 18, -41, k * 16, -52, k * 19, -62);
-      q.bezierCurveTo(k * 21, -72, k * 15, -78, k * 18.4, -90);
-      q.closePath();
-    }, { diep: 0.6 });
-  }
-  // gouden oorringen
-  c.strokeStyle = "#e0b04a";
-  c.lineWidth = 1.9;
-  for (const k of [-1, 1]) {
-    c.beginPath();
-    c.arc(k * 19.4, -76, 4.6, 0, 7);
-    c.stroke();
-  }
-  // haarband van bolletjes
-  for (let i = 0; i <= 8; i++) {
-    const h = Math.PI * (1.12 + (i / 8) * 0.76);
-    p.bol(i % 2 ? "#f3b99a" : "#f0ab8a", Math.cos(h) * 21.5, -97 + Math.sin(h) * 17.6, 5.2, { diep: 0.5 });
-  }
-  if (hoed) feesthoed(p, "#e9809f", "#fff3cf", -8, -116, -0.2);
-  if (links) arm(p, jas, rand, [-23, -44], ...links, 14);
-  if (rechts) arm(p, jas, rand, [23, -44], ...rechts, 14);
+  if (hoed) feesthoed(p, "#e9809f", "#fff3cf", -8, -112, -0.2);
+  if (links) arm(p, trui, boord, [-24, -44], ...links, 15);
+  if (rechts) arm(p, trui, boord, [24, -44], ...rechts, 15);
+  haarVoor(p);
 }
 
 /** De kip van "Ei van de week", tot haar middel, met een feesthoedje op. */

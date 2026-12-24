@@ -525,7 +525,7 @@ export function maakTuin({ geluid, zeg, felicitatie, rustig }) {
     p.blok("#a87646", -113, -254, 48, 3.4, { diep: 0.5 });
     // Emma, met een potlood
     poppetje(p, -34, -258, 0.6, () => {
-      tekenEmma(p, { thuis: true, links: [[-38, -34], [-50, -48]], rechts: [[32, -24], [22, -6]] });
+      tekenEmma(p, { links: [[-38, -34], [-50, -48]], rechts: [[32, -24], [22, -6]] });
       p.lijn("#f0b43a", 3, [[-52, -48], [-66, -56]], { diep: 0.3 });
       p.lijn("#4a4650", 2, [[-66, -56], [-69, -57.6]]);
     });

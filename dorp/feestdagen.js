@@ -91,6 +91,8 @@ const VOOR = ["Dodenherdenking", "Koningsdag", "Bevrijdingsdag"];
 export function dakVan(datum) {
   const md = (datum.getMonth() + 1) * 100 + datum.getDate();
   if (md === 1224 && datum.getHours() >= 17) return "rendier";
+  if (md === 119) return "jochem"; // de verjaardagen gaan voor
+  if (md === 623) return "emma";
   const dag = new Date(datum.getFullYear(), datum.getMonth(), datum.getDate());
   if (dag <= plus(pasen(dag.getFullYear()), -47) && dag >= plus(pasen(dag.getFullYear()), -49)) return "carnaval";
   const namen = feestdagen(dag.getFullYear()).filter((f) => zelfdeDag(f.datum, dag) && PAK[f.naam]).map((f) => f.naam);

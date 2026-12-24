@@ -15,9 +15,9 @@ import {
 } from "./gedeeld/kaart.js?v=202612192251";
 import { laatstBezocht, tijdVan, laatsteReactieVan } from "./gedeeld/nieuw.js?v=202612202330";
 import { berekenVerbruik, eenOp, getal, korteDatum } from "./gedeeld/verbruik.js?v=202612211200";
-import { maakDorpTegel } from "./dorp/tegel.js?v=9";
+import { maakDorpTegel } from "./dorp/tegel.js?v=10";
 import { kipSvg } from "./kip/tekeningen.js?v=202612230900";
-import { tegelStijl, tegelSvg } from "./quotes/tegel.js?v=2";
+import { tegelStijl, tegelSvg } from "./quotes/tegel.js?v=10";
 
 // ---------------------------------------------------------------------------
 // Onderdelen op de startpagina

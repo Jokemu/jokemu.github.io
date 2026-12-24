@@ -10,10 +10,10 @@
 
 import { klem, toeval } from "./papier.js?v=2";
 import { seizoenVan } from "./lucht.js?v=2";
-import * as G from "./gebouwen.js?v=6";
-import { PLEKGEBOUWEN, gebouwVoor } from "./reserve.js?v=6";
-import { feestVan, sfeerVan } from "./feestdagen.js?v=5";
-import { PAKKEN } from "./verkleed.js?v=1";
+import * as G from "./gebouwen.js?v=7";
+import { PLEKGEBOUWEN, gebouwVoor } from "./reserve.js?v=7";
+import { feestVan, sfeerVan } from "./feestdagen.js?v=6";
+import { PAKKEN } from "./verkleed.js?v=2";
 import { BIEFSTUK, TOSTI, VISSER, isOpen, tekenTosti, tekenVisser } from "./kade.js?v=1";
 import { kuikenVoor } from "../kip/tekeningen.js?v=202612211200";
 import { maakBewoners } from "./bewoners.js?v=2";
@@ -266,8 +266,11 @@ export function bouwWereld(gegevens, { nu = new Date(), naamVan = String, vuil =
   const pak = PAKKEN[sfeer.dak];
   zet({
     id: "auto", soort: "auto", laag: "voor", x: x + maatG.breed + (klaar.length >= 5 ? 44 : 12), y: 17 - (pak?.zweef || 0), breed: G.AUTO.breed, hoog: G.AUTO.hoog + (pak ? 22 : 0), vel: `auto-${vuil}-${pak?.lak || pak?.verf || pak?.zweef ? sfeer.dak : ""}`, vuil, dak: sfeer.dak, zweef: pak?.zweef,
-    teken: (p) => { G.auto(p, pak); if (vuil) G.vuil(p, vuil); },
-    info: { titel: "De 924", tekst: (laatste ? `${getal(laatste.km)} km op de teller.` : "Staat klaar voor een rondje.") + (pak ? ` ${pak.zin}` : ""), link: "../logboek/", linkTekst: "Naar het logboek", poetsen: true },
+    // Staat hij op muziek te veren, dan tekent beeld.js de koets en de wielen los
+    teken: (p) => { if (pak?.muziek) return G.auto(p, pak, "onder"); G.auto(p, pak); if (vuil) G.vuil(p, vuil); },
+    koets: (p) => { G.auto(p, pak, "boven"); if (vuil) G.vuil(p, vuil); },
+    wielen: (p) => G.auto(p, pak, "wielen"),
+    info: { titel: "De 924", tekst: (laatste ? `${getal(laatste.km)} km op de teller.` : "Staat klaar voor een rondje.") + (pak ? ` ${pak.zin}` : ""), link: "../logboek/", linkTekst: "Naar het logboek", poetsen: true, muziek: pak?.muziek },
   });
 
   // De slinger: per klus een vlaggetje, in rijen van 15

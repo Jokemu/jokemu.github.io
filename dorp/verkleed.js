@@ -5,12 +5,16 @@
 //   teken    → wat eroverheen komt: hoeden, oren, een laken
 //   leef     → wat beweegt of licht geeft, elk beeldje opnieuw
 //   zweef    → zoveel hangt hij boven de straat
+//   doppen   → iets op de wielen; die blijven staan als de koets veert
+//   muziek   → "pop" of "techno": de radio staat aan en de auto veert mee (zie autoradio.js)
+//   lampenOp → de klaplampen staan vanzelf omhoog
 //
 // Maten zijn die van de auto: x van 0 (achterlicht) tot 124 (neus), het dak ligt op y = -38, de grond op y = 0.
 // Goede Vrijdag en Keti Koti staan er bewust niet bij. Op 4 mei hangt er alleen een vlag halfstok.
 
 import { meng, toeval } from "./papier.js?v=2";
-import { WIELEN, koets } from "./gebouwen.js?v=6";
+import { WIELEN, koets } from "./gebouwen.js?v=7";
+import { katMetBles, katMetSokjes } from "./katten.js?v=1";
 import { DAKEN, band, dakdragers, ster, strik } from "./kerstauto.js?v=3";
 
 const ROND = Math.PI * 2;
@@ -169,11 +173,406 @@ function los(p, x, y, draai, teken, s = 1) {
   p.c.restore();
 }
 
+/** Het lichtsnoer van Emma: [x, y] langs de zijkant. */
+const LICHTJES = Array.from({ length: 33 }, (_, i) => [2 + i * 3.7, -20.6 + Math.sin((i / 8) * Math.PI) ** 2 * 2.6]);
+
+/** Bogen geluid die op elke tel uit de open ramen komen. */
+function geluid(c, tel, kleur, ver) {
+  c.lineCap = "round";
+  for (const [x, y, h] of [[27, -41, -2.2], [74, -40, -0.94]])
+    for (let i = 0; i < 3; i++) {
+      const u = (tel / 2 + i / 3) % 1;
+      c.globalAlpha = Math.sin(u * Math.PI) * 0.85;
+      c.strokeStyle = kleur;
+      c.lineWidth = 1.5 - u * 0.6;
+      c.beginPath();
+      c.arc(x, y, 5 + u * ver, h - 0.52, h + 0.52);
+      c.stroke();
+    }
+  c.globalAlpha = 1;
+}
+
 // ---------------------------------------------------------------------------
 // De verkleedkist
 // ---------------------------------------------------------------------------
 
 export const VERKLEED = {
+  /** 19 januari */
+  jochem: {
+    naam: "Jochem is jarig",
+    zin: "Trui aan, katten mee, en de jaren 80 op tien.",
+    muziek: "pop",
+    lak: "#7a2536",
+    verf(p) {
+      const { c } = p;
+      // boord onderlangs, naden en de buidel van zijn trui
+      p.blok("#5a1826", 0, -12.4, 124, 9, { diep: 0, rand: 0 });
+      c.strokeStyle = "rgba(255,255,255,0.1)";
+      c.lineWidth = 0.7;
+      c.beginPath();
+      for (let x = 2; x < 124; x += 2.4) {
+        c.moveTo(x, -12);
+        c.lineTo(x, -3);
+      }
+      c.stroke();
+      p.vorm("#8f3448", (k) => {
+        k.moveTo(48, -24.6);
+        k.lineTo(73, -24.6);
+        k.quadraticCurveTo(76, -18, 81, -13);
+        k.lineTo(40, -13);
+        k.quadraticCurveTo(45, -18, 48, -24.6);
+      }, { diep: 0.7, rand: 0.35 });
+      c.strokeStyle = "rgba(255, 226, 220, 0.75)";
+      c.setLineDash([1.6, 1.3]);
+      c.beginPath();
+      c.moveTo(48.8, -23.4);
+      c.lineTo(72.4, -23.4);
+      c.stroke();
+      c.setLineDash([]);
+    },
+    doppen(p) {
+      const { c } = p;
+      // langspeelplaten als wieldoppen: een lichte rand om de band, groeven, glans en een groot label
+      WIELEN.forEach(([x, y], i) => {
+        p.bol("#c9c4b8", x, y, 8.1, { diep: 0.3, rand: 0.4 });
+        p.bol("#101116", x, y, 7.5, { diep: 0.2, rand: 0 });
+        c.save();
+        c.beginPath();
+        c.arc(x, y, 7.5, 0, ROND);
+        c.clip();
+        c.fillStyle = "rgba(255,255,255,0.26)";
+        for (const h of [-0.75, 2.4]) {
+          c.beginPath();
+          c.moveTo(x, y);
+          c.arc(x, y, 8, h - 0.27, h + 0.27);
+          c.fill();
+        }
+        c.restore();
+        c.strokeStyle = "rgba(255,255,255,0.34)";
+        c.lineWidth = 0.28;
+        for (const m of [4.1, 4.9, 5.7, 6.5]) {
+          c.beginPath();
+          c.arc(x, y, m, 0, ROND);
+          c.stroke();
+        }
+        p.bol(i ? "#f2a13c" : "#3aa0ab", x, y, 3.3, { diep: 0.1, rand: 0.5 });
+        c.fillStyle = "rgba(255,255,255,0.8)";
+        c.fillRect(x - 1.7, y - 1.9, 3.4, 0.5);
+        c.fillRect(x - 1.2, y + 1.4, 2.4, 0.4);
+        p.bol("#101116", x, y, 0.6, { diep: 0, rand: 0 });
+      });
+    },
+    teken(p) {
+      const { c } = p;
+      // capuchon om de achterruit, met touwtjes
+      p.vorm("#6a1e2e", (k) => {
+        k.moveTo(26, -29);
+        k.bezierCurveTo(25, -38, 31, -43, 40, -41.6);
+        k.bezierCurveTo(35, -38, 33, -33, 34, -28.4);
+        k.closePath();
+      }, { diep: 0.9, rand: 0.4 });
+      for (const [x, l] of [[79, 12], [84, 9.6]]) {
+        p.lijn("#efe6d8", 0.9, [[x, -29], [x + 0.8, -29 + l * 0.5], [x + 0.3, -29 + l]], { diep: 0.3 });
+        p.blok("#d8cdbb", x - 0.5, -29.4 + l, 1.6, 2.6, { rond: 0.5, diep: 0.2 });
+      }
+      // bonsai achterop
+      p.blok("#33477f", 5, -33.6, 17, 5, { diep: 0.6, rond: 1 });
+      p.vorm("#6b4a30", (k) => {
+        k.moveTo(11, -33.6);
+        k.bezierCurveTo(9, -39, 16, -40, 12.6, -46);
+        k.lineTo(15.4, -46.4);
+        k.bezierCurveTo(19, -40, 13.4, -39, 16.4, -33.6);
+        k.closePath();
+      }, { diep: 0.5 });
+      p.lijn("#6b4a30", 1.4, [[14, -41], [7, -43.4]]);
+      for (const [x, y, b, h, kl] of [[5.6, -45, 6.6, 3.4, "#4f8a4a"], [21, -45.4, 6, 3.2, "#4f8a4a"], [13.6, -50, 8.6, 4.6, "#5f9d55"], [12, -54.4, 5.6, 3.4, "#6fae62"]]) p.vorm(kl, (k) => k.ellipse(x, y, b, h, 0, 0, ROND), { diep: 0.6 });
+      for (const [x, y] of [[3, -45.6], [8, -46], [11, -51], [17, -50], [21, -46.4], [13, -55], [24, -45]]) p.bol("#f7b6cb", x, y, 0.9, { diep: 0.1, rand: 0.3 });
+      // de kat met de bles op het dak
+      los(p, 48, -38.2, 0, () => katMetBles(p, c), 0.72);
+      feestmuts(p, 47.4, -65.2, 0.5, -0.12);
+      // en die met de sokjes op de motorkap
+      los(p, 91, -28.4, 0.1, () => katMetSokjes(p, c), 0.6);
+    },
+    leef(c, { t, op, tel, stil, licht }) {
+      // zijn bril, om de lampen heen
+      const y = -23 - op * 5.4;
+      c.strokeStyle = licht("#8a5a3a");
+      c.lineWidth = 1.2;
+      c.fillStyle = "rgba(255,255,255,0.2)";
+      for (const [x, dy] of [[117.4, -1], [108.6, 0]]) {
+        c.beginPath();
+        c.ellipse(x, y + dy, 4.3, 4.6, 0, 0, ROND);
+        c.fill();
+        c.stroke();
+      }
+      c.beginPath();
+      c.moveTo(112.6, y - 1.4);
+      c.lineTo(113.6, y - 1.8);
+      c.moveTo(104.4, y - 0.6);
+      c.lineTo(97, y - 2);
+      c.stroke();
+      if (stil) return;
+      geluid(c, tel, "#fbe6a8", 15);
+      for (let i = 0; i < 4; i++) {
+        const q = (t / 3000 + i / 4) % 1;
+        const x = (i % 2 ? 84 : 17) + Math.sin(q * 6 + i) * 3.4;
+        const h = -48 - q * 26;
+        c.globalAlpha = Math.sin(q * Math.PI) * 0.9;
+        c.fillStyle = c.strokeStyle = ["#f2a13c", "#fbe6a8"][i >> 1];
+        c.lineWidth = 0.8;
+        c.beginPath();
+        c.ellipse(x, h, 1.8, 1.35, -0.4, 0, ROND);
+        c.fill();
+        c.beginPath();
+        c.moveTo(x + 1.6, h);
+        c.lineTo(x + 1.6, h - 5.6);
+        c.lineTo(x + 3.8, h - 4.4);
+        c.stroke();
+      }
+      c.globalAlpha = 1;
+    },
+  },
+
+  /** 23 juni: haar rode coltrui met een donkere broek, een riem en een zwarte tas */
+  emma: {
+    naam: "Emma is jarig",
+    zin: "Rode coltrui aan, planten mee, techno op standje buren.",
+    lak: "#b5232b",
+    muziek: "techno",
+    verf(p) {
+      const { c } = p;
+      // gebreide steken, en ribbels langs de zoom en de boorden
+      c.lineWidth = 0.55;
+      c.lineCap = "round";
+      for (const [kleur, dx] of [["rgba(255, 176, 160, 0.3)", 0], ["rgba(70, 4, 10, 0.34)", 0.7]]) {
+        c.strokeStyle = kleur;
+        c.beginPath();
+        for (let y = -31; y < -17; y += 2.1)
+          for (let x = 8; x < 113; x += 2.8) {
+            c.moveTo(x + dx, y);
+            c.lineTo(x + 0.95 + dx, y + 1.5);
+            c.lineTo(x + 1.9 + dx, y);
+          }
+        c.stroke();
+      }
+      const ribbel = (x, y, b, h) => {
+        p.blok("#a11d25", x, y, b, h, { diep: 0.25, rand: 0 });
+        c.strokeStyle = "rgba(60, 2, 8, 0.5)";
+        c.lineWidth = 0.6;
+        c.beginPath();
+        for (let i = x + 1; i < x + b; i += 1.9) {
+          c.moveTo(i, y + 0.3);
+          c.lineTo(i, y + h);
+        }
+        c.stroke();
+      };
+      ribbel(0, -17.4, 124, 3.6);
+      ribbel(0, -30, 7.6, 13);
+      ribbel(113.6, -24, 11, 8);
+      // broek met een riem en een zilveren gesp
+      p.blok("#34353b", 0, -13.8, 124, 12, { diep: 0, rand: 0 });
+      c.fillStyle = "rgba(255,255,255,0.05)";
+      for (const x of [44, 58, 76, 90]) c.fillRect(x, -12, 3, 10);
+      p.blok("#121317", 0, -14.2, 124, 2.5, { diep: 0.3, rand: 0.2 });
+      p.blok("#dfe2e6", 61, -14.9, 5.6, 3.9, { rond: 0.8, diep: 0.4, rand: 0.6 });
+      p.blok("#121317", 62.4, -13.9, 2.8, 1.9, { diep: 0, rand: 0 });
+    },
+    doppen(p) {
+      // madeliefjes
+      for (const [x, y] of WIELEN) {
+        p.bol("#7ea86a", x, y, 6.4, { diep: 0.2, rand: 0.2 });
+        bloem(p, x, y, 6, "#fffdf6", "#f3b72f", 8);
+      }
+    },
+    teken(p) {
+      const { c } = p;
+      // planten achterop, met een rank langs het achterlicht
+      const bladeren = (x, y, lijst) => {
+        for (const [d, m, b, kl] of lijst)
+          los(p, x, y, d, () => p.vorm(kl, (k) => {
+            k.moveTo(0, 0);
+            k.bezierCurveTo(-b, -m * 0.35, -b * 0.8, -m * 0.8, 0, -m);
+            k.bezierCurveTo(b * 0.8, -m * 0.8, b, -m * 0.35, 0, 0);
+          }, { diep: 0.4 }));
+      };
+      bladeren(18, -36, [[-0.9, 16, 5.6, "#357043"], [0.8, 14, 5, "#3f7f4b"], [-0.35, 22, 6, "#357043"], [0.34, 20, 6, "#3f7f4b"], [0, 25, 6, "#4b8f55"]]);
+      p.veel("#b99146", [[12, -38], [24, -38], [22, -28.6], [14, -28.6]], { diep: 0.7 });
+      p.blok("#caa256", 11, -39.4, 14, 2.6, { diep: 0.3 });
+      bladeren(5, -34, [[-0.7, 13, 2.6, "#5f9a4a"], [0.6, 12, 2.6, "#5f9a4a"], [-0.2, 19, 2.8, "#8fbe5f"], [0.24, 16, 2.8, "#77b35d"]]);
+      p.veel("#e9809f", [[0.6, -35.6], [9.4, -35.6], [8, -28], [2, -28]], { diep: 0.6 });
+      for (let i = 0; i < 7; i++) p.vorm(i % 2 ? "#6fae62" : "#4f8f4e", (k) => k.ellipse(0.8 - (i % 2) * 2.4, -31 + i * 3, 1.9, 1.3, i % 2 ? 0.5 : -0.5, 0, ROND), { diep: 0.3 });
+
+      // haar haar: honingblond over het dak, met een grote zwaai en krullen langs de achterste stijl
+      p.vorm("#7f5a35", (k) => {
+        k.moveTo(65, -36.6);
+        k.bezierCurveTo(62, -47, 40, -49, 31, -40.6);
+        k.bezierCurveTo(24, -35, 29, -30, 23, -25);
+        k.bezierCurveTo(19, -21, 24, -18, 20.6, -13.4);
+        k.bezierCurveTo(25, -9.6, 27, -13.6, 31, -12.6);
+        k.bezierCurveTo(37, -15, 32.6, -20, 35.6, -24);
+        k.bezierCurveTo(38.6, -28, 35.6, -31, 39, -35);
+        k.bezierCurveTo(46, -40.4, 56, -40.6, 65, -36.6);
+      }, { diep: 1.1, rand: 0.4 });
+      p.vorm("#9d7244", (k) => {
+        k.moveTo(60, -40);
+        k.bezierCurveTo(52, -46.6, 38, -46, 32.4, -39);
+        k.bezierCurveTo(27.6, -33, 31.6, -29, 26.4, -24.4);
+        k.bezierCurveTo(23, -21, 27, -18, 24, -14.6);
+        k.bezierCurveTo(28.6, -13, 30, -16.6, 29.4, -19.4);
+        k.bezierCurveTo(29.4, -23.6, 35, -26, 34.6, -31);
+        k.bezierCurveTo(36, -38, 46, -42.4, 60, -40);
+      }, { diep: 0.3, rand: 0.3 });
+      for (const [kleur, dik, lijst] of [
+        ["#bd9059", 1.2, [[58, -41, 48, -45, 37, -43, 33, -37], [33, -37, 29, -31, 33, -28, 27.6, -23.4], [27.6, -23.4, 24.6, -20, 28, -18, 25.8, -14.4], [54, -39.8, 46, -42, 38, -39.4, 36.4, -34]]],
+        ["#dcb27a", 0.6, [[54, -42.4, 46, -44.6, 37.4, -42.4, 34, -37.4], [31.4, -33, 30, -29.6, 32, -27, 28.8, -24], [34.6, -29, 33, -25.6, 29.6, -22.6, 31, -17]]],
+      ]) {
+        c.strokeStyle = kleur;
+        c.lineWidth = dik;
+        c.lineCap = "round";
+        c.beginPath();
+        for (const [x, y, ...rest] of lijst) {
+          c.moveTo(x, y);
+          c.bezierCurveTo(...rest);
+        }
+        c.stroke();
+      }
+      c.strokeStyle = "#9d7244";
+      c.lineWidth = 1.3;
+      for (const [x, y, van] of [[21.4, -12.6, 0.6], [30, -12, 5.6]]) {
+        c.beginPath();
+        c.arc(x, y, 1.9, van, van + 4.2);
+        c.stroke();
+      }
+
+      // de rol van haar col, om de onderkant van de cabine heen
+      const col = (k) => {
+        k.moveTo(38, -26.8);
+        k.quadraticCurveTo(58, -27.6, 80, -27);
+        k.quadraticCurveTo(83.8, -25.4, 81.6, -22.8);
+        k.quadraticCurveTo(60, -21, 39, -21.8);
+        k.quadraticCurveTo(35, -24, 38, -26.8);
+      };
+      p.vorm("#c12a32", col, { diep: 1.2, rand: 0.5 });
+      c.save();
+      c.beginPath();
+      col(c);
+      c.clip();
+      c.strokeStyle = "rgba(70, 4, 10, 0.5)";
+      c.lineWidth = 0.75;
+      c.beginPath();
+      for (let x = 36; x < 85; x += 2.3) {
+        c.moveTo(x, -31);
+        c.quadraticCurveTo(x + 0.9, -26, x - 0.2, -21);
+      }
+      c.stroke();
+      c.restore();
+
+      // zwarte tas aan een riem over het dak
+      p.lijn("#17181d", 1.8, [[59.6, -39.6], [58, -31], [53, -14]], { diep: 0.5 });
+      p.vorm("#17181d", (k) => k.roundRect(43.6, -16, 16, 11, 2.4), { diep: 1, rand: 0.3 });
+      p.vorm("#25262d", (k) => {
+        k.moveTo(43.6, -15);
+        k.lineTo(59.6, -15);
+        k.lineTo(58.4, -10.4);
+        k.quadraticCurveTo(51.6, -8, 44.8, -10.4);
+        k.closePath();
+      }, { diep: 0.3, rand: 0.35 });
+      p.bol("#e0b04a", 51.6, -10, 0.95, { diep: 0.2 });
+
+      // dun oorbelletje aan de spiegel
+      p.lijn("#d9dbe0", 0.6, [[73.4, -24.6], [73.6, -18]]);
+      ster(p, 73.6, -16.8, 1.8, -Math.PI / 2);
+
+      // op de motorkap: haar houten vogel en twee potten verf
+      los(p, 87, -26.6, 0.1, () => {
+        p.vorm("#c98f56", (k) => {
+          k.moveTo(0, 0);
+          k.bezierCurveTo(-1, -8, 6, -9.6, 8, -12.6);
+          k.bezierCurveTo(11.6, -14.8, 13.8, -11.4, 15.4, -9.8);
+          k.lineTo(13.2, -9.2);
+          k.bezierCurveTo(13.8, -3.4, 10.4, 0, 0, 0);
+        }, { diep: 0.7 });
+        c.strokeStyle = "rgba(96, 58, 26, 0.6)";
+        c.lineWidth = 0.6;
+        c.beginPath();
+        c.arc(5, -3.4, 3.4, -1.2, 1.2);
+        c.stroke();
+        p.bol("#3c2614", 11.2, -11.4, 0.6, { diep: 0, rand: 0 });
+        feestmuts(p, 9.6, -13.6, 0.32, -0.1);
+      });
+      for (const [x, y, kl] of [[102, -24.4, "#e9809f"], [108.6, -22.8, "#4f74c8"]]) {
+        p.blok("#e6e8ea", x, y - 5.4, 5.6, 5.8, { diep: 0.6 });
+        p.vorm(kl, (k) => k.ellipse(x + 2.8, y - 5.4, 2.8, 1, 0, 0, ROND), { diep: 0.1, rand: 0.3 });
+        p.lijn(kl, 1.2, [[x + 1.2, y - 5], [x + 1.2, y - 1.8]]);
+      }
+      p.lijn("#c98f4a", 1.2, [[105.4, -29.6], [109, -40]], { diep: 0.3 });
+      p.lijn("#e9809f", 1.9, [[109, -40], [110, -43]]);
+      // lichtsnoer langs de zoom van de trui
+      p.lijn("#3a2a2a", 0.5, LICHTJES.map(([x, y]) => [x, y - 0.8]));
+    },
+    leef(c, { t, tel, nacht, gloei, stil, licht }) {
+      // lampjes: overdag gebroken wit, 's avonds aan, en ze knipperen op de tel
+      LICHTJES.forEach(([x, y], i) => {
+        if (i % 2 === 0) return;
+        const aan = stil || (i >> 1) % 2 === Math.floor(tel) % 2;
+        c.fillStyle = nacht > 0.4 ? (aan ? "#ffe9a8" : "#a88b5c") : "#fff6dc";
+        c.beginPath();
+        c.arc(x, y, 1, 0, ROND);
+        c.fill();
+        if (nacht > 0.2 && aan) gloei("#ffd27a", x, y, 7, nacht * 0.55);
+      });
+      if (stil) return;
+      // lasers uit het dak als het donker is
+      if (nacht > 0.35) {
+        c.save();
+        c.globalCompositeOperation = "lighter";
+        c.lineCap = "round";
+        for (let i = 0; i < 6; i++) {
+          const h = -Math.PI / 2 + (i - 2.5) * 0.3 + Math.sin(tel * 0.8 + i) * 0.24;
+          const [x2, y2] = [50 + Math.cos(h) * 118, -41 + Math.sin(h) * 118];
+          const g = c.createLinearGradient(50, -41, x2, y2);
+          const kleur = i % 2 ? "255, 70, 150" : "90, 255, 150";
+          const hard = nacht * (0.35 + 0.65 * (1 - (tel % 1))) * (Math.floor(tel * 2 + i) % 3 ? 1 : 0.25);
+          g.addColorStop(0, `rgba(${kleur}, ${0.85 * hard})`);
+          g.addColorStop(1, `rgba(${kleur}, 0)`);
+          c.strokeStyle = g;
+          c.lineWidth = 1.2;
+          c.beginPath();
+          c.moveTo(50, -41);
+          c.lineTo(x2, y2);
+          c.stroke();
+        }
+        c.restore();
+      }
+      geluid(c, tel * 2, "#ffd9e4", 24);
+      // een libelle die zich van al dat lawaai niks aantrekt
+      const [x, h] = [40 + Math.sin(t / 2100) * 34, -70 + Math.sin(t / 900) * 5];
+      const k = Math.cos(t / 2100) < 0 ? -1 : 1;
+      c.save();
+      c.translate(x, h);
+      c.scale(k * 0.62, 0.62);
+      c.fillStyle = "rgba(226, 244, 250, 0.75)";
+      const slag = Math.sin(t / 22) * 0.28;
+      for (const [d, m] of [[-1.25 + slag, 19], [-1.75 + slag, 17], [1.2 - slag, 14]]) {
+        c.beginPath();
+        c.ellipse(4 + Math.cos(d) * m * 0.52, Math.sin(d) * m * 0.52, m * 0.54, 3, d, 0, ROND);
+        c.fill();
+      }
+      c.strokeStyle = licht("#2f9aa8");
+      c.lineCap = "round";
+      c.lineWidth = 3.4;
+      c.beginPath();
+      c.moveTo(6, 0);
+      c.lineTo(-19, 2.4);
+      c.stroke();
+      c.fillStyle = licht("#1e5f69");
+      c.beginPath();
+      c.arc(10, 0, 3.6, 0, ROND);
+      c.fill();
+      c.restore();
+    },
+  },
+
   /** 1 januari */
   nieuwjaar: {
     naam: "Nieuwjaarsdag",
