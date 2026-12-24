@@ -573,6 +573,139 @@ export const VERKLEED = {
     },
   },
 
+  /** 31 oktober: alleen een laken, met de klaplampen erdoor. Jochem en Emma staan er zelf ook onder. */
+  halloween: {
+    naam: "Halloween",
+    zin: "Drie lakens. Eén ervan heeft klaplampen.",
+    lampenOp: true,
+    teken(p) {
+      const { c } = p;
+      const WITTE = "#f4f5f9";
+      /** Plooi van boven naar beneden, die onderaan breder wordt. */
+      const plooi = (x1, y1, x2, y2, bol, b = 2, kleur = "rgba(98,106,144,0.24)") =>
+        p.vorm(kleur, (k) => {
+          k.moveTo(x1, y1);
+          k.quadraticCurveTo((x1 + x2) / 2 + bol, (y1 + y2) / 2, x2 - b, y2);
+          k.lineTo(x2 + b, y2);
+          k.quadraticCurveTo((x1 + x2) / 2 + bol + b * 0.6, (y1 + y2) / 2, x1, y1);
+        }, { diep: 0, rand: 0 });
+
+      // het laken ligt strak over de 924, en je ziet hem er nog doorheen
+      const laken = (k) => {
+        k.moveTo(-2.6, -3);
+        k.bezierCurveTo(-3, -14, -1.6, -24, 0.6, -29.4);
+        k.quadraticCurveTo(1.6, -31.4, 6, -32);
+        k.quadraticCurveTo(20, -36, 35.4, -39.2);
+        k.quadraticCurveTo(45, -40.6, 55, -40.2);
+        k.quadraticCurveTo(61, -39.8, 65, -37.8);
+        k.quadraticCurveTo(73, -32, 80.6, -28);
+        k.quadraticCurveTo(92, -27.6, 104, -25.2);
+        k.quadraticCurveTo(116, -22.4, 122.6, -18.4);
+        k.quadraticCurveTo(127, -15, 126.6, -9);
+        k.lineTo(127.4, -2.6);
+        const zoom = [[119, -5.4], [111, -2.2], [101, -5.6], [91, -2], [80, -5], [69, -1.8], [58, -5.2], [47, -2], [37, -5.4], [26, -1.8], [15, -5.2], [6, -2.2], [-2.6, -3]];
+        let vorige = [127.4, -2.6];
+        for (const q of zoom) {
+          k.quadraticCurveTo((vorige[0] + q[0]) / 2, Math.max(vorige[1], q[1]) + 0.9, q[0], q[1]);
+          vorige = q;
+        }
+        k.closePath();
+      };
+      /** Iemand onder een laken. `hoog` is hoe lang, `x` is het midden. */
+      const spook = (x, hoog, breed, schoen, zij) => {
+        for (const k of [-1, 1]) p.blok(schoen, x + k * 3.6 - 2.6, -3.4, 5.4, 3.4, { rond: 1.2, diep: 0.4 });
+        const vorm = (k) => {
+          k.moveTo(x - breed, -1.6);
+          k.bezierCurveTo(x - breed * 0.95, -hoog * 0.4, x - breed * 0.86, -hoog * 0.6, x - breed * 0.72, -hoog * 0.76);
+          k.bezierCurveTo(x - 7.4, -hoog * 0.84, x - 7.6, -hoog, x, -hoog);
+          k.bezierCurveTo(x + 7.6, -hoog, x + 7.4, -hoog * 0.84, x + breed * 0.72, -hoog * 0.76);
+          k.bezierCurveTo(x + breed * 0.86, -hoog * 0.6, x + breed * 0.95, -hoog * 0.4, x + breed, -1.6);
+          const n = 5;
+          for (let i = 0; i < n; i++) {
+            const nx = x + breed - ((i + 1) / n) * breed * 2;
+            k.quadraticCurveTo(nx + breed / n, i % 2 ? 1 : -4.4, nx, i === n - 1 ? -1.6 : i % 2 ? -4 : -1.4);
+          }
+          k.closePath();
+        };
+        p.vorm(WITTE, vorm, { diep: 1.4, rand: 0.6 });
+        c.save();
+        c.beginPath();
+        vorm(c);
+        c.clip();
+        for (const [a, b, bol] of [[-6.4, -0.86, -1.6], [-3, -0.42, -1], [3.4, 0.36, 1], [6.6, 0.84, 1.6]]) plooi(x + a, -hoog * 0.72, x + b * breed, 0, bol, 1.7);
+        p.lijn("rgba(255,255,255,0.8)", 0.7, [[x + zij, -hoog * 0.7], [x + zij * 1.7, -2]]);
+        c.restore();
+      };
+      c.save();
+      c.beginPath();
+      c.rect(-40, -120, 220, 140);
+      laken(c);
+      c.clip("evenodd");
+      c.translate(0, -6);
+      // Emma staat achter de motorkap, met haar grote roze zonnebril
+      spook(92, 58, 10.6, "#1e1f26", -1);
+      p.lijn("#c99a3f", 0.8, [[85, -51.4], [99, -51.4]]);
+      for (const k of [-1, 1])
+        p.vorm("rgba(222, 92, 112, 0.92)", (q) => {
+          const x = 92 + k * 3.7;
+          q.moveTo(x - 3.2, -52.4);
+          q.quadraticCurveTo(x, -53.8, x + 3.2, -52.4);
+          q.quadraticCurveTo(x + 3.2, -47.4, x, -46.8);
+          q.quadraticCurveTo(x - 3.2, -47.4, x - 3.2, -52.4);
+        }, { diep: 0.4, rand: 0.6 });
+      c.restore();
+
+      p.vorm("rgba(244, 245, 249, 0.9)", laken, { diep: 1.5, rand: 0.6 });
+      c.save();
+      c.beginPath();
+      laken(c);
+      c.clip();
+      const schaduw = c.createLinearGradient(0, -40, 0, 0);
+      schaduw.addColorStop(0, "rgba(255,255,255,0.25)");
+      schaduw.addColorStop(0.5, "rgba(140,146,176,0.04)");
+      schaduw.addColorStop(1, "rgba(98,106,144,0.32)");
+      c.fillStyle = schaduw;
+      c.fillRect(-10, -50, 150, 52);
+      for (const [a, b, x2, y2, k] of [[1.6, -29, 4, -3, -1.4], [15, -33, 17, -3, -2], [27, -35, 28, -3, -2], [36, -38, 44, -3, -2], [49, -40, 56, -3, -1], [64, -38, 70, -3, 3], [80, -28, 86, -3, 2], [97, -26, 101, -3, 2], [114, -22, 115, -3, 2]]) plooi(a, b, x2, y2, k);
+      for (const [a, b, x2, y2] of [[8, -31, 10, -2], [34, -38, 36, -2], [56, -40, 63, -2], [72, -32, 78, -2], [105, -25, 108, -2], [121, -18, 122, -2]]) p.lijn("rgba(255,255,255,0.75)", 0.8, [[a, b], [(a + x2) / 2 - 0.6, (b + y2) / 2], [x2, y2]]);
+      // de vouwen van de 924 zelf: dakrand, achterklep, vouw in de flank en de wielkasten
+      c.strokeStyle = "rgba(90, 98, 136, 0.42)";
+      c.lineWidth = 0.8;
+      c.beginPath();
+      c.moveTo(3, -29.6);
+      c.quadraticCurveTo(18, -31.4, 29, -31.4);
+      c.moveTo(34, -31);
+      c.quadraticCurveTo(35, -36, 40, -37);
+      c.quadraticCurveTo(56, -37.6, 62, -35);
+      c.quadraticCurveTo(71, -29, 78, -25.4);
+      c.moveTo(6, -17.6);
+      c.quadraticCurveTo(60, -15.4, 122, -15.4);
+      for (const [x, y] of WIELEN) {
+        c.moveTo(x - 12, y + 3);
+        c.arc(x, y + 1, 12, Math.PI, 0);
+      }
+      c.stroke();
+      // gespannen stof rond de lampen
+      p.lijn("rgba(80,88,126,0.55)", 0.9, [[107.4, -24], [111, -21.6], [121, -17]]);
+      for (const [x, y] of [[100, -21], [103, -17.4], [111, -14.4]]) p.lijn("rgba(98,106,144,0.4)", 0.6, [[110.6, -21.4], [x, y]]);
+      c.restore();
+
+      // Jochem bij de achterkant, met zijn ronde bril en zijn koptelefoon om
+      spook(-15, 63, 11.6, "#e9e4d8", 1);
+      p.lijn("#1b1c22", 2.4, Array.from({ length: 15 }, (_, i) => [-15 + Math.cos(Math.PI * (1 + i / 14)) * 8.2, -56 + Math.sin(Math.PI * (1 + i / 14)) * 9]), { diep: 0.6 });
+      for (const k of [-1, 1]) p.vorm("#1b1c22", (q) => q.ellipse(-15 + k * 8.2, -54.6, 2.8, 4.4, 0, 0, ROND), { diep: 0.7, rand: 0.4 });
+      c.strokeStyle = "#7a4c30";
+      c.lineWidth = 1;
+      for (const k of [-1, 1]) {
+        p.bol("#2b2b36", -15 + k * 3.2, -54.6, 1.3, { diep: 0, rand: 0 });
+        c.beginPath();
+        c.arc(-15 + k * 3.2, -54.6, 2.7, 0, ROND);
+        c.stroke();
+      }
+      p.lijn("#7a4c30", 0.9, [[-15.6, -55], [-14.4, -55]]);
+    },
+  },
+
   /** 1 januari */
   nieuwjaar: {
     naam: "Nieuwjaarsdag",

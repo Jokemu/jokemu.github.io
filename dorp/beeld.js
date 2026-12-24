@@ -6,10 +6,10 @@ import { tekenMaan, tekenNoorderlicht, tekenPlaneten, tekenRegenboog, tekenSterr
 import * as G from "./gebouwen.js?v=7";
 import { telZonderGeluid, veerstand } from "./autoradio.js?v=1";
 import { DAKMAAT, klaplampen, rodeNeus } from "./kerstauto.js?v=3";
-import { PAKKEN } from "./verkleed.js?v=2";
+import { PAKKEN } from "./verkleed.js?v=3";
 import { popOpMaat, tekenPop } from "./sneeuwpop.js?v=1";
 import { VISSER, isOpen, kringen, leefBiefstuk, leefTosti, leefVisser } from "./kade.js?v=1";
-import { momentVan } from "./feestdagen.js?v=6";
+import { momentVan } from "./feestdagen.js?v=7";
 import { discokleur, vuurpijl } from "./knop.js?v=3";
 import { loopRond, tekenBewoner } from "./bewoners.js?v=2";
 import { maakWolken } from "./wolken.js?v=2";

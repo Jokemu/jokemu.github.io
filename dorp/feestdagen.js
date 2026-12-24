@@ -81,7 +81,7 @@ const PAK = {
   Nieuwjaarsdag: "nieuwjaar", Carnaval: "carnaval", "Eerste paasdag": "pasen", "Tweede paasdag": "pasen", Koningsdag: "koningsdag",
   Dodenherdenking: "herdenking", Bevrijdingsdag: "bevrijding", Hemelvaartsdag: "hemelvaart", Moederdag: "moederdag",
   "Eerste pinksterdag": "pinksteren", "Tweede pinksterdag": "pinksteren", Vaderdag: "vaderdag", Prinsjesdag: "prinsjesdag",
-  Dierendag: "dierendag", "Sint-Maarten": "sintmaarten", Pakjesavond: "pakjesavond",
+  Dierendag: "dierendag", Halloween: "halloween", "Sint-Maarten": "sintmaarten", Pakjesavond: "pakjesavond",
   "Eerste kerstdag": "net", "Tweede kerstdag": "opgetuigd", Oudjaarsdag: "oudjaar",
 };
 /** Vallen er twee samen, dan gaan deze voor. */
