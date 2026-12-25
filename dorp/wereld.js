@@ -126,7 +126,7 @@ export function bouwWereld(gegevens, { nu = new Date(), naamVan = String, vuil =
 
   // De supermarkt
   x += 12;
-  zet({ id: "super", x, ...G.SUPER, teken: G.supermarkt, vel: "super", tot: 22, vroeg: 30, info: { titel: "Albert Heijn", tekst: "Jullie werken hier allebei. In het dorp ben je gewoon klant. De vrachtwagen komt elke ochtend om half zeven." } });
+  zet({ id: "super", x, ...G.SUPER, teken: G.supermarkt, vel: "super", tot: 22, vroeg: 30, info: { titel: "Albert Heijn", tekst: "Jullie werkten hier allebei, Jochem nog steeds. In het dorp ben je gewoon klant. De vrachtwagen komt elke ochtend om half zeven." } });
   zet({ id: "vrachtwagen", soort: "vrachtwagen", x: x - 40, plek: x - 40, weg: true, y: 19, laag: "voor", ...G.VRACHTWAGEN, teken: G.vrachtwagen, vel: "vrachtwagen", gloei: [4, -20, 34, "#ffe7a8"], info: { titel: "De vrachtwagen", tekst: "Komt elke ochtend om half zeven. Het brood is nog warm." } });
   zet({ id: "plantenbak", x: x + 112, y: 12, laag: "voor", breed: 92, hoog: 28, teken: (p) => G.plantenbak(p, seizoen), vel: `plantenbak-${seizoen}` });
   [[10, "#23262c"], [36, "#5a6b78"], [186, "#23262c"]].forEach(([dx, kleur], i) => zet({ id: `superfiets-${i}`, x: x + dx, y: 10 + (i % 2) * 5, laag: "voor", breed: 40, hoog: 26, teken: (p) => G.fiets(p, kleur), vel: `superfiets-${kleur}` }));

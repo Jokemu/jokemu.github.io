@@ -5,7 +5,7 @@ import { db, naamVan } from "../gedeeld/firebase.js";
 import { bijInlogWijziging } from "../gedeeld/inloggen.js";
 import { laatstBezocht, markeerBezocht } from "../gedeeld/nieuw.js?v=202612202330";
 import { maakBeeld } from "./beeld.js?v=12";
-import { bouwWereld, datumTekst } from "./wereld.js?v=10";
+import { bouwWereld, datumTekst } from "./wereld.js?v=11";
 import { PLEKKEN, WEERKEUZES, gekozenWeer, haalWeer, kiesPlek, plekNu, uurVoor, weerZin, zoekPlek, zonNu } from "./lucht.js?v=2";
 import { haalNoorderlicht, hemelVan, kalender, klokTijd, laadSterren } from "./sterren.js?v=2";
 import { effectVanVandaag } from "./knop.js?v=3";
