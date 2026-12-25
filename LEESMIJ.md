@@ -112,6 +112,7 @@ dorp/                             Bebouwde kom (het dorp dat groeit uit alle and
   beeld.js                        lucht, water, licht en weer op het scherm zetten
   wolken.js                       de soorten wolken, welke er bij welk weer voorbijkomen en hoe ze drijven
   hemel.js                        zon, maan, vallende sterren, regenboog en noorderlicht tekenen
+  schemer.js                      zonsopkomst en zonsondergang: de gouden en de vurige lucht, de gloed en het licht op het water
   sterren.js                      de sterrenkalender: rekent uit wat er wanneer te zien is
   sterrenkunde.js                 rekenbibliotheek voor maan en planeten (Astronomy Engine, niet zelf gemaakt)
   bewoners.js                     de mensen op de kade: hoeveel, wanneer en hoe ze eruitzien
