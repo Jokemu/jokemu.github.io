@@ -12,7 +12,8 @@ import { VISSER, isOpen, kringen, leefBiefstuk, leefTosti, leefVisser } from "./
 import { momentVan } from "./feestdagen.js?v=7";
 import { discokleur, vuurpijl } from "./knop.js?v=3";
 import { loopRond, tekenBewoner } from "./bewoners.js?v=2";
-import { maakWolken } from "./wolken.js?v=2";
+import { maakWolken } from "./wolken.js?v=3";
+import { schemerLicht, schemerVan, tekenSchemerlucht, tekenStrijklicht, tekenZonnepad } from "./schemer.js?v=1";
 import { kipSvg, kuikenSvg } from "../kip/tekeningen.js?v=202612211200";
 
 /** Hoe hoog de zon vandaag om 12 uur 's middags komt (in graden), voor de boog van de zon. */
@@ -132,11 +133,14 @@ export function maakBeeld(doek, { tegel = false } = {}) {
   function werkLichtBij(datum) {
     const zon = zonNu(datum);
     const w = b.weer;
-    const sleutel = [Math.round(zon.hoogte * 4), w.soort, w.sneeuwdek].join("|");
+    // Ochtend en avond, en even en oneven dagen, hebben elk hun eigen kleuren
+    const sleutel = [Math.round(zon.hoogte * 4), w.soort, w.sneeuwdek, zon.deel < 0.5, datum.getDate()].join("|");
     b.zon = zon;
     if (sleutel === lichtSleutel) return;
     lichtSleutel = sleutel;
     licht = stemming(zon, w);
+    licht.schemer = schemerVan(datum, zon, licht.dicht);
+    if (licht.schemer) Object.assign(licht, schemerLicht(licht.schemer, licht));
     b.licht = licht;
     kleurCache = new Map();
   }
@@ -164,16 +168,33 @@ export function maakBeeld(doek, { tegel = false } = {}) {
 
   function tekenLucht(datum, t) {
     const [B, boven] = [b.B, b.grond];
-    const verloop = c.createLinearGradient(0, 0, 0, boven);
-    verloop.addColorStop(0, licht.boven);
-    verloop.addColorStop(0.58, licht.midden);
-    verloop.addColorStop(1, licht.onder);
-    c.fillStyle = verloop;
-    c.fillRect(0, 0, B, b.water);
-
     const helder = 1 - licht.dicht;
     const hemel = b.hemel?.(datum) || {};
     const maat = tegel ? 0.62 : 1;
+
+    /** Niet achter het plaatsnaambord. Is er iets bijzonders, dan op een smal scherm ook naast de kerktoren. */
+    const vrij = (x, y, r, bijzonder) => {
+      if (bijzonder && B < 700) x = B * 0.79;
+      const onder = b.kop && x - r * 1.4 < b.kop.breed ? b.kop.hoog : 0;
+      return { x, y: onder ? Math.max(y, onder + r * 1.7) : y, r };
+    };
+    // Op een smal scherm staan het bord en de kerktoren in de weg: zon en maan dan rechts houden
+    const smal = B < 700;
+    // Mooi in plaats van echt: elke dag een boog die 's middags hoog uitkomt (net als de maan),
+    // ook in de winter. Op- en ondergaan blijft op de echte tijd.
+    const boog = klem(b.zon.hoogte / Math.max(hoogsteZon(datum), 5));
+    b.zonPlek = vrij(B * (smal ? tussen(0.6, 0.9, b.zon.deel) : tussen(0.12, 0.88, b.zon.deel)), boven * (0.92 - boog * 0.64 + klem(-b.zon.hoogte / 40) * 0.6), 27 * maat, hemel.hap);
+
+    if (licht.schemer) tekenSchemerlucht(c, licht.schemer, licht, { B, boven, hoog: b.water, ...b.zonPlek, t: rustig.matches ? 0 : t, dpr: b.dpr });
+    else {
+      const verloop = c.createLinearGradient(0, 0, 0, boven);
+      verloop.addColorStop(0, licht.boven);
+      verloop.addColorStop(0.58, licht.midden);
+      verloop.addColorStop(1, licht.onder);
+      c.fillStyle = verloop;
+      c.fillRect(0, 0, B, b.water);
+    }
+
     const donker = klem((licht.nacht - 0.35) * 1.8) * helder;
     if (donker > 0.05) {
       tekenSterren(c, { B, grond: boven, t, sterk: donker });
@@ -182,25 +203,14 @@ export function maakBeeld(doek, { tegel = false } = {}) {
       if (hemel.paar) tekenPlaneten(c, { B, grond: boven, gloed, paar: hemel.paar, sterk: donker, schaal: maat });
     }
 
-    /** Niet achter het plaatsnaambord. Is er iets bijzonders, dan op een smal scherm ook naast de kerktoren. */
-    const vrij = (x, y, r, bijzonder) => {
-      if (bijzonder && B < 700) x = B * 0.79;
-      const onder = b.kop && x - r * 1.4 < b.kop.breed ? b.kop.hoog : 0;
-      return { x, y: onder ? Math.max(y, onder + r * 1.7) : y, r };
-    };
     const uur = datum.getHours() + datum.getMinutes() / 60;
-    // Op een smal scherm staan het bord en de kerktoren in de weg: zon en maan dan rechts houden
-    const smal = B < 700;
     if (licht.nacht > 0.2 && helder > 0.05) {
       const deel = klem(((uur - 16 + 24) % 24) / 16);
       tekenMaan(c, { ...vrij(B * (smal ? tussen(0.6, 0.9, deel) : tussen(0.2, 0.86, deel)), boven * (0.4 - 0.12 * Math.sin(deel * Math.PI)), 21 * maat, hemel.schaduw || hemel.buur || hemel.vol), fase: maanfase(datum), gloed, sterk: klem((licht.nacht - 0.2) * 2) * klem(helder * 1.5), hemel });
     }
     if (b.zon.hoogte > -3 && helder > 0.3) {
-      const kleur = meng("#ff9a56", "#fff0b8", klem(b.zon.hoogte / 14));
-      // Mooi in plaats van echt: elke dag een boog die 's middags hoog uitkomt (net als de maan),
-      // ook in de winter. Op- en ondergaan blijft op de echte tijd.
-      const boog = klem(b.zon.hoogte / Math.max(hoogsteZon(datum), 5));
-      const plek = vrij(B * (smal ? tussen(0.6, 0.9, b.zon.deel) : tussen(0.12, 0.88, b.zon.deel)), boven * (0.92 - boog * 0.64), 27 * maat, hemel.hap);
+      const plek = b.zonPlek;
+      const kleur = meng(meng("#ffd98f", "#fff0b8", klem(b.zon.hoogte / 14)), licht.schemer?.schijf || "#ffffff", licht.schemer?.kracht || 0);
       b.geraakt.push({ item: ZON, x: plek.x - plek.r, y: plek.y - plek.r, w: plek.r * 2, h: plek.r * 2 });
       tekenZon(c, { ...plek, kleur, gloed, sterk: klem(helder * 1.4), hap: hemel.hap, lucht: licht.midden });
     }
@@ -915,9 +925,10 @@ export function maakBeeld(doek, { tegel = false } = {}) {
       uit.drawImage(land, 0, bron, land.width, plak * d, x - 5, y0 + y, B + 10, plak + 0.6);
     }
     const verloop = uit.createLinearGradient(0, y0, 0, H);
-    verloop.addColorStop(0, doorzichtig(licht.water, 0.34));
-    verloop.addColorStop(0.5, doorzichtig(licht.water, 0.56));
-    verloop.addColorStop(1, doorzichtig(meng(licht.water, "#0a1430", 0.3), 0.86));
+    const dek = 1 - 0.3 * (licht.schemer?.kracht || 0); // in de schemering kleurt de lucht het water
+    verloop.addColorStop(0, doorzichtig(licht.water, 0.34 * dek));
+    verloop.addColorStop(0.5, doorzichtig(licht.water, 0.56 * dek));
+    verloop.addColorStop(1, doorzichtig(meng(licht.water, "#0a1430", 0.3), 0.86 * dek));
     uit.fillStyle = verloop;
     uit.fillRect(0, y0, B, h);
     uit.fillStyle = "rgba(10,12,30,0.3)";
@@ -953,6 +964,7 @@ export function maakBeeld(doek, { tegel = false } = {}) {
       }
       uit.globalAlpha = 1;
     }
+    if (licht.schemer) tekenZonnepad(uit, licht.schemer, { B, y0, h, x: b.zonPlek.x, t: rustig.matches ? 0 : t, ijs });
 
     const visser = b.wereld.items.find((i) => i.soort === "visser" && i.zicht);
     if (visser && ijs < 0.5 && !rustig.matches) kringen(uit, naarScherm(visser.x + VISSER.dobber, "voor"), y0 + 2, b.zoom, t, meng(licht.onder, "#ffffff", 0.6));
@@ -1150,6 +1162,7 @@ export function maakBeeld(doek, { tegel = false } = {}) {
     tekenGrond();
     for (const i of laag("straat")) zetItem(i, t, datum, effectT);
     for (const i of laag("voor").sort((p, q) => p.y - q.y || 0)) zetItem(i, t, datum, effectT);
+    if (licht.schemer) tekenStrijklicht(c, licht.schemer, { B: b.B, boven: b.grond, ...b.zonPlek, t: rustig.matches ? 0 : t });
     inDorp(b.effect?.voor);
 
     uit.setTransform(b.dpr, 0, 0, b.dpr, 0, 0);

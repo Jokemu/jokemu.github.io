@@ -245,6 +245,17 @@ function maakLaag(soort, naam, schaal, B) {
   return { naam, afstand, maat, marge: breedste, ruimte: aantal * tussenruimte, tussenruimte, nieuw, weg: r() * tussenruimte, wolken: Array.from({ length: aantal }, () => ({ ...nieuw(), ronde: 0 })) };
 }
 
+/** Zon laag aan de horizon: de wolken worden van onderen verlicht. */
+function lichtVanOnder(doek, kleuren, sterk) {
+  const c = doek.getContext("2d");
+  const verloop = c.createLinearGradient(0, doek.height * 0.08, 0, doek.height * 0.78);
+  kleuren.forEach((kleur, i) => verloop.addColorStop(i / (kleuren.length - 1), kleur));
+  c.globalCompositeOperation = "source-atop";
+  c.globalAlpha = sterk;
+  c.fillStyle = verloop;
+  c.fillRect(0, 0, doek.width, doek.height);
+}
+
 /** Geeft { teken(c, beeld) }. Eén keer per beeldje aanroepen. */
 export function maakWolken({ tegel = false } = {}) {
   let lagen = [];
@@ -255,7 +266,8 @@ export function maakWolken({ tegel = false } = {}) {
   function tekenLaag(c, laag, { B, grond, dpr, licht, lichtSleutel, camX }) {
     const { afstand, maat, wolken, ruimte, tussenruimte, marge } = laag;
     const sterk = licht.dag > 0.6 && !licht.dicht ? 0.05 : tussen(0.9, 0.72, licht.dag);
-    const lagen = [[licht.wolk, sterk], [licht.midden, 0.08 + licht.dicht * 0.2 + afstand.waas]];
+    const schemer = licht.schemer?.kracht || 0;
+    const lagen = [[licht.wolk, sterk * (1 - 0.5 * schemer)], [licht.midden, (0.08 + licht.dicht * 0.2 + afstand.waas) * (1 - 0.6 * schemer)]];
     wolken.forEach((w, i) => {
       const plek = i * tussenruimte + laag.weg - camX * afstand.mee;
       const ronde = Math.floor(plek / ruimte);
@@ -268,7 +280,9 @@ export function maakWolken({ tegel = false } = {}) {
       const sleutel = `${laag.naam}-${w.soort}-${dpr}`;
       let vel = vellen.get(sleutel);
       if (!vel) vellen.set(sleutel, (vel = maakVel(wolk.breed, wolk.hoog, wolk.teken, { onder: 34, res: klem(eigen * dpr, 0.4, 3), korrel: 3 })));
+      const nieuweKleur = vel.kleurSleutel !== lichtSleutel;
       const doekje = kleurVel(vel, lichtSleutel, lagen, 0);
+      if (nieuweKleur && schemer) lichtVanOnder(doekje, licht.wolkVerloop, 0.6 * schemer);
       const [bw, bh] = [(doekje.width / vel.res) * eigen, (doekje.height / vel.res) * eigen];
       const y = Math.max(-4, (wolk.staand ? grond * 0.94 : grond * tussen(afstand.onder[0], afstand.onder[1], w.y)) - (wolk.hoog + 9) * eigen);
       if (wolk.dun) c.globalAlpha *= 0.62;

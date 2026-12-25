@@ -1,6 +1,6 @@
 // Het dorp in het klein, voor de tegel op de startpagina. Zelfde dorp, zelfde weer, zelfde licht.
 
-import { maakBeeld } from "./beeld.js?v=12";
+import { maakBeeld } from "./beeld.js?v=13";
 import { bouwWereld } from "./wereld.js?v=11";
 import { feestVan } from "./feestdagen.js?v=7";
 import { haalWeer, weerZin } from "./lucht.js?v=2";
