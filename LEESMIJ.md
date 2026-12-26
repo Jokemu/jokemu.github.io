@@ -89,6 +89,7 @@ kip/                              Ei van de week (de orakelkip)
   kip.js                          werking (weken, ei open tikken, antwoorden, eigen vraag)
   tekeningen.js                   de kip, het ei en de kuikengenerator
   vragen.js                       alle vragen en stellingen (toevoegen mag)
+  feestvragen.js                  vragen en stellingen voor weken met een feestdag (toevoegen mag)
 logboek/                          Benzineverslaving: logboek van de 924 (tanken, kilometers, verbruik)
   index.html, logboek.css         opbouw en opmaak
   logboek.js                      werking (tankbeurt toevoegen, grafiek, lijst)
@@ -130,7 +131,8 @@ gedeeld/                          code die meerdere pagina's gebruiken
   thema.js                        licht/donker (volgt je apparaat, of je keuze op de startpagina)
   geheim.js                       laadt geheim/ op twee dagen per jaar, en doet anders niets
   nieuw.js                        onthoudt je laatste bezoek, voor de "Nieuw"-bolletjes
-  terug.css                       de "← Terug"-knop, op elke pagina hetzelfde
+  terug.css, terug.js             de terugknop: een rondje glas linksboven, op elke pagina hetzelfde
+  glas.css, glas.js               helder glas dat de pagina eronder breekt (echt breken kan alleen in Chrome, Edge en Android)
   reacties.js, reacties.css       hartje, lach, ster en duim
   verbruik.js                     rekenwerk voor het logboek (verbruik, 1 op X)
 config.js                         Firebase-sleutels en de twee accounts

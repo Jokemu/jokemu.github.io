@@ -11,6 +11,7 @@ import {
 import { db, naamVan, GEBRUIKERS } from "../gedeeld/firebase.js";
 import { bijInlogWijziging } from "../gedeeld/inloggen.js";
 import { VRAGEN } from "./vragen.js?v=1";
+import { feestweek } from "./feestvragen.js?v=1";
 import { kipSvg, eiSvg, kuikenVoor, kuikenSvg, toeval } from "./tekeningen.js?v=202612230900";
 import { markeerBezocht } from "../gedeeld/nieuw.js?v=202612202330";
 
@@ -111,9 +112,10 @@ const deAnder = () => GEBRUIKERS.map((g) => g.email).find((e) => sleutel(e) !== 
 const naamVanSleutel = (s) => naamVan(GEBRUIKERS.find((g) => sleutel(g.email) === s)?.email || s);
 
 const dezeWeek = () => weken[DEZE_WEEK] || {};
-// Volgorde: zelf klaargelegd > opnieuw geschud > de vaste vraag van die week
+// Volgorde: zelf klaargelegd > opnieuw geschud > feestdag > de vaste vraag van die week.
+// De feestvraag wordt bewaard zodra het ei voor het eerst opengaat (zie tikOpEi), zodat oude weken hun eigen vraag houden.
 const vraagVan = (id, maandag) =>
-  weken[id]?.vraag || weken[id]?.geschud || willekeurigeVraag(maandag);
+  weken[id]?.vraag || weken[id]?.geschud || weken[id]?.feest || willekeurigeVraag(maandag);
 /** Heb ik deze week al een keer een andere vraag gekozen? (ieder één keer per week) */
 const ikHebGeschud = (w) => Boolean(w?.geschudBij?.[ik]) || w?.geschudDoor === ikEmail;
 /** De naam van een kuiken: zelf gekozen, of de naam waarmee het uitkwam. */
@@ -165,9 +167,12 @@ function tekenOrakel(week) {
   const anderSleutel = sleutel(deAnder());
   const ander = antwoorden[anderSleutel];
 
+  const feest = feestweek(DEZE_MAANDAG);
   $("orakel-label").textContent = week.vraag
     ? `Klaargelegd door ${naamVan(week.vraagDoor)}`
-    : ""; // dat de vraag opnieuw geschud is, zie je bewust niet
+    : feest?.vragen.includes(vraagVan(DEZE_WEEK, DEZE_MAANDAG))
+      ? feest.label
+      : ""; // dat de vraag opnieuw geschud is, zie je bewust niet
   $("vraag").textContent = vraagVan(DEZE_WEEK, DEZE_MAANDAG);
   // Wie heeft er al geantwoord? Zo weet je het voordat je een andere vraag kiest.
   const aantal = Object.keys(antwoorden).length;
@@ -392,8 +397,16 @@ function tikOpEi() {
   navigator.vibrate?.(tikken === TIKKEN_NODIG ? [30, 40, 60] : 20);
 
   if (tikken >= TIKKEN_NODIG) {
-    weken[DEZE_WEEK] = { ...dezeWeek(), geopend: { ...dezeWeek().geopend, [ik]: Date.now() } };
-    bewaar(DEZE_WEEK, { geopend: { [ik]: Date.now() } });
+    // Week met een feestdag? Wie het ei als eerste opent, legt de feestvraag vast voor allebei
+    const eerste = !Object.keys(dezeWeek().geopend || {}).length;
+    const feest = eerste ? feestweek(DEZE_MAANDAG)?.vraag : null;
+    const erbij = feest ? { feest } : {};
+    weken[DEZE_WEEK] = {
+      ...dezeWeek(),
+      ...erbij,
+      geopend: { ...dezeWeek().geopend, [ik]: Date.now() },
+    };
+    bewaar(DEZE_WEEK, { ...erbij, geopend: { [ik]: Date.now() } });
   }
   tekenAlles();
 }
@@ -415,13 +428,15 @@ async function schudOpnieuw() {
     if (!confirm(tekst)) return;
   }
 
-  const geweest = new Set(Object.values(weken).flatMap((w) => [w.vraag, w.geschud]));
+  const geweest = new Set(Object.values(weken).flatMap((w) => [w.vraag, w.geschud, w.feest]));
   for (let w = 0; w < GESCHUD.length; w++) {
     geweest.add(willekeurigeVraag(new Date(DEZE_MAANDAG.getTime() - w * 7 * 86400000)));
   }
   geweest.add(vraagVan(DEZE_WEEK, DEZE_MAANDAG));
 
-  const kandidaten = VRAGEN.filter((v) => !geweest.has(v));
+  // In een week met een feestdag eerst uit dat rijtje, anders uit de gewone vragen
+  const feestelijk = (feestweek(DEZE_MAANDAG)?.vragen || []).filter((v) => !geweest.has(v));
+  const kandidaten = feestelijk.length ? feestelijk : VRAGEN.filter((v) => !geweest.has(v));
   const keuze = (kandidaten.length ? kandidaten : VRAGEN)[
     Math.floor(Math.random() * (kandidaten.length || VRAGEN.length))
   ];
