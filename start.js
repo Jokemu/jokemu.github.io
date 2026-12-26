@@ -17,7 +17,7 @@ import { maakDorpTegel } from "./dorp/tegel.js?v=15";
 import * as garage from "./beginscherm/garage.js?v=1";
 import * as tegels from "./beginscherm/tegels.js?v=1";
 import { ONDERDELEN } from "./beginscherm/onderdelen.js?v=1";
-import { openKiezen, volgKeuze } from "./beginscherm/kiezen.js?v=1";
+import { openKiezen, volgKeuze } from "./beginscherm/kiezen.js?v=2";
 import { wijzerSvg, zetWijzer } from "./beginscherm/wijzer.js?v=1";
 
 const $ = (id) => document.getElementById(id);

@@ -21,8 +21,8 @@ const RIJEN = [
 ];
 const VERSIES = [["nieuw", "De garage"], ["oud", "Oude versie"]];
 
-/** Zo ziet het eruit als je nog niks gekozen hebt. */
-const STANDAARD = { versie: "nieuw", muur: "beetje", lamp: "beetje", bord: "beetje", plank: "beetje", spiegel: "3d", kast: "3d", dash: "3d" };
+/** Zo ziet het eruit als je nog niks gekozen hebt: de oude versie. De garage zie je pas als je die zelf kiest. */
+const STANDAARD = { versie: "oud", muur: "beetje", lamp: "beetje", bord: "beetje", plank: "beetje", spiegel: "3d", kast: "3d", dash: "3d" };
 
 /** Alles in één keer. Een spiegel die "een beetje" is, is de slanke. */
 const alles = (hoe) => Object.fromEntries(RIJEN.map(([id]) => [id, id === "spiegel" && hoe === "beetje" ? "slank" : hoe]));
@@ -143,7 +143,7 @@ function maakBlad() {
     </header>
     <div class="kies-lijst">
       <div class="kies-uit kies-versie" role="group" aria-label="Beginscherm">${knoppen("versie", VERSIES)}</div>
-      <p class="kies-oud">Zo was het beginscherm eerst. Wat je voor de garage gekozen had blijft bewaard.</p>
+      <p class="kies-oud">Het beginscherm met tegels. Tik op De garage voor het nieuwe, daar kun je ook kiezen wat plat of 3D is.</p>
       <div class="kies-garage">
         ${rij("alles", "Alles", DRIE)}
         ${RIJEN.map((r) => rij(...r)).join("")}

@@ -149,7 +149,7 @@ firestore.rules                   wie wat mag lezen en schrijven (plak in Fireba
 
 **Iets nieuws op de startpagina?** Zet een regel bij `ONDERDELEN` in `beginscherm/onderdelen.js` en maak een eigen map voor de pagina, net als `kaart/`. Het staat dan meteen in de balk van de garage en als tegel in de oude versie.
 
-**Zelf kiezen:** wat iemand kiest wordt bewaard op het apparaat en in de database, bij `dorp` als `beginscherm-<naam>`. Lukt het bewaren in de database niet, dan staat `dorp` nog niet in de regels: plak **firestore.rules** opnieuw in Firebase (stap 7).
+**Zelf kiezen:** wie nog niks gekozen heeft ziet de oude versie. Wat iemand kiest wordt bewaard op het apparaat en in de database, bij `dorp` als `beginscherm-<naam>`. Lukt het bewaren in de database niet, dan staat `dorp` nog niet in de regels: plak **firestore.rules** opnieuw in Firebase (stap 7).
 
 **Licht en donker:** elke pagina laadt `gedeeld/thema.js` bovenin en gebruikt `light-dark(licht, donker)` voor kleuren in de css. Een nieuwe pagina? Doe hetzelfde, dan volgt hij vanzelf de keuze op de startpagina.
 
