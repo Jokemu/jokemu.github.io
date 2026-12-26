@@ -1,0 +1,122 @@
+/* De spelletjes in het dorp: het scherm eromheen. Het spel zelf wordt getekend. */
+
+.spel {
+  position: fixed;
+  inset: 0;
+  z-index: 40;
+  background: #1a1420;
+}
+
+body:has(.spel) .kop {
+  display: none;
+}
+
+.spel-doek {
+  display: block;
+  width: 100%;
+  height: 100%;
+  touch-action: none;
+  outline: none;
+  user-select: none;
+  -webkit-user-select: none;
+  -webkit-touch-callout: none;
+}
+
+.spel-kop {
+  position: absolute;
+  inset: 0 0 auto;
+  padding: calc(env(safe-area-inset-top) + 12px) 14px 0;
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  pointer-events: none;
+}
+
+.spel-weg {
+  width: 44px;
+  height: 44px;
+  padding: 0;
+  border: 0;
+  border-radius: 50%;
+  display: grid;
+  place-content: center;
+  pointer-events: auto;
+}
+
+.spel-stand {
+  margin: 0;
+  padding: 10px 16px 7px;
+  border-radius: 22px;
+  font-weight: 700;
+  font-variant-numeric: tabular-nums;
+  line-height: 1.5;
+}
+
+.spel-blad {
+  position: absolute;
+  left: 50%;
+  bottom: calc(env(safe-area-inset-bottom) + 18px);
+  width: min(420px, 100% - 32px);
+  padding: 19px 20px 16px;
+  border-radius: 12px;
+  transform: translateX(-50%);
+  animation: spel-op 0.28s cubic-bezier(0.2, 0.9, 0.3, 1.2);
+}
+
+@keyframes spel-op {
+  from {
+    opacity: 0;
+    transform: translate(-50%, 18px);
+  }
+}
+
+.spel-blad h2 {
+  margin: 0 0 4px;
+  font-size: 21px;
+  font-weight: 700;
+  line-height: 1.2;
+}
+
+.spel-blad p {
+  margin: 0 0 6px;
+  color: var(--gedempt);
+}
+
+.spel-blad dl {
+  margin: 10px 0 4px;
+  display: grid;
+  grid-template-columns: 1fr auto;
+  gap: 4px 16px;
+}
+
+.spel-blad dt {
+  color: var(--gedempt);
+}
+
+.spel-blad dd {
+  margin: 0;
+  text-align: right;
+  font-weight: 700;
+  font-variant-numeric: tabular-nums;
+}
+
+.spel-knoppen {
+  margin-top: 12px;
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 8px 20px;
+}
+
+.spel-knoppen .link {
+  min-height: 44px;
+  border: 0;
+  background: none;
+  text-decoration: underline;
+}
+
+@media (min-width: 820px) {
+  .spel-kop {
+    padding: 22px 28px 0;
+  }
+}

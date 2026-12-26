@@ -1,7 +1,7 @@
 // Bebouwde kom: rondlopen door het dorp, tikken op wat er staat, terugspelen hoe het groeide.
 
 import { collection, doc, onSnapshot, setDoc } from "https://www.gstatic.com/firebasejs/12.11.0/firebase-firestore.js";
-import { db, naamVan } from "../gedeeld/firebase.js";
+import { GEBRUIKERS, db, naamVan } from "../gedeeld/firebase.js";
 import { bijInlogWijziging } from "../gedeeld/inloggen.js";
 import { laatstBezocht, markeerBezocht } from "../gedeeld/nieuw.js?v=202612202330";
 import { opgeslagen } from "../gedeeld/opslaan.js?v=1";
@@ -17,6 +17,7 @@ import * as G from "./gebouwen.js?v=7";
 import { PAKKEN } from "./verkleed.js?v=4";
 import { VISSER, gevangen } from "./kade.js?v=1";
 import { SPULLEN, maakSneeuwveld } from "./sneeuwpop.js?v=1";
+import { openSpel } from "./spel/spel.js?v=1";
 
 const vorigBezoek = laatstBezocht("dorp");
 markeerBezocht("dorp");
@@ -139,7 +140,7 @@ function meetKop(t) {
 
 function beeldje(t) {
   requestAnimationFrame(beeldje);
-  if (document.hidden || !beeld.wereld || $("dorp").hidden) return;
+  if (document.hidden || spelOpen || !beeld.wereld || $("dorp").hidden) return;
   const beweegt = sleep || doel != null || Math.abs(snelheid) > 0.05 || beeld.effect || beeld.opgekomen.size || terugspelen || (!rustig.matches && beeld.danst());
   // In rust is 30 beeldjes per seconde genoeg, dat scheelt batterij
   if (t - laatsteTijd < (beweegt ? 0 : rustig.matches ? 1000 : 32)) return;
@@ -306,6 +307,8 @@ function toonKaartje(item) {
         : info.tekst + (item.id.startsWith("bouw-") ? ` Het wordt: ${(PLEKGEBOUWEN[info.gebouw]?.naam || "een gewoon huis").toLowerCase()}.` : "") + (item.slaapt ? " Slaapt nu." : "") + (info.poetsen && vuilNu() >= 0.5 ? " Hij mag wel eens gepoetst worden." : "");
   $("kaartje-poets").hidden = !info.poetsen || !vuilNu();
   $("kaartje-pop").hidden = !info.pop;
+  $("kaartje-spel").hidden = !SPELLETJES[item.id];
+  $("kaartje-spel").textContent = SPELLETJES[item.id]?.knop || "";
   $("kaartje-lampen").hidden = !info.poetsen;
   $("kaartje-lampen").textContent = beeld.lampenOp() ? "Lampen dicht" : "Lampen open";
   $("kaartje-ander").hidden = !(info.quotes?.length > 1);
@@ -898,6 +901,92 @@ function haalPopWeg() {
 }
 
 // ---------------------------------------------------------------------------
+// Spelletjes
+// ---------------------------------------------------------------------------
+
+// Achter welk kaartje zit welk spelletje
+const SPELLETJES = {
+  tosti: { spel: "tosti", knop: "Tosti bakken" },
+  auto: { spel: "kofferbak", knop: "Kofferbak inladen" },
+  super: { spel: "slagveld", knop: "Naar het slagveld" },
+};
+const spelstand = { jij: {}, ander: null, naamAnder: "" };
+let spelOpen = null;
+let spelGelezen = false; // pas naar de database schrijven als we weten wat er al in staat
+
+const spelPlek = (email) => doc(db, "dorp", `spel-${naamVan(email).toLowerCase()}`);
+const spelSleutel = () => `dorp-spelletjes-${naamVan(ik).toLowerCase()}`;
+
+/** Van twee standen de beste. Bij de kofferbak telt per dag de eerste keer. */
+function besteStand(hier, daar) {
+  return {
+    ...hier,
+    tosti: Math.max(hier.tosti || 0, daar.tosti || 0),
+    slagveld: Math.max(hier.slagveld || 0, daar.slagveld || 0),
+    kofferbak: { ...hier.kofferbak, ...daar.kofferbak },
+  };
+}
+
+function schrijfSpelstand() {
+  if (!spelGelezen) return;
+  const { tosti = 0, slagveld = 0, kofferbak = {} } = spelstand.jij;
+  setDoc(spelPlek(ik), { tosti, slagveld, kofferbak, door: ik }).catch(() => {});
+}
+
+function bewaarSpel(nieuw) {
+  Object.assign(spelstand.jij, nieuw);
+  try {
+    localStorage.setItem(spelSleutel(), JSON.stringify(spelstand.jij));
+  } catch {}
+  // Een half ingeladen kofferbak blijft op dit apparaat
+  if (Object.keys(nieuw).some((k) => k !== "bezig")) schrijfSpelstand();
+}
+
+function volgSpelstand() {
+  spelGelezen = false;
+  try {
+    spelstand.jij = JSON.parse(localStorage.getItem(spelSleutel()) || "{}") || {};
+  } catch {
+    spelstand.jij = {};
+  }
+  const ander = GEBRUIKERS.find((g) => g.email.toLowerCase() !== ik.toLowerCase());
+  spelstand.naamAnder = ander?.naam || "";
+  spelstand.ander = null;
+  stopLuisteren.push(
+    onSnapshot(
+      spelPlek(ik),
+      (snapshot) => {
+        const daar = snapshot.data() || {};
+        const eerste = !spelGelezen;
+        spelGelezen = true;
+        Object.assign(spelstand.jij, besteStand(spelstand.jij, daar));
+        const { tosti, slagveld, kofferbak } = spelstand.jij;
+        const meer = tosti > (daar.tosti || 0) || slagveld > (daar.slagveld || 0) || Object.keys(kofferbak).some((d) => !daar.kofferbak?.[d]);
+        if (eerste && meer) schrijfSpelstand();
+      },
+      () => {},
+    ),
+  );
+  if (ander) stopLuisteren.push(onSnapshot(spelPlek(ander.email), (snapshot) => (spelstand.ander = snapshot.data() || null), () => {}));
+}
+
+async function speel(naam) {
+  if (spelOpen) return;
+  spelOpen = true;
+  sluitKaartje();
+  sluitBladen();
+  await openSpel(naam, {
+    scores: spelstand,
+    bewaar: bewaarSpel,
+    rustig: rustig.matches,
+    dicht: () => {
+      spelOpen = null;
+      $("doek").focus({ preventScroll: true });
+    },
+  });
+}
+
+// ---------------------------------------------------------------------------
 // Bladen en meldingen
 // ---------------------------------------------------------------------------
 
@@ -953,6 +1042,7 @@ $("kaartje-gebouw").addEventListener("click", openGebouwen);
 $("kaartje-dicht").addEventListener("click", sluitKaartje);
 $("kaartje-poets").addEventListener("click", openPoets);
 $("kaartje-pop").addEventListener("click", haalPopWeg);
+$("kaartje-spel").addEventListener("click", () => SPELLETJES[gekozen?.id] && speel(SPELLETJES[gekozen.id].spel));
 $("knop-sneeuwpop").addEventListener("click", openSneeuw);
 $("sneeuw-klaar").addEventListener("click", zetPopInDorp);
 $("sneeuw-opnieuw").addEventListener("click", () => veld?.opnieuw());
@@ -1007,6 +1097,7 @@ bijInlogWijziging((gebruiker) => {
   $("dorp").hidden = false;
   ik = gebruiker.email;
   werkWeerBij();
+  volgSpelstand();
   stopLuisteren.push(
     onSnapshot(
       popPlek(),

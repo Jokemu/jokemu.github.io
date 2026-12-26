@@ -133,6 +133,11 @@ dorp/                             Bebouwde kom (het dorp dat groeit uit alle and
   reserve.js                      de voorraad gebouwen voor plannen (toevoegen mag)
   feestdagen.js                   Nederlandse feestdagen en de versiering die erbij hoort
   tegel.js                        het dorp in het klein voor de startpagina
+  spel/                           drie spelletjes, achter een knop op een kaartje
+    spel.js, spel.css             het scherm eromheen (stand, uitleg, sluiten)
+    tosti.js                      achter de tostikraam: haal hem er op tijd uit
+    kofferbak.js                  achter de 924: elke dag een nieuwe puzzel (spullen toevoegen mag, bij SPULLEN)
+    slagveld.js                   achter de supermarkt: de kar stapelen (vragen van klanten toevoegen mag, bij KLANTEN)
 gedeeld/                          code die meerdere pagina's gebruiken
   firebase.js                     verbinding met Firebase
   inloggen.js                     inlogformulier en uitloggen
@@ -155,6 +160,8 @@ firestore.rules                   wie wat mag lezen en schrijven (plak in Fireba
 **Zonder internet:** de eerste keer dat je de site opent zet `sw.js` alles klaar op je apparaat. Daarna opent de site ook zonder bereik. Wat je dan invult bewaart Firebase op het apparaat en stuurt het door zodra er weer internet is. Met internet komt alles gewoon van het internet, dus je ziet nooit een oude versie. Een nieuwe pagina moet erbij in `PAGINAS` bovenin `sw.js`. Iets opslaan? Gebruik `await opgeslagen(setDoc(...))` uit `gedeeld/opslaan.js`, anders blijft de pagina zonder internet wachten.
 
 **Zelf kiezen:** wie nog niks gekozen heeft ziet de oude versie. Wat iemand kiest wordt bewaard op het apparaat en in de database, bij `dorp` als `beginscherm-<naam>`. Lukt het bewaren in de database niet, dan staat `dorp` nog niet in de regels: plak **firestore.rules** opnieuw in Firebase (stap 7).
+
+**Spelletjes:** ieders stand staat in de database bij `dorp` als `spel-<naam>`, en ook op het apparaat zelf. Welk spelletje achter welk kaartje zit staat bij `SPELLETJES` in `dorp/dorp.js`.
 
 **Licht en donker:** elke pagina laadt `gedeeld/thema.js` bovenin en gebruikt `light-dark(licht, donker)` voor kleuren in de css. Een nieuwe pagina? Doe hetzelfde, dan volgt hij vanzelf de keuze op de startpagina.
 
