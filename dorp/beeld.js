@@ -837,6 +837,7 @@ export function maakBeeld(doek, { tegel = false } = {}) {
       rook(item, t);
     }
     EXTRA[item.soort]?.(item, t, datum);
+    item.leef?.(c, { t, licht: inLicht, nacht: licht.nacht, gloei: b.gloei, uur: uurVan(datum), stil: rustig.matches });
     if (item.gloei && licht.nacht > 0.08) {
       const [gx, gy, straal, kleur] = item.gloei;
       const flakker = rustig.matches ? 1 : 0.86 + 0.14 * Math.sin(t / 190 + item.x) * Math.sin(t / 77);

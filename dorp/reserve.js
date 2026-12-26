@@ -2,10 +2,11 @@
 //
 // Een plan krijgt vanzelf het gebouw dat bij de naam past (`zoek`). Past er niks, dan wordt het een
 // gewoon huis. In het dorp kun je bij elk plan ook zelf een gebouw uitkiezen.
-// Een nieuw gebouw toevoegen? Zet er hier een bij: naam, maat, zoekwoorden en een tekening.
+// Een nieuw gebouw toevoegen? Zet er hier een bij: naam, maat, zoekwoorden en een tekening. De grote reizen staan in plekken.js.
 
 import { toeval } from "./papier.js?v=2";
 import { PLEK_MAAT, PLEK_TEKENING, deur } from "./gebouwen.js?v=7";
+import { PLEKKEN_ERBIJ } from "./plekken.js?v=1";
 
 const WIT = "#f5f0e4";
 
@@ -423,20 +424,21 @@ const BESTAAND = {
   pagode: ["Pagode", /japan|tokyo|kyoto|osaka|china|zuid-korea/],
   italie: ["Scheve toren met trattoria", /itali|rome\b|pisa|toscane|veneti|napels|milaan|gardameer/],
   bungalow: ["Vakantiehuisje", /center ?parcs|landal|huisje|bungalow|weekend|roompot/],
-  brouwerij: ["Brouwerij", /bier|brouw/],
+  brouwerij: ["Brouwerij", /brouw/],
   blokken: ["Huis van blokjes", /minecraft|gamen|playstation|\bgame|xbox|nintendo/],
-  bioscoop: ["Bioscoop", /film|kijken|bios|gentlemen|serie|theater|musical|cabaret/],
+  bioscoop: ["Bioscoop", /film|kijken|bios|gentlemen|serie/],
   cafe: ["Café", /drink|caf[eé]|kroeg|borrel|eten\b|restaurant|sushi|pannenkoek/],
   vuurtoren: ["Vuurtoren", /\bzee|strand|eiland|texel|domburg|renesse|terschelling|vlieland|ameland|zeeland/],
 };
 
-/** Alle gebouwen voor plannen: sleutel → { naam, breed, hoog, zoek, teken, soort?, gloei? }. */
+/** Alle gebouwen voor plannen: sleutel → { naam, breed, hoog, zoek, teken, soort?, gloei?, leef?, achter? }. */
 export const PLEKGEBOUWEN = {
+  ...PLEKKEN_ERBIJ,
   ...NIEUW,
   ...Object.fromEntries(Object.entries(BESTAAND).map(([k, [naam, zoek]]) => [k, { naam, zoek, ...PLEK_MAAT[k], teken: PLEK_TEKENING[k] }])),
 };
 // Wat het meest zegt over een plan gaat voor: een biermuseum is eerder een brouwerij dan een museum
-const VOLGORDE = ["brouwerij", "blokken", "podium", "bioscoop", "reuzenrad", "dierentuin", "circuit", "tent", "kasteel", "museum", "chalet", "blokhut", "ijzerentoren", "londen", "wolkenkrabbers", "grieks", "italie", "pagode", "sporthal", "zwembad", "bungalow", "vuurtoren", "cafe", "markt"];
+const VOLGORDE = ["tafel", "heer", "bierpul", "brouwerij", "curry", "italiereis", "japan", "noorwegen", "rotterdam", "vakantiepark", "rageroom", "escaperoom", "camera", "carrotcake", "platenzaak", "theater", "popcorn", "blokken", "podium", "bioscoop", "reuzenrad", "dierentuin", "plantenkas", "circuit", "tent", "kasteel", "museum", "chalet", "blokhut", "ijzerentoren", "londen", "wolkenkrabbers", "grieks", "italie", "pagode", "sporthal", "zwembad", "bungalow", "vuurtoren", "cafe", "markt"];
 
 /** Welk gebouw hoort bij dit plan? Zelf gekozen gaat voor; anders past de naam; anders een gewoon huis. */
 export function gebouwVoor(plek) {

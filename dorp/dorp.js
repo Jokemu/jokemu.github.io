@@ -5,14 +5,14 @@ import { GEBRUIKERS, db, naamVan } from "../gedeeld/firebase.js";
 import { bijInlogWijziging } from "../gedeeld/inloggen.js";
 import { laatstBezocht, markeerBezocht } from "../gedeeld/nieuw.js?v=202612202330";
 import { opgeslagen } from "../gedeeld/opslaan.js?v=1";
-import { maakBeeld } from "./beeld.js?v=13";
-import { bouwWereld, datumTekst } from "./wereld.js?v=11";
+import { maakBeeld } from "./beeld.js?v=14";
+import { bouwWereld, datumTekst } from "./wereld.js?v=12";
 import { PLEKKEN, WEERKEUZES, gekozenWeer, haalWeer, kiesPlek, plekNu, uurVoor, weerZin, zoekPlek, zonNu } from "./lucht.js?v=2";
 import { haalNoorderlicht, hemelVan, kalender, klokTijd, laadSterren } from "./sterren.js?v=2";
 import { effectVanVandaag } from "./knop.js?v=3";
 import { klem, maakVel } from "./papier.js?v=2";
 import { dakVan, feestVan, komende } from "./feestdagen.js?v=7";
-import { PLEKGEBOUWEN } from "./reserve.js?v=7";
+import { PLEKGEBOUWEN } from "./reserve.js?v=8";
 import * as G from "./gebouwen.js?v=7";
 import { PAKKEN } from "./verkleed.js?v=4";
 import { VISSER, gevangen } from "./kade.js?v=1";
@@ -285,6 +285,12 @@ function toonQuote(info) {
   return `“${quote.tekst}”\n${wie}`;
 }
 
+/** "Berghut" wordt "berghut", maar Japan houdt zijn hoofdletter. */
+function naamInZin(gebouw) {
+  if (!gebouw) return "een gewoon huis";
+  return gebouw.groot ? gebouw.naam : gebouw.naam[0].toLowerCase() + gebouw.naam.slice(1);
+}
+
 function toonKaartje(item) {
   const { info } = item;
   gekozen = item;
@@ -304,7 +310,7 @@ function toonKaartje(item) {
       ? `Draait op de wind van dit moment: ${Math.round(beeld.weer.wind)} meter per seconde.`
       : info.quotes
         ? toonQuote(info)
-        : info.tekst + (item.id.startsWith("bouw-") ? ` Het wordt: ${(PLEKGEBOUWEN[info.gebouw]?.naam || "een gewoon huis").toLowerCase()}.` : "") + (item.slaapt ? " Slaapt nu." : "") + (info.poetsen && vuilNu() >= 0.5 ? " Hij mag wel eens gepoetst worden." : "");
+        : info.tekst + (item.id.startsWith("bouw-") ? ` Het wordt: ${naamInZin(PLEKGEBOUWEN[info.gebouw])}.` : "") + (item.slaapt ? " Slaapt nu." : "") + (info.poetsen && vuilNu() >= 0.5 ? " Hij mag wel eens gepoetst worden." : "");
   $("kaartje-poets").hidden = !info.poetsen || !vuilNu();
   $("kaartje-pop").hidden = !info.pop;
   $("kaartje-spel").hidden = !SPELLETJES[item.id];
@@ -770,8 +776,16 @@ function openGebouwen() {
     ...Object.entries(PLEKGEBOUWEN),
     ["huis", { naam: "Gewoon huis", breed: voorbeeldhuis.breed, hoog: G.huisHoogte(voorbeeldhuis), teken: (p) => G.huis(p, voorbeeldhuis) }],
   ];
-  $("gebouwen-raster").replaceChildren(
-    ...alle.map(([sleutel, gebouw]) => {
+  // Eerst de grote reizen, dan de rest
+  const groot = alle.filter(([, g]) => g.groot);
+  const klein = alle.filter(([, g]) => !g.groot);
+  const kopje = (tekst) => {
+    const h3 = document.createElement("h3");
+    h3.textContent = tekst;
+    return h3;
+  };
+  const kaarten = (lijst) =>
+    lijst.map(([sleutel, gebouw]) => {
       const knop = document.createElement("button");
       knop.type = "button";
       knop.setAttribute("aria-pressed", String(info.gebouw === sleutel));
@@ -791,8 +805,8 @@ function openGebouwen() {
         );
       });
       return knop;
-    }),
-  );
+    });
+  $("gebouwen-raster").replaceChildren(kopje("Groot"), ...kaarten(groot), kopje("Gewoon formaat"), ...kaarten(klein));
   openBlad("gebouwen");
 }
 

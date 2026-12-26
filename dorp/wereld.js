@@ -11,7 +11,7 @@
 import { klem, toeval } from "./papier.js?v=2";
 import { seizoenVan } from "./lucht.js?v=2";
 import * as G from "./gebouwen.js?v=7";
-import { PLEKGEBOUWEN, gebouwVoor } from "./reserve.js?v=7";
+import { PLEKGEBOUWEN, gebouwVoor } from "./reserve.js?v=8";
 import { feestVan, sfeerVan } from "./feestdagen.js?v=7";
 import { PAKKEN } from "./verkleed.js?v=4";
 import { BIEFSTUK, TOSTI, VISSER, isOpen, tekenTosti, tekenVisser } from "./kade.js?v=1";
@@ -134,6 +134,7 @@ export function bouwWereld(gegevens, { nu = new Date(), naamVan = String, vuil =
 
   // Waar jullie geweest zijn: elk een eigen gebouw
   const bezocht = plekken.filter((p) => p.bezocht).sort((a, b) => (tijd(a.bezochtOp) || tijd(a.datum)) - (tijd(b.bezochtOp) || tijd(b.datum)));
+  const achter = []; // wat er bij een grote reis ver achter het dorp staat
   bezocht.forEach((plek) => {
     const soort = gebouwVoor(plek);
     // Het moment van afvinken; oudere plekken hebben alleen een geplande datum
@@ -148,7 +149,9 @@ export function bouwWereld(gegevens, { nu = new Date(), naamVan = String, vuil =
     else {
       x += 7;
       const maat = PLEKGEBOUWEN[soort];
-      item = zet({ id: `plek-${plek.id}`, x, breed: maat.breed, hoog: maat.hoog, soort: maat.soort, gloei: maat.gloei, teken: (p) => maat.teken(p, plek.naam), vel: `plek-${soort}-${plek.naam}`, info, rook: soort === "brouwerij" ? [102, -147] : null });
+      item = zet({ id: `plek-${plek.id}`, x, breed: maat.breed, hoog: maat.hoog, soort: maat.soort, gloei: maat.gloei, teken: (p) => maat.teken(p, plek.naam), vel: `plek-${soort}-${plek.naam}`, info, rook: soort === "brouwerij" ? [102, -147] : maat.rook, bakt: maat.bakt, leef: maat.leef });
+      if (maat.tekst) info.tekst += ` ${maat.tekst}`;
+      if (maat.achter) achter.push({ ...maat.achter, sinds, id: `achter-${plek.id}`, vel: `achter-${soort}`, plek: x });
       x += maat.breed + 10;
     }
     item.sinds = sinds;
@@ -390,10 +393,18 @@ export function bouwWereld(gegevens, { nu = new Date(), naamVan = String, vuil =
   });
 
   // ---------- Verder weg ----------
+  // De verte schuift trager mee, dus zo gezet dat hij klopt als je er recht voor staat
+  const bezet = achter.map(({ bij, midden, plek, teken, ...rest }) => {
+    const ax = (plek + bij) * 0.52 + 240 - midden;
+    zet({ ...rest, laag: "midden", x: ax, y: 0, teken });
+    return [ax - 20, ax + rest.breed + 20];
+  });
+  const vrij = (mx, breed) => bezet.every(([l, r]) => mx + breed < l || mx > r);
   const mid = toeval("midden");
   for (let mx = 30, i = 0; mx < lengte * 0.6 + 700; i++) {
     const wat = i % 5;
-    if (wat === 1) { zet({ id: `molen-${i}`, soort: "molen", laag: "midden", x: mx, y: 0, breed: G.MOLEN.breed, hoog: G.MOLEN.hoog, teken: G.molen, vel: "molen", info: { titel: "De molen", molen: true } }); mx += 170; }
+    if (!vrij(mx, 160)) mx += 60;
+    else if (wat === 1) { zet({ id: `molen-${i}`, soort: "molen", laag: "midden", x: mx, y: 0, breed: G.MOLEN.breed, hoog: G.MOLEN.hoog, teken: G.molen, vel: "molen", info: { titel: "De molen", molen: true } }); mx += 170; }
     else if (wat === 3) { zet({ id: `boerderij-${i}`, laag: "midden", x: mx, y: 0, breed: 130, hoog: 64, teken: G.boerderij, vel: "boerderij" }); mx += 190; }
     else { zet({ id: `rij-${i}`, laag: "midden", x: mx, y: 0, breed: 160, hoog: 66, teken: (p) => G.bomenrij(p, i % 3, seizoen), vel: `rij-${i % 3}-${seizoen}` }); mx += 150 + mid() * 120; }
   }
