@@ -1,4 +1,4 @@
-// Het dorp in het klein, voor de tegel op de startpagina. Zelfde dorp, zelfde weer, zelfde licht.
+// Het dorp in het klein, voor het raam op de startpagina. Zelfde dorp, zelfde weer, zelfde licht.
 
 import { maakBeeld } from "./beeld.js?v=13";
 import { bouwWereld } from "./wereld.js?v=11";
@@ -15,7 +15,8 @@ export function maakDorpTegel(doek, { naamVan, weerRegel }) {
   let laatste = 0;
   let timer;
 
-  new IntersectionObserver(([vak]) => (zichtbaar = vak.isIntersecting)).observe(doek);
+  // Er kunnen er meer tegelijk binnenkomen (net verborgen, nu zichtbaar): alleen de laatste telt
+  new IntersectionObserver((stand) => (zichtbaar = stand.at(-1).isIntersecting)).observe(doek);
   document.fonts?.load("700 12px Overpass").then(() => beeld.vergeetVellen());
 
   /** "di 22 dec", of de naam van de feestdag. */

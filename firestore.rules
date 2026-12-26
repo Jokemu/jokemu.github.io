@@ -25,7 +25,7 @@ service cloud.firestore {
     match /tankbeurten/{tankbeurt} {
       allow read, write: if magErin();
     }
-    // Dingen die jullie samen in het dorp zetten, zoals de sneeuwpop
+    // Dingen die jullie samen in het dorp zetten, zoals de sneeuwpop, en welk beginscherm iemand gekozen heeft
     match /dorp/{ding} {
       allow read, write: if magErin();
     }

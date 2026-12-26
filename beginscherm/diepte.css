@@ -1,0 +1,445 @@
+/* Plat of echt 3D. Zonder deze regels zie je "een beetje" (garage.css).
+
+   Elk onderdeel van de garage heeft een eigen keuze: data-muur, -lamp, -bord, -plank, -kast en -dash zijn plat, beetje
+   of 3d, en data-spiegel is plat, slank, 3d of geen. Wie wat kiest staat in kiezen.js.
+
+   De 3D-beelden (map beeld/) zijn van tevoren uitgerekend, met het licht en de schaduwen er al in: per onderdeel een
+   voor de lamp aan, een voor uit en een voor overdag. tel- is voor de telefoon, pc- voor een breed scherm. */
+
+/* ---------- Welk beeld bij welk licht ---------- */
+
+[data-licht="aan"] {
+  --b-muur: url("beeld/tel-muur-aan.webp");
+  --b-bord: url("beeld/tel-bord-aan.webp");
+  --b-plank: url("beeld/tel-plank-aan.webp");
+  --b-kast: url("beeld/tel-kast-aan.webp");
+  --b-dash: url("beeld/tel-dash-aan.webp");
+  --b-lamp: url("beeld/lamp-aan.webp");
+  --b-spiegel: url("beeld/spiegel-aan.webp");
+  --b-dorp: url("beeld/dorp-nacht.webp");
+}
+
+[data-licht="uit"] {
+  --b-muur: url("beeld/tel-muur-uit.webp");
+  --b-bord: url("beeld/tel-bord-uit.webp");
+  --b-plank: url("beeld/tel-plank-uit.webp");
+  --b-kast: url("beeld/tel-kast-uit.webp");
+  --b-dash: url("beeld/tel-dash-uit.webp");
+  --b-lamp: url("beeld/lamp-uit.webp");
+  --b-spiegel: url("beeld/spiegel-uit.webp");
+  --b-dorp: url("beeld/dorp-nacht.webp");
+}
+
+[data-licht="dag"] {
+  --b-muur: url("beeld/tel-muur-dag.webp");
+  --b-bord: url("beeld/tel-bord-dag.webp");
+  --b-plank: url("beeld/tel-plank-dag.webp");
+  --b-kast: url("beeld/tel-kast-dag.webp");
+  --b-dash: url("beeld/tel-dash-dag.webp");
+  --b-lamp: url("beeld/lamp-dag.webp");
+  --b-spiegel: url("beeld/spiegel-dag.webp");
+  --b-dorp: url("beeld/dorp-dag.webp");
+}
+
+@media (min-aspect-ratio: 11/10) {
+  [data-licht="aan"] {
+    --b-muur: url("beeld/pc-muur-aan.webp");
+    --b-bord: url("beeld/pc-bord-aan.webp");
+    --b-plank: url("beeld/pc-plank-aan.webp");
+    --b-kast: url("beeld/pc-kast-aan.webp");
+    --b-dash: url("beeld/pc-dash-aan.webp");
+  }
+
+  [data-licht="uit"] {
+    --b-muur: url("beeld/pc-muur-uit.webp");
+    --b-bord: url("beeld/pc-bord-uit.webp");
+    --b-plank: url("beeld/pc-plank-uit.webp");
+    --b-kast: url("beeld/pc-kast-uit.webp");
+    --b-dash: url("beeld/pc-dash-uit.webp");
+  }
+
+  [data-licht="dag"] {
+    --b-muur: url("beeld/pc-muur-dag.webp");
+    --b-bord: url("beeld/pc-bord-dag.webp");
+    --b-plank: url("beeld/pc-plank-dag.webp");
+    --b-kast: url("beeld/pc-kast-dag.webp");
+    --b-dash: url("beeld/pc-dash-dag.webp");
+  }
+}
+
+/* ---------- De muur ---------- */
+
+[data-muur="plat"] .planken {
+  background:
+    repeating-linear-gradient(90deg, rgba(60, 74, 58, 0.36) 0 0.12rem, transparent 0.12rem 5.2rem),
+    #a9b897;
+}
+
+[data-muur="plat"] .lampschaduw {
+  display: none;
+}
+
+.garage[data-muur="3d"] {
+  --boven-groep: calc(var(--boven) + (100% - var(--boven) - var(--groep-h)) / 2);
+}
+
+[data-muur="3d"] .muur {
+  background: #16120d;
+}
+
+[data-muur="3d"] .planken {
+  inset: auto;
+  left: calc(50% - 46rem);
+  top: calc(var(--boven-groep) - 16rem);
+  width: 92rem;
+  height: 66rem;
+  background: var(--b-muur) 0 0 / 100% 100%;
+}
+
+/* Licht en schaduw zitten al in het beeld */
+[data-muur="3d"] :is(.schijn, .bundel, .lampschaduw) {
+  display: none;
+}
+
+[data-muur="3d"] :is(.raam, .prikbord, .plank) {
+  --slag: transparent;
+}
+
+/* ---------- De lamp ---------- */
+
+[data-lamp="plat"] :is(.bundel, .lampschaduw, .kap-glans, .binnenkant) {
+  display: none;
+}
+
+[data-lamp="plat"] .p-lamp path[fill^="url(#lamp-kap"] {
+  fill: var(--kap-midden);
+}
+
+[data-lamp="plat"] .p-lamp .peer {
+  fill: var(--peer);
+  filter: none;
+}
+
+[data-lamp="3d"] .p-lamp svg > :not(.snoer) {
+  opacity: 0;
+}
+
+[data-lamp="3d"] .p-lamp svg {
+  position: relative;
+  z-index: -1;
+}
+
+[data-lamp="3d"] .p-lamp::before {
+  content: "";
+  position: absolute;
+  left: -6.9%;
+  top: -63.4%;
+  width: 113.8%;
+  height: 171%;
+  background: var(--b-lamp) 0 0 / 100% 100%;
+}
+
+[data-licht="aan"][data-lamp="3d"] .p-lamp::after {
+  content: "";
+  position: absolute;
+  left: 27.6%;
+  top: 38.6%;
+  width: 45%;
+  aspect-ratio: 1;
+  border-radius: 50%;
+  background: radial-gradient(circle, rgba(255, 232, 180, 0.75), rgba(255, 206, 130, 0.25) 45%, transparent 70%);
+  mix-blend-mode: screen;
+}
+
+[data-lamp="3d"] .p-lamp.trek::before {
+  animation: tik 0.42s ease-out;
+}
+
+@keyframes tik {
+  35% {
+    transform: translateY(0.3rem);
+  }
+}
+
+/* ---------- Het prikbord ---------- */
+
+[data-bord="plat"] .prikbord {
+  border-color: #8a5a33;
+  border-radius: 0;
+  box-shadow: none;
+}
+
+[data-bord="plat"] .briefje {
+  border-radius: 0;
+  background-image: none;
+  box-shadow: none;
+}
+
+[data-bord="plat"] .briefje::before {
+  background: #c93a2b;
+  box-shadow: none;
+}
+
+.garage[data-bord="3d"] .prikbord {
+  position: relative;
+  border-color: transparent;
+  background: none;
+  box-shadow: none;
+  filter: none;
+}
+
+[data-bord="3d"] .prikbord::before {
+  content: "";
+  position: absolute;
+  z-index: -1;
+  left: -1.75rem;
+  top: -1.75rem;
+  width: 17rem;
+  height: 12rem;
+  background: var(--b-bord) 0 0 / 100% 100%;
+}
+
+/* De briefjes hangen er los op, dus die kleuren zelf mee */
+[data-licht="aan"][data-bord="3d"] .briefje {
+  filter: url(#licht-aan);
+}
+
+[data-licht="uit"][data-bord="3d"] .briefje {
+  filter: url(#licht-uit);
+}
+
+/* ---------- De plank, met wat erop staat ---------- */
+
+[data-plank="plat"] .plank {
+  height: 0.9rem;
+  background: #a06a38;
+  box-shadow: none;
+}
+
+[data-plank="plat"] :is(.tegeltje, .landkaart) {
+  box-shadow: none;
+}
+
+[data-plank="plat"] .tegeltje::after,
+[data-plank="plat"] .ding:is(.p-kip, .p-ei)::before {
+  display: none;
+}
+
+.garage[data-plank="3d"] .plank {
+  background: none;
+  box-shadow: none;
+  filter: none;
+}
+
+[data-plank="3d"] .plank::before {
+  content: "";
+  position: absolute;
+  left: -0.6rem;
+  top: -1rem;
+  width: 37.4rem;
+  height: 5rem;
+  background: var(--b-plank) 0 0 / 100% 100%;
+}
+
+/* ---------- De spiegel ---------- */
+
+[data-spiegel="plat"] .spiegel {
+  border-color: #17110e;
+  background: var(--spiegel);
+  box-shadow: none;
+}
+
+[data-spiegel="plat"] .spiegel::before {
+  background: #17110e;
+}
+
+/* Slank: dun randje, en je ziet het dorp achter je */
+[data-spiegel="slank"] .spiegel {
+  width: 22rem;
+  height: 4.7rem;
+  margin-left: -11rem;
+  border: 0;
+  border-radius: 1.7rem 1.7rem 2.2rem 2.2rem;
+  background:
+    linear-gradient(rgba(10, 10, 16, 0.18), rgba(10, 10, 16, 0.42)),
+    var(--b-dorp) 50% 50% / cover;
+  box-shadow:
+    inset 0 0 0 0.12rem rgba(255, 255, 255, 0.5),
+    inset 0 0.5rem 0.8rem rgba(255, 255, 255, 0.16),
+    inset 0 -0.5rem 0.8rem rgba(0, 0, 0, 0.35),
+    0 0 0 0.22rem #15100d,
+    0 1.1rem 1.6rem rgba(10, 6, 4, 0.42);
+}
+
+[data-spiegel="slank"] .spiegel::before {
+  left: calc(50% - 0.35rem);
+  width: 0.7rem;
+}
+
+[data-spiegel="slank"] .spiegel h1 {
+  font-weight: 600;
+  text-shadow: 0 0.1rem 0.4rem rgba(0, 0, 0, 0.75);
+}
+
+[data-spiegel="3d"] .spiegel {
+  border-color: transparent;
+  background: none;
+  box-shadow: none;
+}
+
+[data-spiegel="3d"] .spiegel::before {
+  left: -2.2rem;
+  top: -2.2rem;
+  bottom: auto;
+  width: 24.2rem;
+  height: 8.4rem;
+  background: var(--b-spiegel) 0 0 / 100% 100%;
+  filter: drop-shadow(0 0.9rem 1rem rgba(10, 6, 4, 0.4));
+}
+
+[data-spiegel="3d"] .spiegel h1 {
+  position: relative;
+  margin-top: -0.2rem;
+  font-size: 2.15rem;
+  font-weight: 600;
+  text-shadow:
+    0 0.1rem 0.3rem rgba(0, 0, 0, 0.9),
+    0 0 1.2rem rgba(0, 0, 0, 0.65);
+}
+
+[data-spiegel="geen"] .spiegel {
+  border-color: transparent;
+  background: none;
+  box-shadow: none;
+}
+
+[data-spiegel="geen"] .spiegel::before {
+  display: none;
+}
+
+[data-spiegel="geen"] .spiegel h1 {
+  font: italic 600 3.5rem/1.1 var(--serif);
+  text-shadow: 0 0.2rem 0.5rem rgba(20, 14, 6, 0.55);
+}
+
+/* ---------- De meterkast ---------- */
+
+[data-kast="plat"] .klok {
+  border-color: var(--dash-hoog);
+  background: #0c0909;
+  box-shadow: none;
+}
+
+[data-kast="plat"] .meter {
+  background: #100d0d;
+  box-shadow: 0 0 0 0.16rem rgba(255, 226, 196, 0.2);
+}
+
+.garage[data-kast="plat"] :is(.naald path, .dop, .boog) {
+  filter: none;
+}
+
+[data-kast="plat"] .dop-glans {
+  display: none;
+}
+
+[data-kast="3d"] .klok {
+  border-color: transparent;
+  background: none;
+  box-shadow: none;
+}
+
+[data-kast="3d"] .klok::before {
+  content: "";
+  position: absolute;
+  left: -2rem;
+  top: -2.4rem;
+  width: 37.4rem;
+  height: 21.8rem;
+  background: var(--b-kast) 0 0 / 100% 100%;
+}
+
+[data-kast="3d"] .meter {
+  background: none;
+  box-shadow: none;
+}
+
+/* ---------- Het dashboard ---------- */
+
+[data-dash="plat"] .dash-vorm {
+  background: var(--dash);
+  box-shadow: none;
+}
+
+[data-dash="plat"] .stuur-glans {
+  display: none;
+}
+
+[data-dash="3d"] .dash-vorm {
+  inset: -1.8rem 0 0;
+  border-radius: 0;
+  background:
+    var(--b-dash) 50% 0 / 92rem 45rem no-repeat,
+    linear-gradient(transparent 60%, #0a0604 60%);
+  box-shadow: none;
+}
+
+[data-dash="3d"] .dash-vorm::after,
+[data-dash="3d"] .stuur {
+  display: none;
+}
+
+/* ---------- Computer ---------- */
+
+@media (min-aspect-ratio: 11/10) {
+  [data-muur="3d"] .planken {
+    left: calc(50% - 90rem);
+    top: calc(var(--boven-groep) - 30rem);
+    width: 180rem;
+    height: 80rem;
+  }
+
+  [data-bord="3d"] .prikbord::before {
+    width: 22.4rem;
+    height: 16.6rem;
+  }
+
+  [data-plank="3d"] .plank::before {
+    width: 25.2rem;
+  }
+
+  [data-spiegel="slank"] .spiegel {
+    width: 31rem;
+    height: 6.4rem;
+    margin-left: -15.5rem;
+    border-radius: 2.3rem 2.3rem 3rem 3rem;
+  }
+
+  [data-spiegel="3d"] .spiegel::before {
+    left: -0.6rem;
+    top: -2.6rem;
+    width: 30rem;
+    height: 10.4rem;
+  }
+
+  [data-spiegel="3d"] .spiegel h1 {
+    font-size: 2.7rem;
+  }
+
+  [data-spiegel="geen"] .spiegel h1 {
+    font-size: 4.8rem;
+  }
+
+  [data-kast="3d"] .klok::before {
+    left: -3rem;
+    top: -3.4rem;
+    width: 54rem;
+    height: 28.4rem;
+  }
+
+  [data-dash="3d"] .dash-vorm {
+    background:
+      var(--b-dash) 50% 0 / 180rem 42rem no-repeat,
+      linear-gradient(transparent 60%, #0a0604 60%);
+  }
+}

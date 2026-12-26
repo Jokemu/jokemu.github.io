@@ -23,8 +23,13 @@
       rel="stylesheet"
       href="https://fonts.googleapis.com/css2?family=Archivo:wdth,wght@100..125,300..800&family=Caveat:wght@700&family=Cormorant+Garamond:ital,wght@0,500;0,600;1,500;1,600&family=Fraunces:ital,opsz,wght@1,9..144,400&family=Inter:wght@400;500;600&family=Overpass:wght@400;600;700;800&display=swap"
     />
-    <link rel="stylesheet" href="start.css?v=202612230900" />
-    <script type="module" src="start.js?v=202612252137"></script>
+    <link rel="stylesheet" href="gedeeld/glas.css?v=1" />
+    <link rel="stylesheet" href="start.css?v=202612261600" />
+    <link rel="stylesheet" href="beginscherm/garage.css?v=1" />
+    <link rel="stylesheet" href="beginscherm/diepte.css?v=1" />
+    <link rel="stylesheet" href="beginscherm/tegels.css?v=1" />
+    <link rel="stylesheet" href="beginscherm/kiezen.css?v=1" />
+    <script type="module" src="start.js?v=202612261600"></script>
   </head>
 
   <body>
@@ -47,23 +52,43 @@
       </form>
     </section>
 
-    <main id="startpagina" hidden>
-      <header class="welkom">
-        <h1 id="begroeting">Hoi</h1>
-        <p id="nieuws"></p>
-      </header>
+    <!-- beginscherm/garage.js of tegels.js (de oude versie) tekent dit, en zet deze vier op hun plek -->
+    <main id="startpagina" data-licht="aan" hidden>
+      <h1 id="begroeting">Hoi</h1>
+      <p id="nieuws"></p>
+      <canvas id="dorp-doek" aria-hidden="true"></canvas>
+      <span id="dorp-weer"></span>
+    </main>
 
-      <!-- start.js vult de tegels -->
-      <nav class="tegels" id="tegels" aria-label="Onderdelen"></nav>
-      <footer class="weergave">
-        <span id="weergave-label">Weergave</span>
+    <!-- Achter het vraagteken in de garage -->
+    <dialog class="uitleg" id="uitleg" aria-labelledby="uitleg-titel">
+      <h2 id="uitleg-titel">Zo werkt de garage</h2>
+      <button class="uitleg-sluit" id="uitleg-sluit" type="button" aria-label="Sluiten">
+        <svg viewBox="0 0 16 16" aria-hidden="true"><path d="M3 3l10 10M13 3L3 13" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" /></svg>
+      </button>
+      <button class="kies-open" type="button" data-kiezen>Zelf kiezen hoe het eruitziet</button>
+      <ul>
+        <li><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4.5 17a8.5 8.5 0 1 1 15 0M12 13.500l3.6-4.6" /></svg><div><b>De meters</b><p>Hoeveel klussen aan de 924 klaar zijn. Tik op een meter voor dat lijstje.</p></div></li>
+        <li><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 20V6a2 2 0 0 1 2-2h5a2 2 0 0 1 2 2v14M4 20h11M7.5 7.500h4v3h-4zM14 12h1.500a1.5 1.5 0 0 1 1.5 1.500v3a1.6 1.6 0 0 0 3.2 0V9.500L17.5 7" /></svg><div><b>Het glazen kaartje</b><p>Benzineverslaving: verbruik, literprijs en totaal. Tik op het getal voor alle tankbeurten.</p></div></li>
+        <li><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4.5 4.500h15v14h-15zM12 4.500v14M4.5 11.500h15M3 20.500h18" /></svg><div><b>Het raam</b><p>Bebouwde kom, met het echte weer van nu.</p></div></li>
+        <li><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 5h14v9.500L14.5 19H5zM14.5 19v-4.500H19" /></svg><div><b>Het prikbord</b><p>Thought experiments. De twee nieuwste briefjes hangen er al.</p></div></li>
+        <li><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 4c3.6 0 6 5 6 9a6 6 0 0 1-12 0c0-4 2.4-9 6-9z" /></svg><div><b>De kip</b><p>Ei van de week. Ligt er een ei naast haar? Dan is er een nieuwe vraag.</p></div></li>
+        <li><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 5h14v14H5zM5 9a4 4 0 0 0 4-4M15 5a4 4 0 0 0 4 4M19 15a4 4 0 0 0-4 4M9 19a4 4 0 0 0-4-4" /></svg><div><b>Het tegeltje</b><p>Dat moet op een tegeltje. Elke keer hangt er een ander.</p></div></li>
+        <li><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M9 5L4 7v12.500l5-2 6 2 5-2V5l-5 2-6-2zM9 5v12.500M15 7v12.5" /></svg><div><b>De kaart</b><p>Wordt vervolgd: alle plekken en de route ertussen.</p></div></li>
+        <li><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 2.500V7M3.5 15.500C3.8 10.5 7.5 7 12 7s8.2 3.5 8.5 8.500zM9.3 15.500a2.7 2.7 0 0 0 5.4 0" /></svg><div><b>De lamp</b><p>Tik erop voor licht aan of uit. Uit is overdag gewoon daglicht, en als de zon onder is wordt het donker.</p></div></li>
+        <li><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="6" fill="#e4322b" stroke="none" /></svg><div><b>Een rood bolletje</b><p>Daar is iets veranderd sinds jij er voor het laatst was. Het getal is hoeveel.</p></div></li>
+        <li><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6.500 8.500h11a3.500 3.500 0 0 1 0 7h-11a3.500 3.500 0 0 1 0-7zM7 12h.01M12 12h.01M17 12h.01" /></svg><div><b>De balk onderin</b><p>Alles nog een keer op een rij, voor als je haast hebt.</p></div></li>
+      </ul>
+      <div class="weergave" id="instellingen">
+        <span id="weergave-label">Kleuren van de andere pagina's</span>
         <div class="weergave-keuzes" id="weergave" role="group" aria-labelledby="weergave-label">
           <button type="button" data-keuze="auto">Automatisch</button>
           <button type="button" data-keuze="licht">Licht</button>
           <button type="button" data-keuze="donker">Donker</button>
         </div>
+        <button class="kies-klein" type="button" data-kiezen>Beginscherm</button>
         <button class="uitloggen" id="uitloggen" type="button">Uitloggen</button>
-      </footer>
-    </main>
+      </div>
+    </dialog>
   </body>
 </html>

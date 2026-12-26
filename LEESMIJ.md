@@ -66,7 +66,15 @@ De site komt op: **https://jokemu.github.io/**
 ## Hoe de code in elkaar zit
 
 ```
-index.html, start.css, start.js   Startpagina: inloggen, tegels, "Nieuw"-bolletjes, weergave
+index.html, start.css, start.js   Startpagina: inloggen, gegevens ophalen, "Nieuw"-bolletjes, weergave
+beginscherm/                      Wat je ziet na het inloggen (iedereen kiest zelf: de garage of de oude versie)
+  onderdelen.js                   de lijst met alle onderdelen (iets nieuws? hier een regel erbij)
+  garage.js, garage.css           de garage: je zit in de 924 en alles hangt aan de muur
+  diepte.css                      hoe elk onderdeel van de garage eruitziet als het plat of echt 3D is
+  tegels.js, tegels.css           de oude versie: een tegel per onderdeel
+  kiezen.js, kiezen.css           "Zelf kiezen" (achter het vraagteken) en het bewaren daarvan
+  wijzer.js                       de ronde teller, voor de inlogpagina en de oude versie
+  beeld/                          de 3D-beelden: tel- voor de telefoon, pc- voor breed, met de lamp aan, uit en overdag
 manifest.json, safespace-*        naam en icoon van de app (Safespace)
 klussen/                          Porsche 924 klusjeslijst
   index.html                      opbouw van de pagina
@@ -139,7 +147,9 @@ config.js                         Firebase-sleutels en de twee accounts
 firestore.rules                   wie wat mag lezen en schrijven (plak in Firebase)
 ```
 
-**Iets nieuws op de startpagina?** Zet een regel bij `ONDERDELEN` bovenin `start.js` en maak een eigen map voor de pagina, net als `kaart/`.
+**Iets nieuws op de startpagina?** Zet een regel bij `ONDERDELEN` in `beginscherm/onderdelen.js` en maak een eigen map voor de pagina, net als `kaart/`. Het staat dan meteen in de balk van de garage en als tegel in de oude versie.
+
+**Zelf kiezen:** wat iemand kiest wordt bewaard op het apparaat en in de database, bij `dorp` als `beginscherm-<naam>`. Lukt het bewaren in de database niet, dan staat `dorp` nog niet in de regels: plak **firestore.rules** opnieuw in Firebase (stap 7).
 
 **Licht en donker:** elke pagina laadt `gedeeld/thema.js` bovenin en gebruikt `light-dark(licht, donker)` voor kleuren in de css. Een nieuwe pagina? Doe hetzelfde, dan volgt hij vanzelf de keuze op de startpagina.
 

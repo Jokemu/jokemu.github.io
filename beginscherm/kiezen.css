@@ -1,0 +1,262 @@
+/* Het blad "Zelf kiezen" (kiezen.js) en de knoppen die het openen. */
+
+.kiezen {
+  width: min(460px, 100vw);
+  max-width: none;
+  height: min(54dvh, 500px);
+  max-height: none;
+  margin: auto auto 0;
+  padding: 0;
+  border: 0;
+  border-radius: 24px 24px 0 0;
+  background: #f6efe0;
+  color: #2a231c;
+  color-scheme: light;
+  box-shadow: 0 -10px 40px rgba(10, 6, 4, 0.5);
+  font: 16px/1.35 Archivo, system-ui, sans-serif;
+  overflow: hidden;
+}
+
+.kiezen[open] {
+  display: flex;
+  flex-direction: column;
+  animation: kies-op 0.34s cubic-bezier(0.2, 0.8, 0.3, 1);
+}
+
+@keyframes kies-op {
+  from {
+    transform: translateY(60px);
+    opacity: 0;
+  }
+}
+
+/* Je kijkt mee, dus niks donker maken */
+.kiezen::backdrop {
+  background: none;
+}
+
+.kiezen header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding: 14px 14px 10px 22px;
+}
+
+.kiezen h2 {
+  margin: 0;
+  outline: none; /* krijgt alleen de eerste focus */
+  font: italic 600 30px/1 "Cormorant Garamond", Georgia, serif;
+}
+
+.kiezen button {
+  border: 0;
+  color: inherit;
+  font: 600 15px/1 Archivo, system-ui, sans-serif;
+  cursor: pointer;
+}
+
+.kiezen button:focus-visible {
+  outline: 2px solid #9a3b26;
+  outline-offset: 2px;
+}
+
+.kies-klaar {
+  min-height: 44px;
+  padding: 0 20px;
+  border-radius: 22px;
+  background: #9a3b26;
+}
+
+.kiezen .kies-klaar {
+  color: #fff;
+}
+
+.kies-lijst {
+  flex: 1;
+  min-height: 0;
+  padding: 0 22px;
+  overflow-y: auto;
+  scrollbar-width: thin;
+  scrollbar-color: rgba(60, 40, 20, 0.3) transparent;
+  overscroll-behavior: contain;
+}
+
+.kies-uit {
+  display: flex;
+  gap: 3px;
+  padding: 3px;
+  border-radius: 22px;
+  background: rgba(60, 40, 20, 0.09);
+}
+
+.kies-uit button {
+  flex: 1 1 auto;
+  min-height: 38px;
+  padding: 0 6px;
+  border-radius: 19px;
+  background: none;
+  color: #4a3d30;
+}
+
+.kiezen .kies-uit button[aria-pressed="true"] {
+  background: #2a231c;
+  color: #fff;
+}
+
+.kies-versie {
+  margin-bottom: 10px;
+}
+
+.kies-versie button {
+  flex: 1 1 0;
+}
+
+.kies-rij {
+  display: grid;
+  grid-template-columns: 98px 1fr;
+  align-items: center;
+  min-height: 54px;
+  border-top: 1px solid rgba(60, 40, 20, 0.14);
+  font-weight: 650;
+}
+
+.kies-oud {
+  display: none;
+  margin: 14px 0;
+  color: #5a4c3c;
+}
+
+.kiezen[data-versie="oud"] .kies-oud {
+  display: block;
+}
+
+.kiezen[data-versie="oud"] :is(.kies-garage, .kies-terug) {
+  display: none;
+}
+
+.kiezen[data-versie="oud"] {
+  height: fit-content;
+}
+
+.kiezen footer {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 14px;
+  min-height: 52px;
+  padding: 0 22px env(safe-area-inset-bottom);
+  border-top: 1px solid rgba(60, 40, 20, 0.14);
+}
+
+.kiezen footer p {
+  margin: 0;
+  color: #5a4c3c;
+  font-size: 14px;
+}
+
+.kies-terug {
+  min-height: 44px;
+  background: none;
+  text-decoration: underline;
+  text-underline-offset: 3px;
+}
+
+/* ---------- De knoppen die het openen ---------- */
+
+/* Bovenin de uitleg van de garage */
+.kies-open {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  width: 100%;
+  min-height: 48px;
+  margin: 12px 0 14px;
+  border: 0;
+  border-radius: 24px;
+  background: #9a3b26;
+  color: #fff;
+  font: 650 16px/1 Archivo, system-ui, sans-serif;
+  cursor: pointer;
+}
+
+.kies-open:focus-visible {
+  outline: 2px solid #9a3b26;
+  outline-offset: 2px;
+}
+
+/* Onderaan de oude versie, naast Uitloggen */
+.kies-klein {
+  min-height: 44px;
+  padding: 0;
+  border: 0;
+  background: none;
+  color: var(--gedempt);
+  font-size: 14px;
+  text-decoration: underline;
+  text-underline-offset: 3px;
+  cursor: pointer;
+}
+
+.uitleg .kies-klein {
+  display: none;
+}
+
+/* ---------- Tijdens het kiezen ---------- */
+
+/* Telefoon: de garage schuift omhoog tot je ziet wat je kiest */
+.garage {
+  transition: transform 0.45s cubic-bezier(0.3, 0.8, 0.3, 1);
+}
+
+.kiest[data-kijk="plank"] .garage {
+  transform: translateY(-12rem);
+}
+
+.kiest[data-kijk="dash"] .garage {
+  transform: translateY(-37rem);
+}
+
+/* Computer: het blad staat rechts, de garage maakt plek */
+@media (min-aspect-ratio: 11/10) {
+  html.kiest.in-garage {
+    font-size: min(calc((100vw - 420px) / 118), calc(100dvh / 73));
+  }
+
+  .kiest .garage {
+    right: 420px;
+  }
+
+  .kiest[data-kijk] .garage {
+    transform: none;
+  }
+
+  .kiezen,
+  .kiezen[data-versie="oud"] {
+    width: 420px;
+    height: 100dvh;
+    margin: 0 0 0 auto;
+    border-radius: 0;
+  }
+
+  .kiezen[data-versie="oud"] {
+    height: fit-content;
+    margin: auto 0 0 auto;
+    border-radius: 24px 0 0 0;
+  }
+
+  .kiezen header {
+    padding-top: 22px;
+  }
+
+  .kies-rij {
+    min-height: 60px;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .kiezen,
+  .garage {
+    animation: none !important;
+    transition: none !important;
+  }
+}
