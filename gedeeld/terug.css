@@ -19,3 +19,56 @@
 .terug:hover {
   background: color-mix(in srgb, currentColor 15%, transparent);
 }
+
+/* De glazen knop eroverheen (terug.js). Blijft staan als je scrolt. */
+
+.terug-glas {
+  position: fixed;
+  top: calc(env(safe-area-inset-top) + 12px);
+  left: 14px;
+  z-index: 9;
+  width: 48px;
+  height: 48px;
+  border-radius: 50%;
+  display: grid;
+  place-items: center;
+  color: #fff;
+  text-decoration: none;
+  transition:
+    color 0.25s,
+    background-color 0.25s,
+    transform 0.5s linear(0, 0.42 10%, 1.12 26%, 1.16 32%, 0.97 52%, 0.98 58%, 1.005 78%, 1);
+  -webkit-tap-highlight-color: transparent;
+  touch-action: manipulation;
+}
+
+.terug-glas.helder-licht {
+  color: #161413;
+}
+
+.terug-glas:active {
+  transform: scale(1.14);
+}
+
+.terug-glas svg {
+  width: 26px;
+  height: 26px;
+  margin-left: -2px;
+  fill: none;
+  stroke: currentColor;
+  stroke-width: 2.4;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+}
+
+@media print {
+  .terug-glas {
+    display: none;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .terug-glas {
+    transition: none;
+  }
+}
