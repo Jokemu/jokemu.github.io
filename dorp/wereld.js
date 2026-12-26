@@ -11,7 +11,8 @@
 import { klem, toeval } from "./papier.js?v=2";
 import { seizoenVan } from "./lucht.js?v=2";
 import * as G from "./gebouwen.js?v=7";
-import { PLEKGEBOUWEN, gebouwVoor } from "./reserve.js?v=9";
+import { PLEKGEBOUWEN, gebouwVoor } from "./reserve.js?v=10";
+import { trapVan } from "./gedaan.js?v=1";
 import { feestVan, sfeerVan } from "./feestdagen.js?v=7";
 import { PAKKEN } from "./verkleed.js?v=4";
 import { BIEFSTUK, TOSTI, VISSER, isOpen, tekenTosti, tekenVisser } from "./kade.js?v=1";
@@ -138,24 +139,36 @@ export function bouwWereld(gegevens, { nu = new Date(), naamVan = String, vuil =
   bezocht.forEach((plek) => {
     const soort = gebouwVoor(plek);
     // Het moment van afvinken; oudere plekken hebben alleen een geplande datum
-    const sinds = tijd(plek.bezochtOp) || Math.min(tijd(plek.datum) || Infinity, tijd(plek.gewijzigd) || t);
+    const eerst = tijd(plek.bezochtOp) || Math.min(tijd(plek.datum) || Infinity, tijd(plek.gewijzigd) || t);
+    // Sommige dingen doe je vaker (tanken). Dan telt elke keer mee en groeit het gebouw.
+    const herhaalt = Boolean(PLEKGEBOUWEN[soort]?.trappen);
+    const keren = herhaalt && plek.keren?.length ? [...new Set(plek.keren)].sort((a, b) => a - b) : [eerst];
+    const { trap, nummer, volgende } = herhaalt ? trapVan(PLEKGEBOUWEN[soort], keren.length) : {};
+    const sinds = keren[0];
     const info = {
       titel: plek.naam || "Een plek",
       tekst: `Gedaan op ${datumTekst(sinds)}.`,
       link: "../kaart/", linkTekst: "Naar de kaart", plek: plek.id, gebouw: soort,
     };
+    if (herhaalt) {
+      const nog = volgende ? volgende.vanaf - keren.length : 0;
+      info.herhaal = { knop: PLEKGEBOUWEN[soort].knop, keren, van: trap.vanaf, tot: volgende?.vanaf, wordt: volgende?.wordt };
+      info.tekst = (keren.length === 1 ? `Eén keer gedaan, op ${datumTekst(sinds)}.` : `${keren.length} keer gedaan, de laatste keer op ${datumTekst(keren.at(-1))}.`) +
+        (volgende ? ` Nog ${nog} keer en het wordt ${volgende.wordt}.` : " Groter dan dit wordt het niet.");
+    }
     let item;
     if (soort === "huis") item = huis(`plek-${plek.id}`, info);
     else {
       x += 7;
-      const maat = PLEKGEBOUWEN[soort];
-      item = zet({ id: `plek-${plek.id}`, x, breed: maat.breed, hoog: maat.hoog, soort: maat.soort, gloei: maat.gloei, teken: (p) => maat.teken(p, plek.naam), vel: `plek-${soort}-${plek.naam}`, info, rook: soort === "brouwerij" ? [102, -147] : maat.rook, bakt: maat.bakt, leef: maat.leef });
+      const maat = trap || PLEKGEBOUWEN[soort];
+      item = zet({ id: `plek-${plek.id}`, trap: nummer, x, breed: maat.breed, hoog: maat.hoog, soort: maat.soort, gloei: maat.gloei, teken: (p) => maat.teken(p, plek.naam), vel: `plek-${soort}${herhaalt ? nummer : ""}-${plek.naam}`, info, rook: soort === "brouwerij" ? [102, -147] : maat.rook, bakt: maat.bakt, leef: maat.leef });
       if (maat.tekst) info.tekst += ` ${maat.tekst}`;
       if (maat.achter) achter.push({ ...maat.achter, sinds, id: `achter-${plek.id}`, vel: `achter-${soort}`, plek: x });
       x += maat.breed + 10;
     }
     item.sinds = sinds;
     meld(sinds, `${plek.naam} is gedaan en staat nu in het dorp`, item.id);
+    if (herhaalt) for (const { vanaf, wordt } of PLEKGEBOUWEN[soort].trappen) if (vanaf > 1 && vanaf <= keren.length) meld(keren[vanaf - 1], `${plek.naam}: het is nu ${wordt}`, item.id);
   });
 
   // De was: briefjes die nu op het bord hangen

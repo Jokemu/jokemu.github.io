@@ -24,11 +24,11 @@
     <link rel="stylesheet" href="../gedeeld/glas.css?v=1" />
     <link rel="stylesheet" href="../gedeeld/terug.css?v=2" />
     <script type="module" src="../gedeeld/terug.js?v=1"></script>
-    <link rel="stylesheet" href="dorp.css?v=8" />
+    <link rel="stylesheet" href="dorp.css?v=9" />
     <link rel="stylesheet" href="spel/spel.css?v=1" />
     <link rel="stylesheet" href="../gedeeld/offline.css?v=1" />
     <script type="module" src="../gedeeld/offline.js?v=1"></script>
-    <script type="module" src="dorp.js?v=19"></script>
+    <script type="module" src="dorp.js?v=20"></script>
   </head>
 
   <body>
@@ -97,6 +97,7 @@
           <button class="knop" id="kaartje-poets" type="button" hidden>Poetsen</button>
           <button class="knop" id="kaartje-pop" type="button" hidden>Weghalen</button>
           <button class="knop" id="kaartje-ander" type="button" hidden>Ander tegeltje</button>
+          <button class="knop" id="kaartje-keer" type="button" hidden></button>
           <button class="knop" id="kaartje-gebouw" type="button" hidden>Ander gebouw</button>
           <a class="link" id="kaartje-link" href="../"></a>
         </div>
@@ -205,6 +206,30 @@
       <h2 id="gebouwen-titel">Kies een gebouw</h2>
       <p id="gebouwen-uitleg"></p>
       <div class="gebouwen-raster" id="gebouwen-raster"></div>
+    </section>
+
+    <!-- Hoe vaak je iets al gedaan hebt, en nog een keer erbij -->
+    <div class="achtergrond" id="keren-achtergrond" hidden></div>
+    <section class="blad papier" id="keren" hidden aria-labelledby="keren-titel">
+      <button class="sluiten" type="button" data-sluit aria-label="Sluiten">
+        <svg width="16" height="16" viewBox="0 0 16 16" aria-hidden="true">
+          <path
+            d="M3 3l10 10M13 3L3 13"
+            stroke="currentColor"
+            stroke-width="1.6"
+            stroke-linecap="round"
+          />
+        </svg>
+      </button>
+      <h2 id="keren-titel"></h2>
+      <p id="keren-stand"></p>
+      <div class="keren-balk" id="keren-balk" aria-hidden="true"></div>
+      <div class="keren-nieuw">
+        <label class="datumveld">Wanneer <input id="keren-datum" type="date" min="2020-01-01" /></label>
+        <button class="knop" id="keren-erbij" type="button"></button>
+      </div>
+      <h3>Tot nu toe</h3>
+      <ul class="keren-lijst" id="keren-lijst"></ul>
     </section>
 
     <!-- De 924 poetsen -->

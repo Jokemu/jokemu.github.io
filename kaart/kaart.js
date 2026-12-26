@@ -510,6 +510,12 @@ function vulBlad() {
   $("aangepast-door").textContent = plek.door ? `Aangepast door ${naamVan(plek.door)}` : "";
 }
 
+/** Afgevinkt met een datum die geweest is? Dan is het toen gebeurd, en anders nu. */
+function gedaanOp(plek) {
+  const toen = plek.datumOnbekend || !plek.datum ? NaN : new Date(`${plek.datum}T12:00:00`).getTime();
+  return toen < Date.now() ? toen : Date.now();
+}
+
 function koppelBlad() {
   $("sluiten").addEventListener("click", sluitBlad);
   $("overzicht-knop").addEventListener("click", openOverzicht);
@@ -521,7 +527,10 @@ function koppelBlad() {
       if (!plek) return;
       plek[veld] = event.target.value;
       if (veld === "naam") tekenSpelden();
-      bewaar(plek.id, { [veld]: event.target.value }, veld === "datum" ? 0 : 600);
+      const wijziging = { [veld]: event.target.value };
+      // De datum aanpassen van iets dat al geweest is: dan klopt het dorp ook weer
+      if (veld === "datum" && plek.bezocht) wijziging.bezochtOp = plek.bezochtOp = gedaanOp(plek);
+      bewaar(plek.id, wijziging, veld === "datum" ? 0 : 600);
     });
   }
 
@@ -554,7 +563,7 @@ function koppelBlad() {
     if (!plek) return;
     plek.bezocht = !plek.bezocht;
     // Wanneer het gebeurd is; het dorp gebruikt dat om het gebouw neer te zetten
-    plek.bezochtOp = plek.bezocht ? Date.now() : null;
+    plek.bezochtOp = plek.bezocht ? gedaanOp(plek) : null;
     vulBlad();
     tekenSpelden();
     bewaar(plek.id, { bezocht: plek.bezocht, bezochtOp: plek.bezochtOp }, 0);

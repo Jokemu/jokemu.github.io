@@ -1,18 +1,18 @@
 // Bebouwde kom: rondlopen door het dorp, tikken op wat er staat, terugspelen hoe het groeide.
 
-import { collection, doc, onSnapshot, setDoc } from "https://www.gstatic.com/firebasejs/12.11.0/firebase-firestore.js";
+import { arrayRemove, arrayUnion, collection, doc, onSnapshot, setDoc } from "https://www.gstatic.com/firebasejs/12.11.0/firebase-firestore.js";
 import { GEBRUIKERS, db, naamVan } from "../gedeeld/firebase.js";
 import { bijInlogWijziging } from "../gedeeld/inloggen.js";
 import { laatstBezocht, markeerBezocht } from "../gedeeld/nieuw.js?v=202612202330";
 import { opgeslagen } from "../gedeeld/opslaan.js?v=1";
 import { maakBeeld } from "./beeld.js?v=14";
-import { bouwWereld, datumTekst } from "./wereld.js?v=13";
+import { bouwWereld, datumTekst } from "./wereld.js?v=14";
 import { PLEKKEN, WEERKEUZES, gekozenWeer, haalWeer, kiesPlek, plekNu, uurVoor, weerZin, zoekPlek, zonNu } from "./lucht.js?v=2";
 import { haalNoorderlicht, hemelVan, kalender, klokTijd, laadSterren } from "./sterren.js?v=2";
 import { effectVanVandaag } from "./knop.js?v=3";
 import { klem, maakVel } from "./papier.js?v=2";
 import { dakVan, feestVan, komende } from "./feestdagen.js?v=7";
-import { PLEKGEBOUWEN } from "./reserve.js?v=9";
+import { PLEKGEBOUWEN } from "./reserve.js?v=10";
 import * as G from "./gebouwen.js?v=7";
 import { PAKKEN } from "./verkleed.js?v=4";
 import { VISSER, gevangen } from "./kade.js?v=1";
@@ -57,7 +57,9 @@ let laatsteTijd = 0;
 function herbouw() {
   const wereld = bouwWereld(gegevens, { nu: beeld.klok(), naamVan, vuil: vuilNu(), sneeuwpop: popNu() });
   beeld.wereld = wereld;
-  const ids = new Set(wereld.items.map((i) => i.id));
+  // Is een gebouw een maatje gegroeid, dan klapt het ook opnieuw op
+  const sleutel = (i) => (i.trap ? `${i.id}#${i.trap}` : i.id);
+  const ids = new Set(wereld.items.map(sleutel));
 
   if (!begonnen) {
     begonnen = true;
@@ -66,11 +68,14 @@ function herbouw() {
     beeld.klapOp(performance.now());
   } else {
     // Terwijl je kijkt komt er iets bij: dat klapt op
-    beeld.klapOp(performance.now(), new Set([...ids].filter((id) => !bekendeIds.has(id))));
+    beeld.klapOp(performance.now(), new Set(wereld.items.filter((i) => !bekendeIds.has(sleutel(i))).map((i) => i.id)));
   }
   bekendeIds = ids;
   houdBinnen();
   tekenNieuws();
+  // Staat het kaartje open van iets dat je net nog een keer deed, dan klopt de tekst meteen weer
+  const zelfde = gekozen?.info.herhaal && wereld.items.find((i) => i.id === gekozen.id);
+  if (zelfde) toonKaartje(zelfde), $("keren").hidden || tekenKeren();
 }
 
 let bouwTimer;
@@ -318,6 +323,8 @@ function toonKaartje(item) {
   $("kaartje-lampen").hidden = !info.poetsen;
   $("kaartje-lampen").textContent = beeld.lampenOp() ? "Lampen dicht" : "Lampen open";
   $("kaartje-ander").hidden = !(info.quotes?.length > 1);
+  $("kaartje-keer").hidden = !info.herhaal;
+  $("kaartje-keer").textContent = info.herhaal?.knop || "";
   $("kaartje-gebouw").hidden = !info.plek;
   $("kaartje-link").hidden = !info.link;
   if (info.link) {
@@ -811,6 +818,68 @@ function openGebouwen() {
 }
 
 // ---------------------------------------------------------------------------
+// Dingen die je vaker doet, zoals tanken: elke keer telt, en het gebouw groeit mee
+// ---------------------------------------------------------------------------
+
+const dagVan = (ms) => {
+  const d = new Date(ms);
+  return `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, "0")}-${String(d.getDate()).padStart(2, "0")}`;
+};
+
+function openKeren() {
+  $("keren-datum").value = $("keren-datum").max = dagVan(Date.now());
+  tekenKeren();
+  openBlad("keren");
+}
+
+function tekenKeren() {
+  const { titel, herhaal } = gekozen.info;
+  const { keren, van, tot, wordt, knop } = herhaal;
+  $("keren-titel").textContent = titel;
+  $("keren-erbij").textContent = knop;
+  $("keren-stand").textContent = tot ? `${keren.length} van de ${tot} keer. Daarna wordt het ${wordt}.` : `${keren.length} keer. Groter dan dit wordt het niet.`;
+  $("keren-balk").hidden = !tot;
+  $("keren-balk").style.setProperty("--deel", tot ? (keren.length - van + 1) / (tot - van + 1) : 1);
+  $("keren-lijst").replaceChildren(
+    ...keren.toReversed().map((keer) => {
+      const regel = document.createElement("li");
+      const weg = document.createElement("button");
+      weg.type = "button";
+      weg.textContent = "Weghalen";
+      weg.setAttribute("aria-label", `${datumTekst(keer)} weghalen`);
+      weg.hidden = keren.length === 1; // de eerste keer hoort bij het plan zelf
+      weg.addEventListener("click", () => schrijfKeren(keren.filter((k) => k !== keer), arrayRemove(keer)));
+      regel.append(datumTekst(keer), weg);
+      return regel;
+    }),
+  );
+}
+
+function keerErbij() {
+  const { keren } = gekozen.info.herhaal;
+  const dag = $("keren-datum").value || dagVan(Date.now());
+  // Vandaag krijgt het uur van nu, een eerdere dag het midden van die dag
+  let keer = dag >= dagVan(Date.now()) ? Date.now() : new Date(`${dag}T12:00:00`).getTime();
+  while (keren.includes(keer)) keer += 60000; // twee keer op een dag mag
+  $("keren-datum").value = dagVan(Date.now());
+  schrijfKeren([...keren, keer], arrayUnion(...keren, keer));
+}
+
+/** Beide telefoons kunnen tegelijk iets toevoegen; daarom gaat alleen de wijziging naar de database. */
+function schrijfKeren(straks, wijziging) {
+  const { info } = gekozen;
+  const naam = info.titel;
+  const { trappen } = PLEKGEBOUWEN[info.gebouw];
+  const trap = (aantal) => trappen.findLast(({ vanaf }) => aantal >= vanaf);
+  const wordt = straks.length > info.herhaal.keren.length && trap(straks.length) !== trap(info.herhaal.keren.length) ? trap(straks.length).wordt : "";
+  if (wordt) sluitBladen(), sluitKaartje(); // dan zie je het groeien
+  opgeslagen(setDoc(doc(db, "plannen", info.plek), { keren: wijziging }, { merge: true })).then(
+    () => wordt && meld(`${naam}: het is nu ${wordt}.`),
+    () => meld("Opslaan lukte niet. Check je internet."),
+  );
+}
+
+// ---------------------------------------------------------------------------
 // Sneeuwpop maken
 //
 // De pop staat op dit apparaat, en ook in de database zodat jullie hem allebei zien. Mag dat niet van
@@ -1011,7 +1080,7 @@ function openBlad(naam) {
 }
 
 function sluitBladen() {
-  for (const naam of ["nieuws", "poets", "verzet", "gebouwen", "sterren"]) {
+  for (const naam of ["nieuws", "poets", "verzet", "gebouwen", "keren", "sterren"]) {
     $(naam).hidden = true;
     if ($(`${naam}-achtergrond`)) $(`${naam}-achtergrond`).hidden = true;
   }
@@ -1053,6 +1122,8 @@ $("v-datum").addEventListener("change", () => {
 });
 $("v-zoek").addEventListener("submit", zoek);
 $("kaartje-gebouw").addEventListener("click", openGebouwen);
+$("kaartje-keer").addEventListener("click", openKeren);
+$("keren-erbij").addEventListener("click", keerErbij);
 $("kaartje-dicht").addEventListener("click", sluitKaartje);
 $("kaartje-poets").addEventListener("click", openPoets);
 $("kaartje-pop").addEventListener("click", haalPopWeg);
