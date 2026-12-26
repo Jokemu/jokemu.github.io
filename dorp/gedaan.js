@@ -2,8 +2,8 @@
 // Een gebouw met `trappen` is herhaalbaar: elke keer telt mee, en vanaf een bepaald aantal wordt het groter.
 // Zie reserve.js voor hoe een plan zijn gebouw krijgt.
 
-import { klem, toeval, tussen } from "./papier.js?v=2";
-import { auto, deur } from "./gebouwen.js?v=7";
+import { klem, toeval, tussen } from "./papier.js?v=3";
+import { auto, deur } from "./gebouwen.js?v=8";
 
 const WIT = "#f5f0e4";
 const ROND = Math.PI * 2;
@@ -348,7 +348,7 @@ const kostuumfilm = {
     p.veel("#f3e7ca", [[84, -72], [102, -88], [120, -72]], { diep: 1 });
     p.bol("#a98e5a", 102, -77, 3, { diep: 0.3 });
     for (const x of [86, 95, 106, 115]) p.blok("#fbf4e0", x, -70, 3.6, 48, { diep: 0.7 });
-    for (const x of [69, 126]) for (const y of [-65, -44]) p.raam(x, y, 9, 14, { kolommen: 2, rijen: 3 });
+    for (const x of [69, 126]) for (const y of [-65, -44]) p.raam(x, y, 9, 14, { kolommen: 2, rijen: 3, ervoor: y > -50 });
     p.raam(99.6, -65, 5, 12, { kolommen: 1, rijen: 2 });
     p.blok("#46604f", 98.4, -42, 7.4, 20, { diep: 0.4 });
     p.sneeuw([[62, -73], [72, -84], [132, -84], [142, -73]], 4);
@@ -549,8 +549,8 @@ const kookwinkel = {
     // Winkelpui
     p.blok("#eef0e6", 28, -53, 56, 12, { rond: 2, diep: 1 });
     p.tekst("KOOK & KRUID", 56, -44.6, { maat: 6.8, kleur: "#4f6b4a", dik: 800 });
-    p.raam(15, -35, 22, 22, { kolommen: 2, rijen: 2 });
-    p.raam(75, -35, 20, 22, { kolommen: 2, rijen: 2 });
+    p.raam(15, -35, 22, 22, { kolommen: 2, rijen: 2, ervoor: true });
+    p.raam(75, -35, 20, 22, { kolommen: 2, rijen: 2, ervoor: true });
     // Een lampenkap in de etalage
     p.vorm("#efe2bf", (k) => { k.moveTo(22, -24); k.lineTo(30, -24); k.lineTo(34, -15); k.lineTo(18, -15); k.closePath(); }, { diep: 0.4 });
     p.lijn("#5b5148", 0.7, [[26, -34], [26, -24]]);
@@ -728,7 +728,7 @@ const tanken = {
       teken(p) {
         p.blok(T.wand, 34, -44, 42, 44, { diep: 1 });
         p.blok(T.dak, 31, -49, 48, 6, { diep: 0.7 });
-        p.raam(40, -35, 13, 15, { kolommen: 1, rijen: 2 });
+        p.raam(40, -35, 13, 15, { kolommen: 1, rijen: 2, ervoor: true });
         deur(p, 59, 26, T.diep, { stoep: false, w: 12 });
         luifel(p, 0, 120);
         p.tekst("TANKEN", 60, -68.4, { maat: 9.4, kleur: "#ffe08a", dik: 800 });

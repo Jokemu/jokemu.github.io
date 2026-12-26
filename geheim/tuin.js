@@ -6,9 +6,9 @@
 // planten waar je tikt, binnen en buiten, tot het avond wordt en alle lampjes aangaan.
 // Maten hier: (0, 0) is linksboven, `k` is hoe groot alles staat.
 
-import { klem, maakVel, meng, toeval, tussen, zetVel } from "../dorp/papier.js?v=2";
-import { gloed, woordStippen } from "./licht.js?v=1";
-import { tekenEmma, tekenKip } from "./poppen.js?v=1";
+import { klem, maakVel, meng, toeval, tussen, zetVel } from "../dorp/papier.js?v=3";
+import { gloed, woordStippen } from "./licht.js?v=2";
+import { tekenEmma, tekenKip } from "./poppen.js?v=2";
 
 const LADDER = [60, 62, 64, 67, 69, 72, 74, 76, 79, 81, 84];
 const AVOND = 24; // zoveel keer planten tot het avond is

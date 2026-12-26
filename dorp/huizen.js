@@ -1,8 +1,8 @@
 // Nog meer gebouwen voor plannen, allemaal op gewoon formaat: het gebouw is zelf waar je heen gaat.
 // Zie plekken.js voor de grote reizen, en reserve.js voor hoe een plan zijn gebouw krijgt.
 
-import { meng, toeval, tussen } from "./papier.js?v=2";
-import { deur } from "./gebouwen.js?v=7";
+import { meng, toeval, tussen } from "./papier.js?v=3";
+import { deur } from "./gebouwen.js?v=8";
 
 const WIT = "#f5f0e4";
 const ROND = Math.PI * 2;
@@ -63,6 +63,7 @@ const sushi = {
     // Ingang met doek
     p.blok("#3a2a22", 32, -30, 28, 30, { diep: 0.5 });
     p.vel.ramen.push({ x: 33, y: -29, w: 26, h: 28, kolommen: 1, rijen: 1, boog: 0, zacht: 0.55, kleur: "#ffcf7a", zaad: 0.03 });
+    p.onthoud(p.vel.ramen.at(-1)); // de doeken hangen voor het licht
     for (let i = 0; i < 3; i++) p.vorm("#b8332a", (c) => { c.moveTo(32 + i * 9.4, -31); c.lineTo(41 + i * 9.4, -31); c.lineTo(40.6 + i * 9.4, -17); c.lineTo(32.4 + i * 9.4, -17.6); c.closePath(); }, { diep: 0.5 });
     p.blok(WIT, 26, -44, 40, 11, { rond: 1, diep: 0.9 });
     p.tekst("SUSHI", 46, -35.6, { maat: 9, kleur: "#b8332a", dik: 800 });

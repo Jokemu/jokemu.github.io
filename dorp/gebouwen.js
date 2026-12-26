@@ -1,8 +1,8 @@
 // Alles wat er in het dorp staat, getekend in papier. Elke functie krijgt een Papier (zie papier.js)
 // en tekent met de voet op y = 0. Breedtes staan in de layout (wereld.js).
 
-import { kies, meng, toeval } from "./papier.js?v=2";
-import { kapnaad } from "./kerstauto.js?v=3";
+import { kies, meng, toeval } from "./papier.js?v=3";
+import { kapnaad } from "./kerstauto.js?v=4";
 
 const WIT = "#f5f0e4";
 const STEEN = ["#a9533f", "#8c4038", "#c2744f", "#d6a069", "#74403c", "#b8644a"];
@@ -782,7 +782,7 @@ export const PLEK_TEKENING = {
     p.blok("#a5503d", 0, -79, 122, 79, { diep: 1.3 });
     p.stenen(1, -78, 120, 76, r);
     p.blok(WIT, -2, -81, 126, 3.6, { diep: 0.7 });
-    p.raam(10, -62, 52, 50, { kolommen: 5, rijen: 4, boog: 18, glas: "#8a6a3e" });
+    p.raam(10, -62, 52, 50, { kolommen: 5, rijen: 4, boog: 18, glas: "#8a6a3e", ervoor: true });
     // koperen ketel achter het raam
     p.vorm("#d58a4a", (c) => { c.moveTo(20, -13); c.lineTo(20, -32); c.quadraticCurveTo(22, -44, 36, -47); c.quadraticCurveTo(50, -44, 52, -32); c.lineTo(52, -13); c.closePath(); }, { diep: 0.6 });
     p.roeden(p.c, 10, -62, 52, 50, 5, 4, "rgba(245,240,228,0.85)");
@@ -847,8 +847,8 @@ export const PLEK_TEKENING = {
     for (let i = 0; i < 3; i++) p.raam(12 + i * 30, -74, 16, 21, { rijen: 3 });
     p.blok("#1f3d32", 4, -47, 92, 10, { diep: 0.8 });
     p.tekst("CAFÉ", 50, -39.2, { maat: 8.6, kleur: "#ecc56a", dik: 700 });
-    p.raam(7, -33, 26, 25, { kolommen: 4, rijen: 2 });
-    p.raam(67, -33, 26, 25, { kolommen: 4, rijen: 2 });
+    p.raam(7, -33, 26, 25, { kolommen: 4, rijen: 2, ervoor: true });
+    p.raam(67, -33, 26, 25, { kolommen: 4, rijen: 2, ervoor: true });
     deur(p, 43, 24, "#6b2a22");
     // terras
     for (const x of [16, 80]) {

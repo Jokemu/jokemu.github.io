@@ -1,6 +1,6 @@
 // Zon, maan, weer en de kleuren die daarbij horen.
 
-import { klem, meng, tussen } from "./papier.js?v=2";
+import { klem, meng, tussen } from "./papier.js?v=3";
 
 /** Waar het weer en de zonsondergang vandaan komen. In het dorp zelf kun je ook een andere plaats kiezen. */
 export const PLEKKEN = [

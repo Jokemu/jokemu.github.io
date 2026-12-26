@@ -2,7 +2,7 @@
 //
 // Dichtbij is groot, hoog en vlug; ver weg is klein, laag en traag. Ze schuiven met de wind mee.
 
-import { klem, kleurVel, maakVel, toeval, tussen } from "./papier.js?v=2";
+import { klem, kleurVel, maakVel, toeval, tussen } from "./papier.js?v=3";
 
 const WIT = "#ffffff";
 const ACHTER = "#eaf0f6";

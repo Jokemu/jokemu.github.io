@@ -4,8 +4,8 @@
 // dan springt de kat erin. De puzzel wordt gemaakt door de kofferbak eerst vol te leggen, dus hij kan altijd.
 
 import { katMetBles, katMetSokjes } from "../katten.js?v=1";
-import { klem, maakVel, toeval, tussen } from "../papier.js?v=2";
-import { knip, schrijf, veer, zacht } from "./spel.js?v=1";
+import { klem, maakVel, toeval, tussen } from "../papier.js?v=3";
+import { knip, schrijf, veer, zacht } from "./spel.js?v=2";
 
 const E = 30; // één vakje in tekenmaten
 

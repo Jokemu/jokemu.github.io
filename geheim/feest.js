@@ -6,7 +6,7 @@
 // Wat je al gevonden hebt staat alleen op dit apparaat. Er wordt niets in de database gezet.
 
 import { GEBRUIKERS } from "../config.js";
-import { maakLucht } from "./lucht.js?v=1";
+import { maakLucht } from "./lucht.js?v=2";
 import { cadeau, FEEST, kaarsje, slinger, taart } from "./plaatjes.js?v=1";
 import { PLEKKEN, VERSTOP } from "./vondsten.js?v=1";
 
@@ -184,7 +184,7 @@ export async function begin({ wie, jaar, basis }) {
   async function naarSlot() {
     lucht.stil = true;
     lucht.wis();
-    const { speelSlot } = await import("./toneel.js?v=1");
+    const { speelSlot } = await import("./toneel.js?v=2");
     speelSlot({
       wie,
       ik,
@@ -203,7 +203,7 @@ export async function begin({ wie, jaar, basis }) {
 
   async function geefCadeau() {
     lucht.stil = true;
-    const { popVel } = await import("./poppen.js?v=1");
+    const { popVel } = await import("./poppen.js?v=2");
     const vak = document.createElement("dialog");
     vak.className = "feest-cadeau";
     vak.innerHTML = `

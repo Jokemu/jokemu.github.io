@@ -4,7 +4,7 @@
 
 // Dingen die beide slotscènes gebruiken: gloed, letters van stippen, lampionnen en een boot sushi.
 
-import { maakVel } from "../dorp/papier.js?v=2";
+import { maakVel } from "../dorp/papier.js?v=3";
 
 /** Een ronde gloed die je overal op kunt leggen. */
 export function gloed(kleur, r = 64) {

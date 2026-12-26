@@ -2,14 +2,15 @@
 //
 // Een plan krijgt vanzelf het gebouw dat bij de naam past (`zoek`). Past er niks, dan wordt het een
 // gewoon huis. In het dorp kun je bij elk plan ook zelf een gebouw uitkiezen.
-// Een nieuw gebouw toevoegen? Zet er hier een bij: naam, maat, zoekwoorden en een tekening. De grote reizen staan in plekken.js, nog meer gewone in huizen.js, en wat jullie al
+// Een nieuw gebouw toevoegen? Zet er hier een bij: naam, maat, zoekwoorden en een tekening. Staat er iets voor een
+// raam? Geef dat raam dan `ervoor: true`. De grote reizen staan in plekken.js, nog meer gewone in huizen.js, en wat jullie al
 // gedaan hebben in gedaan.js (met een tankstation dat groeit).
 
-import { toeval } from "./papier.js?v=2";
-import { PLEK_MAAT, PLEK_TEKENING, deur } from "./gebouwen.js?v=7";
-import { PLEKKEN_ERBIJ } from "./plekken.js?v=1";
-import { HUIZEN_ERBIJ } from "./huizen.js?v=1";
-import { GEDAAN_ERBIJ } from "./gedaan.js?v=1";
+import { toeval } from "./papier.js?v=3";
+import { PLEK_MAAT, PLEK_TEKENING, deur } from "./gebouwen.js?v=8";
+import { PLEKKEN_ERBIJ } from "./plekken.js?v=2";
+import { HUIZEN_ERBIJ } from "./huizen.js?v=2";
+import { GEDAAN_ERBIJ } from "./gedaan.js?v=2";
 
 const WIT = "#f5f0e4";
 
@@ -56,7 +57,7 @@ const NIEUW = {
       for (let i = 0; i < 3; i++) p.blok("#cfc6b6", i * 4, -4 - i * 4, 136 - i * 8, 4.4, { diep: 0.7 });
       p.blok("#e3d8c2", 14, -66, 108, 54, { diep: 1 });
       p.blok("#4a3b38", 58, -48, 20, 36, { diep: 0.4 });
-      for (const x of [30, 88]) p.raam(x, -52, 14, 24, { kolommen: 2, rijen: 3, boog: 9 });
+      for (const x of [30, 88]) p.raam(x, -52, 14, 24, { kolommen: 2, rijen: 3, boog: 9, ervoor: true });
       for (const x of [16, 46, 80, 110]) {
         p.blok("#f3ead7", x, -64, 9, 50, { diep: 1 });
         p.blok("#f3ead7", x - 2, -66, 13, 4, { diep: 0.6 });

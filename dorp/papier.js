@@ -148,8 +148,12 @@ class Papier {
     }
   }
 
-  /** Raam met kozijn en roeden. 's Avonds gaat er licht in branden (dat doet beeld.js). */
-  raam(x, y, w, h, { kolommen = 2, rijen = 2, boog = 0, kozijn = "#f5f0e4", luik = null, glas = "#54707c", inhoud = null } = {}) {
+  /**
+   * Raam met kozijn en roeden. 's Avonds gaat er licht in branden (dat doet beeld.js).
+   * Teken je er straks nog iets voor (een auto, een vlag, platen in de etalage)? Zet dan `ervoor: true`, anders
+   * valt het licht 's avonds over dat ding heen.
+   */
+  raam(x, y, w, h, { kolommen = 2, rijen = 2, boog = 0, kozijn = "#f5f0e4", luik = null, glas = "#54707c", inhoud = null, ervoor = false } = {}) {
     if (luik) {
       for (const lx of [x - w * 0.62 - 1.6, x + w + 1.6]) {
         this.blok(luik, lx, y, w * 0.62, h, { diep: 0.7 });
@@ -195,6 +199,34 @@ class Papier {
     this.vel.ramen.push(raam);
     raamInhoud(c, raam);
     this.roeden(c, x, y, w, h, kolommen, rijen, kozijn);
+    if (ervoor) this.onthoud(raam);
+  }
+
+  /**
+   * Onthoudt hoe een raam er nu uitziet. Wat er daarna nog overheen wordt getekend staat er dus voor, en dat blijft
+   * 's avonds ook voor het licht staan. `raam` doet dit met `ervoor: true`; bij een los verlicht vlak roep je het zelf aan.
+   */
+  onthoud(raam) {
+    const { x, y, w, h } = raam;
+    const { c, vel } = this;
+    raam.erachter = true;
+    if (!vel.zoals) {
+      const doek = document.createElement("canvas");
+      doek.width = vel.basis.width;
+      doek.height = vel.basis.height;
+      vel.zoals = { doek, c: doek.getContext("2d"), vakken: [] };
+    }
+    const m = c.getTransform();
+    const hoeken = [[x, y], [x + w, y], [x, y + h], [x + w, y + h]].map(([a, b]) => [m.a * a + m.c * b + m.e, m.b * a + m.d * b + m.f]);
+    const [xs, ys] = [hoeken.map((q) => q[0]), hoeken.map((q) => q[1])];
+    const links = Math.max(0, Math.floor(Math.min(...xs)));
+    const boven = Math.max(0, Math.floor(Math.min(...ys)));
+    const breed = Math.min(vel.basis.width, Math.ceil(Math.max(...xs))) - links;
+    const hoog = Math.min(vel.basis.height, Math.ceil(Math.max(...ys))) - boven;
+    if (breed < 1 || hoog < 1) return;
+    vel.zoals.c.clearRect(links, boven, breed, hoog);
+    vel.zoals.c.drawImage(vel.basis, links, boven, breed, hoog, links, boven, breed, hoog);
+    vel.zoals.vakken.push([links, boven, breed, hoog]);
   }
 
   /** Staat dit deel gedraaid op het vel (zoals een scheve toren)? Dan moet het lamplicht straks mee. */
@@ -304,6 +336,32 @@ export function raamInhoud(c, r, donker = false) {
   c.restore();
 }
 
+/**
+ * Waar staat er iets voor een raam? Vergelijkt elk raam met hoe het was vlak nadat het getekend werd.
+ * Geeft een masker terug (dekkend waar iets ervoor staat), of null als alle ramen vrij zijn.
+ */
+function watErvoorStaat(vel, c) {
+  const { doek, c: zoalsC, vakken } = vel.zoals;
+  const links = Math.min(...vakken.map((v) => v[0]));
+  const boven = Math.min(...vakken.map((v) => v[1]));
+  const breed = Math.max(...vakken.map((v) => v[0] + v[2])) - links;
+  const hoog = Math.max(...vakken.map((v) => v[1] + v[3])) - boven;
+  const nu = c.getImageData(links, boven, breed, hoog).data;
+  const beeld = zoalsC.getImageData(links, boven, breed, hoog);
+  const toen = beeld.data;
+  let aantal = 0;
+  for (let i = 0; i < toen.length; i += 4) {
+    const anders = toen[i + 3] ? Math.abs(nu[i] - toen[i]) + Math.abs(nu[i + 1] - toen[i + 1]) + Math.abs(nu[i + 2] - toen[i + 2]) : 0;
+    const dekt = klem((anders - 12) / 22);
+    if (dekt > 0.5) aantal++;
+    toen[i + 3] = dekt * 255;
+  }
+  if (aantal < 8) return null;
+  zoalsC.clearRect(0, 0, doek.width, doek.height);
+  zoalsC.putImageData(beeld, links, boven);
+  return doek;
+}
+
 const MARGE = 9;
 
 /** Maak een vel van `w` breed en `h` hoog (plus `onder` onder de grond) en teken erop. */
@@ -323,6 +381,10 @@ export function maakVel(w, h, teken, { onder = 10, res = 2, korrel = 1 } = {}) {
   const [sneeuw, sneeuwC] = nieuw();
   const vel = { w, h, onder, res, basis, sneeuw, ramen: [], kleurSleutel: null, gekleurd: null };
   teken(new Papier(c, sneeuwC, res, vel), c);
+  vel.masker = vel.zoals ? watErvoorStaat(vel, c) : null;
+  vel.zoals = null;
+  // Eerst het licht in de ramen waar iets voor staat, dan dat ding zelf (null), dan de rest
+  if (vel.masker) vel.lichten = [...vel.ramen.filter((r) => r.erachter), null, ...vel.ramen.filter((r) => !r.erachter)];
 
   // Papierstructuur en een zweem licht van linksboven over het hele vel
   c.globalCompositeOperation = "source-atop";
@@ -359,6 +421,15 @@ export function kleurVel(vel, sleutel, lagen, sneeuwdek) {
     c.fillRect(0, 0, basis.width, basis.height);
   }
   vel.kleurSleutel = sleutel;
+  if (vel.masker) {
+    // Alleen wat er voor een raam staat, om over het licht heen te leggen
+    vel.ervoor ||= Object.assign(document.createElement("canvas"), { width: basis.width, height: basis.height });
+    const v = vel.ervoor.getContext("2d");
+    v.globalCompositeOperation = "copy";
+    v.drawImage(vel.masker, 0, 0);
+    v.globalCompositeOperation = "source-in";
+    v.drawImage(vel.gekleurd, 0, 0);
+  }
   return vel.gekleurd;
 }
 

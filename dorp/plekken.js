@@ -4,8 +4,8 @@
 // staat, zoals de Fuji. `leef` tekent wat beweegt of licht geeft, elk beeldje opnieuw.
 // Maten: de grond ligt op y = 0, omhoog is negatief. Zie reserve.js voor hoe een plan zijn gebouw krijgt.
 
-import { klem, meng, toeval, tussen } from "./papier.js?v=2";
-import { PLEK_TEKENING, deur } from "./gebouwen.js?v=7";
+import { klem, meng, toeval, tussen } from "./papier.js?v=3";
+import { PLEK_TEKENING, deur } from "./gebouwen.js?v=8";
 
 const WIT = "#f5f0e4";
 const ROND = Math.PI * 2;
@@ -474,8 +474,8 @@ const rotterdam = {
       p.veel("#d9a326", [[x, y + h * 0.06], [x + w, y - h * 0.46], [x + w, y + h * 0.42], [x, y + h]], { diep: 0, rand: 0 });
       p.veel("#f8dc7d", [[x, y - h], [x + w, y - h * 0.46], [x, y + h * 0.06], [x - w, y - h * 0.46]], { diep: 0, rand: 0.3 });
       p.veel("#6d6f72", [[x, y - h * 0.78], [x + w * 0.56, y - h * 0.46], [x, y - h * 0.14], [x - w * 0.56, y - h * 0.46]], { diep: 0, rand: 0 });
-      p.raam(x - w * 0.72, y - h * 0.08, w * 0.42, h * 0.4, { kolommen: 1, rijen: 2, kozijn: WIT });
-      p.raam(x + w * 0.3, y - h * 0.08, w * 0.42, h * 0.4, { kolommen: 1, rijen: 2, kozijn: WIT });
+      p.raam(x - w * 0.72, y - h * 0.08, w * 0.42, h * 0.4, { kolommen: 1, rijen: 2, kozijn: WIT, ervoor: true });
+      p.raam(x + w * 0.3, y - h * 0.08, w * 0.42, h * 0.4, { kolommen: 1, rijen: 2, kozijn: WIT, ervoor: true });
       p.sneeuw([[x - w * 0.9, y - h * 0.5], [x, y - h], [x + w * 0.9, y - h * 0.5]], 3.4);
     };
     kubus(256, -48, 21);
@@ -1163,7 +1163,7 @@ const platenzaak = {
     p.sneeuw([[80, -70], [110, -70]], 4);
     p.blok("#2c4a52", 8, -58, 96, 14, { diep: 0.7 });
     p.tekst("PLATEN", 56, -47.6, { maat: 11, kleur: "#f6e3b0", dik: 800 });
-    p.raam(10, -40, 52, 30, { kolommen: 2, rijen: 1, glas: "#6d7f86" });
+    p.raam(10, -40, 52, 30, { kolommen: 2, rijen: 1, glas: "#6d7f86", ervoor: true });
     // hoezen in de etalage
     [["#e0a52c", 14], ["#c8402c", 26], ["#3d7f8f", 40], ["#8a5a94", 52]].forEach(([k, x]) => {
       p.blok(k, x - 1, -26, 9.4, 9.4, { diep: 0.4 });
@@ -1295,7 +1295,7 @@ const escaperoom = {
     p.vorm("#4f6577", stuk, { diep: 1.4 });
     c.restore();
     // Raam met een vraagteken en een klok die achterloopt
-    p.raam(14, -66, 26, 26, { kolommen: 1, rijen: 1, boog: 12 });
+    p.raam(14, -66, 26, 26, { kolommen: 1, rijen: 1, boog: 12, ervoor: true });
     p.tekst("?", 27, -46, { maat: 22, kleur: "#f1c232", dik: 800 });
     p.bol("#e9dcc0", 50, -96, 9, { diep: 0.8 });
     p.lijn("#2b2f38", 1.3, [[50, -96], [50, -102]]);

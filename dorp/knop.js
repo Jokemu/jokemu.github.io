@@ -14,10 +14,10 @@
 //   feest         ramen in alle kleuren
 //   naar          id van iets waar je eerst naartoe loopt, omdat je het daar het best ziet
 
-import { klem, meng, toeval } from "./papier.js?v=2";
-import { blijeKuikens, dreun, tekenMoederkip } from "./moederkip.js?v=2";
-import { ijsdikte, tekenTocht } from "./ijspret.js?v=2";
-import { tekenKarren, tekenPlons } from "./karren.js?v=2";
+import { klem, meng, toeval } from "./papier.js?v=3";
+import { blijeKuikens, dreun, tekenMoederkip } from "./moederkip.js?v=3";
+import { ijsdikte, tekenTocht } from "./ijspret.js?v=3";
+import { tekenKarren, tekenPlons } from "./karren.js?v=3";
 
 const zacht = (t) => t * t * (3 - 2 * t);
 /** 0 → 1 → 0, met een vlak stuk in het midden. */

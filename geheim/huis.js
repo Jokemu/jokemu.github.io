@@ -7,10 +7,10 @@
 //
 // Het huis staat met zijn voet op (0, 0). Een kamer is 156 breed en 104 hoog, met de vloer op y = 0.
 
-import { klem, maakVel, meng, toeval, tussen, zetVel } from "../dorp/papier.js?v=2";
+import { klem, maakVel, meng, toeval, tussen, zetVel } from "../dorp/papier.js?v=3";
 import { katMetBles, katMetSokjes } from "../dorp/katten.js?v=1";
-import { gloed, lampionVel, sushiVel, woordStippen } from "./licht.js?v=1";
-import { tekenJochem } from "./poppen.js?v=1";
+import { gloed, lampionVel, sushiVel, woordStippen } from "./licht.js?v=2";
+import { tekenJochem } from "./poppen.js?v=2";
 
 const LADDER = [57, 60, 62, 64, 67, 69, 72, 74, 76, 79, 81];
 const [KB, KH] = [156, 104];

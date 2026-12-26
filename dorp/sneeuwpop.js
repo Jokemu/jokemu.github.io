@@ -9,7 +9,7 @@
 //
 // tekenPop() tekent hem ook in het dorp, dan een stuk kleiner (zie beeld.js).
 
-import { klem, toeval, tussen } from "./papier.js?v=2";
+import { klem, toeval, tussen } from "./papier.js?v=3";
 
 const ROND = Math.PI * 2;
 const STAP = 3;

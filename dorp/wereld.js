@@ -8,16 +8,16 @@
 //   briefjes     → de was aan de lijn, en tijdcapsules als luchtballon
 //   quotes       → tegeltjes in de gevel van het tegelhuis
 
-import { klem, toeval } from "./papier.js?v=2";
-import { seizoenVan } from "./lucht.js?v=2";
-import * as G from "./gebouwen.js?v=7";
-import { PLEKGEBOUWEN, gebouwVoor } from "./reserve.js?v=10";
-import { trapVan } from "./gedaan.js?v=1";
+import { klem, toeval } from "./papier.js?v=3";
+import { seizoenVan } from "./lucht.js?v=3";
+import * as G from "./gebouwen.js?v=8";
+import { PLEKGEBOUWEN, gebouwVoor } from "./reserve.js?v=11";
+import { trapVan } from "./gedaan.js?v=2";
 import { feestVan, sfeerVan } from "./feestdagen.js?v=7";
-import { PAKKEN } from "./verkleed.js?v=4";
-import { BIEFSTUK, TOSTI, VISSER, isOpen, tekenTosti, tekenVisser } from "./kade.js?v=1";
+import { PAKKEN } from "./verkleed.js?v=5";
+import { BIEFSTUK, TOSTI, VISSER, isOpen, tekenTosti, tekenVisser } from "./kade.js?v=2";
 import { kuikenVoor } from "../kip/tekeningen.js?v=202612211200";
-import { maakBewoners } from "./bewoners.js?v=2";
+import { maakBewoners } from "./bewoners.js?v=3";
 import { getal } from "../gedeeld/verbruik.js?v=202612211200";
 
 const DAG = 86400000;

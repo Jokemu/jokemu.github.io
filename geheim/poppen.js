@@ -2,7 +2,7 @@
 //  VERRASSING. Wil je er zelf achter komen, op 19 januari of 23 juni? Lees dan niet verder.
 // ============================================================================
 
-import { maakVel } from "../dorp/papier.js?v=2";
+import { maakVel } from "../dorp/papier.js?v=3";
 
 const HUID = "#f0c6a6";
 const HUID_DONKER = "#e2ae8c";

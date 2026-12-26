@@ -1,19 +1,19 @@
 // De tekenmotor: lucht, verte, dorp, water en weer. Gebruikt door de dorpspagina én de tegel op de startpagina.
 
-import { doorzichtig, klem, kleurVel, maakVel, meng, raamInhoud, toeval, tussen, zetVel } from "./papier.js?v=2";
-import { maakWeer, maanfase, plekNu, stemming, zonNu } from "./lucht.js?v=2";
-import { tekenMaan, tekenNoorderlicht, tekenPlaneten, tekenRegenboog, tekenSterren, tekenVallend, tekenZon } from "./hemel.js?v=2";
-import * as G from "./gebouwen.js?v=7";
+import { doorzichtig, klem, kleurVel, maakVel, meng, raamInhoud, toeval, tussen, zetVel } from "./papier.js?v=3";
+import { maakWeer, maanfase, plekNu, stemming, zonNu } from "./lucht.js?v=3";
+import { tekenMaan, tekenNoorderlicht, tekenPlaneten, tekenRegenboog, tekenSterren, tekenVallend, tekenZon } from "./hemel.js?v=3";
+import * as G from "./gebouwen.js?v=8";
 import { telVan, veerstand } from "./veren.js?v=1";
-import { DAKMAAT, klaplampen, rodeNeus } from "./kerstauto.js?v=3";
-import { PAKKEN } from "./verkleed.js?v=4";
-import { popOpMaat, tekenPop } from "./sneeuwpop.js?v=1";
-import { VISSER, isOpen, kringen, leefBiefstuk, leefTosti, leefVisser } from "./kade.js?v=1";
+import { DAKMAAT, klaplampen, rodeNeus } from "./kerstauto.js?v=4";
+import { PAKKEN } from "./verkleed.js?v=5";
+import { popOpMaat, tekenPop } from "./sneeuwpop.js?v=2";
+import { VISSER, isOpen, kringen, leefBiefstuk, leefTosti, leefVisser } from "./kade.js?v=2";
 import { momentVan } from "./feestdagen.js?v=7";
-import { discokleur, vuurpijl } from "./knop.js?v=3";
-import { loopRond, tekenBewoner } from "./bewoners.js?v=2";
-import { maakWolken } from "./wolken.js?v=3";
-import { schemerLicht, schemerVan, tekenSchemerlucht, tekenStrijklicht, tekenZonnepad } from "./schemer.js?v=1";
+import { discokleur, vuurpijl } from "./knop.js?v=4";
+import { loopRond, tekenBewoner } from "./bewoners.js?v=3";
+import { maakWolken } from "./wolken.js?v=4";
+import { schemerLicht, schemerVan, tekenSchemerlucht, tekenStrijklicht, tekenZonnepad } from "./schemer.js?v=2";
 import { kipSvg, kuikenSvg } from "../kip/tekeningen.js?v=202612211200";
 
 /** Hoe hoog de zon vandaag om 12 uur 's middags komt (in graden), voor de boog van de zon. */
@@ -229,7 +229,14 @@ export function maakBeeld(doek, { tegel = false } = {}) {
   function lichtInRamen(item, vel, uur, t) {
     if (licht.nacht < 0.08) return;
     const los = toeval(item.id)();
-    for (const r of vel.ramen) {
+    const gloeien = []; // de gloed om een raam valt ook over wat ervoor staat, dus die komt daarna pas
+    for (const r of vel.lichten || vel.ramen) {
+      if (!r) {
+        c.globalAlpha = 1;
+        zetVel(c, vel, vel.ervoor, 0, 0);
+        gloeien.forEach((gloei) => gloei());
+        continue;
+      }
       const z = (r.zaad + los) % 1;
       const z2 = (r.zaad * 7.3 + los * 3.1) % 1;
       const avond = uur > 15.4 + z * 1.6 && uur < (item.tot || 21.9 + z2 * 4.2);
@@ -274,12 +281,16 @@ export function maakBeeld(doek, { tegel = false } = {}) {
         for (let i = 1; i < r.kolommen; i++) c.fillRect(r.x + (r.w * i) / r.kolommen - 0.45, r.y, 0.9, r.h);
         for (let i = 1; i < r.rijen; i++) c.fillRect(r.x, r.y + (r.h * i) / r.rijen - 0.45, r.w, 0.9);
       }
-      const g = Math.max(r.w, r.h) * 2.1;
-      c.globalCompositeOperation = "lighter";
-      c.globalAlpha = sterkte * (r.kleur ? 0.4 : r.zacht == null ? 0.24 : 0.07);
-      if (r.kleur) c.drawImage(gloed(r.kleur), r.x - 8, r.y - 14, r.w + 16, r.h + 28);
-      else c.drawImage(gloed(tv ? "#6f9cf0" : disco ? ["#ff5f8f", "#ffb03a", "#54d6c0", "#7f8cff"][Math.floor(z2 * 4)] : "#ffb14d"), r.x + r.w / 2 - g, r.y + r.h / 2 - g, g * 2, g * 2);
-      c.globalCompositeOperation = "source-over";
+      const gloei = () => {
+        const g = Math.max(r.w, r.h) * 2.1;
+        c.globalCompositeOperation = "lighter";
+        c.globalAlpha = sterkte * (r.kleur ? 0.4 : r.zacht == null ? 0.24 : 0.07);
+        if (r.kleur) c.drawImage(gloed(r.kleur), r.x - 8, r.y - 14, r.w + 16, r.h + 28);
+        else c.drawImage(gloed(tv ? "#6f9cf0" : disco ? ["#ff5f8f", "#ffb03a", "#54d6c0", "#7f8cff"][Math.floor(z2 * 4)] : "#ffb14d"), r.x + r.w / 2 - g, r.y + r.h / 2 - g, g * 2, g * 2);
+        c.globalCompositeOperation = "source-over";
+      };
+      if (r.erachter && vel.lichten && !r.matrix) gloeien.push(gloei);
+      else gloei();
       if (r.matrix) c.restore();
     }
     c.globalAlpha = 1;
