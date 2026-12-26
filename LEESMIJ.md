@@ -132,6 +132,7 @@ dorp/                             Bebouwde kom (het dorp dat groeit uit alle and
   ijspret.js
   reserve.js                      de voorraad gebouwen voor plannen (toevoegen mag)
   plekken.js                      meer gebouwen voor plannen: de grote reizen (met iets ver achter het dorp) en de gekke kleine
+  huizen.js                       nog meer gewone gebouwen voor plannen (sushi, pizza, bowlen, hotel…)
   feestdagen.js                   Nederlandse feestdagen en de versiering die erbij hoort
   tegel.js                        het dorp in het klein voor de startpagina
   spel/                           drie spelletjes, achter een knop op een kaartje

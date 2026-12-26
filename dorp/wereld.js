@@ -11,7 +11,7 @@
 import { klem, toeval } from "./papier.js?v=2";
 import { seizoenVan } from "./lucht.js?v=2";
 import * as G from "./gebouwen.js?v=7";
-import { PLEKGEBOUWEN, gebouwVoor } from "./reserve.js?v=8";
+import { PLEKGEBOUWEN, gebouwVoor } from "./reserve.js?v=9";
 import { feestVan, sfeerVan } from "./feestdagen.js?v=7";
 import { PAKKEN } from "./verkleed.js?v=4";
 import { BIEFSTUK, TOSTI, VISSER, isOpen, tekenTosti, tekenVisser } from "./kade.js?v=1";
