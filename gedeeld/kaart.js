@@ -1,8 +1,5 @@
-// Vorm van het eiland op "Onze kaart", in het coördinatenstelsel van het
-// kaartontwerp (390 breed, 844 hoog). Gebruikt door de kaart én de kaarttegel op de startpagina.
-
-export const KAART_BREEDTE = 390;
-export const KAART_HOOGTE = 844;
+// De plannen van "Wordt vervolgd" op volgorde, en het eilandje van de kleine kaart op de startpagina
+// (390 breed, 844 hoog). De grote kaart tekent zichzelf, zie kaart/route.js.
 
 export const EILAND = [
   // Het grote eiland
@@ -35,14 +32,30 @@ export function vloeiendeLijn(punten) {
   return pad;
 }
 
-/** Plekken op volgorde van de route. */
-export function opVolgorde(plekken) {
-  return [...plekken].sort((a, b) => (a.volgorde || 0) - (b.volgorde || 0));
+/** Wanneer iets gebeurd is, in ms. Ben je er vaker geweest (tanken), dan telt de laatste keer. */
+export function gedaanOp(plek) {
+  if (plek.keren?.length) return Math.max(...plek.keren);
+  return plek.bezochtOp || (plek.datum ? new Date(`${plek.datum}T12:00:00`).getTime() : 0);
 }
 
-/** Plekken die met lijntjes verbonden zijn, op volgorde van de route. */
-export function routePlekken(plekken) {
-  return opVolgorde(plekken.filter((plek) => plek.opRoute !== false));
+/** Alles langs de weg: wat geweest is op datum, en wat nog komt op de volgorde die jullie kiezen. */
+export function langsDeWeg(plekken) {
+  const volgorde = (plek) => plek.volgorde || 0;
+  return {
+    geweest: plekken.filter((p) => p.bezocht).sort((a, b) => gedaanOp(a) - gedaanOp(b) || volgorde(a) - volgorde(b)),
+    komt: plekken.filter((p) => !p.bezocht).sort((a, b) => volgorde(a) - volgorde(b)),
+  };
+}
+
+/** Voor de kleine kaart op de startpagina: de laatste drie die geweest zijn en de eerste vijf die nog komen. */
+export function kleineRoute(plekken) {
+  const { geweest, komt } = langsDeWeg(plekken);
+  const punten = [[80, 232], [192, 288], [88, 356], [268, 376], [148, 462], [306, 500], [108, 578], [238, 642]];
+  const laatste = geweest.slice(-3);
+  return [...laatste, ...komt.slice(0, 5)].map((plek, i) => {
+    const [x, y] = punten[i + 3 - laatste.length];
+    return { bezocht: Boolean(plek.bezocht), x, y };
+  });
 }
 
 /** Voorkomt dat tekst van gebruikers als HTML wordt gelezen. */

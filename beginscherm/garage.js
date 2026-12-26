@@ -4,7 +4,7 @@
 // start.js haalt die gegevens op. Kleuren en plekken staan in garage.css. Wat er plat, een beetje of echt 3D is kiest
 // iedereen zelf (kiezen.js), hoe dat eruitziet staat in diepte.css.
 
-import { EILAND, vloeiendeLijn, opVolgorde, routePlekken, veiligeTekst } from "../gedeeld/kaart.js?v=202612192251";
+import { EILAND, kleineRoute, vloeiendeLijn, veiligeTekst } from "../gedeeld/kaart.js?v=202612262210";
 import { berekenVerbruik, eenOp, euro } from "../gedeeld/verbruik.js?v=202612211200";
 import { kipSvg } from "../kip/tekeningen.js?v=202612230900";
 import { tegelStijl, tegelSvg } from "../quotes/tegel.js?v=10";
@@ -307,8 +307,8 @@ function tekenMeters() {
 }
 
 function werkKaartBij(allePlekken) {
-  const plekken = opVolgorde(allePlekken);
-  $("route").setAttribute("d", vloeiendeLijn(routePlekken(plekken)));
+  const plekken = kleineRoute(allePlekken);
+  $("route").setAttribute("d", vloeiendeLijn(plekken));
   $("spelden").innerHTML = plekken.map(speld).join("");
 }
 

@@ -1,4 +1,5 @@
-// De kaart: plekken op een papieren kaart, live gedeeld via Firebase.
+// Wordt vervolgd: alle plannen op een lange papieren kaart, live gedeeld via Firebase.
+// De kaart zelf wordt getekend in route.js.
 
 import {
   collection,
@@ -11,14 +12,8 @@ import {
 } from "https://www.gstatic.com/firebasejs/12.11.0/firebase-firestore.js";
 import { db, naamVan } from "../gedeeld/firebase.js";
 import { bijInlogWijziging } from "../gedeeld/inloggen.js";
-import {
-  EILAND,
-  KAART_BREEDTE,
-  KAART_HOOGTE,
-  vloeiendeLijn,
-  opVolgorde,
-  routePlekken,
-} from "../gedeeld/kaart.js?v=202612192251";
+import { gedaanOp, langsDeWeg } from "../gedeeld/kaart.js?v=202612262210";
+import { tekenRoute } from "./route.js?v=1";
 import { markeerBezocht } from "../gedeeld/nieuw.js?v=202612202330";
 import { koppelFotos, toonFotosVan, stopFotos, verwijderFotosVan } from "./fotos.js?v=202612261830";
 
@@ -27,15 +22,15 @@ markeerBezocht("kaart");
 
 const COLLECTIE = "plannen";
 
-/** Plekken die op de kaart komen als hij nog helemaal leeg is (coördinaten in het 390 x 844-ontwerp). */
+/** Plannen die op de kaart komen als hij nog helemaal leeg is. */
 const STARTPLEKKEN = [
-  { id: "minecraft", naam: "Minecraft", soort: "Avondje", x: 60, y: 586 },
-  { id: "gentlemen", naam: "Gentlemen kijken", soort: "Avondje", x: 92, y: 528 },
-  { id: "drinken", naam: "Drinken bij haar", soort: "Avondje", x: 70, y: 470 },
-  { id: "biermuseum", naam: "Biermuseum", soort: "Dagje uit", x: 196, y: 412 },
-  { id: "centerparcs", naam: "Center Parcs", soort: "Weekendje weg", x: 252, y: 336 },
-  { id: "italie", naam: "Roadtrip Italië", soort: "Reis", x: 136, y: 222 },
-  { id: "japan", naam: "Japan", soort: "Verre reis", x: 318, y: 276 },
+  { id: "minecraft", naam: "Minecraft", soort: "Avondje" },
+  { id: "gentlemen", naam: "Gentlemen kijken", soort: "Avondje" },
+  { id: "drinken", naam: "Drinken bij haar", soort: "Avondje" },
+  { id: "biermuseum", naam: "Biermuseum", soort: "Dagje uit" },
+  { id: "centerparcs", naam: "Center Parcs", soort: "Weekendje weg" },
+  { id: "italie", naam: "Roadtrip Italië", soort: "Reis" },
+  { id: "japan", naam: "Japan", soort: "Verre reis" },
 ];
 
 /** Velden van een plek die je in het blad kunt typen: id van het invoerveld -> veld in de database. */
@@ -55,174 +50,150 @@ const $ = (id) => document.getElementById(id);
 
 let plekken = [];
 let gekozenId = null;
-let bezigMetNeerzetten = false;
-
-/** Zo lang moet je een speld vasthouden voordat je hem kunt verslepen. */
-const VASTHOUDEN_MS = 450;
 let nieuwsteId = null;
 let ikZelf = "";
 let startplekkenGezet = false;
 
-/** Tijdens "Route aanpassen": de id's van de plekken in de gekozen volgorde (anders null). */
-let routeKeuze = null;
+/** Een plan dat je net hebt gemaakt. Sluit je het zonder iets in te vullen, dan verdwijnt het weer. */
+let netGemaakt = null;
 
-/** Tijdens het slepen van een speld niet opnieuw tekenen, en de klik erna negeren. */
-let sleepActief = false;
-let klikNegeren = false;
+/** Tijdens "Volgorde": de lijst laat alleen zien wat nog komt, met een greepje om te slepen. */
+let volgordeOpen = false;
+let sleepActief = false; // dan niet opnieuw tekenen
 
-const binnenKaart = (punt) => ({
-  x: Math.min(KAART_BREEDTE - 20, Math.max(20, punt.x)),
-  y: Math.min(KAART_HOOGTE - 44, Math.max(60, punt.y)),
-});
-
-/** Hoe het 390 x 844-ontwerp op het scherm staat. Het eiland past altijd helemaal in beeld. */
-const schaal = { factor: 1, links: 0, boven: 0 };
+/** Waar alles staat op de getekende kaart (route.js). */
+let kaart = null;
+let zelfGescrold = false;
 
 /** Op een breed scherm staat de lijst altijd open, links naast de kaart. */
 const breed = matchMedia("(min-width: 1000px) and (min-height: 520px)");
-const PANEEL = 412;
+const rustig = matchMedia("(prefers-reduced-motion: reduce)");
 
 const gekozenPlek = () => plekken.find((plek) => plek.id === gekozenId);
-const naarScherm = (plek) => ({
-  x: schaal.links + plek.x * schaal.factor,
-  y: schaal.boven + plek.y * schaal.factor,
-});
-const naarKaart = (schermX, schermY) => ({
-  x: Math.round((schermX - schaal.links) / schaal.factor),
-  y: Math.round((schermY - schaal.boven) / schaal.factor),
-});
-
-/** Legt het eiland zo groot mogelijk op het scherm; de zee eromheen loopt gewoon door. */
-function zetSchaal() {
-  const { innerWidth: breedte, innerHeight: hoogte } = window;
-  const vanaf = breed.matches ? PANEEL : 0;
-  let top = breed.matches ? 0 : 40; // onder de titel beginnen
-  const bodem = breed.matches ? hoogte : hoogte - 84; // boven de onderbalk blijven
-
-  // Het eiland zelf, plus spelden die iemand verder in zee heeft gezet
-  const y0 = Math.min(breed.matches ? 112 : 84, ...plekken.map((p) => p.y - 48));
-  const y1 = Math.max(breed.matches ? 748 : 716, ...plekken.map((p) => p.y + 26));
-
-  schaal.factor = Math.min((breedte - vanaf) / KAART_BREEDTE, (bodem - top) / (y1 - y0));
-  // Klein scherm: de noordkust mag niet onder de titel schuiven
-  if (!breed.matches) {
-    top = Math.max(40, 126 - (150 - y0) * schaal.factor);
-    schaal.factor = Math.min(breedte / KAART_BREEDTE, (bodem - top) / (y1 - y0));
-  }
-  schaal.links = vanaf + (breedte - vanaf - KAART_BREEDTE * schaal.factor) / 2;
-  schaal.boven = top + (bodem - top - (y1 - y0) * schaal.factor) / 2 - y0 * schaal.factor;
-
-  const f = schaal.factor;
-  $("kaart").setAttribute(
-    "viewBox",
-    [-schaal.links / f, -schaal.boven / f, breedte / f, hoogte / f].map((n) => n.toFixed(2)).join(" "),
-  );
-
-  // Kompas, schip en zeeslang staan op een vaste plek op het scherm
-  const zet = (id, x, y, maat) =>
-    $(id).setAttribute(
-      "transform",
-      `translate(${(x - schaal.links) / f} ${(y - schaal.boven) / f}) scale(${maat / f})`,
-    );
-  if (breed.matches) {
-    const zeeRechts = breedte - (schaal.links + KAART_BREEDTE * f);
-    zet("kompas", breedte - Math.min(110, Math.max(76, zeeRechts / 2)), hoogte - 118, 1.6);
-    zet("zeeslang", breedte - Math.max(98, zeeRechts / 2), hoogte * 0.3, 0.95);
-    zet("schip", PANEEL + Math.max(72, (schaal.links - PANEEL) / 2), hoogte * 0.7, 1.05);
-  } else {
-    // Op een laag scherm schuift het eilandje rechtsboven omhoog, dan een kleiner kompas in de hoek
-    if (f < 0.95 && breedte < 600) zet("kompas", breedte - 36, 38, 0.6);
-    else zet("kompas", breedte - 56, 62, 0.86);
-  }
-}
 
 function meetScherm() {
-  zetSchaal();
-  tekenSpelden();
+  document.body.classList.toggle("breed", breed.matches);
+  tekenKaart();
   paneel();
 }
 
 /** Breed scherm en niets anders open? Dan staat de lijst er. */
 function paneel() {
-  document.body.classList.toggle("breed", breed.matches);
   if (!breed.matches) return;
   $("overzicht").hidden = !$("blad").hidden;
   if (!$("overzicht").hidden) tekenOverzicht();
 }
 
-/** Koerslijnen vanuit het kompas en de vouwen in het papier: één keer tekenen. */
-function tekenZee() {
-  $("koerslijnen").innerHTML = Array.from({ length: 16 }, (_, i) => {
-    const hoek = (i * Math.PI) / 8;
-    const [c, z] = [Math.cos(hoek), Math.sin(hoek)];
-    return `<line x1="${c * 34}" y1="${z * 34}" x2="${c * 2600}" y2="${z * 2600}" />`;
-  }).join("");
-  $("vouwen").innerHTML = Array.from(
-    { length: 22 },
-    (_, i) => `<rect x="${128 + (i - 11) * 130}" y="-600" width="16" height="2100" fill="url(#vouw)" />`,
-  ).join("");
-}
-
 // ---------------------------------------------------------------------------
-// Tekenen
+// De kaart
 // ---------------------------------------------------------------------------
 
-function speldSvg(bezocht) {
-  const kleur = bezocht ? "var(--k-speld-bezocht)" : "var(--k-speld)";
-  return `
-    <svg width="26" height="34" viewBox="0 0 26 34" aria-hidden="true">
-      <path d="M13 33 C13 33 2 20 2 12 A11 11 0 0 1 24 12 C24 20 13 33 13 33 Z"
-            style="fill: ${kleur}; stroke: var(--k-speld-rand)" stroke-width="1.2" />
-      <circle cx="13" cy="12" r="4" fill="#f3ebd6" />
-    </svg>
-    <span></span>`;
-}
+function tekenKaart() {
+  const rol = $("rol");
+  if (!rol.clientWidth) return;
+  const { geweest, komt } = langsDeWeg(plekken);
+  const had = document.activeElement?.closest?.(".plan")?.dataset.id;
 
-function tekenSpelden() {
-  if (sleepActief) return;
-  if (breed.matches) zetSchaal(); // een nieuwe speld kan net buiten beeld vallen
+  kaart = tekenRoute({
+    vak: $("spelden"),
+    svg: $("kaart"),
+    breedte: rol.clientWidth,
+    geweest,
+    komt,
+    onderschrift: (plek) => (plek.bezocht ? gedaanTekst(plek) : wanneerVan(plek)),
+    maakSpeld,
+  });
+  zetErbij();
+  if (had) $("spelden").querySelector(`[data-id="${CSS.escape(had)}"]`)?.focus({ preventScroll: true });
 
-  const route = routeKeuze
-    ? routeKeuze.map((id) => plekken.find((plek) => plek.id === id)).filter(Boolean)
-    : routePlekken(plekken);
-  $("route").setAttribute("d", vloeiendeLijn(route));
-  $("spelden").replaceChildren(...opVolgorde(plekken).map(maakSpeld));
-
-  const totaal = plekken.length;
-  const bezocht = plekken.filter((plek) => plek.bezocht).length;
-  $("teller").textContent = `${bezocht} van ${totaal} ${totaal === 1 ? "plek" : "plekken"} bezocht`;
+  $("teller").textContent = [
+    `${komt.length} ${komt.length === 1 ? "komt" : "komen"} nog`,
+    geweest.length && `${geweest.length} geweest`,
+  ].filter(Boolean).join(", ");
   nieuwsteId = null;
+  werkSpringBij();
   if (!$("overzicht").hidden) tekenOverzicht();
+}
+
+function maakSpeld(plek) {
+  const knop = document.createElement("button");
+  knop.type = "button";
+  knop.dataset.id = plek.id;
+  knop.className = [plek.id === gekozenId && "gekozen", plek.id === nieuwsteId && "nieuw"].filter(Boolean).join(" ");
+  knop.addEventListener("click", (event) => {
+    event.stopPropagation();
+    openBlad(plek.id);
+  });
+  return knop;
+}
+
+/** Heel soms zet een andere pagina-uitbreiding iets extra's op de kaart. Dat krijgt een vrije plek naast de weg. */
+function zetErbij() {
+  if (!kaart) return;
+  for (const extra of $("kaart").children) {
+    if (extra.id === "landschap") continue;
+    extra.setAttribute("transform", `translate(${kaart.naast.x} ${kaart.naast.y})`);
+  }
+}
+
+/** Scrolt naar een hoogte op de kaart, net onder de titel. */
+function scrolNaar(y, { boven = 150, zacht = true } = {}) {
+  $("rol").scrollTo({ top: Math.max(0, y - boven), behavior: zacht && !rustig.matches ? "smooth" : "instant" });
+}
+
+const naarNu = (zacht) => kaart && scrolNaar(kaart.hier, { boven: Math.min(270, $("rol").clientHeight * 0.32), zacht });
+
+function naarPlek(id, zacht = true) {
+  const y = kaart?.plekVan.get(id);
+  if (y != null) scrolNaar(y, { boven: breed.matches ? $("rol").clientHeight * 0.4 : 142, zacht });
+}
+
+/** De knop rechtsboven: naar het begin, of terug naar "Jullie zijn hier". */
+function werkSpringBij() {
+  const rol = $("rol");
+  const knop = $("spring");
+  const { geweest, komt } = langsDeWeg(plekken);
+  knop.hidden = !kaart || (!geweest.length && komt.length < 5);
+  if (knop.hidden) return;
+  const y = kaart.hier - rol.scrollTop; // waar "Jullie zijn hier" nu op het scherm staat
+  const tekst = y > rol.clientHeight * 0.8 ? "Naar nu ↓" : y < 60 ? "Naar nu ↑" : geweest.length ? "Geweest ↑" : "";
+  knop.hidden = !tekst;
+  if (knop.textContent !== tekst) knop.textContent = tekst;
+}
+
+function koppelKaart() {
+  const rol = $("rol");
+  rol.addEventListener("scroll", werkSpringBij, { passive: true });
+  for (const soort of ["wheel", "touchmove", "keydown"]) rol.addEventListener(soort, () => (zelfGescrold = true), { passive: true });
+  // Naast een speld getikt: het blad mag weer dicht
+  rol.addEventListener("click", () => gekozenId && sluitBlad());
+  $("spring").addEventListener("click", () => {
+    zelfGescrold = true;
+    if ($("spring").textContent.startsWith("Naar nu")) naarNu(true);
+    else scrolNaar(0);
+  });
+  new MutationObserver(zetErbij).observe($("kaart"), { childList: true });
 }
 
 // ---------------------------------------------------------------------------
 // Alle plannen op een rijtje
 // ---------------------------------------------------------------------------
 
-/** Wanneer, zo kort mogelijk: "12 jul 2027", "Zomer 2027" of "Nog niet bekend". */
+const kort = (ms) => new Date(ms).toLocaleDateString("nl-NL", { day: "numeric", month: "short", year: "numeric" });
+
+/** Wanneer, zo kort mogelijk: "12 jul 2027" of "Zomer 2027". Nog niks bekend? Dan niks. */
 function wanneerVan(plek) {
   const onbekend = plek.datumOnbekend ?? !plek.datum;
-  if (!onbekend && plek.datum) {
-    return new Date(`${plek.datum}T12:00:00`).toLocaleDateString("nl-NL", {
-      day: "numeric",
-      month: "short",
-      year: "numeric",
-    });
-  }
-  return plek.wanneer || "Nog niet bekend";
+  if (!onbekend && plek.datum) return kort(`${plek.datum}T12:00:00`);
+  return plek.wanneer || "";
 }
 
-/** Eerst wat nog komt (met datum vooraan, op volgorde), dan wat al geweest is. */
-function opPlanning(lijst) {
-  const gewicht = (p) => {
-    const onbekend = p.datumOnbekend ?? !p.datum;
-    if (!onbekend && p.datum) return `0${p.datum}`;
-    if (p.wanneer) return `1${p.wanneer}`;
-    return "2";
-  };
-  return [...lijst].sort(
-    (a, b) => gewicht(a).localeCompare(gewicht(b)) || String(a.naam).localeCompare(String(b.naam)),
-  );
+/** Wanneer het gebeurd is: "28 jul 2026", of "3 keer, laatst 27 nov 2026". */
+function gedaanTekst(plek) {
+  const wanneer = gedaanOp(plek);
+  if (!wanneer) return plek.wanneer || "";
+  const keer = plek.keren?.length || 1;
+  return keer > 1 ? `${keer} keer, ${kort(wanneer)}` : kort(wanneer);
 }
 
 function overzichtRij(plek) {
@@ -242,16 +213,14 @@ function overzichtRij(plek) {
       <span class="overzicht-lijstje"></span>
     </span>`;
   knop.querySelector(".overzicht-soort").textContent = plek.soort || "";
-  knop.querySelector(".overzicht-naam").textContent = plek.naam || "Nieuwe plek";
-  knop.querySelector(".overzicht-wanneer").textContent = wanneerVan(plek);
+  knop.querySelector(".overzicht-naam").textContent = plek.naam || "Nieuw plan";
+  knop.querySelector(".overzicht-wanneer").textContent = plek.bezocht ? gedaanTekst(plek) : wanneerVan(plek);
   const items = plek.lijstje || [];
   if (items.length) {
     knop.querySelector(".overzicht-lijstje").textContent =
       `${items.filter((i) => i.gedaan).length}/${items.length} gedaan`;
   }
   knop.addEventListener("click", () => {
-    if (routeKeuze) return kiesVoorRoute(plek.id);
-    if (bezigMetNeerzetten) return;
     sluitOverzicht({ hintTerug: false });
     openBlad(plek.id);
   });
@@ -260,16 +229,21 @@ function overzichtRij(plek) {
 }
 
 function tekenOverzicht() {
-  const komt = opPlanning(plekken.filter((p) => !p.bezocht));
-  const geweest = opPlanning(plekken.filter((p) => p.bezocht));
+  if (sleepActief) return;
+  const { geweest, komt } = langsDeWeg(plekken);
 
-  $("overzicht-sub").textContent = `${komt.length} gepland · ${geweest.length} geweest`;
+  $("overzicht-titel").textContent = volgordeOpen ? "Volgorde" : "Alle plannen";
+  $("overzicht-sub").textContent = volgordeOpen
+    ? "Sleep naar boven wat eerst moet"
+    : `${komt.length} gepland · ${geweest.length} geweest`;
+  $("volgorde-voet").hidden = !volgordeOpen;
   const tussenkop = (tekst) => {
     const li = document.createElement("li");
     li.className = "overzicht-tussenkop";
     li.textContent = tekst;
     return li;
   };
+  if (volgordeOpen) return $("overzicht-lijst").replaceChildren(...komt.map(volgordeRij));
   $("overzicht-lijst").replaceChildren(
     ...komt.map(overzichtRij),
     ...(geweest.length ? [tussenkop("Al geweest"), ...geweest.map(overzichtRij)] : []),
@@ -277,190 +251,127 @@ function tekenOverzicht() {
   if (!plekken.length) $("overzicht-lijst").replaceChildren(tussenkop("Nog geen plannen"));
 }
 
-function openOverzicht() {
+function openOverzicht({ volgorde = false } = {}) {
   if (gekozenId) sluitBlad();
-  $("hint").hidden = true;
+  volgordeOpen = volgorde;
+  $("hint").hidden = !breed.matches;
   tekenOverzicht();
   $("overzicht").hidden = false;
+  $("overzicht").scrollTop = 0;
 }
 
 function sluitOverzicht({ hintTerug = true } = {}) {
+  volgordeOpen = false;
   $("overzicht").hidden = true;
-  if (hintTerug) $("hint").hidden = bezigMetNeerzetten;
+  if (hintTerug) $("hint").hidden = false;
   paneel();
 }
 
-function maakSpeld(plek) {
-  const naam = plek.naam || "Nieuwe plek";
-  const nummer = routeKeuze ? routeKeuze.indexOf(plek.id) : -1;
-  const { x, y } = naarScherm(plek);
+// ---------------------------------------------------------------------------
+// Volgorde: plannen die nog komen slepen aan hun greepje (of met de pijltjestoetsen)
+// ---------------------------------------------------------------------------
 
-  const knop = document.createElement("button");
-  knop.type = "button";
-  knop.className = "speld";
-  knop.classList.toggle("naam-links", plek.x > 240);
-  knop.classList.toggle("gekozen", plek.id === gekozenId);
-  knop.classList.toggle("nieuw", plek.id === nieuwsteId);
-  knop.classList.toggle("buiten-route", Boolean(routeKeuze) && nummer < 0);
-  knop.style.left = `${x - 13}px`;
-  knop.style.top = `${y}px`;
-  knop.setAttribute("aria-label", plek.bezocht ? `${naam}, bezocht` : naam);
-  knop.innerHTML = speldSvg(plek.bezocht);
-  knop.querySelector("span").textContent = nummer >= 0 ? `${nummer + 1}. ${naam}` : naam;
+function volgordeRij(plek, i) {
+  const rij = document.createElement("li");
+  rij.className = "volgorde-rij";
+  rij.dataset.id = plek.id;
+  rij.innerHTML = `
+    <span class="volgorde-nummer"></span>
+    <span class="overzicht-naam"></span>
+    <button class="greep" type="button"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 9h14M5 15h14" /></svg></button>`;
+  const naam = plek.naam || "Nieuw plan";
+  rij.querySelector(".volgorde-nummer").textContent = i + 1;
+  rij.querySelector(".overzicht-naam").textContent = naam;
+  const greep = rij.querySelector(".greep");
+  greep.setAttribute("aria-label", `${naam} verplaatsen, nu nummer ${i + 1}`);
+  greep.addEventListener("pointerdown", (event) => sleepRij(event, rij, greep));
+  greep.addEventListener("contextmenu", (event) => event.preventDefault());
+  greep.addEventListener("keydown", (event) => {
+    const buur = { ArrowUp: rij.previousElementSibling, ArrowDown: rij.nextElementSibling }[event.key];
+    if (!buur) return;
+    event.preventDefault();
+    if (event.key === "ArrowUp") buur.before(rij);
+    else buur.after(rij);
+    bewaarVolgorde();
+    $("overzicht-lijst").querySelector(`[data-id="${CSS.escape(plek.id)}"] .greep`)?.focus();
+  });
+  return rij;
+}
 
-  knop.addEventListener("click", (event) => {
-    event.stopPropagation();
-    if (klikNegeren) {
-      klikNegeren = false;
+function sleepRij(event, rij, greep) {
+  if (event.button > 0 || sleepActief) return;
+  event.preventDefault();
+  greep.setPointerCapture(event.pointerId);
+  sleepActief = true;
+  rij.classList.add("slepen");
+  navigator.vibrate?.(15);
+  const lijst = $("overzicht-lijst");
+  const blad = $("overzicht");
+  const inRij = event.clientY - rij.getBoundingClientRect().top; // waar je hem vast hebt
+  let vingerY = event.clientY;
+  let verschuiving = 0;
+  let beeld = 0;
+
+  const teken = () => {
+    beeld = requestAnimationFrame(teken);
+    // Bij de rand schuift de lijst mee
+    const rand = blad.getBoundingClientRect();
+    if (vingerY < rand.top + 70) blad.scrollTop -= 7;
+    else if (vingerY > rand.bottom - 90) blad.scrollTop += 7;
+
+    const thuis = rij.getBoundingClientRect().top - verschuiving;
+    const midden = vingerY - inRij + rij.offsetHeight / 2;
+    const vorige = rij.previousElementSibling;
+    const volgende = rij.nextElementSibling;
+    const helft = (el) => el.getBoundingClientRect().top + el.offsetHeight / 2;
+    // De buurman verhuist, niet de rij zelf: anders laat de browser je vinger los
+    if (vorige && midden < helft(vorige)) rij.after(vorige);
+    else if (volgende && midden > helft(volgende)) rij.before(volgende);
+    else {
+      verschuiving = vingerY - inRij - thuis;
+      rij.style.transform = `translateY(${verschuiving}px)`;
       return;
     }
-    if (routeKeuze) kiesVoorRoute(plek.id);
-    else if (!bezigMetNeerzetten) openBlad(plek.id);
-  });
-  maakSleepbaar(knop, plek);
-  return knop;
+    // Van plek gewisseld: opnieuw meten vanaf de nieuwe plek
+    rij.style.transform = "";
+    verschuiving = vingerY - inRij - rij.getBoundingClientRect().top;
+    rij.style.transform = `translateY(${verschuiving}px)`;
+    nummer(lijst);
+  };
+  const beweeg = (e) => (vingerY = e.clientY);
+  const los = () => {
+    cancelAnimationFrame(beeld);
+    greep.removeEventListener("pointermove", beweeg);
+    for (const soort of ["pointerup", "pointercancel"]) greep.removeEventListener(soort, los);
+    rij.classList.remove("slepen");
+    rij.style.transform = "";
+    sleepActief = false;
+    bewaarVolgorde();
+  };
+  greep.addEventListener("pointermove", beweeg);
+  for (const soort of ["pointerup", "pointercancel"]) greep.addEventListener(soort, los);
+  teken();
 }
 
-/**
- * Een speld verslepen: eerst even vasthouden (dan komt hij los van de kaart), dan schuiven.
- * Kort tikken opent hem gewoon. Na het verslepen kun je het nog ongedaan maken.
- */
-function maakSleepbaar(knop, plek) {
-  // Op iOS geen menu of vergrootglas bij lang ingedrukt houden
-  knop.addEventListener("contextmenu", (e) => e.preventDefault());
+const nummer = (lijst) => [...lijst.children].forEach((rij, i) => (rij.querySelector(".volgorde-nummer").textContent = i + 1));
 
-  knop.addEventListener("pointerdown", (event) => {
-    if (bezigMetNeerzetten || routeKeuze || event.button > 0) return;
-
-    const begin = { schermX: event.clientX, schermY: event.clientY, x: plek.x, y: plek.y };
-    let opgepakt = false; // pas na even vasthouden mag de speld bewegen
-    let versleept = false;
-    let geveegd = false; // vinger bewoog zonder op te pakken: geen tik
-    knop.setPointerCapture(event.pointerId);
-
-    // Even vasthouden om op te pakken. Beweeg je eerder, dan was het geen sleep.
-    const pakOp = setTimeout(() => {
-      opgepakt = true;
-      sleepActief = true;
-      knop.classList.add("slepen");
-      navigator.vibrate?.(25);
-    }, VASTHOUDEN_MS);
-
-    const beweeg = (e) => {
-      const dx = e.clientX - begin.schermX;
-      const dy = e.clientY - begin.schermY;
-      if (!opgepakt) {
-        if (Math.hypot(dx, dy) > 10) {
-          clearTimeout(pakOp);
-          geveegd = true;
-        }
-        return;
-      }
-      versleept = true;
-
-      Object.assign(
-        plek,
-        binnenKaart({
-          x: Math.round(begin.x + dx / schaal.factor),
-          y: Math.round(begin.y + dy / schaal.factor),
-        }),
-      );
-      const scherm = naarScherm(plek);
-      knop.style.left = `${scherm.x - 13}px`;
-      knop.style.top = `${scherm.y}px`;
-      $("route").setAttribute("d", vloeiendeLijn(routePlekken(plekken)));
-    };
-
-    const loslaten = () => {
-      clearTimeout(pakOp);
-      knop.removeEventListener("pointermove", beweeg);
-      knop.removeEventListener("pointerup", loslaten);
-      knop.removeEventListener("pointercancel", loslaten);
-      if (!opgepakt) {
-        // Over een speld heen geveegd? Dan ook niet openen.
-        if (geveegd) {
-          klikNegeren = true;
-          setTimeout(() => (klikNegeren = false), 300);
-        }
-        return;
-      }
-
-      sleepActief = false;
-      knop.classList.remove("slepen");
-      klikNegeren = true;
-      setTimeout(() => (klikNegeren = false), 300);
-      if (!versleept) return tekenSpelden();
-
-      bewaar(plek.id, { x: plek.x, y: plek.y }, 0);
-      tekenSpelden();
-      // Toch per ongeluk? Dan kun je het meteen terugzetten.
-      meld(`${plek.naam || "Plek"} verplaatst`, {
-        knop: "Ongedaan maken",
-        bijKlik: () => {
-          Object.assign(plek, { x: begin.x, y: begin.y });
-          bewaar(plek.id, { x: begin.x, y: begin.y }, 0);
-          tekenSpelden();
-        },
-      });
-    };
-
-    knop.addEventListener("pointermove", beweeg);
-    knop.addEventListener("pointerup", loslaten);
-    knop.addEventListener("pointercancel", loslaten);
-  });
-}
-
-// ---------------------------------------------------------------------------
-// Route aanpassen: plekken op volgorde aantikken. Niet aangetikt = geen lijntje.
-// ---------------------------------------------------------------------------
-
-function startRoute() {
-  if (gekozenId) sluitBlad();
-  routeKeuze = routePlekken(plekken).map((plek) => plek.id);
-  $("hint").hidden = true;
-  $("route-balk").hidden = false;
-  tekenSpelden();
-}
-
-function kiesVoorRoute(id) {
-  routeKeuze = routeKeuze.includes(id)
-    ? routeKeuze.filter((gekozen) => gekozen !== id)
-    : [...routeKeuze, id];
-  tekenSpelden();
-}
-
-function stopRoute() {
-  routeKeuze = null;
-  $("route-balk").hidden = true;
-  $("hint").hidden = false;
-  tekenSpelden();
-  paneel();
-}
-
-async function bewaarRoute() {
-  const keuze = routeKeuze;
+/** Bewaart de volgorde zoals de lijst nu op het scherm staat. Alleen wat echt verschoven is gaat naar de database. */
+async function bewaarVolgorde() {
   const batch = writeBatch(db);
-  let volgendNummer = keuze.length;
-
-  for (const plek of opVolgorde(plekken)) {
-    const nummer = keuze.indexOf(plek.id);
-    const wijziging =
-      nummer >= 0
-        ? { opRoute: true, volgorde: nummer + 1 }
-        : { opRoute: false, volgorde: ++volgendNummer };
-    Object.assign(plek, wijziging);
-    batch.set(
-      doc(db, COLLECTIE, plek.id),
-      { ...wijziging, door: ikZelf, gewijzigd: serverTimestamp() },
-      { merge: true },
-    );
-  }
-
-  stopRoute();
+  let aantal = 0;
+  [...$("overzicht-lijst").children].forEach((rij, i) => {
+    const plek = plekken.find((p) => p.id === rij.dataset.id);
+    if (!plek || plek.volgorde === i + 1) return;
+    plek.volgorde = i + 1;
+    aantal++;
+    batch.set(doc(db, COLLECTIE, plek.id), { volgorde: i + 1, door: ikZelf, gewijzigd: serverTimestamp() }, { merge: true });
+  });
+  tekenKaart();
+  if (!aantal) return;
   try {
     await batch.commit();
   } catch {
-    meld("De route kon niet worden opgeslagen.");
+    meld("De volgorde kon niet worden opgeslagen.");
   }
 }
 
@@ -470,22 +381,43 @@ async function bewaarRoute() {
 
 function openBlad(id) {
   gekozenId = id;
+  volgordeOpen = false;
+  if (netGemaakt !== id) ruimLeegOp();
   $("overzicht").hidden = true;
   $("hint").hidden = true;
-  $("neerzetten").hidden = true;
   $("blad").hidden = false;
+  $("blad").scrollTop = 0;
   vulBlad();
   toonFotosVan(id);
-  tekenSpelden();
+  tekenKaart();
+  zelfGescrold = true;
+  naarPlek(id);
 }
 
 function sluitBlad() {
+  ruimLeegOp();
   gekozenId = null;
   stopFotos();
   $("blad").hidden = true;
-  $("hint").hidden = bezigMetNeerzetten;
-  tekenSpelden();
+  $("hint").hidden = false;
+  tekenKaart();
   paneel();
+}
+
+/** Een nieuw plan waar niks in staat hoeft niet op de kaart te blijven. */
+function ruimLeegOp() {
+  const plek = plekken.find((p) => p.id === netGemaakt);
+  netGemaakt = null;
+  if (!plek) return;
+  const ingevuld = [plek.naam, plek.soort, plek.datum, plek.wanneer, plek.notitie].some((v) => String(v || "").trim());
+  if (ingevuld || plek.bezocht || plek.lijstje?.length || $("foto-strook").querySelector(".foto-duim")) return;
+  plekken = plekken.filter((p) => p !== plek);
+  for (const [sleutel, { timer }] of Object.entries(wachtendeOpslag)) {
+    if (!sleutel.startsWith(`${plek.id}:`)) continue;
+    clearTimeout(timer);
+    delete wachtendeOpslag[sleutel];
+  }
+  deleteDoc(doc(db, COLLECTIE, plek.id)).catch(() => {});
 }
 
 function vulBlad() {
@@ -502,7 +434,6 @@ function vulBlad() {
   $("datum-onbekend").checked = datumOnbekend;
   $("veld-datum").disabled = datumOnbekend;
 
-  $("op-route").checked = plek.opRoute !== false;
   tekenLijstje(plek);
 
   $("knop-bezocht").setAttribute("aria-pressed", String(Boolean(plek.bezocht)));
@@ -511,14 +442,19 @@ function vulBlad() {
 }
 
 /** Afgevinkt met een datum die geweest is? Dan is het toen gebeurd, en anders nu. */
-function gedaanOp(plek) {
+function momentVan(plek) {
   const toen = plek.datumOnbekend || !plek.datum ? NaN : new Date(`${plek.datum}T12:00:00`).getTime();
   return toen < Date.now() ? toen : Date.now();
 }
 
 function koppelBlad() {
   $("sluiten").addEventListener("click", sluitBlad);
-  $("overzicht-knop").addEventListener("click", openOverzicht);
+  $("overzicht-knop").addEventListener("click", () => openOverzicht());
+  $("volgorde-knop").addEventListener("click", () => openOverzicht({ volgorde: true }));
+  $("volgorde-klaar").addEventListener("click", () => {
+    sluitOverzicht();
+    naarNu(true);
+  });
   $("overzicht-sluiten").addEventListener("click", () => sluitOverzicht());
 
   for (const [veldId, veld] of Object.entries(TEKSTVELDEN)) {
@@ -526,10 +462,11 @@ function koppelBlad() {
       const plek = gekozenPlek();
       if (!plek) return;
       plek[veld] = event.target.value;
-      if (veld === "naam") tekenSpelden();
       const wijziging = { [veld]: event.target.value };
       // De datum aanpassen van iets dat al geweest is: dan klopt het dorp ook weer
-      if (veld === "datum" && plek.bezocht) wijziging.bezochtOp = plek.bezochtOp = gedaanOp(plek);
+      if (veld === "datum" && plek.bezocht) wijziging.bezochtOp = plek.bezochtOp = momentVan(plek);
+      if (veld !== "notitie") tekenKaart();
+      if (veld === "datum") naarPlek(plek.id);
       bewaar(plek.id, wijziging, veld === "datum" ? 0 : 600);
     });
   }
@@ -541,21 +478,9 @@ function koppelBlad() {
     plek.datumOnbekend = onbekend;
     if (onbekend) plek.datum = "";
     vulBlad();
+    tekenKaart();
     bewaar(plek.id, onbekend ? { datumOnbekend: true, datum: "" } : { datumOnbekend: false }, 0);
     if (!onbekend) $("veld-datum").focus();
-  });
-
-  $("op-route").addEventListener("change", (event) => {
-    const plek = gekozenPlek();
-    if (!plek) return;
-    const wijziging = { opRoute: event.target.checked };
-    // Weer op de route: achteraan aansluiten
-    if (event.target.checked) {
-      wijziging.volgorde = Math.max(0, ...routePlekken(plekken).map((p) => p.volgorde || 0)) + 1;
-    }
-    Object.assign(plek, wijziging);
-    tekenSpelden();
-    bewaar(plek.id, wijziging, 0);
   });
 
   $("knop-bezocht").addEventListener("click", () => {
@@ -563,17 +488,20 @@ function koppelBlad() {
     if (!plek) return;
     plek.bezocht = !plek.bezocht;
     // Wanneer het gebeurd is; het dorp gebruikt dat om het gebouw neer te zetten
-    plek.bezochtOp = plek.bezocht ? gedaanOp(plek) : null;
+    plek.bezochtOp = plek.bezocht ? momentVan(plek) : null;
     vulBlad();
-    tekenSpelden();
+    tekenKaart();
+    naarPlek(plek.id); // hij verhuist naar wat geweest is, of juist terug
     bewaar(plek.id, { bezocht: plek.bezocht, bezochtOp: plek.bezochtOp }, 0);
   });
 
   $("verwijderen").addEventListener("click", () => {
     const plek = gekozenPlek();
-    if (!plek || !confirm(`"${plek.naam || "Nieuwe plek"}" van de kaart halen?`)) return;
+    if (!plek || !confirm(`"${plek.naam || "Nieuw plan"}" van de kaart halen?`)) return;
     deleteDoc(doc(db, COLLECTIE, plek.id)).catch(() => meld("Verwijderen lukte niet."));
     verwijderFotosVan(plek.id).catch(() => {});
+    netGemaakt = null;
+    plekken = plekken.filter((p) => p !== plek);
     sluitBlad();
   });
 }
@@ -641,34 +569,14 @@ function koppelLijstje() {
 }
 
 // ---------------------------------------------------------------------------
-// Nieuwe plek neerzetten
+// Nieuw plan: komt achteraan de route, en je kan meteen typen
 // ---------------------------------------------------------------------------
 
-function zetNeerzetten(aan) {
-  bezigMetNeerzetten = aan;
-  $("podium").classList.toggle("neerzetten", aan);
-  $("neerzetten").hidden = !aan;
-  $("hint").hidden = aan || Boolean(gekozenId);
-  if (aan) {
-    gekozenId = null;
-    $("blad").hidden = true;
-    tekenSpelden();
-    paneel();
-  }
-}
-
-function zetPlekNeer(event) {
-  if (!bezigMetNeerzetten) {
-    if (gekozenId) sluitBlad();
-    return;
-  }
-
-  const punt = naarKaart(event.clientX, event.clientY);
+function maakPlan() {
   const plek = {
     id: `p${Date.now().toString(36)}`,
     naam: "",
     soort: "",
-    ...binnenKaart(punt),
     opRoute: true,
     volgorde: Math.max(0, ...plekken.map((p) => p.volgorde || 0)) + 1,
     datum: "",
@@ -677,17 +585,17 @@ function zetPlekNeer(event) {
     notitie: "",
     bezocht: false,
   };
-
+  if (gekozenId) sluitBlad();
   plekken.push(plek);
-  nieuwsteId = plek.id;
-  zetNeerzetten(false);
+  nieuwsteId = netGemaakt = plek.id;
   openBlad(plek.id);
 
   const { id, ...gegevens } = plek;
   setDoc(doc(db, COLLECTIE, id), { ...gegevens, door: ikZelf, gewijzigd: serverTimestamp() }).catch(
     () => meld("Opslaan lukte niet."),
   );
-  setTimeout(() => $("veld-naam").focus(), 50);
+  // Meteen, in dezelfde tik: anders komt het toetsenbord op een iPhone niet omhoog
+  $("veld-naam").focus({ preventScroll: true });
 }
 
 // ---------------------------------------------------------------------------
@@ -733,9 +641,7 @@ function koppelEscape() {
     if (event.key !== "Escape") return;
     if (!$("foto-kijker").hidden) return; // die sluit zichzelf (fotos.js)
     if (gekozenId) sluitBlad();
-    else if (!$("overzicht").hidden && !breed.matches) sluitOverzicht();
-    else if (routeKeuze) stopRoute();
-    else if (bezigMetNeerzetten) zetNeerzetten(false);
+    else if (!$("overzicht").hidden && (volgordeOpen || !breed.matches)) sluitOverzicht();
   });
 }
 
@@ -790,18 +696,13 @@ function meld(tekst, { knop = "", bijKlik = null } = {}) {
 // Opstarten
 // ---------------------------------------------------------------------------
 
-$("eiland").setAttribute("d", EILAND);
+koppelKaart();
 koppelBlad();
 koppelLijstje();
 koppelWeggaan();
 koppelEscape(); // vóór koppelFotos: anders is de foto al dicht als we kijken wat er open staat
 koppelFotos({ ikZelf: () => ikZelf, meld });
-$("route-aanpassen").addEventListener("click", startRoute);
-$("route-klaar").addEventListener("click", bewaarRoute);
-$("route-stoppen").addEventListener("click", stopRoute);
-$("nieuwe-plek").addEventListener("click", () => zetNeerzetten(true));
-$("neerzetten-stoppen").addEventListener("click", () => zetNeerzetten(false));
-$("kaart").addEventListener("click", zetPlekNeer);
+$("nieuw-plan").addEventListener("click", maakPlan);
 window.addEventListener("resize", meetScherm);
 
 let stopLuisteren = null;
@@ -818,8 +719,7 @@ bijInlogWijziging((gebruiker) => {
 
   ikZelf = String(gebruiker.email || "").toLowerCase();
   $("podium").hidden = false;
-  tekenZee();
-  meetScherm();
+  document.body.classList.toggle("breed", breed.matches);
 
   stopLuisteren = onSnapshot(
     collection(db, COLLECTIE),
@@ -835,8 +735,10 @@ bijInlogWijziging((gebruiker) => {
       plekken = snapshot.docs.map((d) => ({ id: d.id, ...d.data() }));
       if (lokaal && !gekozenPlek()) plekken.push(lokaal);
 
-      tekenSpelden();
+      if (!sleepActief) tekenKaart();
+      paneel();
       if (gekozenId) vulBlad();
+      if (!zelfGescrold) naarNu(false);
     },
     (fout) =>
       meld(

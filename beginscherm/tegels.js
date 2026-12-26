@@ -3,7 +3,7 @@
 // Wie dit kiest bij "Zelf kiezen" ziet dit in plaats van de garage. Net als garage.js tekent dit bestand alleen;
 // start.js haalt de gegevens op.
 
-import { EILAND, vloeiendeLijn, opVolgorde, routePlekken, veiligeTekst } from "../gedeeld/kaart.js?v=202612192251";
+import { EILAND, kleineRoute, langsDeWeg, vloeiendeLijn, veiligeTekst } from "../gedeeld/kaart.js?v=202612262210";
 import { berekenVerbruik, eenOp, getal, korteDatum } from "../gedeeld/verbruik.js?v=202612211200";
 import { GEBRUIKERS } from "../gedeeld/firebase.js";
 import { kipSvg } from "../kip/tekeningen.js?v=202612230900";
@@ -192,12 +192,14 @@ function werkKlussenBij(klussen) {
 }
 
 function werkKaartBij(allePlekken) {
-  const plekken = opVolgorde(allePlekken);
-  const bezocht = plekken.filter((plek) => plek.bezocht).length;
+  const { geweest, komt } = langsDeWeg(allePlekken);
+  const plekken = [...geweest, ...komt];
+  const bezocht = geweest.length;
 
-  $("mini-route")?.setAttribute("d", vloeiendeLijn(routePlekken(plekken)));
+  const klein = kleineRoute(allePlekken);
+  $("mini-route")?.setAttribute("d", vloeiendeLijn(klein));
   const spelden = $("mini-spelden");
-  if (spelden) spelden.innerHTML = plekken.map(miniSpeld).join("");
+  if (spelden) spelden.innerHTML = klein.map(miniSpeld).join("");
 
   const samenvatting = $("kaart-samenvatting");
   if (samenvatting) {

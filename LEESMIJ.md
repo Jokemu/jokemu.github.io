@@ -82,10 +82,12 @@ klussen/                          Porsche 924 klusjeslijst
   klussen.css                     opmaak
   klussen.js                      werking (lijst, wijzers, toevoegen, afvinken)
   startklussen.js                 de klussen waarmee de lijst begon
-kaart/                            Onze kaart
-  index.html                      opbouw + de getekende kaart (SVG, met uitleg per onderdeel)
-  kaart.css                       opmaak
-  kaart.js                        werking (spelden, blad met gegevens, nieuwe plek, opslaan)
+kaart/                            Wordt vervolgd: één lange route met alle plannen
+  index.html                      opbouw (de kaart, de lijst, het blad van een plan)
+  kaart.css                       opmaak en de kleuren van de kaart
+  kaart.js                        werking (plan openen, nieuw plan, volgorde slepen, opslaan)
+  route.js                        geeft elk plan een plek en tekent land, zee en weg; verre reizen krijgen een eigen eiland
+  landschap.js                    het tekenwerk: spelden, bergen, bos, bootjes
   fotos.js                        foto's bij een plek (verkleinen, tonen, weghalen)
 bord/                             Ons bord
   index.html                      opbouw (bord, plakboek, nieuw briefje, briefje bekijken)
@@ -144,7 +146,7 @@ dorp/                             Bebouwde kom (het dorp dat groeit uit alle and
 gedeeld/                          code die meerdere pagina's gebruiken
   firebase.js                     verbinding met Firebase
   inloggen.js                     inlogformulier en uitloggen
-  kaart.js                        vorm van het eiland + hulpfuncties voor de kaart
+  kaart.js                        plannen op volgorde + het eilandje van de kleine kaart op de startpagina
   offline.js, offline.css         zet sw.js aan en zegt het even als je geen internet hebt
   opslaan.js                      opslaan zonder op het internet te wachten
   thema.js                        licht/donker (volgt je apparaat, of je keuze op de startpagina)
