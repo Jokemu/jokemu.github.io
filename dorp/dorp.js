@@ -4,6 +4,7 @@ import { collection, doc, onSnapshot, setDoc } from "https://www.gstatic.com/fir
 import { db, naamVan } from "../gedeeld/firebase.js";
 import { bijInlogWijziging } from "../gedeeld/inloggen.js";
 import { laatstBezocht, markeerBezocht } from "../gedeeld/nieuw.js?v=202612202330";
+import { opgeslagen } from "../gedeeld/opslaan.js?v=1";
 import { maakBeeld } from "./beeld.js?v=13";
 import { bouwWereld, datumTekst } from "./wereld.js?v=11";
 import { PLEKKEN, WEERKEUZES, gekozenWeer, haalWeer, kiesPlek, plekNu, uurVoor, weerZin, zoekPlek, zonNu } from "./lucht.js?v=2";
@@ -781,7 +782,7 @@ function openGebouwen() {
       knop.addEventListener("click", () => {
         sluitBladen();
         sluitKaartje();
-        setDoc(doc(db, "plannen", info.plek), { gebouw: sleutel }, { merge: true }).then(
+        opgeslagen(setDoc(doc(db, "plannen", info.plek), { gebouw: sleutel }, { merge: true })).then(
           () => meld(`${gebouw.naam}, komt voor elkaar.`),
           () => meld("Opslaan lukte niet. Check je internet."),
         );

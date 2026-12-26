@@ -2,7 +2,10 @@
 
 import { initializeApp } from "https://www.gstatic.com/firebasejs/12.11.0/firebase-app.js";
 import {
-  getAuth,
+  initializeAuth,
+  indexedDBLocalPersistence,
+  browserLocalPersistence,
+  browserSessionPersistence,
   onAuthStateChanged,
   signInWithEmailAndPassword,
   signOut,
@@ -20,6 +23,7 @@ import {
 import { firebaseConfig, GEBRUIKERS } from "../config.js";
 import { STARTKLUSSEN as SEED } from "./startklussen.js";
 import { markeerBezocht } from "../gedeeld/nieuw.js?v=202612202330";
+import { opgeslagen } from "../gedeeld/opslaan.js?v=1";
 
 // Voor de "Nieuw"-bolletjes op de startpagina
 markeerBezocht("klussen");
@@ -28,7 +32,10 @@ const nietIngesteld = String(firebaseConfig.apiKey).includes("PLAK");
 const fbApp = initializeApp(
   nietIngesteld ? { apiKey: "x", projectId: "x", appId: "x" } : firebaseConfig,
 );
-const auth = getAuth(fbApp);
+// Net als in gedeeld/firebase.js
+const auth = initializeAuth(fbApp, {
+  persistence: [indexedDBLocalPersistence, browserLocalPersistence, browserSessionPersistence],
+});
 let fs;
 try {
   fs = initializeFirestore(fbApp, {
@@ -85,8 +92,8 @@ const B = {
       );
     });
   },
-  save: (id, d) => setDoc(doc(fs, "klussen", id), d),
-  remove: (id) => deleteDoc(doc(fs, "klussen", id)),
+  save: (id, d) => opgeslagen(setDoc(doc(fs, "klussen", id), d)),
+  remove: (id) => opgeslagen(deleteDoc(doc(fs, "klussen", id))),
   names: async (ids) => Object.fromEntries(ids.map((id) => [id, naam(id)])),
   login: (m, p) => signInWithEmailAndPassword(auth, m, p),
   logout: () => signOut(auth),

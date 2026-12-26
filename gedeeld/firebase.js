@@ -2,7 +2,12 @@
 // (De klusjeslijst heeft nog zijn eigen verbinding in klussen/klussen.js.)
 
 import { initializeApp } from "https://www.gstatic.com/firebasejs/12.11.0/firebase-app.js";
-import { getAuth } from "https://www.gstatic.com/firebasejs/12.11.0/firebase-auth.js";
+import {
+  initializeAuth,
+  indexedDBLocalPersistence,
+  browserLocalPersistence,
+  browserSessionPersistence,
+} from "https://www.gstatic.com/firebasejs/12.11.0/firebase-auth.js";
 import {
   initializeFirestore,
   persistentLocalCache,
@@ -13,7 +18,11 @@ import { firebaseConfig, GEBRUIKERS } from "../config.js";
 export { GEBRUIKERS };
 
 export const app = initializeApp(firebaseConfig);
-export const auth = getAuth(app);
+// Hetzelfde als getAuth, maar zonder inloggen via Google en zo. Dat gebruiken we niet, en op een iPhone wacht Firebase
+// er bij het openen wel op.
+export const auth = initializeAuth(app, {
+  persistence: [indexedDBLocalPersistence, browserLocalPersistence, browserSessionPersistence],
+});
 export const db = maakDatabase();
 
 /** Database met offline-cache; valt terug op een gewone verbinding als dat niet lukt. */

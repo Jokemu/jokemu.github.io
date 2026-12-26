@@ -1,7 +1,6 @@
 // De tegeltjesmuur: quotes als Delftsblauwe tegeltjes, live gedeeld via Firebase.
 
 import {
-  addDoc,
   collection,
   deleteDoc,
   doc,
@@ -19,6 +18,7 @@ import {
   reactiesKlein,
   reactieWijziging,
 } from "../gedeeld/reacties.js?v=202612202330";
+import { opgeslagen } from "../gedeeld/opslaan.js?v=1";
 
 // Voor de "Nieuw"-bolletjes op de startpagina
 markeerBezocht("quotes");
@@ -231,8 +231,9 @@ async function hangOp(event) {
 
   sluitBladen();
   try {
-    const nieuw = await addDoc(collection(db, COLLECTIE), quote);
-    uitgelichtId = nieuw.id; // het nieuwe tegeltje meteen uitlichten
+    const plek = doc(collection(db, COLLECTIE)); // het adres is er al voor hij opgeslagen is
+    await opgeslagen(setDoc(plek, quote));
+    uitgelichtId = plek.id; // het nieuwe tegeltje meteen uitlichten
     tekenAlles();
     meld("Gebakken en opgehangen");
   } catch {

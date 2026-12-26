@@ -16,6 +16,7 @@ import {
   where,
 } from "https://www.gstatic.com/firebasejs/12.11.0/firebase-firestore.js";
 import { db, naamVan } from "../gedeeld/firebase.js";
+import { opgeslagen } from "../gedeeld/opslaan.js?v=1";
 
 const COLLECTIE = "fotos";
 const MAX_ZIJDE = 1200;
@@ -137,12 +138,14 @@ async function voegToe(bestand) {
   $("foto-toevoegen").classList.add("bezig");
   try {
     const data = await verklein(bestand);
-    await addDoc(collection(db, COLLECTIE), {
-      plek,
-      data,
-      door: opties.ikZelf(),
-      gemaakt: Date.now(),
-    });
+    await opgeslagen(
+      addDoc(collection(db, COLLECTIE), {
+        plek,
+        data,
+        door: opties.ikZelf(),
+        gemaakt: Date.now(),
+      }),
+    );
   } catch {
     opties.meld("Deze foto toevoegen lukte niet.");
   } finally {

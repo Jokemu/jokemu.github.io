@@ -20,6 +20,7 @@ import {
   korteDatum,
   opVolgorde,
 } from "../gedeeld/verbruik.js?v=202612211200";
+import { opgeslagen } from "../gedeeld/opslaan.js?v=1";
 
 // Voor de "Nieuw"-bolletjes op de startpagina
 markeerBezocht("logboek");
@@ -348,9 +349,9 @@ async function slaOp(event) {
         gegevens,
       );
       tekenAlles();
-      await setDoc(doc(db, COLLECTIE, id), gegevens, { merge: true });
+      await opgeslagen(setDoc(doc(db, COLLECTIE, id), gegevens, { merge: true }));
     } else {
-      await addDoc(collection(db, COLLECTIE), { ...gegevens, door: ikZelf, gemaakt: Date.now() });
+      await opgeslagen(addDoc(collection(db, COLLECTIE), { ...gegevens, door: ikZelf, gemaakt: Date.now() }));
       meld("Bijgeschreven. In het dorp staat een boom bij.");
     }
   } catch {

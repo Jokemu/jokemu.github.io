@@ -40,8 +40,11 @@ export function koppelInlogformulier(formulier) {
     try {
       await signInWithEmailAndPassword(auth, gekozen, wachtwoord.value);
       wachtwoord.value = "";
-    } catch {
-      fout.textContent = "Dat wachtwoord klopt niet.";
+    } catch (e) {
+      fout.textContent =
+        e?.code === "auth/network-request-failed"
+          ? "Geen internet. Inloggen kan pas als je weer bereik hebt."
+          : "Dat wachtwoord klopt niet.";
     }
   });
 

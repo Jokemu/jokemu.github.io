@@ -76,6 +76,7 @@ beginscherm/                      Wat je ziet na het inloggen (iedereen kiest ze
   wijzer.js                       de ronde teller, voor de inlogpagina en de oude versie
   beeld/                          de 3D-beelden: tel- voor de telefoon, pc- voor breed, met de lamp aan, uit en overdag
 manifest.json, safespace-*        naam en icoon van de app (Safespace)
+sw.js                             de site zonder internet: houdt van alle pagina's een voorraad bij op het apparaat
 klussen/                          Porsche 924 klusjeslijst
   index.html                      opbouw van de pagina
   klussen.css                     opmaak
@@ -136,6 +137,8 @@ gedeeld/                          code die meerdere pagina's gebruiken
   firebase.js                     verbinding met Firebase
   inloggen.js                     inlogformulier en uitloggen
   kaart.js                        vorm van het eiland + hulpfuncties voor de kaart
+  offline.js, offline.css         zet sw.js aan en zegt het even als je geen internet hebt
+  opslaan.js                      opslaan zonder op het internet te wachten
   thema.js                        licht/donker (volgt je apparaat, of je keuze op de startpagina)
   geheim.js                       laadt geheim/ op twee dagen per jaar, en doet anders niets
   nieuw.js                        onthoudt je laatste bezoek, voor de "Nieuw"-bolletjes
@@ -148,6 +151,8 @@ firestore.rules                   wie wat mag lezen en schrijven (plak in Fireba
 ```
 
 **Iets nieuws op de startpagina?** Zet een regel bij `ONDERDELEN` in `beginscherm/onderdelen.js` en maak een eigen map voor de pagina, net als `kaart/`. Het staat dan meteen in de balk van de garage en als tegel in de oude versie.
+
+**Zonder internet:** de eerste keer dat je de site opent zet `sw.js` alles klaar op je apparaat. Daarna opent de site ook zonder bereik. Wat je dan invult bewaart Firebase op het apparaat en stuurt het door zodra er weer internet is. Met internet komt alles gewoon van het internet, dus je ziet nooit een oude versie. Een nieuwe pagina moet erbij in `PAGINAS` bovenin `sw.js`. Iets opslaan? Gebruik `await opgeslagen(setDoc(...))` uit `gedeeld/opslaan.js`, anders blijft de pagina zonder internet wachten.
 
 **Zelf kiezen:** wie nog niks gekozen heeft ziet de oude versie. Wat iemand kiest wordt bewaard op het apparaat en in de database, bij `dorp` als `beginscherm-<naam>`. Lukt het bewaren in de database niet, dan staat `dorp` nog niet in de regels: plak **firestore.rules** opnieuw in Firebase (stap 7).
 

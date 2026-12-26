@@ -20,6 +20,7 @@ import {
   reactiesKlein,
   reactieWijziging,
 } from "../gedeeld/reacties.js?v=202612202330";
+import { opgeslagen } from "../gedeeld/opslaan.js?v=1";
 
 // Voor de "Nieuw"-bolletjes op de startpagina
 markeerBezocht("kip");
@@ -542,10 +543,12 @@ async function legEiKlaar(event) {
 async function haalEigenVraagWeg() {
   sluitBladen();
   try {
-    await updateDoc(doc(db, COLLECTIE, VOLGENDE_WEEK), {
-      vraag: deleteField(),
-      vraagDoor: deleteField(),
-    });
+    await opgeslagen(
+      updateDoc(doc(db, COLLECTIE, VOLGENDE_WEEK), {
+        vraag: deleteField(),
+        vraagDoor: deleteField(),
+      }),
+    );
     meld("Volgende week weer een willekeurige vraag");
   } catch {
     meld("Dat lukte niet. Check je internet.");
@@ -570,7 +573,7 @@ function sluitBladen() {
 
 async function bewaar(id, wijziging) {
   try {
-    await setDoc(doc(db, COLLECTIE, id), wijziging, { merge: true });
+    await opgeslagen(setDoc(doc(db, COLLECTIE, id), wijziging, { merge: true }));
   } catch {
     meld("Opslaan lukte niet. Check je internet.");
   }

@@ -20,7 +20,7 @@ import {
   routePlekken,
 } from "../gedeeld/kaart.js?v=202612192251";
 import { markeerBezocht } from "../gedeeld/nieuw.js?v=202612202330";
-import { koppelFotos, toonFotosVan, stopFotos, verwijderFotosVan } from "./fotos.js?v=202612202330";
+import { koppelFotos, toonFotosVan, stopFotos, verwijderFotosVan } from "./fotos.js?v=202612261830";
 
 // Voor de "Nieuw"-bolletjes op de startpagina
 markeerBezocht("kaart");
