@@ -119,6 +119,7 @@ dorp/                             Bebouwde kom (het dorp dat groeit uit alle and
   sneeuwpop.js                    sneeuwpop maken: losse sneeuw, ballen rollen, en de pop in het dorp
   veren.js                        hoe de 924 op verjaardagen op de maat veert
   katten.js                       de twee katten van Jochem
+  zwerfkatten.js                  dezelfde twee, maar dan los in het dorp: waar ze komen en wat ze doen (namen bovenin)
   kade.js                         tostikraam, visser en de biefstuk van drie uur 's nachts
   papier.js                       de papierstijl waarin alles getekend is
   beeld.js                        lucht, water, licht en weer op het scherm zetten

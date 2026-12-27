@@ -12,6 +12,7 @@ import { VISSER, isOpen, kringen, leefBiefstuk, leefTosti, leefVisser } from "./
 import { momentVan } from "./feestdagen.js?v=7";
 import { discokleur, vuurpijl } from "./knop.js?v=4";
 import { loopRond, tekenBewoner } from "./bewoners.js?v=3";
+import { loopKatten, tekenKat } from "./zwerfkatten.js?v=1";
 import { maakWolken } from "./wolken.js?v=4";
 import { schemerLicht, schemerVan, tekenSchemerlucht, tekenStrijklicht, tekenZonnepad } from "./schemer.js?v=2";
 import { kipSvg, kuikenSvg } from "../kip/tekeningen.js?v=202612211200";
@@ -736,6 +737,7 @@ export function maakBeeld(doek, { tegel = false } = {}) {
       tekenBewoner(c, i, { licht: inLicht, weer: b.weer, t });
       c.globalAlpha = 1;
     },
+    kat: (i, t) => tekenKat(c, i, { t, licht: inLicht, nacht: licht.nacht, plaat: b.zetPlaat, stil: rustig.matches }),
     /** De chauffeur laadt uit: heen en weer tussen de wagen en de schuifdeuren. */
     vrachtwagen(i, t) {
       if (!i.staat) return;
@@ -763,7 +765,7 @@ export function maakBeeld(doek, { tegel = false } = {}) {
 
   /** Teken iets van papier dat niet vast in het dorp staat, met dezelfde belichting. */
   b.zetPlaat = (naam, maat, teken, x, y, { draai = 0, op = c } = {}) => {
-    if (!vellen.has(naam)) vellen.set(naam, maakVel(maat.breed, maat.hoog, teken, { onder: 10, res: res() }));
+    if (!vellen.has(naam)) vellen.set(naam, maakVel(maat.breed, maat.hoog, teken, { onder: maat.onder ?? 10, res: res() * (maat.schaal ?? 1) }));
     const vel = vellen.get(naam);
     op.save();
     op.translate(x, y);
@@ -1128,6 +1130,7 @@ export function maakBeeld(doek, { tegel = false } = {}) {
     b.geraakt = [];
     b.geraakt.push({ item: WATER, x: 0, y: b.water, w: b.B, h: b.H - b.water });
     loopRond(b.wereld.items, t, datum, b.weer, rustig.matches);
+    loopKatten(b.wereld.items, stap, datum, b.weer, rustig.matches);
     for (const i of b.wereld.items) {
       if (i.zweef && !rustig.matches) i.y = 17 - i.zweef - Math.sin(t / 1500) * 1.8;
       if (!i.uren) continue;

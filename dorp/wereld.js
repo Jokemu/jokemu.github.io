@@ -18,6 +18,7 @@ import { PAKKEN } from "./verkleed.js?v=5";
 import { BIEFSTUK, TOSTI, VISSER, isOpen, tekenTosti, tekenVisser } from "./kade.js?v=2";
 import { kuikenVoor } from "../kip/tekeningen.js?v=202612211200";
 import { maakBewoners } from "./bewoners.js?v=3";
+import { maakKatten } from "./zwerfkatten.js?v=1";
 import { getal } from "../gedeeld/verbruik.js?v=202612211200";
 
 const DAG = 86400000;
@@ -426,6 +427,9 @@ export function bouwWereld(gegevens, { nu = new Date(), naamVan = String, vuil =
     else zet({ id: `ver-wind-${i}`, soort: "windmolens", laag: "ver", x: vx, y: 0, breed: 120, hoog: 84, teken: G.windmolens, vel: "ver-wind" });
     vx += 210 + mid() * 130;
   }
+
+  // ---------- De twee katten ----------
+  items.push(...maakKatten(items, kadeBegin, kadeEinde));
 
   nieuws.sort((a, b) => b.sinds - a.sinds);
   return {

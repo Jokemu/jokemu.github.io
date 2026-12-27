@@ -1,10 +1,10 @@
 // De twee katten van Jochem: een met een witte bles en een met witte sokjes.
 // Ze zitten allebei met hun voeten op (0, 0) en zijn een kleine 40 hoog.
 
-const VACHT = "#7d6c5c";
-const STREEP = "#3d342e";
-/** Hun kop van voren: gestreept, met groene ogen. Met `bles` loopt er wit tussen de ogen omhoog. */
-function kattenkop(p, c, bles) {
+export const VACHT = "#7d6c5c";
+export const STREEP = "#3d342e";
+/** Hun kop van voren: gestreept, met groene ogen. Met `bles` loopt er wit tussen de ogen omhoog, met `dicht` slapen ze. */
+export function kattenkop(p, c, bles, dicht = false) {
   for (const k of [-1, 1]) {
     p.veel(VACHT, [[k * 10, -4], [k * 12.6, -16], [k * 3.4, -9]], { diep: 0.5 });
     p.veel("#c99c8a", [[k * 9, -6], [k * 11, -13], [k * 5.4, -8.6]], { diep: 0, rand: 0 });
@@ -40,7 +40,17 @@ function kattenkop(p, c, bles) {
   }
   c.fill();
   c.restore();
-  for (const k of [-1, 1]) {
+  if (dicht) {
+    c.strokeStyle = "#1d1a1c";
+    c.lineWidth = 1.1;
+    c.lineCap = "round";
+    c.beginPath();
+    for (const k of [-1, 1]) {
+      c.moveTo(k * 7, -1);
+      c.quadraticCurveTo(k * 4.6, 1.4, k * 2.4, -0.6);
+    }
+    c.stroke();
+  } else for (const k of [-1, 1]) {
     c.fillStyle = "#c3cc7a";
     c.beginPath();
     c.ellipse(k * 4.6, -0.8, 2.5, 2.1, 0, 0, 7);
@@ -65,7 +75,7 @@ function kattenkop(p, c, bles) {
   }
   c.stroke();
 }
-function strepen(c, lijst) {
+export function strepen(c, lijst) {
   c.strokeStyle = STREEP;
   c.lineWidth = 1.7;
   c.lineCap = "round";

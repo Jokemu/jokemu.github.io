@@ -5,8 +5,8 @@ import { GEBRUIKERS, db, naamVan } from "../gedeeld/firebase.js";
 import { bijInlogWijziging } from "../gedeeld/inloggen.js";
 import { laatstBezocht, markeerBezocht } from "../gedeeld/nieuw.js?v=202612202330";
 import { opgeslagen } from "../gedeeld/opslaan.js?v=1";
-import { maakBeeld } from "./beeld.js?v=15";
-import { bouwWereld, datumTekst } from "./wereld.js?v=15";
+import { maakBeeld } from "./beeld.js?v=16";
+import { bouwWereld, datumTekst } from "./wereld.js?v=16";
 import { PLEKKEN, WEERKEUZES, gekozenWeer, haalWeer, kiesPlek, plekNu, uurVoor, weerZin, zoekPlek, zonNu } from "./lucht.js?v=3";
 import { haalNoorderlicht, hemelVan, kalender, klokTijd, laadSterren } from "./sterren.js?v=3";
 import { effectVanVandaag } from "./knop.js?v=4";
@@ -17,6 +17,7 @@ import * as G from "./gebouwen.js?v=8";
 import { PAKKEN } from "./verkleed.js?v=5";
 import { VISSER, gevangen } from "./kade.js?v=2";
 import { SPULLEN, maakSneeuwveld } from "./sneeuwpop.js?v=2";
+import { aaiKat } from "./zwerfkatten.js?v=1";
 import { openSpel } from "./spel/spel.js?v=2";
 
 const vorigBezoek = laatstBezocht("dorp");
@@ -227,6 +228,7 @@ function tik(item, x) {
   if (item.id === "auto" && beeld.opNeus(x)) return klapLampen();
   if (item.info.knop) return drukOpKnop();
   if (item.info.hemel) return openSterren();
+  if (item.soort === "kat") aaiKat(item);
   toonKaartje(item);
 }
 
@@ -383,7 +385,7 @@ function tekenNieuws() {
     }),
   );
 
-  const opvallend = items.filter((i) => i.info && !i.info.knop && /^(hok|super|huis-bakker|tosti|visser|sneeuwpop|telescoop|plek-|kerk|tegelhuis|bouw-|garage|auto|ballon-|molen-1$)/.test(i.id));
+  const opvallend = items.filter((i) => i.info && !i.info.knop && /^(hok|super|huis-bakker|tosti|visser|sneeuwpop|telescoop|plek-|kerk|tegelhuis|bouw-|garage|auto|ballon-|kat-|molen-1$)/.test(i.id));
   $("register").replaceChildren(
     ...opvallend.map((i) => {
       const knop = document.createElement("button");
