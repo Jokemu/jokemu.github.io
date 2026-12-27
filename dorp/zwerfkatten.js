@@ -10,7 +10,7 @@
 import { klem, tussen } from "./papier.js?v=3";
 import { STREEP, VACHT, kattenkop, strepen } from "./katten.js?v=2";
 
-export const NAMEN = { bles: "De kat met de bles", sokjes: "De kat met de sokjes" };
+export const NAMEN = { bles: "Max", sokjes: "Mila" };
 
 const WIT = "#f8f3ea";
 const ROSSIG = "#b98a5c";
@@ -36,11 +36,11 @@ function plekkenIn(items) {
   plek("hek", 60, 12, ["zit", "lig"], "Telt de kuikens. Voor de derde keer.");
   plek("kip", -5, 14, ["zit"], "Heeft oogcontact met de kip. De kip wint.");
   plek("huis-molenstraat", 40, 9, ["lig", "slaap", "rug"], "Woont hier niet, maar dat weet niemand.", { droog: true });
-  plek("doos", 7.5, 19.4, ["zit", "zit", "slaap"], "Past precies. Dus zit hij.", { op: 1.6, droog: true, voor: "sokjes" });
+  plek("doos", 7.5, 19.4, ["zit", "zit", "slaap"], "Past precies, dus deze doos is nu van Mila.", { op: 1.6, droog: true, voor: "sokjes" });
   plek("super", 94, 10, ["zit", "lig"], "Wacht tot de schuifdeur opengaat en gaat dan niet naar binnen.", { droog: true });
   plek("huis-bakker", 30, 9, ["zit", "slaap", "rug"], "Hier is de stoep warm, van de oven.", { droog: true });
   plek("tosti", 2, 14, ["zit"], "Hoopt op een korstje kaas.", { droog: true, kan: (i) => i.open });
-  plek("kerk", 100, 9, ["lig", "zit"], "Zit op het plein alsof het van hem is.");
+  plek("kerk", 100, 9, ["lig", "zit"], "Heeft het plein in bezit genomen.");
   plek("kerstboom", 6, 13, ["zit"], "Kijkt naar de ballen. Heeft plannen.");
   plek("bankje", 20, 14.2, ["lig", "slaap", "rug"], "Bezet. Zoek maar een ander bankje.", { op: 12 });
   plek("tegelhuis", 30, 10, ["zit"], "Leest de tegeltjes. Doet alsof.");
@@ -55,7 +55,7 @@ export function maakKatten(items, van, tot) {
   const winkel = items.find((i) => i.id === "super");
   const doos = winkel && {
     id: "doos", laag: "voor", x: winkel.x + 78, y: 19, breed: DOOS.breed, hoog: DOOS.hoog, onder: 10, sinds: 0, teken: tekenDoosAchter, vel: "doos-achter",
-    info: { titel: "Een doos", tekst: "Zat iets in van de supermarkt. Nu is hij van de katten." },
+    info: { titel: "Een doos", tekst: "Zat iets in van de supermarkt. Nu is hij van Mila." },
   };
   const voorkant = doos && { id: "doos-voor", laag: "voor", x: doos.x, y: 19.8, breed: DOOS.breed, hoog: DOOS.hoog, onder: 10, sinds: 0, teken: tekenDoosVoor, vel: "doos-voor" };
   const alles = doos ? [...items, doos] : items;
@@ -103,11 +103,11 @@ function verzin(kat, ander, weer, diep) {
   if (!nat && lot < 0.26 && !ander.s.op && ander.s.doet !== "loopt") {
     // Bij de ander gaan zitten
     const kant = s.x < ander.s.x ? -1 : 1;
-    doel = { x: ander.s.x + kant * 9.5, y: ander.s.y + 0.4, op: 0, houding: ["zit", "lig", "slaap"], zin: "Even bij elkaar.", kijk: -kant };
+    doel = { x: ander.s.x + kant * 9.5, y: ander.s.y + 0.4, op: 0, houding: ["zit", "lig", "slaap"], zin: `Even bij ${NAMEN[ander.wie]}.`, kijk: -kant };
   } else if (mag.length && (nat || lot < 0.72)) doel = kies(mag);
   else {
     const x = klem(s.x + (Math.random() < 0.5 ? -1 : 1) * tussenin(90, 340), kat.van + 20, kat.tot - 20);
-    doel = { x, y: tussenin(11, 21), op: 0, houding: ["zit", "zit", "lig"], zin: "Loopt een rondje. Waarom weet hij zelf ook niet." };
+    doel = { x, y: tussenin(11, 21), op: 0, houding: ["zit", "zit", "lig"], zin: "Loopt een rondje. Zonder duidelijke reden." };
   }
   // Soms krijgt een kat het zomaar op zijn heupen
   const gek = !diep && Math.random() < 0.13;

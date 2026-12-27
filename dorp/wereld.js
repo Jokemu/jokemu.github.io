@@ -18,7 +18,7 @@ import { PAKKEN } from "./verkleed.js?v=5";
 import { BIEFSTUK, TOSTI, VISSER, isOpen, tekenTosti, tekenVisser } from "./kade.js?v=2";
 import { kuikenVoor } from "../kip/tekeningen.js?v=202612211200";
 import { maakBewoners } from "./bewoners.js?v=3";
-import { maakKatten } from "./zwerfkatten.js?v=1";
+import { maakKatten } from "./zwerfkatten.js?v=2";
 import { getal } from "../gedeeld/verbruik.js?v=202612211200";
 
 const DAG = 86400000;

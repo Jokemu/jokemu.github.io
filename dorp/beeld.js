@@ -12,7 +12,7 @@ import { VISSER, isOpen, kringen, leefBiefstuk, leefTosti, leefVisser } from "./
 import { momentVan } from "./feestdagen.js?v=7";
 import { discokleur, vuurpijl } from "./knop.js?v=4";
 import { loopRond, tekenBewoner } from "./bewoners.js?v=3";
-import { loopKatten, tekenKat } from "./zwerfkatten.js?v=1";
+import { loopKatten, tekenKat } from "./zwerfkatten.js?v=2";
 import { maakWolken } from "./wolken.js?v=4";
 import { schemerLicht, schemerVan, tekenSchemerlucht, tekenStrijklicht, tekenZonnepad } from "./schemer.js?v=2";
 import { kipSvg, kuikenSvg } from "../kip/tekeningen.js?v=202612211200";
