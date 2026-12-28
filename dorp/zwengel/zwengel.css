@@ -159,8 +159,11 @@
 }
 
 .zw-uitleg {
-  flex: 1;
   color: var(--gedempt);
+}
+
+.zw-rij .zw-uitleg {
+  flex: 1;
 }
 
 .zw-tip {
@@ -681,7 +684,9 @@
 }
 
 .zwengel.breed .zw-kop {
-  padding: 18px 20px 0;
+  left: auto;
+  width: 390px;
+  padding: 18px 22px 0;
 }
 
 .zwengel.breed .zw-tools {
