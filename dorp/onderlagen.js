@@ -31,7 +31,7 @@ export const GRACHT = {
     const r = toeval("gracht");
     for (let i = 0; i < (R - L) / 34; i++) {
       const x = L + r() * (R - L);
-      c.fillStyle = verloop(c, [0, -178], [0, -40], `rgba(255,255,255,${0.13 - nacht * 0.1})`, "rgba(255,255,255,0)");
+      c.fillStyle = verloop(c, [0, -178], [0, -36], "rgba(255,255,255,0)", `rgba(255,255,255,${0.13 - nacht * 0.1})`, "rgba(255,255,255,0.05)", "rgba(255,255,255,0)");
       c.beginPath(); c.moveTo(x, -178); c.lineTo(x + 7 + r() * 10, -178); c.lineTo(x - 26 + r() * 8, -34); c.lineTo(x - 44, -34); c.fill();
     }
     const plant = (x, h, kleur) => { for (let i = 0; i < 4; i++) p.lijn(kleur, 1.7, [[x + i * 3, -12], [x + i * 3 + 3, -12 - h * 0.4], [x + i * 3 - 2, -12 - h * 0.75], [x + i * 3 + 2 + i, -12 - h * (0.8 + r() * 0.3)]], { diep: 0.6 }); };
@@ -77,6 +77,7 @@ export const GRACHT = {
     // Een eendje van onderen gezien: twee pootjes die het druk hebben
     const x = stil ? 66 : ((t / 90) % 330) - 60;
     const boos = tel.eend && t - tel.eend < 1800 ? 3 : 1;
+    for (const [b, a] of [[24, 0.1], [18, 0.2]]) vlak(c, `rgba(255,255,255,${a})`, (q) => q.ellipse(x + 1, -171.6, b, b * 0.13, 0, 0, ROND));
     vlak(c, "#e9e4d8", (q) => { q.moveTo(x - 13, -172); q.quadraticCurveTo(x - 10, -159, x + 4, -160); q.quadraticCurveTo(x + 14, -161, x + 15, -172); q.closePath(); });
     for (const [i, dx] of [[0, -3], [1, 4]]) {
       const h = stil ? 0.3 : Math.sin(t / (190 / boos) + i * Math.PI) * 0.75;
