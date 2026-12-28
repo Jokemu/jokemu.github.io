@@ -18,7 +18,9 @@ import { PAKKEN } from "./verkleed.js?v=5";
 import { BIEFSTUK, TOSTI, VISSER, isOpen, tekenTosti, tekenVisser } from "./kade.js?v=2";
 import { kuikenVoor } from "../kip/tekeningen.js?v=202612230900";
 import { maakBewoners } from "./bewoners.js?v=3";
-import { maakKrant, zondagVan } from "./krant.js?v=1";
+import { LOKET, loket } from "./loketgebouw.js?v=1";
+import { kwijtIn, middenin, nummerVan, weekSleutel } from "./verloren.js?v=1";
+import { maakKrant, zondagVan } from "./krant.js?v=2";
 import { LEZER, tekenLezer } from "./krantenlezer.js?v=1";
 import { maakKatten } from "./zwerfkatten.js?v=2";
 import { getal } from "../gedeeld/verbruik.js?v=202612211200";
@@ -226,7 +228,7 @@ export function bouwWereld(gegevens, { nu = new Date(), naamVan = String, vuil =
   if (sfeer.oliebollen) zet({ id: "oliebollen", x: plein + 138, y: 13, laag: "voor", breed: 74, hoog: 76, teken: G.oliebollenkraam, vel: "oliebollen", info: { titel: "Oliebollenkraam", tekst: "Open tot en met oudjaarsdag." } });
   else zet({ id: "bankje", x: plein + 140, y: 14, laag: "voor", breed: 39, hoog: 28, teken: G.bank, vel: "bankje" });
   // De krantenlezer heeft zijn eigen bankje, met de krant van afgelopen zondag
-  const krant = maakKrant(gegevens, zondagVan(t), naamVan);
+  const krant = maakKrant(gegevens, zondagVan(Date.now()), naamVan);
   const lezer = zet({
     id: "krantenlezer", soort: "krantenlezer", x: plein + 219, y: 15, laag: "voor", breed: LEZER.breed, hoog: LEZER.hoog, onder: 4, stand: "lezen", kort: krant.kort,
     teken: (p) => tekenLezer(p, lezer.stand, krant.kort), vel: `lezer-lezen-${krant.kort.join()}`, info: { titel: "De krantenlezer", krant: true },
@@ -243,6 +245,13 @@ export function bouwWereld(gegevens, { nu = new Date(), naamVan = String, vuil =
   for (const q of opVolgorde) meld(tijd(q.gemaakt), "Een nieuw tegeltje in de gevel van het tegelhuis", "tegelhuis");
   x += maatT.breed + 5;
   Object.assign(huis("tuinstraat", { titel: "Tuinstraat 7", tekst: "Er bakt nu iemand een biefstuk. Uit de vriezer.", dicht: "Kijkt uit op de bouwplaats." }), { soort: "nachtkok", uren: BIEFSTUK });
+  // Het loket: de laatste vondsten staan op de plank achter het luik
+  const vondsten = gegevens.gevonden || {};
+  const plank = Object.keys(vondsten).filter((w) => nummerVan(w) >= 0).sort().reverse().slice(0, 6).map((w) => kwijtIn(w));
+  x += 9;
+  zet({ id: "loket", soort: "loket", x, ...LOKET, teken: (p) => loket(p, plank.map((k) => k.ding)), vel: `loket-${plank.map((k) => k.nummer).join()}`, tot: 23, info: { titel: "Gevonden voorwerpen", loket: true } });
+  for (const [w, v] of Object.entries(vondsten)) if (nummerVan(w) >= 0) meld(v.op, `${naamVan(v.door)} bracht ${middenin(kwijtIn(w).ding.naam)} naar het loket`, "loket");
+  x += LOKET.breed + 12;
   // Op dinsdag staan alle bakken aan de weg
   for (const [i, h] of (nu.getDay() === 2 ? huizen : huizen.slice(-1)).entries()) zet({ id: `kliko-${i}`, x: h.x + h.breed - 30, y: 7, laag: "voor", breed: 29, hoog: 24, teken: G.klikos, vel: "kliko" });
 
@@ -371,6 +380,14 @@ export function bouwWereld(gegevens, { nu = new Date(), naamVan = String, vuil =
       id: "sneeuwpop", soort: "sneeuwpop", x: plein + 48, y: 14, laag: "voor", breed: 34, hoog: 50, pop: sneeuwpop,
       info: { titel: "Sneeuwpop", tekst: `Gemaakt${wie} op ${datumTekst(sneeuwpop.gemaakt)}.${sneeuwpop.smelt > 0.55 ? " Er is niet veel meer van over." : sneeuwpop.smelt > 0.08 ? " Hij begint te smelten." : ""}`, pop: true },
     });
+  }
+
+  // ---------- Wat er deze week kwijt is ----------
+  const kwijt = kwijtIn(weekSleutel());
+  const bij = kwijt?.plek.pagina === "dorp" && !vondsten[weekSleutel()] && items.find((i) => i.id === kwijt.plek.bij);
+  if (bij) {
+    const { ding, plek } = kwijt;
+    zet({ id: "verloren", x: bij.x + plek.dx, y: plek.dy, laag: "voor", breed: ding.breed, hoog: ding.hoog, onder: 5, teken: ding.teken, vel: `verloren-${kwijt.nummer}`, info: { titel: "Iets raars", verloren: kwijt } });
   }
 
   // ---------- Feestdagen ----------

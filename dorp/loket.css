@@ -1,0 +1,314 @@
+/* Het loket van dichtbij: groen geschilderd hout, een balie, en een kast met kaartjes. */
+
+.loket {
+  --groen: light-dark(#2f5d57, #1d3a37);
+  --groen-diep: light-dark(#28514b, #162e2c);
+  --hout: light-dark(#b98a5b, #7d5a3a);
+  --hout-diep: light-dark(#8a623c, #573d27);
+  --achterkant: light-dark(#6a4d39, #33261d);
+  --kaartje: light-dark(#fbf6e8, #e4dcc8);
+  --inkt: #26231c;
+  --kop: "Cormorant Garamond", Georgia, serif;
+  position: fixed;
+  inset: 0;
+  z-index: 45;
+  background: rgba(8, 12, 34, 0.58);
+  outline: none;
+  animation: loket-licht 0.25s;
+}
+
+.loket.weg {
+  opacity: 0;
+  transition: opacity 0.22s;
+}
+
+.loket-in {
+  position: absolute;
+  inset: 0;
+  overflow: hidden auto;
+  overscroll-behavior: contain;
+  background: var(--groen);
+}
+
+/* ---------- De balie ---------- */
+
+.balie {
+  position: relative;
+  min-height: calc(env(safe-area-inset-top) + 248px);
+  padding: calc(env(safe-area-inset-top) + 72px) 14px 92px clamp(176px, 47%, 330px); /* onderin de bel en de balie */
+  background:
+    linear-gradient(var(--hout), var(--hout)) 0 100% / 100% 34px no-repeat,
+    repeating-linear-gradient(90deg, transparent 0 62px, var(--groen-diep) 62px 64px),
+    var(--groen);
+  box-shadow:
+    inset 0 -4px 0 var(--hout-diep),
+    0 10px 16px -8px rgba(0, 0, 0, 0.5);
+}
+
+.balie-doek {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+}
+
+.balie .praat {
+  position: relative;
+  width: fit-content;
+  max-width: 440px;
+  margin: 0;
+  padding: 12px 14px 13px;
+  border-radius: 12px 12px 12px 2px;
+  background: var(--kaartje);
+  color: var(--inkt);
+  font-size: 16px;
+  line-height: 1.38;
+  text-wrap: pretty;
+  box-shadow: 0 8px 18px -10px rgba(0, 0, 0, 0.6);
+}
+
+.bel {
+  position: absolute;
+  width: 60px;
+  height: 48px;
+  padding: 0;
+  border: 0;
+  background:
+    radial-gradient(circle at 50% 8px, #f0cf7a 3.5px, transparent 4px),
+    radial-gradient(ellipse at 38% 22px, rgba(255, 255, 255, 0.75) 2px, transparent 7px) 0 0 no-repeat,
+    radial-gradient(circle at 50% 33px, #d9a53a 21.5px, transparent 22px) 0 0 / 100% 33px no-repeat,
+    linear-gradient(#5e4320, #5e4320) 50% 33px / 48px 4px no-repeat;
+  transform-origin: 50% 36px;
+  cursor: pointer;
+}
+
+.loket-dicht {
+  position: absolute;
+  top: calc(env(safe-area-inset-top) + 14px);
+  right: 14px;
+  width: 44px;
+  height: 44px;
+  border: 0;
+  border-radius: 50%;
+  background: var(--kaartje);
+  color: var(--inkt);
+  display: grid;
+  place-items: center;
+  box-shadow: 0 6px 16px -8px rgba(0, 0, 0, 0.7);
+}
+
+/* ---------- De kast ---------- */
+
+.kast {
+  max-width: 900px;
+  margin: 0 auto;
+  padding: 26px 14px calc(env(safe-area-inset-bottom) + 34px);
+  color: #f7f0de;
+}
+
+.kast-kop {
+  margin: 0 4px 18px;
+}
+
+.kast h2 {
+  margin: 0 0 4px;
+  font: 700 36px/1 var(--kop);
+}
+
+.kast p {
+  margin: 0;
+  font-size: 16px;
+  line-height: 1.45;
+}
+
+.planken {
+  margin: 0;
+  padding: 10px;
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 0 8px;
+  list-style: none;
+  background: var(--hout);
+  border-radius: 5px;
+  box-shadow:
+    inset 0 0 0 1px rgba(255, 255, 255, 0.14),
+    0 18px 34px -20px rgba(0, 0, 0, 0.8);
+}
+
+.vak {
+  display: grid;
+  grid-template-rows: auto 1fr;
+}
+
+.vak-ruimte {
+  height: 138px;
+  display: grid;
+  place-items: end center;
+  background: linear-gradient(rgba(0, 0, 0, 0.34), rgba(0, 0, 0, 0.06) 34px), var(--achterkant);
+  box-shadow: 0 7px 0 var(--hout);
+}
+
+.vak-ruimte canvas {
+  margin-bottom: -7px;
+}
+
+/* De voorkant van de plank, met het kaartje eraan */
+.label {
+  position: relative;
+  z-index: 1;
+  margin: -1px 7px 16px;
+  padding: 15px 5px 10px;
+  background: var(--kaartje);
+  color: var(--inkt);
+  border-radius: 3px;
+  text-align: center;
+  box-shadow: 0 5px 10px -5px rgba(0, 0, 0, 0.55);
+}
+
+.label::before {
+  content: "";
+  position: absolute;
+  top: 5px;
+  left: calc(50% - 4px);
+  width: 8px;
+  height: 8px;
+  border-radius: 50%;
+  background: var(--hout-diep);
+}
+
+.label b {
+  display: block;
+  margin-bottom: 4px;
+  font: 700 20px/1.08 var(--kop);
+  text-wrap: balance;
+}
+
+.label :is(span, em) {
+  display: block;
+  font-size: 14.5px;
+  line-height: 1.32;
+}
+
+.label em {
+  color: #675f4e;
+}
+
+.vak.leeg {
+  grid-template-rows: 1fr;
+  padding-bottom: 16px;
+}
+
+.vak.leeg .vak-ruimte {
+  height: auto;
+  min-height: 104px;
+}
+
+.vak.vermist .label {
+  background: none;
+  color: #f7f0de;
+  box-shadow: inset 0 0 0 1.5px rgba(247, 240, 222, 0.55);
+}
+
+.vak.vermist .label::before {
+  display: none;
+}
+
+.vak.vermist .label {
+  padding-top: 11px;
+}
+
+/* In het stof is te zien dat hier iets hoort te staan */
+.stof {
+  width: 74px;
+  height: 12px;
+  margin-bottom: 4px;
+  border-radius: 50%;
+  background: rgba(247, 240, 222, 0.3);
+  filter: blur(2px);
+}
+
+.vak.nieuw canvas {
+  animation: op-de-plank 0.7s 1.3s cubic-bezier(0.4, 0, 0.6, 1) backwards;
+}
+
+.vak.nieuw .label {
+  transform-origin: 50% 9px;
+  animation: kaartje-eraan 0.8s 1.9s backwards;
+}
+
+.kast .loket-let-op {
+  margin-top: 16px;
+  padding: 12px 14px;
+  border-radius: 5px;
+  background: var(--groen-diep);
+}
+
+.kast .kast-voet {
+  max-width: 34em;
+  margin: 18px 4px 0;
+}
+
+.loket :is(button):focus-visible {
+  outline: 3px solid #f0cf7a;
+  outline-offset: 3px;
+}
+
+@keyframes loket-licht {
+  from {
+    opacity: 0;
+  }
+}
+
+@keyframes op-de-plank {
+  from {
+    opacity: 0;
+    transform: translateY(-96px) rotate(12deg);
+  }
+  62% {
+    opacity: 1;
+    transform: none;
+  }
+  78% {
+    transform: translateY(-9px) rotate(-3deg);
+  }
+}
+
+@keyframes kaartje-eraan {
+  from {
+    opacity: 0;
+    transform: rotate(16deg);
+  }
+  45% {
+    opacity: 1;
+    transform: rotate(-7deg);
+  }
+  72% {
+    transform: rotate(3deg);
+  }
+}
+
+@media (min-width: 700px) {
+  .loket-in {
+    inset: 24px;
+    max-width: 960px;
+    margin: 0 auto;
+    border-radius: 8px;
+  }
+
+  .loket-dicht {
+    top: 40px;
+    right: max(40px, 50vw - 464px);
+  }
+
+  .planken {
+    grid-template-columns: repeat(4, minmax(0, 1fr));
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .loket,
+  .loket :is(canvas, .label) {
+    animation: none !important;
+    transition: none !important;
+  }
+}

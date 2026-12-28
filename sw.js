@@ -95,6 +95,8 @@ function verwijzingen(tekst, soort, adres) {
     pak(/<(?:link|script|img)\b[^>]*?\s(?:src|href)="([^"]+)"/g);
   } else if (/javascript/.test(soort)) {
     pak(/\b(?:from|import)\s*\(?\s*["']((?:\.|\/|https:)[^"'\s]+)["']/g);
+    // Opmaak die pas geladen wordt als je hem nodig hebt (de krant, het loket)
+    pak(/\b(?:laadOpmaak|new URL)\("([^"\s]+\.css\?[^"\s]*|https:\/\/fonts\.googleapis\.com\/[^"\s]+)"/g);
   } else if (/css/.test(soort)) {
     // Google stuurt elk alfabet apart; het Latijnse is genoeg
     const deel = adres.startsWith(LETTERS[0]) ? tekst.split("/*").filter((blok) => /^\s*latin\s*\*\//.test(blok)).join("") : tekst;

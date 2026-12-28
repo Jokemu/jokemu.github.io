@@ -89,7 +89,9 @@ export function tekenRoute({ vak, svg, breedte, geweest, komt, onderschrift, maa
       return knop;
     }),
   );
-  return { hoogte, hier: hier.y, plekVan, naast: { x: R + 6, y: hier.y + 33 } };
+  // Plekken naast de weg waar alleen bomen en bergen staan
+  const leeg = rijen.filter((rij) => !rij.ver && !rij.hier).map((rij) => ({ x: rij.kant < 0 ? R - 6 : L + 6, y: rij.y - 13 }));
+  return { leeg, hoogte, hier: hier.y, plekVan, naast: { x: R + 6, y: hier.y + 33 } };
 }
 
 /** De kust van elk stuk land. Tegenover een speld hapt de zee er een stukje uit. */

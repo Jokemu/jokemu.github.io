@@ -131,6 +131,9 @@ dorp/                             Bebouwde kom (het dorp dat groeit uit alle and
   krant.js                        De Bebouwde Bode: maakt van alles wat er in een week gebeurde een krant (advertenties toevoegen mag)
   krantblad.js, krant.css         de krant op papier: opmaak, prenten, foto's en het weer
   krantenlezer.js                 de man op het bankje die hem leest, in de regen en 's nachts ook
+  verloren.js                     wat er elke week kwijtraakt en waar het ligt (dingen en plekken toevoegen mag)
+  loketgebouw.js                  het loket voor gevonden voorwerpen en de dame achter de balie
+  loket.js, loket.css             het loket van dichtbij: de balie en de kast met alles wat gevonden is
   bewoners.js                     de mensen op de kade: hoeveel, wanneer en hoe ze eruitzien
   lucht.js                        zon, maan en het weer (standaardplaatsen: bovenin, bij PLEKKEN)
   knop.js                         Niet op drukken: wat de knop per dag doet
@@ -156,6 +159,8 @@ gedeeld/                          code die meerdere pagina's gebruiken
   thema.js                        licht/donker (volgt je apparaat, of je keuze op de startpagina)
   geheim.js                       laadt geheim/ op twee dagen per jaar, en doet anders niets
   nieuw.js                        onthoudt je laatste bezoek, voor de "Nieuw"-bolletjes
+  gevonden.js, gevonden.css       legt het verloren ding van de week neer, als het op die pagina ligt
+  vondsten.js                     wie wat gevonden heeft (database: `dorp`, `gevonden-<naam>`)
   terug.css, terug.js             de terugknop: een rondje glas linksboven, op elke pagina hetzelfde
   glas.css, glas.js               helder glas dat de pagina eronder breekt (echt breken kan alleen in Chrome, Edge en Android)
   reacties.js, reacties.css       hartje, lach, ster en duim
@@ -171,6 +176,8 @@ firestore.rules                   wie wat mag lezen en schrijven (plak in Fireba
 **Zelf kiezen:** wie nog niks gekozen heeft ziet de oude versie. Wat iemand kiest wordt bewaard op het apparaat en in de database, bij `dorp` als `beginscherm-<naam>`. Lukt het bewaren in de database niet, dan staat `dorp` nog niet in de regels: plak **firestore.rules** opnieuw in Firebase (stap 7).
 
 **De krant:** elke zondag een nieuwe, over de zondag tot en met de zaterdag ervoor. Er wordt niks voor bewaard: hij wordt elke keer opnieuw geschreven uit de klussen, plannen, tegeltjes, briefjes, tankbeurten, kuikens, foto's en spelletjes. Haal je iets weg, dan staat het dus ook niet meer in de oude krant. Een tijdcapsule blijft geheim tot hij open mag.
+
+**Gevonden voorwerpen:** elke zondag raakt er iets kwijt. Het ligt een week lang op één plek op de site en wie het vindt, brengt het naar het loket. Wat er kwijt is en waar het ligt gaat op volgorde door `DINGEN` en `PLEKKEN` in `dorp/verloren.js`. Zet iets nieuws onderaan `DINGEN`, anders verspringt de rest. Niet in die lijst kijken als je nog wilt zoeken.
 
 **Spelletjes:** ieders stand staat in de database bij `dorp` als `spel-<naam>`, en ook op het apparaat zelf. Welk spelletje achter welk kaartje zit staat bij `SPELLETJES` in `dorp/dorp.js`.
 

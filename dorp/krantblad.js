@@ -4,7 +4,7 @@
 //     items     alles wat in het dorp staat, om plaatjes van te maken
 //     fotosVan  (van, tot) → belofte van foto's die in die week bij een plan zijn gezet
 
-import { NAAM, dagTekst, maakKrant, weekVerder, zondagVan } from "./krant.js?v=1";
+import { NAAM, dagTekst, maakKrant, weekVerder, zondagVan } from "./krant.js?v=2";
 import { klem, maakVel, zetVel } from "./papier.js?v=3";
 import * as G from "./gebouwen.js?v=8";
 import { PLEKGEBOUWEN } from "./reserve.js?v=11";
@@ -144,6 +144,7 @@ function inhoudVan(s) {
   if (s.link) {
     const a = el("a", "verder", s.link[1]);
     a.href = s.link[0];
+    if (s.link[0] === "#loket") a.addEventListener("click", (e) => { e.preventDefault(); sluitKrant(); opties.naarLoket(); });
     uit.push(a);
   }
   return uit;

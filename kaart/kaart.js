@@ -13,7 +13,7 @@ import {
 import { db, naamVan } from "../gedeeld/firebase.js";
 import { bijInlogWijziging } from "../gedeeld/inloggen.js";
 import { gedaanOp, langsDeWeg } from "../gedeeld/kaart.js?v=202612262210";
-import { tekenRoute } from "./route.js?v=1";
+import { tekenRoute } from "./route.js?v=2";
 import { markeerBezocht } from "../gedeeld/nieuw.js?v=202612202330";
 import { koppelFotos, toonFotosVan, stopFotos, verwijderFotosVan } from "./fotos.js?v=202612261830";
 
@@ -103,6 +103,7 @@ function tekenKaart() {
     onderschrift: (plek) => (plek.bezocht ? gedaanTekst(plek) : wanneerVan(plek)),
     maakSpeld,
   });
+  $("spelden").dataset.leeg = JSON.stringify(kaart.leeg); // voor gedeeld/gevonden.js
   zetErbij();
   if (had) $("spelden").querySelector(`[data-id="${CSS.escape(had)}"]`)?.focus({ preventScroll: true });
 

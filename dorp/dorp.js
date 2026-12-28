@@ -5,8 +5,8 @@ import { GEBRUIKERS, db, naamVan } from "../gedeeld/firebase.js";
 import { bijInlogWijziging } from "../gedeeld/inloggen.js";
 import { laatstBezocht, markeerBezocht } from "../gedeeld/nieuw.js?v=202612202330";
 import { opgeslagen } from "../gedeeld/opslaan.js?v=1";
-import { maakBeeld } from "./beeld.js?v=18";
-import { bouwWereld, datumTekst } from "./wereld.js?v=18";
+import { maakBeeld } from "./beeld.js?v=19";
+import { bouwWereld, datumTekst } from "./wereld.js?v=19";
 import { PLEKKEN, WEERKEUZES, gekozenWeer, haalWeer, kiesPlek, plekNu, uurVoor, weerZin, zoekPlek, zonNu } from "./lucht.js?v=3";
 import { haalNoorderlicht, hemelVan, kalender, klokTijd, laadSterren } from "./sterren.js?v=3";
 import { effectVanVandaag } from "./knop.js?v=4";
@@ -17,7 +17,9 @@ import * as G from "./gebouwen.js?v=8";
 import { PAKKEN } from "./verkleed.js?v=5";
 import { VISSER, gevangen } from "./kade.js?v=2";
 import { SPULLEN, maakSneeuwveld } from "./sneeuwpop.js?v=2";
-import { zondagVan } from "./krant.js?v=1";
+import { zondagVan } from "./krant.js?v=2";
+import { weekSleutel } from "./verloren.js?v=1";
+import { leverIn, volgVondsten } from "../gedeeld/vondsten.js?v=1";
 import { aaiKat } from "./zwerfkatten.js?v=2";
 import { openSpel } from "./spel/spel.js?v=3";
 
@@ -43,6 +45,11 @@ beeld.klok = () => {
   return nu;
 };
 const gegevens = {};
+let vondsten = {}; // wat er bij het loket is ingeleverd
+let loketLukt = true;
+let loketBinnen = false; // weten we al wat er is ingeleverd?
+/** Alles waar het dorp en de krant over gaan. De sneeuwpop ook als hij gesmolten is, voor de krant. */
+const alles = () => ({ ...gegevens, sneeuwpop: popHier(), gevonden: vondsten });
 let begonnen = false;
 let bekendeIds = new Set();
 let snelheid = 0;
@@ -57,8 +64,7 @@ let laatsteTijd = 0;
 // ---------------------------------------------------------------------------
 
 function herbouw() {
-  gegevens.sneeuwpop = popHier(); // ook als hij gesmolten is, voor de krant
-  const wereld = bouwWereld(gegevens, { nu: beeld.klok(), naamVan, vuil: vuilNu(), sneeuwpop: popNu() });
+  const wereld = bouwWereld(alles(), { nu: beeld.klok(), naamVan, vuil: vuilNu(), sneeuwpop: popNu() });
   beeld.wereld = wereld;
   // Is een gebouw een maatje gegroeid, dan klapt het ook opnieuw op
   const sleutel = (i) => (i.trap ? `${i.id}#${i.trap}` : i.id);
@@ -77,6 +83,7 @@ function herbouw() {
   houdBinnen();
   tekenNieuws();
   werkKrantBij();
+  kijkOfJeIetsBrengt();
   // Staat het kaartje open van iets dat je net nog een keer deed, dan klopt de tekst meteen weer
   const zelfde = gekozen?.info.herhaal && wereld.items.find((i) => i.id === gekozen.id);
   if (zelfde) toonKaartje(zelfde), $("keren").hidden || tekenKeren();
@@ -232,6 +239,8 @@ function tik(item, x) {
   if (item.info.knop) return drukOpKnop();
   if (item.info.hemel) return openSterren();
   if (item.info.krant) return pakKrant();
+  if (item.info.loket) return pakLoket();
+  if (item.info.verloren) return pakVondst(item.info.verloren);
   if (item.soort === "kat") aaiKat(item);
   toonKaartje(item);
 }
@@ -244,7 +253,7 @@ function klapLampen() {
 }
 
 /** Loop naar iets toe en vertel erover. */
-function gaNaar(id) {
+function gaNaar(id, { nieuw = false } = {}) {
   const item = beeld.wereld.items.find((i) => i.id === id);
   if (!item) return;
   const [laag, hoog] = grenzen();
@@ -256,6 +265,7 @@ function gaNaar(id) {
   doel = klem(x, laag, hoog);
   if (item.info.hemel) openSterren();
   else if (item.info.krant) pakKrant();
+  else if (item.info.loket) pakLoket(nieuw);
   else if (!item.info.knop) toonKaartje(item);
 }
 
@@ -390,7 +400,7 @@ function tekenNieuws() {
     }),
   );
 
-  const opvallend = items.filter((i) => i.info && !i.info.knop && /^(hok|super|huis-bakker|tosti|krantenlezer|visser|sneeuwpop|telescoop|plek-|kerk|tegelhuis|bouw-|garage|auto|ballon-|kat-|molen-1$)/.test(i.id));
+  const opvallend = items.filter((i) => i.info && !i.info.knop && /^(hok|super|huis-bakker|tosti|krantenlezer|loket|visser|sneeuwpop|telescoop|plek-|kerk|tegelhuis|bouw-|garage|auto|ballon-|kat-|molen-1$)/.test(i.id));
   $("register").replaceChildren(
     ...opvallend.map((i) => {
       const knop = document.createElement("button");
@@ -418,6 +428,11 @@ function werkKrantBij() {
   $("knop-krant").hidden = !begonnen || gelezen === zondagVan(Date.now()).toDateString();
 }
 
+/** Haalt een stylesheet op. Klaar zodra hij er is. */
+const laadOpmaak = (href) => new Promise((klaar) => document.head.append(Object.assign(document.createElement("link"), { rel: "stylesheet", href, onload: klaar, onerror: klaar })));
+/** De letters van de krant en de kaartjes. Daar wacht niemand op. */
+const laadLetters = () => void laadOpmaak("https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,700;1,500;1,600&family=Newsreader:ital,opsz,wght@0,6..72,400;0,6..72,600;1,6..72,400&display=swap");
+
 /** Foto's die in die week bij een plan zijn gezet. */
 async function fotosVan(van, tot) {
   const snapshot = await getDocs(query(collection(db, "fotos"), where("gemaakt", ">=", van), where("gemaakt", "<", tot)));
@@ -428,26 +443,60 @@ async function pakKrant() {
   sluitKaartje();
   sluitBladen();
   if (!krantblad) {
-    for (const href of ["krant.css?v=1", "https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,700;1,500;1,600&family=Newsreader:ital,opsz,wght@0,6..72,400;0,6..72,600;1,6..72,400&display=swap"])
-      document.head.append(Object.assign(document.createElement("link"), { rel: "stylesheet", href }));
     try {
-      krantblad = await import("./krantblad.js?v=1");
-      // Zonder opmaak is het geen krant
-      await new Promise((klaar) => {
-        const link = document.querySelector('link[href^="krant.css"]');
-        if (link.sheet) return klaar();
-        link.onload = link.onerror = klaar;
-      });
+      [krantblad] = await Promise.all([import("./krantblad.js?v=2"), laadOpmaak("krant.css?v=1"), laadLetters()]);
     } catch {
       return meld("De krant is er nog niet. Check je internet.");
     }
   }
   const spelers = [{ naam: naamVan(ik), ...spelstand.jij }, { naam: spelstand.naamAnder, ...spelstand.ander }];
-  krantblad.openKrant({ gegevens: { ...gegevens, spelers }, items: beeld.wereld.items, naamVan, fotosVan, weerPlek: plekNu(), rustig: rustig.matches, dicht: () => $("doek").focus({ preventScroll: true }) });
+  krantblad.openKrant({ gegevens: { ...alles(), spelers }, naarLoket: () => pakLoket(), items: beeld.wereld.items, naamVan, fotosVan, weerPlek: plekNu(), rustig: rustig.matches, dicht: () => $("doek").focus({ preventScroll: true }) });
   try {
     localStorage.setItem(KRANT_GELEZEN, zondagVan(Date.now()).toDateString());
   } catch {}
   werkKrantBij();
+}
+
+// ---------------------------------------------------------------------------
+// Het loket voor gevonden voorwerpen
+// ---------------------------------------------------------------------------
+
+let loketblad = null; // pas ophalen als je naar het loket gaat
+
+/** `nieuw`: je komt net iets inleveren. */
+async function pakLoket(nieuw = false) {
+  sluitKaartje();
+  sluitBladen();
+  if (!loketblad) {
+    try {
+      [loketblad] = await Promise.all([import("./loket.js?v=1"), laadOpmaak("loket.css?v=1"), laadLetters()]);
+    } catch {
+      return meld("Het loket is even dicht. Check je internet.");
+    }
+  }
+  loketblad.openLoket({ vondsten, lukt: loketLukt, naamVan, nieuw: nieuw ? weekSleutel() : "", rustig: rustig.matches, dicht: () => $("doek").focus({ preventScroll: true }) });
+}
+
+/** Het verloren ding van deze week lag in het dorp. */
+async function pakVondst({ ding, plek }) {
+  sluitKaartje();
+  const { toonVondst } = await import("../gedeeld/gevonden.js?v=1");
+  toonVondst({
+    ding,
+    inleveren: () => {
+      vondsten = { ...vondsten, [weekSleutel()]: leverIn(ik, weekSleutel(), plek.waar) };
+      herbouw();
+    },
+    daarna: () => pakLoket(true),
+  });
+}
+
+/** Kwam je van een andere pagina met iets onder je arm? */
+function kijkOfJeIetsBrengt() {
+  if (location.hash !== "#loket" || !begonnen || !loketBinnen) return;
+  history.replaceState(null, "", location.pathname + location.search);
+  const v = vondsten[weekSleutel()];
+  gaNaar("loket", { nieuw: v?.door.toLowerCase() === ik.toLowerCase() && Date.now() - v.op < 5 * 60000 });
 }
 
 // ---------------------------------------------------------------------------
@@ -1212,6 +1261,7 @@ for (const knop of document.querySelectorAll(".blad [data-sluit], .achtergrond")
 document.addEventListener("keydown", (e) => {
   if (e.key !== "Escape") return;
   if (krantblad?.krantOpen()) return krantblad.sluitKrant();
+  if (loketblad?.loketOpen()) return loketblad.sluitLoket();
   if (terugspelen) stopTerugspelen();
   if (veld) sluitSneeuw();
   sluitBladen();
@@ -1241,6 +1291,12 @@ bijInlogWijziging((gebruiker) => {
   werkWeerBij();
   volgSpelstand();
   stopLuisteren.push(
+    volgVondsten(ik, (nieuw, lukt) => {
+      const anders = JSON.stringify(nieuw) !== JSON.stringify(vondsten);
+      [vondsten, loketLukt, loketBinnen] = [nieuw, lukt, true];
+      if (anders && begonnen) bouwStraks(60);
+      kijkOfJeIetsBrengt();
+    }),
     onSnapshot(
       popPlek(),
       (snapshot) => {

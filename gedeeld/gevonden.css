@@ -1,0 +1,169 @@
+/* Het verloren ding van de week, en het kaartje als je het gevonden hebt. */
+
+.verloren {
+  position: absolute;
+  z-index: 1;
+  min-width: 44px;
+  min-height: 44px;
+  margin: 0;
+  padding: 0;
+  border: 0;
+  background: none;
+  display: grid;
+  place-items: center;
+  cursor: pointer;
+  pointer-events: auto; /* op de kaart gaan tikken anders overal doorheen */
+  animation: verloren-wiebel 14s 5s infinite;
+}
+
+.verloren canvas {
+  display: block;
+}
+
+.verloren:focus-visible {
+  outline: 3px solid #1f5aa6;
+  outline-offset: 2px;
+  border-radius: 6px;
+}
+
+@keyframes verloren-wiebel {
+  0%,
+  4%,
+  100% {
+    transform: none;
+  }
+  1% {
+    transform: rotate(-7deg);
+  }
+  2% {
+    transform: rotate(6deg);
+  }
+  3% {
+    transform: rotate(-3deg);
+  }
+}
+
+.vondst {
+  --tekst: light-dark(#26231c, #efe7d4);
+  position: fixed;
+  inset: 0;
+  z-index: 70;
+  padding: 20px 14px calc(env(safe-area-inset-bottom) + 18px);
+  display: grid;
+  place-items: end center;
+  background: rgba(8, 12, 34, 0.55);
+  animation: vondst-licht 0.2s;
+}
+
+.vondst-kaart {
+  width: min(100%, 400px);
+  max-height: 100%;
+  overflow: auto;
+  padding: 0 0 18px;
+  border-radius: 10px;
+  background: light-dark(#fbf6e8, #1d2f31);
+  color: var(--tekst);
+  text-align: center;
+  box-shadow: 0 24px 60px -18px rgba(4, 8, 24, 0.8);
+  outline: none;
+  animation: vondst-op 0.34s cubic-bezier(0.2, 0.8, 0.25, 1);
+}
+
+/* De plank waar het op staat */
+.vondst-beeld {
+  height: 210px;
+  margin-bottom: 18px;
+  display: grid;
+  place-items: end center;
+  background: linear-gradient(#2f5d57 0 194px, #b98a5b 194px 206px, #8a623c 206px);
+  border-radius: 10px 10px 0 0;
+}
+
+.vondst-beeld canvas {
+  margin-bottom: -7px;
+  animation: vondst-hop 0.5s 0.12s cubic-bezier(0.3, 1.6, 0.5, 1) backwards;
+}
+
+.vondst h2 {
+  margin: 0 22px 6px;
+  font: 700 32px/1.05 "Cormorant Garamond", Georgia, serif;
+  text-wrap: balance;
+}
+
+.vondst p {
+  margin: 0 26px 18px;
+  font-size: 17px;
+  line-height: 1.45;
+  text-wrap: pretty;
+}
+
+.vondst-knoppen {
+  margin: 0 18px;
+  display: grid;
+  gap: 4px;
+}
+
+.vondst-ja,
+.vondst-nee {
+  min-height: 48px;
+  padding: 0 16px;
+  border: 0;
+  border-radius: 8px;
+  display: grid;
+  place-items: center;
+  font: inherit;
+  font-size: 17px;
+  font-weight: 600;
+  text-decoration: none;
+  cursor: pointer;
+}
+
+.vondst-ja {
+  background: #2f5d57;
+  color: #fff;
+}
+
+.vondst-nee {
+  background: none;
+  color: var(--tekst);
+  font-weight: 400;
+}
+
+.vondst :is(.vondst-ja, .vondst-nee):focus-visible {
+  outline: 3px solid #d9a53a;
+  outline-offset: 2px;
+}
+
+@keyframes vondst-licht {
+  from {
+    opacity: 0;
+  }
+}
+
+@keyframes vondst-op {
+  from {
+    opacity: 0;
+    transform: translateY(40px);
+  }
+}
+
+@keyframes vondst-hop {
+  from {
+    transform: translateY(-46px) rotate(-8deg);
+  }
+}
+
+@media (min-width: 620px) {
+  .vondst {
+    place-items: center;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .verloren,
+  .vondst,
+  .vondst-kaart,
+  .vondst-beeld canvas {
+    animation: none;
+  }
+}

@@ -13,6 +13,7 @@ import { gebouwVoor, PLEKGEBOUWEN } from "./reserve.js?v=11";
 import { trapVan } from "./gedaan.js?v=2";
 import { berekenVerbruik, euro, getal } from "../gedeeld/verbruik.js?v=202612211200";
 import { kuikenVoor } from "../kip/tekeningen.js?v=202612230900";
+import { kwijtIn, middenin, nummerVan, weekSleutel } from "./verloren.js?v=1";
 import { vasteVraag } from "../kip/vragen.js?v=2";
 
 export const NAAM = "De Bebouwde Bode";
@@ -45,7 +46,7 @@ function gemaaktVolgensId(id, letter) {
 }
 
 /** Alles wat gebeurd is, met wanneer. `later`: het is pas in een latere week opgeschreven. */
-function gebeurtenissen({ klussen = [], tankbeurten = [], weken = {}, plekken = [], briefjes = [], quotes = [] }) {
+function gebeurtenissen({ klussen = [], tankbeurten = [], weken = {}, plekken = [], briefjes = [], quotes = [], gevonden = {} }) {
   const uit = [];
   const erbij = (soort, op, ding, meer) => op && uit.push({ soort, op, ding, ...meer });
   /** Iets met een eigen datum dat later is ingevuld, hoort in de krant van de week waarin je het invulde. */
@@ -76,6 +77,7 @@ function gebeurtenissen({ klussen = [], tankbeurten = [], weken = {}, plekken = 
     const antwoorden = Object.entries(w?.antwoorden || {});
     if (antwoorden.length >= 2) erbij("kuiken", Math.max(...antwoorden.map(([, a]) => tijd(a?.op))), { id, ...w });
   }
+  for (const [week, v] of Object.entries(gevonden)) if (nummerVan(week) >= 0) erbij("vondst", v.op, { ...kwijtIn(week), ...v });
   return uit.sort((a, b) => a.op - b.op);
 }
 
@@ -236,6 +238,16 @@ export function maakKrant(gegevens, zondag, naamVan = String) {
     });
   }
 
+  // ---------- Het loket ----------
+  for (const { ding: v } of van_("vondst")) {
+    const naam = v.ding.naam.replace(/^(Een|Eén|Het) /, "");
+    stuk({
+      rubriek: "Gevonden voorwerpen", gewicht: 38, kop: `${groot(naam)} terecht`, kort: [naam.length > 18 ? naam.split(" ").at(-1) : naam, "TERECHT"],
+      tekst: [`${naamVan(v.door)} vond ${middenin(v.ding.naam)}${v.waar ? ` ${v.waar}` : ""} en bracht het netjes naar het loket. Van wie het is weet niemand.`, `De dame achter de balie: “${v.ding.zegt}”`],
+      beeld: ["loket"], link: ["#loket", "Naar het loket"],
+    });
+  }
+
   // ---------- Sneeuw ----------
   const pop = gegevens.sneeuwpop;
   if (pop?.ballen?.length && pop.gemaakt >= van && pop.gemaakt < tot) {
@@ -279,7 +291,7 @@ export function maakKrant(gegevens, zondag, naamVan = String) {
     nummer: eerste ? Math.max(1, Math.round((zondag - eerste) / (7 * DAG)) + 1) : 1,
     heeftVorige: Boolean(eerste && zondag - eerste > DAG),
     agenda: agendaVan(gegevens, zondag, naamVan),
-    advertenties: advertentiesVan(r),
+    advertenties: advertentiesVan(r, weekSleutel(zondag.getTime()), gegevens.gevonden || {}),
   };
 }
 
@@ -309,7 +321,10 @@ const ADVERTENTIES = [
   ["Cursus", "Koplampen openklappen voor beginners. Neem een doekje mee."],
   ["Waarschuwing", "Het bankje bij de kerk is bezet door een kat. Dat blijft voorlopig zo."],
 ];
-function advertentiesVan(r) {
+/** Drie advertenties. De eerste gaat over wat er deze week kwijt is. */
+function advertentiesVan(r, week, gevonden) {
+  const kwijt = kwijtIn(week);
   const over = [...ADVERTENTIES];
-  return [0, 1, 2].map(() => over.splice(Math.floor(r() * over.length), 1)[0]);
+  const zoek = kwijt && ["Kwijt", `${kwijt.ding.naam}. ${gevonden[week] ? "Is inmiddels terecht." : "Ligt ergens op deze site. Vinder kan zich melden bij het loket."}`];
+  return [...(zoek ? [zoek] : []), ...[0, 1, 2].slice(zoek ? 1 : 0).map(() => over.splice(Math.floor(r() * over.length), 1)[0])];
 }
