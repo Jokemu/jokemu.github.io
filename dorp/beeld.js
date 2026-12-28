@@ -1288,7 +1288,5 @@ export function maakBeeld(doek, { tegel = false } = {}) {
     }
   };
 
-  /** Hoe donker het nu is, van 0 (dag) tot 1 (nacht). */
-  b.nacht = () => licht?.nacht || 0;
   return b;
 }

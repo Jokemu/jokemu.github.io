@@ -18,10 +18,9 @@ import { PAKKEN } from "./verkleed.js?v=5";
 import { BIEFSTUK, TOSTI, VISSER, isOpen, tekenTosti, tekenVisser } from "./kade.js?v=2";
 import { kuikenVoor } from "../kip/tekeningen.js?v=202612230900";
 import { maakBewoners } from "./bewoners.js?v=3";
-import { SCHACHT, schacht } from "./schacht.js?v=1";
 import { LOKET, loket } from "./loketgebouw.js?v=2";
-import { kwijtIn, middenin, nummerVan, weekSleutel } from "./verloren.js?v=3";
-import { maakKrant, zondagVan } from "./krant.js?v=4";
+import { kwijtIn, middenin, nummerVan, weekSleutel } from "./verloren.js?v=4";
+import { maakKrant, zondagVan } from "./krant.js?v=5";
 import { LEZER, tekenLezer } from "./krantenlezer.js?v=2";
 import { maakKatten } from "./zwerfkatten.js?v=2";
 import { getal } from "../gedeeld/verbruik.js?v=202612211200";
@@ -283,14 +282,12 @@ export function bouwWereld(gegevens, { nu = new Date(), naamVan = String, vuil =
     x += G.BOUW.breed + 6;
   });
 
-  // ---------- De garage, met de schacht van de mol ervoor ----------
+  // ---------- De garage ----------
   x += 26;
   const klaar = klussen.filter((k) => k.klaar).sort((a, b) => tijd(a.klaarOp) - tijd(b.klaarOp));
   const allesKlaar = klussen.length > 0 && klaar.length === klussen.length;
   const maatG = G.garageMaat(klaar.length);
   const volgende = G.GARAGE_STAPPEN.find(([vanaf]) => vanaf > klaar.length);
-  zet({ id: "schacht", x, y: 5, ...SCHACHT, teken: (p) => schacht(p, klaar.length), vel: `schacht-${klaar.length}`, gloei: [27, -20, 26, "#ffd890"], info: { titel: "Onder de grond", onder: true } });
-  x += SCHACHT.breed + 34; // de vlaggenmast van de garage staat er nog tussen
   const garageX = x;
   zet({
     id: "garage", x, ...maatG, teken: (p) => G.garage(p, klaar.length, allesKlaar), vel: `garage-${klaar.length}-${allesKlaar}`,
