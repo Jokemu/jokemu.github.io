@@ -2,7 +2,7 @@
 
 import { doorzichtig, klem, kleurVel, maakVel, meng, raamInhoud, toeval, tussen, zetVel } from "./papier.js?v=3";
 import { maakWeer, maanfase, plekNu, stemming, zonNu } from "./lucht.js?v=3";
-import { tekenMaan, tekenNoorderlicht, tekenPlaneten, tekenRegenboog, tekenSterren, tekenVallend, tekenZon } from "./hemel.js?v=3";
+import { tekenMaan, tekenNoorderlicht, tekenPlaneten, tekenRegenboog, tekenVallend, tekenZon } from "./hemel.js?v=4";
 import * as G from "./gebouwen.js?v=8";
 import { telVan, veerstand } from "./veren.js?v=1";
 import { DAKMAAT, klaplampen, rodeNeus } from "./kerstauto.js?v=4";
@@ -16,6 +16,7 @@ import { loopKatten, tekenKat } from "./zwerfkatten.js?v=2";
 import { leefLoket } from "./loketgebouw.js?v=2";
 import { leefLezer, standVan } from "./krantenlezer.js?v=2";
 import { maakWolken } from "./wolken.js?v=4";
+import { tekenNachtlucht } from "./nachtlucht.js?v=1";
 import { schemerLicht, schemerVan, tekenSchemerlucht, tekenStrijklicht, tekenZonnepad } from "./schemer.js?v=2";
 import { kipSvg, kuikenSvg } from "../kip/tekeningen.js?v=202612230900";
 
@@ -200,7 +201,8 @@ export function maakBeeld(doek, { tegel = false } = {}) {
 
     const donker = klem((licht.nacht - 0.35) * 1.8) * helder;
     if (donker > 0.05) {
-      tekenSterren(c, { B, grond: boven, t, sterk: donker });
+      const v = klem((licht.nacht - 0.55) / 0.45); // pas als de schemering wegtrekt
+      if (v > 0) tekenNachtlucht(c, { B, boven, hoog: b.water, t: rustig.matches ? 0 : t, sterk: donker * v * v * (3 - 2 * v), dpr: b.dpr });
       tekenNoorderlicht(c, { B, grond: boven, t: rustig.matches ? 0 : t, sterk: donker * Math.max(b.weer.noorderlicht || 0, hemel.licht || 0) });
       if (hemel.perMinuut && !rustig.matches) tekenVallend(c, { B, grond: boven, t, sterk: donker, perMinuut: hemel.perMinuut });
       if (hemel.paar) tekenPlaneten(c, { B, grond: boven, gloed, paar: hemel.paar, sterk: donker, schaal: maat });
