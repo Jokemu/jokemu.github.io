@@ -173,6 +173,20 @@
   background: light-dark(#fbeec4, #3c3a2a);
 }
 
+.zw-tip {
+  scroll-margin-bottom: 72px;
+}
+
+.zw-inhoud .zw-speel {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+}
+
+.zw-speel svg {
+  margin-top: -3px;
+}
+
 .zw-klaar {
   font-size: 19px;
   line-height: 1.35;
@@ -482,8 +496,15 @@
   gap: 5px;
 }
 
-.vijlt .zw-inhoud > .zw-melding {
-  min-height: 40px;
+.zw-zegt {
+  display: flex;
+  align-items: center;
+  gap: 9px;
+  min-height: 41px;
+}
+
+.zw-zegt .zw-melding {
+  flex: 1;
   padding: 0;
   background: none;
 }
@@ -527,7 +548,8 @@
 }
 
 .zw-teller {
-  padding: 5px 9px 2px;
+  flex: none;
+  padding: 6px 9px 3px;
   border-radius: 8px;
   background: light-dark(#e2f1e6, #24432f);
   font-size: 14px;

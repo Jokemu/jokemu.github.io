@@ -251,7 +251,7 @@ const wiel = (c, x, y, r) => { c.beginPath(); for (let g = 0; g < 360; g += 20) 
 /**
  * De schijf op de werkbank. `plat` loopt van DIEP (schuin, zoals in de kast) naar 1 (recht van voren).
  *   klem    graden waar het wieltje tegenop klemt (rood)
- *   smal    graden waar het wieltje niet bij kan (oranje)
+ *   smal    graden waar het wieltje niet bij kan (zwart)
  *   potlood een vorm om na te volgen
  */
 export function tekenSchijfGroot(c, r, f, kleur, { plat = 1, klem: rood = [], smal = [], potlood = null, vast = false } = {}) {
@@ -273,7 +273,7 @@ export function tekenSchijfGroot(c, r, f, kleur, { plat = 1, klem: rood = [], sm
   c.restore();
   c.strokeStyle = "rgba(255,246,222,0.8)"; c.lineWidth = 0.7; pad(r, -0.4); c.stroke();
   const stuk = (graden, k, dik) => { const set = new Set(graden); c.strokeStyle = k; c.lineWidth = dik; c.lineCap = "round"; c.beginPath(); for (const g of graden) { const h = (g + 1) % 360; if (!set.has(h) && graden.length > 1) continue; c.moveTo(...punt(g, r[g] - 0.7)); c.lineTo(...punt(h, r[h] - 0.7)); } c.stroke(); };
-  if (smal.length) stuk(smal, "#e08a2c", 2);
+  if (smal.length) stuk(smal, "#1d2433", 2);
   if (rood.length) stuk(rood, "#d0342c", 2.6);
   // Verf, gat en streep
   c.strokeStyle = kleur; c.lineWidth = 2.6; c.beginPath(); c.ellipse(0, 0, 10.5 * plat, 10.5, 0, 0, ROND); c.stroke();
@@ -404,7 +404,7 @@ export function tekenKast(c, loop, { res = 3, kies = -1, warm = false, na = null
   const orde = [...staan].sort((a, b) => laagVan(a) - laagVan(b));
   if (na) for (const [i, deel] of na.kast.delen.entries()) {
     const q = houding(deel, na.stokken.filter((s) => s.d === i).map((s) => s.h), f);
-    zetFiguur(c, deel.figuur, { ...q, x: q.x + 9, y: q.y - 7 }, res, { schaduw: true, sterk: 0.62, groot: 1.1 });
+    zetFiguur(c, deel.figuur, { ...q, x: q.x + 15 }, res, { schaduw: true, sterk: 0.62 });
   }
   for (const s of orde) zetFiguur(c, s.deel.figuur, s.q, res, { groot: s.deel.groot, spiegel: s.deel.spiegel, schaduw: true });
   for (const s of orde) {

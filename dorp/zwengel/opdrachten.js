@@ -7,7 +7,7 @@
 // `voorbeeld` zijn schijven die werken: voor de potloodlijn bij de tweede tip, en voor de test die alle opdrachten naloopt.
 // Een opdracht erbij? Zet hem in de lijst, geef hem een voorbeeld, en draai de test.
 
-import { VORMEN, hout, maakNok, ronde, trappen, verzet } from "./nok.js?v=1";
+import { VORMEN, baan, hout, klemt, maakNok, ronde, trappen, verzet } from "./nok.js?v=1";
 
 const h = (R, d, f) => R[((f % 360) + 360) % 360][d].h;
 const gem = (R, d, f) => { const a = h(R, d, f); return a.reduce((s, x) => s + x, 0) / (a.length || 1); };
@@ -42,7 +42,7 @@ export const OPDRACHTEN = [
     vraag: "Max wil de vogel zien, maar niet voelen. Laat hem bukken als die vlak voor hem langs scheert.",
     delen: [{ figuur: "vogel", beweger: "draai", plek: 1, arm: 76, hoog: 40 }, { figuur: "max", beweger: "stok", plek: 2, nokken: [ronde(40)] }, { figuur: "boom", beweger: "vast", plek: 4, laag: -1 }],
     regels: [
-      { tekst: "Max zit laag als de vogel langskomt", mis: (R) => { for (let f = 12; f <= 48; f += 2) if (gem(R, 1, f) > 9) return { f: 30, d: 1, zegt: "Vogel tegen kat. Eén-nul voor de vogel." }; return null; } },
+      { tekst: "Max zit laag als de vogel langskomt", mis: (R) => { for (let f = 12; f <= 48; f += 2) if (gem(R, 1, f) > 9) return { f, d: 1, zegt: "Vogel tegen kat. Eén-nul voor de vogel." }; return null; } },
       { tekst: "Daarna zit hij een hele tijd rechtop", mis: (R) => { const n = alle(R, 1).filter((x) => x > 20).length; return n >= 120 ? null : { f: 200, d: 1, zegt: "Hij blijft maar beneden zitten. Zo ziet hij niks." }; } },
     ],
     tip: "Draai rustig tot de vogel voor Max hangt. De plek die dan onder het wieltje zit, moet een kuil worden.", klaar: "Niets aan de hand. Hij keek toevallig even naar beneden.",
@@ -105,8 +105,8 @@ export const OPDRACHTEN = [
     vraag: "De 924 rijdt rondjes. Als hij voorlangs komt, moet de slagboom open zijn. Laat hem daarna weer zakken, anders rijdt iedereen erdoor.",
     delen: [{ figuur: "slagboom", beweger: "spijker", plek: 1, kant: 1, dx: 0, hoog: 20, rust: -22, nokken: [ronde(16)] }, { figuur: "auto", beweger: "draai", plek: 2, arm: 82, begin: 180, laag: 0, hoog: 10 }],
     regels: [
-      { tekst: "De slagboom is open als de auto langskomt", mis: (R) => { for (let f = 0; f < 360; f += 2) if (R[f][1].diep > 0.25 && gem(R, 0, f) < 20) return { f: 180, d: 0, zegt: "Kras in de lak. Dat wordt poetsen." }; return null; } },
-      { tekst: "Een kwart van de tijd is hij dicht", mis: (R) => { const n = alle(R, 0).filter((x) => x < 6).length; return n >= 80 ? null : { f: 0, d: 0, zegt: "Hij staat steeds open. Dan heb je geen slagboom maar een vlaggenstok." }; } },
+      { tekst: "De slagboom is open als de auto langskomt", mis: (R) => { for (let f = 0; f < 360; f += 2) if (R[f][1].diep > 0.25 && gem(R, 0, f) < 20) return { f, d: 0, zegt: "Kras in de lak. Dat wordt poetsen." }; return null; } },
+      { tekst: "Een kwart van de tijd is hij dicht", mis: (R) => { const r = alle(R, 0); const n = r.filter((x) => x < 6).length; return n >= 80 ? null : { f: dal(r), d: 0, zegt: "Hij staat steeds open. Dan heb je geen slagboom maar een vlaggenstok." }; } },
     ],
     tip: "De auto is lang voorlangs. De bult moet dus breed zijn: bijna een halve ronde.", klaar: "Geen kras. Zelfs de slagboom kijkt opgelucht.",
     voorbeeld: [trappen([[0, 2], [22, 28, 85], [262, 2, 34]])],
@@ -115,7 +115,7 @@ export const OPDRACHTEN = [
     id: "restje", naam: "Restje hout", doek: "garage", rand: "toonbank", verf: "groen",
     vraag: "Er is nog één klein plankje. De schijf mag dus niet groot zijn, maar de monteur moet wel ver genoeg omhoog om uit het raam te kunnen kijken.",
     delen: [{ figuur: "monteur", beweger: "stok", plek: 3, dx: 14, nokken: [ronde(24)] }],
-    regels: [slag(0, 17, "De monteur komt minstens 17 mm omhoog"), { tekst: "De schijf past op het plankje (11 cm²)", hout: 11, mis: (R, kast) => { const n = hout(kast.delen[0].nokken[0]); return n <= 11 ? null : { f: 0, d: 0, zegt: `Deze schijf is ${Math.ceil(n)} cm². Zoveel hout is er niet.` }; } }],
+    regels: [slag(0, 17, "De monteur komt minstens 17 mm omhoog"), { tekst: "De schijf past op het plankje (11 cm²)", hout: 11, mis: (R, kast) => { const n = hout(kast.delen[0].nokken[0]); return n <= 11 ? null : { zegt: `Deze schijf is ${Math.ceil(n)} cm². Zoveel hout is er niet.` }; } }],
     tip: "Alles wat geen bult is, mag eraf. Zo klein als het kan.", klaar: "Hij kan net naar buiten kijken. Er is niks te zien.",
     voorbeeld: [trappen([[0, 0.5], [130, 20, 46], [180, 0.5, 46]])],
   },
@@ -147,7 +147,7 @@ export const OPDRACHTEN = [
     vraag: "De zwengel kan ook achteruit, maar dan klemt deze schijf. Zorg dat de muis beide kanten op werkt.",
     delen: [{ figuur: "kaas", beweger: "vast", plek: 3, laag: 1, hoog: 10 }, { figuur: "muis", beweger: "stok", plek: 2, hoog: 4, nokken: [VORMEN.slak] }],
     beide: true,
-    regels: [slag(1, 20, "De muis komt minstens 20 mm omhoog"), { tekst: "Hij klemt niet, welke kant je ook op draait", mis: (R, kast, terug) => (terug ? null : { f: 0, d: 1, zegt: "Achteruit loopt hij vast op die steile kant." }) }],
+    regels: [slag(1, 20, "De muis komt minstens 20 mm omhoog"), { tekst: "Hij klemt niet, welke kant je ook op draait", mis: (R, kast, terug) => (terug ? null : { f: klemt(baan(kast.delen[1].nokken[0]), -1)[0] ?? 0, d: 1, zegt: "Achteruit loopt hij vast op die steile kant." }) }],
     tip: "Steil omlaag wordt achteruit steil omhoog. Maak beide kanten van de bult schuin.", klaar: "Hij kan nu ook achteruit bij de kaas vandaan. Dat doet hij niet.",
     voorbeeld: [VORMEN.ei],
   },
@@ -168,8 +168,8 @@ export const OPDRACHTEN = [
     vraag: "Achter het spook hangt een schaduw die iets anders doet. Laat het spook precies meebewegen.",
     schaduw: { deel: 0, nokken: [maakNok((g) => 28 + 11 * Math.sin(((g * Math.PI) / 180) * 2 - 0.9))] },
     delen: [{ figuur: "spook", beweger: "stok", plek: 2, hoog: 10, nokken: [ronde(28)] }],
-    regels: [{ tekst: "Spook en schaduw bewegen gelijk", mis: (R, kast, terug, S) => { const v = R.map((_, f) => Math.abs(gem(R, 0, f) - S[f][0].h[0])); const n = v.filter((x) => x > 5).length; return n <= 20 ? null : { f: top(v), d: 0, zegt: n > 200 ? "Ze kennen elkaar niet." : "Bijna. Hier lopen ze uit elkaar." }; } }],
-    tip: "Tel hoe vaak de schaduw per ronde omhoog komt. Zoveel bulten heb je nodig.", klaar: "Nu is niet meer te zien wie wie nadoet.",
+    regels: [{ tekst: "Spook en schaduw bewegen gelijk", mis: (R, kast, terug, S) => { const v = R.map((_, f) => gem(R, 0, f) - S[f][0].h[0]); const n = v.filter((x) => Math.abs(x) > 6).length; const f = top(v.map(Math.abs)); return n <= 30 ? null : { f, d: 0, zegt: `${n > 200 ? "Ze kennen elkaar nog niet." : "Bijna."} Hier zit het spook te ${v[f] > 0 ? "hoog" : "laag"}.` }; } }],
+    tip: "De schaduw komt twee keer per ronde omhoog. Maak dus één bult met een kuil ernaast en tik op Twee keer. Daarna hoef je alleen nog te verzetten.", klaar: "Nu is niet meer te zien wie wie nadoet.",
     voorbeeld: [maakNok((g) => 28 + 11 * Math.sin(((g * Math.PI) / 180) * 2 - 0.9))],
   },
   {
@@ -189,9 +189,9 @@ export const OPDRACHTEN = [
     vraag: "De kip gaat staan, het ei komt tevoorschijn, ze buigt voorover om te kijken, en dan gaat ze er weer op zitten. Drie schijven. Succes.",
     delen: [{ figuur: "ei", beweger: "stok", plek: 3, dx: -52, hoog: -14, laag: 1, nokken: [ronde(16)] }, { figuur: "kip", beweger: "twee", plek: 1, hoog: 4, nokken: [ronde(18), ronde(18)] }, { figuur: "boom", beweger: "vast", plek: 4, laag: -1 }],
     regels: [
-      { tekst: "Het ei komt alleen als de kip staat", mis: (R) => { const r = alle(R, 0); const f = R.findIndex((_, i) => r[i] > 12 && gem(R, 1, i) < 13); if (f >= 0) return { f, d: 0, zegt: "Krak. Ze zat er nog op." }; return r[top(r)] >= 21 ? null : { f: top(r), d: 0, zegt: "Er is nog geen ei te zien." }; } },
+      { tekst: "Het ei komt alleen als de kip staat", mis: (R) => { const r = alle(R, 0); const f = R.findIndex((_, i) => r[i] > 12 && gem(R, 1, i) < 13); if (f >= 0) return { f, d: 0, zegt: "Krak. Ze zat er nog op." }; return r[top(r)] >= 21 ? null : { f: top(r), d: 0, zegt: r[top(r)] > 12 ? "Dat ei mag nog iets hoger." : "Er is nog geen ei te zien." }; } },
       { tekst: "Ze buigt voorover als het ei er is", mis: (R) => { const f = R.findIndex((q, i) => q[1].hoek > 13 && gem(R, 0, i) > 18); return f >= 0 ? null : { f: top(alle(R, 0)), d: 1, zegt: "Ze heeft niks in de gaten." }; } },
-      { tekst: "Daarna zit ze weer, en recht", mis: (R) => { const n = R.filter((q, i) => gem(R, 1, i) < 9 && Math.abs(q[1].hoek) < 8).length; return n >= 60 ? null : { f: 0, d: 1, zegt: "Ze blijft staan. Zo wordt het ei nooit een kip." }; } },
+      { tekst: "Daarna zit ze weer, en recht", mis: (R) => { const n = R.filter((q, i) => gem(R, 1, i) < 9 && Math.abs(q[1].hoek) < 8).length; return n >= 60 ? null : { f: dal(alle(R, 1)), d: 1, zegt: "Ze blijft staan. Zo wordt het ei nooit een kip." }; } },
     ],
     tip: "Begin met de twee schijven van de kip hetzelfde. Geef daarna de linker een iets langere bult dan de rechter: dan zakt haar kop het eerst.", klaar: "Het ei was er dus later. Weer een raadsel opgelost.",
     voorbeeld: [trappen([[0, 1], [150, 21, 45], [215, 1, 45]]), trappen([[0, 4], [80, 27, 55], [270, 4, 55]]), trappen([[0, 4], [80, 27, 55], [175, 11, 30], [270, 4, 55]])],

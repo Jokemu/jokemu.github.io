@@ -9,7 +9,7 @@
 import { klem, toeval, tussen } from "../papier.js?v=3";
 import { DOEKEN, KAST, KLEUREN, RANDEN, VERF, ZWENGEL, figuurVel, tekenKast, tekenSchijfGroot, vergeetVellen } from "./teken.js?v=1";
 import { FIGUREN, figuur as figuurBij } from "./figuren.js?v=1";
-import { AS, BAK, BEWEGERS, PLEKKEN, TONEEL, bezet, draai, heel, maakLoop, rol, vernieuw } from "./kast.js?v=1";
+import { AS, BAK, BEWEGERS, PLEKKEN, TONEEL, bezet, draai, heel, heleRonde, maakLoop, rol, vernieuw } from "./kast.js?v=1";
 import { MAX, MIN, VORMEN, WIEL, glad, herhaal, hoogte, hout, klemt, mod, rand, rolbaar, ronde, teSmal, verzet, vijl } from "./nok.js?v=1";
 import { KASTJES } from "./kastjes.js?v=1";
 import { OPDRACHTEN } from "./opdrachten.js?v=1";
@@ -19,6 +19,7 @@ const RAD = Math.PI / 180;
 const ROND = Math.PI * 2;
 const LETTER = 'Overpass, "Helvetica Neue", Arial, sans-serif';
 const MOTOR = 92; // graden per seconde als hij vanzelf draait
+const KLEIN = 12; // zoveel graden rand mag het wieltje overslaan voor we er iets van zeggen
 const PROEF = 125; // en bij proefdraaien, dan zit je te wachten
 const KLEURNAAM = ["rode", "gele", "groene", "blauwe", "paarse"];
 const BREED = 283; // zoveel mm is een kastje met zwengel
@@ -220,7 +221,7 @@ function tekenBank(c, uit) {
     c.fillStyle = kleur; c.fillRect(-2.4, Math.max(boven + 1, hart - 14), 4.8, 4);
     c.globalAlpha = 1;
   }
-  tekenSchijfGroot(c, stok.rand, v.loop.f, kleur, { plat, klem: uit > 0.9 ? v.rood : [], smal: uit > 0.9 ? v.smal : [], potlood: v.potlood?.[v.kies] || null, vast: stok.vast });
+  tekenSchijfGroot(c, stok.rand, v.loop.f, kleur, { plat, klem: uit > 0.9 ? v.rood : [], smal: uit > 0.9 && v.smal.length > KLEIN ? v.smal : [], potlood: v.potlood?.[v.kies] || null, vast: stok.vast });
   if (uit > 0.5) {
     c.globalAlpha = (uit - 0.5) * 2;
     c.save(); c.shadowColor = "rgba(10,25,20,0.45)"; c.shadowBlur = 9; c.shadowOffsetY = 4;
@@ -284,7 +285,7 @@ function lus(t) {
     if (loop.klem != null && Math.abs(graden) > 1) klemtNu(t, graden < 0);
     v.sleep.graden = 0;
   } else {
-    rol(loop, dt, !v.motor ? 0 : v.modus === "opdracht" ? PROEF : MOTOR, v.vijlOpen);
+    rol(loop, dt, !v.motor ? 0 : v.modus === "opdracht" && !v.af ? PROEF : MOTOR, v.vijlOpen);
     if (loop.klem != null && v.motor) { v.motor = false; klemtNu(t); werkKnoppenBij(); }
   }
   if (v.na) for (const s of v.na.stokken) s.h = hoogte(s.baan, loop.f);
@@ -336,11 +337,12 @@ function volgProef(verschil, was) {
     if (v.uitslag.goed) gelukt();
     roep(v.uitslag.goed ? `Gelukt. ${v.opdracht.klaar}` : v.uitslag.regels.filter((r) => !r.goed).map((r) => r.zegt).join(" "));
     vulBlad();
+    v.inhoud.scrollTop = 0;
   }
 }
 function gelukt() {
   v.af = true;
-  v.loop.w = 60;
+  v.motor = !o.rustig; // hij draait door, zodat je kunt zien wat je gemaakt hebt
   for (const d of v.kast.delen) d.figuur = v.opdracht.wissel?.[d.figuur] || d.figuur;
   o.opslag.opgelost(v.opdracht.id);
   navigator.vibrate?.([15, 60, 15, 60, 30]);
@@ -386,10 +388,11 @@ function kijkNa() {
   v.rood = [...vooruit, ...achteruit];
   v.smal = teSmal(s.nok);
   const grens = v.opdracht?.regels.find((r) => r.hout)?.hout;
+  v.teveel = grens && hout(s.nok) > grens;
   v.teller = grens ? `${Math.ceil(hout(s.nok))} van ${grens} cm²` : "";
   const teller = blad.querySelector(".zw-teller");
-  if (teller) { teller.textContent = v.teller; teller.classList.toggle("teveel", hout(s.nok) > grens); }
-  zeg(vooruit.length ? "Op het rode stuk klemt hij: te steil om tegenop te rollen." : achteruit.length ? "Op het rode stuk klemt hij als je achteruit draait." : v.smal.length > 2 ? "Waar het oranje is past het wieltje niet. Dat slaat hij over." : "Trek aan de rand om hem te vormen. Draai in het midden.");
+  if (teller) { teller.textContent = v.teller; teller.classList.toggle("teveel", v.teveel); }
+  zeg(vooruit.length ? "Op het rode stuk klemt hij: te steil om tegenop te rollen." : achteruit.length ? "Op het rode stuk klemt hij als je achteruit draait." : v.smal.length > KLEIN ? "Waar de rand zwart is past het wieltje niet. Dat slaat hij over." : "Trek aan de rand om hem te vormen. Draaien doe je in het midden of ernaast.");
 }
 function zetNok(nok, i = v.kies) {
   const s = v.loop.stokken[i];
@@ -431,7 +434,7 @@ function bedien(doek) {
       const g = mod(v.loop.f + a, 360);
       const nuRand = schijfNu().rand[Math.floor(g)];
       s.a = a;
-      if (r > Math.min(nuRand * 0.62, nuRand - 6)) {
+      if (r > Math.min(nuRand * 0.62, nuRand - 6) && r < nuRand + 10) {
         s.soort = "vijl"; s.g = g; s.verzet = klem(nuRand - r, -5, 5); // pak hem vast waar je hem raakt
         onthoud();
       } else { s.soort = "schijf"; s.draait = true; }
@@ -541,7 +544,7 @@ function zeg(tekst) {
 }
 function wisselMotor(aan = !v.motor) {
   v.motor = aan;
-  if (aan && v.modus === "opdracht") Object.assign(v, { gedraaid: 0, onthuld: false, uitslag: null });
+  if (aan && v.modus === "opdracht" && !v.af) Object.assign(v, { gedraaid: 0, onthuld: false, uitslag: null });
   if (!aan) v.loop.w *= 0.4;
   zeg("");
   werkKnoppenBij();
@@ -549,12 +552,12 @@ function wisselMotor(aan = !v.motor) {
 /** Alleen de knoppen die van stand veranderen, zonder alles opnieuw op te bouwen. */
 function werkKnoppenBij() {
   const speel = blad.querySelector("[data-speel]");
-  if (speel) { speel.innerHTML = (v.motor ? TEKEN.stop : TEKEN.speel) + `<span>${v.motor ? "Stop" : v.modus === "opdracht" ? "Proefdraaien" : "Laat draaien"}</span>`; }
+  if (speel) { speel.innerHTML = (v.motor ? TEKEN.stop : TEKEN.speel) + `<span>${v.motor ? "Stop" : v.modus === "opdracht" && !v.af ? "Proefdraaien" : "Laat draaien"}</span>`; }
   const terug = blad.querySelector("[data-terug]");
   if (terug) terug.disabled = !v.terug.length;
   for (const k of blad.querySelectorAll("[data-vijl]")) k.setAttribute("aria-pressed", String(k.dataset.vijl === (v.breedte > 12 ? "breed" : "smal")));
 }
-const speelKnop = () => { const k = knop("zw-hoofd", "", () => wisselMotor()); k.dataset.speel = ""; return k; };
+const speelKnop = (klas = "zw-hoofd") => { const k = knop(klas, "", () => wisselMotor()); k.dataset.speel = ""; return k; };
 
 /** De gekleurde rondjes: tik erop om die schijf op de werkbank te leggen. */
 function schijfjes() {
@@ -663,14 +666,17 @@ function opdrachtBlad() {
   const kop = el("div", "zw-titel", el("h2", "", `${v.nummer + 1}. ${x.naam}`), knop("zw-gewoon", "Alle opdrachten", () => { v.lijst = true; v.motor = false; v.tab = "opdrachten"; vulBlad(); }));
   if (v.af) {
     const volgende = OPDRACHTEN[v.nummer + 1];
-    return [kop, el("p", "zw-klaar", x.klaar), el("div", "zw-rij", volgende ? knop("zw-hoofd", "Volgende", () => kiesOpdracht(v.nummer + 1)) : null, knop("zw-gewoon", "Namaken", drukAf), knop("zw-gewoon", "Bewaar als nieuw kastje", bewaarAlsEigen)), lijst];
+    return [kop, el("p", "zw-klaar", x.klaar), el("div", "zw-rij", volgende ? knop("zw-hoofd", "Volgende", () => kiesOpdracht(v.nummer + 1)) : null, speelKnop("zw-gewoon zw-speel"), knop("zw-gewoon", "Namaken", drukAf), knop("zw-gewoon", "Bewaar als nieuw kastje", bewaarAlsEigen)), lijst];
   }
   const tip = v.tips ? el("p", "zw-tip", x.tip, v.tips > 1 && " Op de werkbank staat nu een vorm in potlood. Die werkt, maar er zijn er meer.") : null;
-  return [kop, el("p", "zw-vraag", x.vraag), melding(), tip, lijst,
+  const vraag = el("p", "zw-vraag", x.vraag);
+  const mis = onthuld && !uitslag.goed;
+  // Na het proefdraaien staat de uitslag bovenaan, de vraag kende je al
+  return [kop, melding(), mis ? [lijst, tip, vraag] : [vraag, tip, lijst],
     el("div", "zw-rij zw-vast", speelKnop(), schijfjes()),
-    el("div", "zw-rij", v.tips < 2 && knop("zw-gewoon", v.tips ? "Nog een tip" : "Tip", () => { v.tips++; if (v.tips > 1) zetPotlood(); vulBlad(); }), knop("zw-gewoon", "Opnieuw beginnen", () => { delete v.werk[x.id]; bewaarWerk(); kiesOpdracht(v.nummer); }))];
+    el("div", "zw-rij", v.tips < 2 && knop("zw-gewoon", v.tips ? "Nog een tip" : "Tip", () => { v.tips++; if (v.tips > 1) zetPotlood(); vulBlad(); v.inhoud.querySelector(".zw-tip")?.scrollIntoView({ block: "nearest" }); }), knop("zw-gewoon", "Opnieuw beginnen", () => { delete v.werk[x.id]; bewaarWerk(); kiesOpdracht(v.nummer); }))];
 }
-/** Zet de as stil op het moment dat het misgaat. Pak je dan de schijf, dan ligt die plek meteen onder het wieltje. */
+/** Zet de as stil op het moment dat het misgaat en leg de schijf op de werkbank: die plek ligt dan onder het wieltje. */
 function laatZien(u) {
   const { loop } = v;
   v.motor = false;
@@ -682,7 +688,10 @@ function laatZien(u) {
   const [x, y] = plekVan(u.d);
   v.effecten = [{ soort: "ster", x, y: klem(y - 28, -96, -20), t0: performance.now(), duur: 1500 }];
   v.vuil = true;
-  werkKnoppenBij();
+  const i = loop.stokken.findIndex((s) => s.d === u.d && !s.vast);
+  if (i < 0) return werkKnoppenBij();
+  openVijl(i);
+  zeg(u.zegt);
 }
 function zetPotlood() {
   let i = 0;
@@ -698,14 +707,15 @@ function vijlBlad() {
   const naam = el("b", "zw-wie", figuurBij(s.deel.figuur).naam, s.deel.beweger === "twee" ? (s.n ? ", rechts" : ", links") : "");
   naam.style.setProperty("--verf", KLEUREN[s.plek]);
   const teller = el("span", "zw-teller", v.teller);
+  teller.classList.toggle("teveel", v.teveel);
   const stap = knop("zw-stapterug", TEKEN.terug, () => { const n = v.terug.pop(); if (n) zetNok(n); kijkNa(); werkKnoppenBij(); }, "Stap terug");
   stap.dataset.terug = "";
-  const proef = v.modus === "opdracht" && knop("zw-hoofd", TEKEN.speel + "<span>Proef</span>", () => { sluitVijl(); wisselMotor(true); }, "Proefdraaien");
+  const proef = knop("zw-hoofd", TEKEN.speel + "<span>Proef</span>", () => { sluitVijl(); wisselMotor(true); }, "Proefdraaien");
   return [
-    el("div", "zw-vijlkop", naam, teller, stap, knop(proef ? "zw-gewoon" : "zw-hoofd", "Klaar", sluitVijl), proef),
+    el("div", "zw-vijlkop", naam, stap, knop("zw-gewoon", "Klaar", sluitVijl), proef),
     v.kiesBron
       ? el("div", "zw-bron", el("span", "", "Van welke schijf?"), ...anderen.sort(([a], [b]) => a.plek - b.plek).map(([q, i]) => { const k = knop("zw-schijf", "", () => neem(i), `De ${KLEURNAAM[q.plek]} schijf, van ${figuurBij(q.deel.figuur).naam}`); k.style.setProperty("--verf", KLEUREN[q.plek]); return k; }), knop("zw-gewoon", "Laat maar", () => { v.kiesBron = false; vulBlad(); }))
-      : melding(),
+      : el("div", "zw-zegt", teller, melding()),
     el("div", "zw-tools",
       vijlen("breed", 17), vijlen("smal", 8),
       g(TEKEN.glad, "Glad", () => gereedschap((n) => glad(n, 3))),
@@ -760,7 +770,7 @@ function verander(doe) {
 function kiesPlek(plek) {
   const d = v.kast.delen.findIndex((x) => x.beweger !== "vast" && (x.plek === plek || (x.beweger === "twee" && x.plek + 1 === plek)));
   if (d >= 0) { v.deel = d; v.tabBouw = "deel"; return vulBlad(); }
-  v.kiezer = () => figuurKiezer((figuur) => verander((k) => { k.delen.push({ figuur, beweger: "stok", plek, groot: passend(figuur), nokken: [[...VORMEN.ei]] }); v.deel = k.delen.length - 1; v.tabBouw = "deel"; }));
+  v.kiezer = () => figuurKiezer((figuur) => verander((k) => { k.delen.push({ figuur, beweger: "stok", plek, groot: passend(figuur), nokken: [verzet(VORMEN.ei, plek * 72)] }); v.deel = k.delen.length - 1; v.tabBouw = "deel"; }));
   vulBlad();
 }
 /** Zo groot dat hij naast zijn buren past; groter kan altijd nog. */
@@ -805,7 +815,7 @@ function bouwBlad() {
     el("div", "zw-rij",
       knop("zw-gewoon", "Aankleding", () => { v.tabBouw = "decor"; vulBlad(); }),
       knop("zw-gewoon", "Vast figuur erbij", () => { v.kiezer = () => figuurKiezer((figuur) => verander((k) => { k.delen.push({ figuur, beweger: "vast", plek: 2, laag: -1 }); v.deel = k.delen.length - 1; v.tabBouw = "deel"; })); vulBlad(); }),
-      knop("zw-gewoon", inEtalage ? "Haal uit de etalage" : "Zet in de etalage", () => { v.bewaarNu?.(); o.opslag.zetEtalage(inEtalage ? null : v.id); zeg(inEtalage ? "Uit de etalage gehaald." : "Hij staat nu voor het raam in het dorp en draait op de wind."); vulBlad(); }),
+      knop("zw-gewoon", inEtalage ? "Haal uit de etalage" : "Zet in de etalage", () => { v.inhoud.scrollTop = 0; if (!inEtalage && !heleRonde(kast, 1)) return zeg("Dit kastje loopt nog vast. Vijl eerst de schijf die klemt, dan mag hij voor het raam."); v.bewaarNu?.(); o.opslag.zetEtalage(inEtalage ? null : v.id); zeg(inEtalage ? "Uit de etalage gehaald." : "Hij staat nu voor het raam in het dorp en draait op de wind."); vulBlad(); }),
       knop("zw-gewoon", "Namaken", drukAf),
       tweeKeer("Weggooien", "Zeker weten? Dan is hij overal weg", () => { clearTimeout(straks); v.bewaarNu = null; o.opslag.gooiWeg(v.id); v.tab = "eigen"; kiesKastje(KASTJES[0].id); v.motor = false; v.lijst = true; vulBlad(); }))];
 }
@@ -883,7 +893,7 @@ function decorBlad() {
 // ---------------------------------------------------------------------------
 
 /** Kies een figuur, en je krijgt een bouwtekening op ware grootte. */
-function namaakBlad(kast, delen, maakPdf) {
+function namaakBlad(kast, delen, maakPdf, reken) {
   const kop = el("div", "zw-titel", el("h2", "", "Namaken van hout"), knop("zw-gewoon", "Terug", () => { v.kiezer = null; vulBlad(); }));
   if (!delen.length) return [kop, el("p", "zw-uitleg", "Dat kan met figuren die op één stok staan, en die heeft dit kastje niet.")];
   const rij = el("div", "zw-rij");
@@ -910,20 +920,21 @@ function namaakBlad(kast, delen, maakPdf) {
       }
     });
     rij.replaceChildren(maak);
+    zeg(reken(deel, kast.rand).zwaarst >= 1 ? "Op het scherm draait deze schijf, maar in echt hout is hij te steil. Vijl hem eerst wat flauwer." : "");
   };
   const la = el("div", "zw-la", ...delen.map((deel) => { const k = knop("zw-figuur", [kopje(deel.figuur), el("span", "", figuurBij(deel.figuur).naam)], () => kies(deel, k)); return k; }));
   kies(delen[0], la.firstChild);
   const m = melding();
-  return [kop, el("p", "zw-uitleg", "Een doosje met een zwengel, jouw schijf en één figuur, op ware grootte. Drie A4'tjes om op triplex te plakken en uit te zagen."), m, la, rij,
+  return [kop, el("p", "zw-uitleg", "Een doosje met een zwengel, jouw schijf en één figuur, op ware grootte. Vier A4'tjes: twee met uitleg, en twee om op triplex te plakken en uit te zagen."), m, la, rij,
     el("ul", "zw-punten", el("li", "", "Print op 100%, niet passend maken. Op het eerste blad controleer je dat met een pinpas."), el("li", "", "Je hebt een figuurzaag, een boor, wat triplex en een vrije middag nodig."), el("li", "", "De maten zijn nagerekend, maar niemand heeft hem nog gebouwd."))];
 }
 
 async function drukAf() {
   try {
-    const [{ maakPdf, teMaken }] = await Promise.all([import("./afdruk.js?v=1")]);
+    const { maakPdf, reken, teMaken } = await import("./afdruk.js?v=1");
     v.motor = false;
     const kast = diep(v.kast);
-    v.kiezer = () => namaakBlad(kast, teMaken(kast), maakPdf);
+    v.kiezer = () => namaakBlad(kast, teMaken(kast), maakPdf, reken);
     v.melding = "";
     vulBlad();
   } catch (fout) {
