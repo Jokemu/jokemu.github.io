@@ -1,0 +1,260 @@
+/* Door de sterrenkijker: een ronde lens in een koperen rand, met een papieren blaadje eronder. */
+
+.kijker {
+  --koper: #e3c06a;
+  --buis: #14244a;
+  position: fixed;
+  inset: 0;
+  z-index: 45;
+  overflow: hidden;
+  background: var(--buis);
+  color: #eef0f7;
+  animation: kijker-licht 0.2s;
+}
+
+.kijker.weg {
+  opacity: 0;
+  transition: opacity 0.24s;
+}
+
+.kijker-lucht {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  clip-path: circle(var(--r) at var(--cx) var(--cy));
+  touch-action: none;
+  cursor: grab;
+  outline: none;
+  animation: kijker-open 0.6s cubic-bezier(0.2, 0.75, 0.25, 1);
+}
+
+.kijker-lucht:active {
+  cursor: grabbing;
+}
+
+/* Het glas wordt naar de rand toe donkerder, daarna komen de koperen ring en de binnenkant van de buis */
+.kijker-buis {
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+  background: radial-gradient(
+    circle at var(--cx) var(--cy),
+    transparent calc(var(--r) * 0.72),
+    rgba(6, 9, 30, 0.62) calc(var(--r) - 2px),
+    #3a2a10 calc(var(--r) - 1px),
+    #a87a2c calc(var(--r) + 1px),
+    #f6dc97 calc(var(--r) + 4px),
+    var(--koper) calc(var(--r) + 7px),
+    #9a6f28 calc(var(--r) + 11px),
+    #0a1330 calc(var(--r) + 12px),
+    #101d40 calc(var(--r) + 22px),
+    var(--buis) calc(var(--r) + 60px)
+  );
+}
+
+.kijker-lucht:focus-visible ~ .kijker-buis {
+  box-shadow: inset 0 0 0 3px #8fb8f0;
+}
+
+/* ---------- Bovenaan ---------- */
+
+.kijker-kop {
+  position: absolute;
+  top: 0;
+  left: 0;
+  right: 0;
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  padding: calc(env(safe-area-inset-top) + 12px) 12px 0;
+  pointer-events: none;
+}
+
+.kijker-kop > * {
+  pointer-events: auto;
+}
+
+.kijker-bord {
+  margin-right: auto;
+  padding: 8px 14px 5px;
+  border: 2px solid #fff;
+  border-radius: 9px;
+  background: var(--bord);
+  color: #fff;
+}
+
+.kijker-bord h2 {
+  margin: 0;
+  font-size: 18px;
+  line-height: 1.15;
+  font-weight: 700;
+}
+
+.kijker-bord p {
+  display: flex;
+  gap: 8px;
+  margin: 0;
+  font-size: 15px;
+  line-height: 1.3;
+  font-variant-numeric: tabular-nums;
+}
+
+.kijker-bord time {
+  font-weight: 700;
+}
+
+.kijker-knop,
+.kijker-dicht,
+.kijker-zoom button {
+  height: 44px;
+  border: 0;
+  border-radius: 22px;
+  background: var(--papier);
+  color: var(--inkt);
+  font: 600 15px/1 Overpass, "Helvetica Neue", Arial, sans-serif;
+  display: grid;
+  place-items: center;
+  box-shadow: 0 6px 16px -8px rgba(0, 0, 0, 0.7);
+}
+
+.kijker-knop {
+  padding: 2px 16px 0;
+}
+
+.kijker-dicht,
+.kijker-zoom button {
+  width: 44px;
+  flex: none;
+}
+
+.kijker-zoom {
+  position: absolute;
+  left: calc(var(--cx) + min(var(--r), 50vw) - 56px);
+  top: calc(var(--cy) + var(--r) - 122px);
+  display: grid;
+  gap: 8px;
+}
+
+/* ---------- Het blaadje ---------- */
+
+.kijker-blad {
+  position: absolute;
+  left: 50%;
+  bottom: calc(env(safe-area-inset-bottom) + 12px);
+  translate: -50% 0;
+  width: min(100% - 24px, 600px);
+  padding: 15px 0 10px;
+  border-radius: 16px;
+  background: var(--papier);
+  color: var(--inkt);
+  box-shadow: 0 16px 34px -18px rgba(0, 0, 0, 0.8);
+}
+
+.kijker-tekst {
+  min-height: 118px;
+  padding: 0 16px;
+}
+
+.kijker-tekst h3 {
+  margin: 0 0 3px;
+  font-size: 21px;
+  line-height: 1.2;
+}
+
+.kijker-tekst p {
+  margin: 0;
+  font-size: 16px;
+  line-height: 1.38;
+  text-wrap: pretty;
+}
+
+.kijker-rij {
+  display: flex;
+  gap: 7px;
+  padding: 6px 16px 8px;
+  overflow-x: auto;
+  overscroll-behavior-x: contain;
+  scrollbar-width: none;
+}
+
+.kijker-rij::-webkit-scrollbar {
+  display: none;
+}
+
+.kijker-rij button {
+  flex: none;
+  min-height: 40px;
+  padding: 2px 14px 0;
+  border: 1.5px solid var(--rand);
+  border-radius: 20px;
+  background: none;
+  color: inherit;
+  font: 600 15px/1 Overpass, "Helvetica Neue", Arial, sans-serif;
+}
+
+.kijker-rij button[aria-pressed="true"] {
+  border-color: var(--bord);
+  background: var(--bord);
+  color: #fff;
+}
+
+.kijker-tijd {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  padding: 0 16px;
+  font-size: 14px;
+  color: var(--gedempt);
+  font-variant-numeric: tabular-nums;
+}
+
+.kijker-tijd input {
+  flex: 1;
+  height: 40px;
+  margin: 0;
+  accent-color: var(--bord);
+}
+
+/* ---------- Een breed scherm: het blaadje links, de lens ernaast ---------- */
+
+.kijker.breed .kijker-kop {
+  padding: 24px 26px 0;
+}
+
+.kijker.breed .kijker-blad {
+  left: 26px;
+  bottom: 26px;
+  translate: none;
+  width: clamp(290px, 30%, 380px);
+}
+
+.kijker.breed .kijker-tekst {
+  min-height: 150px;
+}
+
+.kijker.breed .kijker-rij {
+  flex-wrap: wrap;
+  max-height: min(34vh, 230px);
+  overflow: hidden auto;
+}
+
+@keyframes kijker-licht {
+  from {
+    opacity: 0;
+  }
+}
+
+@keyframes kijker-open {
+  from {
+    clip-path: circle(0 at var(--cx) var(--cy));
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .kijker,
+  .kijker * {
+    animation: none !important;
+    transition: none !important;
+  }
+}

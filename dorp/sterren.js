@@ -5,7 +5,7 @@
 // Meteor Organization; die horen elk jaar bij dezelfde plek van de aarde in haar baan om de zon.
 
 import { klem, tussen } from "./papier.js?v=3";
-import { plekNu, zonNu } from "./lucht.js?v=3";
+import { maanfase, plekNu, zonNu } from "./lucht.js?v=3";
 
 const MIN = 60000;
 const UUR = 60 * MIN;
@@ -228,6 +228,19 @@ function* seizoenen(van, tot) {
     ])
       if (t.date > van && t.date < tot) yield { soort: "zon", titel, kort: titel.toLowerCase(), op: t.date, tekst: `${tekst} Het precieze moment is ${klokTijd(t.date)}.` };
   }
+}
+
+/** De rekenbibliotheek ophalen, voor wie er los iets mee wil. */
+export const laadRekenen = async () => void (A ??= await import("./sterrenkunde.js?v=2"));
+
+/** Waar de maan en de planeten staan, voor de sterrenkijker. Pas te gebruiken na laadRekenen(). */
+export function dwaallichten(d) {
+  const plek = plekNu();
+  const kijker = new A.Observer(plek.breedte, plek.lengte, 0);
+  return [
+    { naam: "Maan", maan: true, fase: maanfase(d), ...plekAanDeHemel(A.Body.Moon, d, kijker) },
+    ...Object.entries(PLANETEN).map(([sleutel, planeet]) => ({ ...planeet, ...plekAanDeHemel(A.Body[sleutel], d, kijker) })),
+  ];
 }
 
 /** Rekent de kalender uit, in kleine stukjes zodat het dorp gewoon blijft bewegen. */

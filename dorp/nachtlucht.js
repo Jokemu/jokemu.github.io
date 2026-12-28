@@ -50,7 +50,7 @@ function vlek(verhouding, kleur) {
 
 const TINTEN = ["#ffffff", "#dfe8ff", "#c3d6ff", "#fff4df", "#ffe2bd", "#ffd0b0"];
 const GLOED = new Map();
-function gloedje(kleur) {
+export function gloedje(kleur) {
   if (!GLOED.has(kleur)) {
     const doek = document.createElement("canvas");
     doek.width = doek.height = 96;

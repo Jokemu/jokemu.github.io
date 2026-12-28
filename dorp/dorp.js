@@ -5,10 +5,10 @@ import { GEBRUIKERS, db, naamVan } from "../gedeeld/firebase.js";
 import { bijInlogWijziging } from "../gedeeld/inloggen.js";
 import { laatstBezocht, markeerBezocht } from "../gedeeld/nieuw.js?v=202612202330";
 import { opgeslagen } from "../gedeeld/opslaan.js?v=1";
-import { maakBeeld } from "./beeld.js?v=23";
+import { maakBeeld } from "./beeld.js?v=24";
 import { bouwWereld, datumTekst } from "./wereld.js?v=22";
 import { PLEKKEN, WEERKEUZES, gekozenWeer, haalWeer, kiesPlek, plekNu, uurVoor, weerZin, zoekPlek, zonNu } from "./lucht.js?v=3";
-import { haalNoorderlicht, hemelVan, kalender, klokTijd, laadSterren } from "./sterren.js?v=3";
+import { haalNoorderlicht, hemelVan, kalender, klokTijd, laadSterren } from "./sterren.js?v=4";
 import { effectVanVandaag } from "./knop.js?v=4";
 import { klem, maakVel } from "./papier.js?v=3";
 import { dakVan, feestVan, komende } from "./feestdagen.js?v=7";
@@ -154,7 +154,7 @@ function meetKop(t) {
 
 function beeldje(t) {
   requestAnimationFrame(beeldje);
-  if (document.hidden || spelOpen || !beeld.wereld || $("dorp").hidden) return;
+  if (document.hidden || spelOpen || kijkerblad?.kijkerOpen() || !beeld.wereld || $("dorp").hidden) return;
   const beweegt = sleep || doel != null || Math.abs(snelheid) > 0.05 || beeld.effect || beeld.opgekomen.size || terugspelen || (!rustig.matches && beeld.danst());
   // In rust is 30 beeldjes per seconde genoeg, dat scheelt batterij
   if (t - laatsteTijd < (beweegt ? 0 : rustig.matches ? 1000 : 32)) return;
@@ -236,7 +236,7 @@ function tik(item, x) {
   if (!item?.info || (item.achter && gekozen)) return sluitKaartje(); // naast een open kaartje tikken sluit het
   if (item.id === "auto" && beeld.opNeus(x)) return klapLampen();
   if (item.info.knop) return drukOpKnop();
-  if (item.info.hemel) return openSterren();
+  if (item.info.hemel) return pakKijker();
   if (item.info.krant) return pakKrant();
   if (item.info.loket) return pakLoket();
   if (item.info.verloren) return pakVondst(item.info.verloren);
@@ -262,7 +262,7 @@ function gaNaar(id, { nieuw = false } = {}) {
   if (deel) x = (x - (1 - deel) * 500) / deel;
   snelheid = 0;
   doel = klem(x, laag, hoog);
-  if (item.info.hemel) openSterren();
+  if (item.info.hemel) pakKijker();
   else if (item.info.krant) pakKrant();
   else if (item.info.loket) pakLoket(nieuw);
   else if (!item.info.knop) toonKaartje(item);
@@ -441,6 +441,24 @@ async function pakKrant() {
   }
   const spelers = [{ naam: naamVan(ik), ...spelstand.jij }, { naam: spelstand.naamAnder, ...spelstand.ander }];
   krantblad.openKrant({ gegevens: { ...alles(), spelers }, naarLoket: () => pakLoket(), items: beeld.wereld.items, naamVan, fotosVan, weerPlek: plekNu(), rustig: rustig.matches, dicht: () => $("doek").focus({ preventScroll: true }) });
+}
+
+// ---------------------------------------------------------------------------
+// Door de sterrenkijker
+// ---------------------------------------------------------------------------
+
+let kijkerblad = null; // pas ophalen als je erdoor kijkt
+
+async function pakKijker() {
+  sluitKaartje();
+  sluitBladen();
+  try {
+    if (!kijkerblad) [kijkerblad] = await Promise.all([import("./kijker.js?v=1"), laadOpmaak("kijker.css?v=1")]);
+    await kijkerblad.openKijker({ klok: () => beeld.klok(), rustig: rustig.matches, kalender: () => openSterren(), dicht: () => $("doek").focus({ preventScroll: true }) });
+  } catch (fout) {
+    console.warn(fout);
+    meld("De sterrenkijker doet het even niet. Check je internet.");
+  }
 }
 
 // ---------------------------------------------------------------------------
@@ -1247,6 +1265,7 @@ document.addEventListener("keydown", (e) => {
   if (e.key !== "Escape") return;
   if (krantblad?.krantOpen()) return krantblad.sluitKrant();
   if (loketblad?.loketOpen()) return loketblad.sluitLoket();
+  if (kijkerblad?.kijkerOpen()) return kijkerblad.sluitKijker();
   if (terugspelen) stopTerugspelen();
   if (veld) sluitSneeuw();
   sluitBladen();

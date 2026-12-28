@@ -128,6 +128,8 @@ dorp/                             Bebouwde kom (het dorp dat groeit uit alle and
   nachtlucht.js                   de sterrenhemel: de melkweg en de twinkelende sterren
   schemer.js                      zonsopkomst en zonsondergang: de gouden en de vurige lucht, de gloed en het licht op het water
   sterren.js                      de sterrenkalender: rekent uit wat er wanneer te zien is
+  kijker.js, kijker.css           door de sterrenkijker: ronddraaien langs de echte sterrenbeelden
+  sterrenkaart.js                 de sterren en sterrenbeelden zelf (uit d3-celestial, niet zelf gemaakt)
   sterrenkunde.js                 rekenbibliotheek voor maan en planeten (Astronomy Engine, niet zelf gemaakt)
   krant.js                        De Bebouwde Bode: maakt van alles wat er in een week gebeurde een krant (advertenties toevoegen mag)
   krantblad.js, krant.css         de krant op papier: opmaak, prenten, foto's en het weer
