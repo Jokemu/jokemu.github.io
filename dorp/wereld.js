@@ -18,10 +18,10 @@ import { PAKKEN } from "./verkleed.js?v=5";
 import { BIEFSTUK, TOSTI, VISSER, isOpen, tekenTosti, tekenVisser } from "./kade.js?v=2";
 import { kuikenVoor } from "../kip/tekeningen.js?v=202612230900";
 import { maakBewoners } from "./bewoners.js?v=3";
-import { LOKET, loket } from "./loketgebouw.js?v=1";
-import { kwijtIn, middenin, nummerVan, weekSleutel } from "./verloren.js?v=1";
-import { maakKrant, zondagVan } from "./krant.js?v=2";
-import { LEZER, tekenLezer } from "./krantenlezer.js?v=1";
+import { LOKET, loket } from "./loketgebouw.js?v=2";
+import { kwijtIn, middenin, nummerVan, weekSleutel } from "./verloren.js?v=2";
+import { maakKrant, zondagVan } from "./krant.js?v=3";
+import { LEZER, tekenLezer } from "./krantenlezer.js?v=2";
 import { maakKatten } from "./zwerfkatten.js?v=2";
 import { getal } from "../gedeeld/verbruik.js?v=202612211200";
 

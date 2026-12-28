@@ -13,7 +13,7 @@ import { gebouwVoor, PLEKGEBOUWEN } from "./reserve.js?v=11";
 import { trapVan } from "./gedaan.js?v=2";
 import { berekenVerbruik, euro, getal } from "../gedeeld/verbruik.js?v=202612211200";
 import { kuikenVoor } from "../kip/tekeningen.js?v=202612230900";
-import { kwijtIn, middenin, nummerVan, weekSleutel } from "./verloren.js?v=1";
+import { kwijtIn, middenin, nummerVan, weekSleutel } from "./verloren.js?v=2";
 import { vasteVraag } from "../kip/vragen.js?v=2";
 
 export const NAAM = "De Bebouwde Bode";
@@ -242,7 +242,7 @@ export function maakKrant(gegevens, zondag, naamVan = String) {
   for (const { ding: v } of van_("vondst")) {
     const naam = v.ding.naam.replace(/^(Een|Eén|Het) /, "");
     stuk({
-      rubriek: "Gevonden voorwerpen", gewicht: 38, kop: `${groot(naam)} terecht`, kort: [naam.length > 18 ? naam.split(" ").at(-1) : naam, "TERECHT"],
+      rubriek: "Gevonden voorwerpen", gewicht: 38, kop: `${groot(naam)} terecht`, kort: [naam.length > 18 ? v.ding.kort || naam.split(" ")[0] : naam, "TERECHT"],
       tekst: [`${naamVan(v.door)} vond ${middenin(v.ding.naam)}${v.waar ? ` ${v.waar}` : ""} en bracht het netjes naar het loket. Van wie het is weet niemand.`, `De dame achter de balie: “${v.ding.zegt}”`],
       beeld: ["loket"], link: ["#loket", "Naar het loket"],
     });
