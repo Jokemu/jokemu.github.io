@@ -4,7 +4,7 @@
 // Tik een klant aan om te helpen. Doe je dat niet, dan zet hij zijn mandje op je kar.
 
 import { klem, maakVel, meng, toeval } from "../papier.js?v=3";
-import { ROND, knip, schrijf, schrijfBlok, zacht } from "./spel.js?v=2";
+import { ROND, knip, schrijf, schrijfBlok, zacht } from "./spel.js?v=3";
 
 const B = 7;
 const R = 11;

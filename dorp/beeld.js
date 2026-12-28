@@ -13,9 +13,10 @@ import { momentVan } from "./feestdagen.js?v=7";
 import { discokleur, vuurpijl } from "./knop.js?v=4";
 import { loopRond, tekenBewoner } from "./bewoners.js?v=3";
 import { loopKatten, tekenKat } from "./zwerfkatten.js?v=2";
+import { leefLezer, standVan } from "./krantenlezer.js?v=1";
 import { maakWolken } from "./wolken.js?v=4";
 import { schemerLicht, schemerVan, tekenSchemerlucht, tekenStrijklicht, tekenZonnepad } from "./schemer.js?v=2";
-import { kipSvg, kuikenSvg } from "../kip/tekeningen.js?v=202612211200";
+import { kipSvg, kuikenSvg } from "../kip/tekeningen.js?v=202612230900";
 
 /** Hoe hoog de zon vandaag om 12 uur 's middags komt (in graden), voor de boog van de zon. */
 function hoogsteZon(datum) {
@@ -565,6 +566,7 @@ export function maakBeeld(doek, { tegel = false } = {}) {
     },
     tosti: (i, t) => leefTosti(c, { t, open: i.open, licht: inLicht, nacht: licht.nacht, gloei: b.gloei, stil: rustig.matches }),
     visser: (i, t, datum) => leefVisser(c, { t, datum, licht: inLicht, nacht: licht.nacht, gloei: b.gloei, water: WATERLIJN - i.y, stil: rustig.matches }),
+    krantenlezer: (i, t) => leefLezer(c, { stand: i.stand, t, kort: i.kort, licht: inLicht, stil: rustig.matches, kou: b.weer.temp < 7 }),
     /** Om drie uur 's nachts gaat er bij één huis nog licht aan. */
     nachtkok(i, t) {
       if (i.open) leefBiefstuk(c, velVan(i).ramen, { t, gloei: b.gloei, stil: rustig.matches });
@@ -1133,6 +1135,7 @@ export function maakBeeld(doek, { tegel = false } = {}) {
     loopKatten(b.wereld.items, stap, datum, b.weer, rustig.matches);
     for (const i of b.wereld.items) {
       if (i.zweef && !rustig.matches) i.y = 17 - i.zweef - Math.sin(t / 1500) * 1.8;
+      if (i.soort === "krantenlezer") { i.stand = standVan(datum, b.weer); i.vel = `lezer-${i.stand}-${i.kort.join()}`; }
       if (!i.uren) continue;
       i.open = isOpen(i.uren, datum);
       if (i.soort === "tosti") i.vel = i.open ? "tosti-open" : "tosti-dicht";

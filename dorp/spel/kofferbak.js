@@ -3,9 +3,9 @@
 // Alles moet erin. Slepen legt iets neer (dat is een zet), tikken draait het (dat is gratis). Blijft er een gaatje over,
 // dan springt de kat erin. De puzzel wordt gemaakt door de kofferbak eerst vol te leggen, dus hij kan altijd.
 
-import { katMetBles, katMetSokjes } from "../katten.js?v=1";
+import { katMetBles, katMetSokjes } from "../katten.js?v=2";
 import { klem, maakVel, toeval, tussen } from "../papier.js?v=3";
-import { knip, schrijf, veer, zacht } from "./spel.js?v=2";
+import { knip, schrijf, veer, zacht } from "./spel.js?v=3";
 
 const E = 30; // één vakje in tekenmaten
 
@@ -340,7 +340,7 @@ export function maakSpel(scherm) {
     scherm.tril([20, 50, 20]);
     const minst = stukken.length;
     if (!oefenen) {
-      const oud = Object.fromEntries(Object.entries(scherm.scores.jij.kofferbak || {}).sort().slice(-6));
+      const oud = Object.fromEntries(Object.entries(scherm.scores.jij.kofferbak || {}).sort().slice(-34)); // de krant schrijft er later nog over
       scherm.bewaar({ kofferbak: { ...oud, [dag]: zetten }, bezig: null });
     }
     setTimeout(() => {

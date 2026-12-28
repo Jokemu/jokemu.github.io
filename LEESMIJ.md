@@ -128,6 +128,9 @@ dorp/                             Bebouwde kom (het dorp dat groeit uit alle and
   schemer.js                      zonsopkomst en zonsondergang: de gouden en de vurige lucht, de gloed en het licht op het water
   sterren.js                      de sterrenkalender: rekent uit wat er wanneer te zien is
   sterrenkunde.js                 rekenbibliotheek voor maan en planeten (Astronomy Engine, niet zelf gemaakt)
+  krant.js                        De Bebouwde Bode: maakt van alles wat er in een week gebeurde een krant (advertenties toevoegen mag)
+  krantblad.js, krant.css         de krant op papier: opmaak, prenten, foto's en het weer
+  krantenlezer.js                 de man op het bankje die hem leest, in de regen en 's nachts ook
   bewoners.js                     de mensen op de kade: hoeveel, wanneer en hoe ze eruitzien
   lucht.js                        zon, maan en het weer (standaardplaatsen: bovenin, bij PLEKKEN)
   knop.js                         Niet op drukken: wat de knop per dag doet
@@ -166,6 +169,8 @@ firestore.rules                   wie wat mag lezen en schrijven (plak in Fireba
 **Zonder internet:** de eerste keer dat je de site opent zet `sw.js` alles klaar op je apparaat. Daarna opent de site ook zonder bereik. Wat je dan invult bewaart Firebase op het apparaat en stuurt het door zodra er weer internet is. Met internet komt alles gewoon van het internet, dus je ziet nooit een oude versie. Een nieuwe pagina moet erbij in `PAGINAS` bovenin `sw.js`. Iets opslaan? Gebruik `await opgeslagen(setDoc(...))` uit `gedeeld/opslaan.js`, anders blijft de pagina zonder internet wachten.
 
 **Zelf kiezen:** wie nog niks gekozen heeft ziet de oude versie. Wat iemand kiest wordt bewaard op het apparaat en in de database, bij `dorp` als `beginscherm-<naam>`. Lukt het bewaren in de database niet, dan staat `dorp` nog niet in de regels: plak **firestore.rules** opnieuw in Firebase (stap 7).
+
+**De krant:** elke zondag een nieuwe, over de zondag tot en met de zaterdag ervoor. Er wordt niks voor bewaard: hij wordt elke keer opnieuw geschreven uit de klussen, plannen, tegeltjes, briefjes, tankbeurten, kuikens, foto's en spelletjes. Haal je iets weg, dan staat het dus ook niet meer in de oude krant. Een tijdcapsule blijft geheim tot hij open mag.
 
 **Spelletjes:** ieders stand staat in de database bij `dorp` als `spel-<naam>`, en ook op het apparaat zelf. Welk spelletje achter welk kaartje zit staat bij `SPELLETJES` in `dorp/dorp.js`.
 

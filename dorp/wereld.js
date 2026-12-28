@@ -16,8 +16,10 @@ import { trapVan } from "./gedaan.js?v=2";
 import { feestVan, sfeerVan } from "./feestdagen.js?v=7";
 import { PAKKEN } from "./verkleed.js?v=5";
 import { BIEFSTUK, TOSTI, VISSER, isOpen, tekenTosti, tekenVisser } from "./kade.js?v=2";
-import { kuikenVoor } from "../kip/tekeningen.js?v=202612211200";
+import { kuikenVoor } from "../kip/tekeningen.js?v=202612230900";
 import { maakBewoners } from "./bewoners.js?v=3";
+import { maakKrant, zondagVan } from "./krant.js?v=1";
+import { LEZER, tekenLezer } from "./krantenlezer.js?v=1";
 import { maakKatten } from "./zwerfkatten.js?v=2";
 import { getal } from "../gedeeld/verbruik.js?v=202612211200";
 
@@ -223,6 +225,12 @@ export function bouwWereld(gegevens, { nu = new Date(), naamVan = String, vuil =
   }
   if (sfeer.oliebollen) zet({ id: "oliebollen", x: plein + 138, y: 13, laag: "voor", breed: 74, hoog: 76, teken: G.oliebollenkraam, vel: "oliebollen", info: { titel: "Oliebollenkraam", tekst: "Open tot en met oudjaarsdag." } });
   else zet({ id: "bankje", x: plein + 140, y: 14, laag: "voor", breed: 39, hoog: 28, teken: G.bank, vel: "bankje" });
+  // De krantenlezer heeft zijn eigen bankje, met de krant van afgelopen zondag
+  const krant = maakKrant(gegevens, zondagVan(t), naamVan);
+  const lezer = zet({
+    id: "krantenlezer", soort: "krantenlezer", x: plein + 219, y: 15, laag: "voor", breed: LEZER.breed, hoog: LEZER.hoog, onder: 4, stand: "lezen", kort: krant.kort,
+    teken: (p) => tekenLezer(p, lezer.stand, krant.kort), vel: `lezer-lezen-${krant.kort.join()}`, info: { titel: "De krantenlezer", krant: true },
+  });
   x += 46;
 
   // Het tegelhuis: elke quote een tegeltje
@@ -343,7 +351,7 @@ export function bouwWereld(gegevens, { nu = new Date(), naamVan = String, vuil =
   let vorige = -Infinity;
   const plekkenLicht = kieren.filter((k) => k - vorige > 118 && (vorige = k));
   for (const [i, lx] of plekkenLicht.entries()) zet({ id: `lantaarn-${i}`, soort: "lantaarn", x: lx, y: 22, laag: "voor", scheef: i % 5 === 3 ? 0.035 : 0, breed: 18, hoog: 86, teken: G.lantaarn, vel: "lantaarn" });
-  const fietsplek = [huizen[0].x + 3, plein - 38, items.find((i) => i.id === "tegelhuis").x - 46];
+  const fietsplek = [huizen[0].x + 3, plein - 38, items.find((i) => i.id === "tegelhuis").x + maatT.breed - 42];
   ["#a5352b", "#2f5d5b", "#d8a746"].forEach((kleur, i) =>
     zet({ id: `fiets-${i}`, x: fietsplek[i], y: 8, laag: "voor", breed: 40, hoog: 26, teken: (p) => G.fiets(p, kleur), vel: `fiets-${i}` }));
   const water = toeval("water");

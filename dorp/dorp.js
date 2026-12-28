@@ -1,12 +1,12 @@
 // Bebouwde kom: rondlopen door het dorp, tikken op wat er staat, terugspelen hoe het groeide.
 
-import { arrayRemove, arrayUnion, collection, doc, onSnapshot, setDoc } from "https://www.gstatic.com/firebasejs/12.11.0/firebase-firestore.js";
+import { arrayRemove, arrayUnion, collection, doc, getDocs, onSnapshot, query, setDoc, where } from "https://www.gstatic.com/firebasejs/12.11.0/firebase-firestore.js";
 import { GEBRUIKERS, db, naamVan } from "../gedeeld/firebase.js";
 import { bijInlogWijziging } from "../gedeeld/inloggen.js";
 import { laatstBezocht, markeerBezocht } from "../gedeeld/nieuw.js?v=202612202330";
 import { opgeslagen } from "../gedeeld/opslaan.js?v=1";
-import { maakBeeld } from "./beeld.js?v=17";
-import { bouwWereld, datumTekst } from "./wereld.js?v=17";
+import { maakBeeld } from "./beeld.js?v=18";
+import { bouwWereld, datumTekst } from "./wereld.js?v=18";
 import { PLEKKEN, WEERKEUZES, gekozenWeer, haalWeer, kiesPlek, plekNu, uurVoor, weerZin, zoekPlek, zonNu } from "./lucht.js?v=3";
 import { haalNoorderlicht, hemelVan, kalender, klokTijd, laadSterren } from "./sterren.js?v=3";
 import { effectVanVandaag } from "./knop.js?v=4";
@@ -17,8 +17,9 @@ import * as G from "./gebouwen.js?v=8";
 import { PAKKEN } from "./verkleed.js?v=5";
 import { VISSER, gevangen } from "./kade.js?v=2";
 import { SPULLEN, maakSneeuwveld } from "./sneeuwpop.js?v=2";
+import { zondagVan } from "./krant.js?v=1";
 import { aaiKat } from "./zwerfkatten.js?v=2";
-import { openSpel } from "./spel/spel.js?v=2";
+import { openSpel } from "./spel/spel.js?v=3";
 
 const vorigBezoek = laatstBezocht("dorp");
 markeerBezocht("dorp");
@@ -56,6 +57,7 @@ let laatsteTijd = 0;
 // ---------------------------------------------------------------------------
 
 function herbouw() {
+  gegevens.sneeuwpop = popHier(); // ook als hij gesmolten is, voor de krant
   const wereld = bouwWereld(gegevens, { nu: beeld.klok(), naamVan, vuil: vuilNu(), sneeuwpop: popNu() });
   beeld.wereld = wereld;
   // Is een gebouw een maatje gegroeid, dan klapt het ook opnieuw op
@@ -74,6 +76,7 @@ function herbouw() {
   bekendeIds = ids;
   houdBinnen();
   tekenNieuws();
+  werkKrantBij();
   // Staat het kaartje open van iets dat je net nog een keer deed, dan klopt de tekst meteen weer
   const zelfde = gekozen?.info.herhaal && wereld.items.find((i) => i.id === gekozen.id);
   if (zelfde) toonKaartje(zelfde), $("keren").hidden || tekenKeren();
@@ -228,6 +231,7 @@ function tik(item, x) {
   if (item.id === "auto" && beeld.opNeus(x)) return klapLampen();
   if (item.info.knop) return drukOpKnop();
   if (item.info.hemel) return openSterren();
+  if (item.info.krant) return pakKrant();
   if (item.soort === "kat") aaiKat(item);
   toonKaartje(item);
 }
@@ -251,6 +255,7 @@ function gaNaar(id) {
   snelheid = 0;
   doel = klem(x, laag, hoog);
   if (item.info.hemel) openSterren();
+  else if (item.info.krant) pakKrant();
   else if (!item.info.knop) toonKaartje(item);
 }
 
@@ -385,7 +390,7 @@ function tekenNieuws() {
     }),
   );
 
-  const opvallend = items.filter((i) => i.info && !i.info.knop && /^(hok|super|huis-bakker|tosti|visser|sneeuwpop|telescoop|plek-|kerk|tegelhuis|bouw-|garage|auto|ballon-|kat-|molen-1$)/.test(i.id));
+  const opvallend = items.filter((i) => i.info && !i.info.knop && /^(hok|super|huis-bakker|tosti|krantenlezer|visser|sneeuwpop|telescoop|plek-|kerk|tegelhuis|bouw-|garage|auto|ballon-|kat-|molen-1$)/.test(i.id));
   $("register").replaceChildren(
     ...opvallend.map((i) => {
       const knop = document.createElement("button");
@@ -395,6 +400,54 @@ function tekenNieuws() {
       return knop;
     }),
   );
+}
+
+// ---------------------------------------------------------------------------
+// De krant van de man op het bankje
+// ---------------------------------------------------------------------------
+
+const KRANT_GELEZEN = "dorp-krant";
+let krantblad = null; // pas ophalen als je de krant pakt
+
+/** Ligt er een krant die je nog niet gelezen hebt? Dan staat dat onder het bord. */
+function werkKrantBij() {
+  let gelezen = "";
+  try {
+    gelezen = localStorage.getItem(KRANT_GELEZEN);
+  } catch {}
+  $("knop-krant").hidden = !begonnen || gelezen === zondagVan(Date.now()).toDateString();
+}
+
+/** Foto's die in die week bij een plan zijn gezet. */
+async function fotosVan(van, tot) {
+  const snapshot = await getDocs(query(collection(db, "fotos"), where("gemaakt", ">=", van), where("gemaakt", "<", tot)));
+  return snapshot.docs.map((d) => d.data()).slice(0, 8).map((f) => ({ data: f.data, door: f.door ? naamVan(f.door) : "", plek: gegevens.plekken?.find((p) => p.id === f.plek)?.naam || "" }));
+}
+
+async function pakKrant() {
+  sluitKaartje();
+  sluitBladen();
+  if (!krantblad) {
+    for (const href of ["krant.css?v=1", "https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,700;1,500;1,600&family=Newsreader:ital,opsz,wght@0,6..72,400;0,6..72,600;1,6..72,400&display=swap"])
+      document.head.append(Object.assign(document.createElement("link"), { rel: "stylesheet", href }));
+    try {
+      krantblad = await import("./krantblad.js?v=1");
+      // Zonder opmaak is het geen krant
+      await new Promise((klaar) => {
+        const link = document.querySelector('link[href^="krant.css"]');
+        if (link.sheet) return klaar();
+        link.onload = link.onerror = klaar;
+      });
+    } catch {
+      return meld("De krant is er nog niet. Check je internet.");
+    }
+  }
+  const spelers = [{ naam: naamVan(ik), ...spelstand.jij }, { naam: spelstand.naamAnder, ...spelstand.ander }];
+  krantblad.openKrant({ gegevens: { ...gegevens, spelers }, items: beeld.wereld.items, naamVan, fotosVan, weerPlek: plekNu(), rustig: rustig.matches, dicht: () => $("doek").focus({ preventScroll: true }) });
+  try {
+    localStorage.setItem(KRANT_GELEZEN, zondagVan(Date.now()).toDateString());
+  } catch {}
+  werkKrantBij();
 }
 
 // ---------------------------------------------------------------------------
@@ -1144,6 +1197,7 @@ $("knop-sterren").addEventListener("click", () => {
   sluitBladen();
   openSterren();
 });
+$("knop-krant").addEventListener("click", () => gaNaar("krantenlezer"));
 $("sterren-meer").addEventListener("click", () => openSterren(true));
 $("terugspelen").addEventListener("click", begin);
 $("poets-doek").addEventListener("pointerdown", (e) => {
@@ -1157,6 +1211,7 @@ $("poets-klaar").addEventListener("click", () => (poetsbeurt?.klaar ? sluitBlade
 for (const knop of document.querySelectorAll(".blad [data-sluit], .achtergrond")) knop.addEventListener("click", sluitBladen);
 document.addEventListener("keydown", (e) => {
   if (e.key !== "Escape") return;
+  if (krantblad?.krantOpen()) return krantblad.sluitKrant();
   if (terugspelen) stopTerugspelen();
   if (veld) sluitSneeuw();
   sluitBladen();

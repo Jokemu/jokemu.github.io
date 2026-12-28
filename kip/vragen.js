@@ -3,6 +3,8 @@
 // Een vraag komt pas terug als ze allemaal een keer geweest zijn.
 // Toevoegen mag gewoon: zet er een regel bij.
 
+import { toeval } from "./tekeningen.js?v=202612230900";
+
 export const VRAGEN = [
   // Over jezelf
   "Wat is je grootste angst?",
@@ -114,3 +116,18 @@ export const VRAGEN = [
   "Wat is iets waar je spijt van hebt?",
   "Hoe ziet jouw perfecte dag eruit?",
 ];
+
+/** Vragen in een vaste, geschudde volgorde. Elke vraag komt pas terug als alles geweest is. */
+const GESCHUD = (() => {
+  const r = toeval("orakelkip-vragen");
+  const lijst = [...VRAGEN];
+  for (let i = lijst.length - 1; i > 0; i--) {
+    const j = Math.floor(r() * (i + 1));
+    [lijst[i], lijst[j]] = [lijst[j], lijst[i]];
+  }
+  return lijst;
+})();
+
+/** De vraag van een week, als er niks bijzonders is. Weken tellen vanaf een vast punt. */
+export const vasteVraag = (maandag) =>
+  GESCHUD[Math.round((maandag.getTime() - new Date(2024, 0, 1).getTime()) / (7 * 86400000)) % GESCHUD.length];

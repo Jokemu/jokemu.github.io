@@ -8,7 +8,7 @@
 // Het huis staat met zijn voet op (0, 0). Een kamer is 156 breed en 104 hoog, met de vloer op y = 0.
 
 import { klem, maakVel, meng, toeval, tussen, zetVel } from "../dorp/papier.js?v=3";
-import { katMetBles, katMetSokjes } from "../dorp/katten.js?v=1";
+import { katMetBles, katMetSokjes } from "../dorp/katten.js?v=2";
 import { gloed, lampionVel, sushiVel, woordStippen } from "./licht.js?v=2";
 import { tekenJochem } from "./poppen.js?v=2";
 

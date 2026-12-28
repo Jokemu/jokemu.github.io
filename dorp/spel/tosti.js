@@ -3,7 +3,7 @@
 // Hij gaat steeds sneller, en elke bestelling is net anders. Je ziet alleen het randje brood en de damp.
 
 import { klem, maakVel, meng, toeval, tussen } from "../papier.js?v=3";
-import { ROND, knip, schrijf, veer, zacht } from "./spel.js?v=2";
+import { ROND, knip, schrijf, veer, zacht } from "./spel.js?v=3";
 
 // Hoe gaar: 1 is precies goed
 const GOUD = [0.92, 1.09];

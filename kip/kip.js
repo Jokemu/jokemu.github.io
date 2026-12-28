@@ -10,7 +10,7 @@ import {
 } from "https://www.gstatic.com/firebasejs/12.11.0/firebase-firestore.js";
 import { db, naamVan, GEBRUIKERS } from "../gedeeld/firebase.js";
 import { bijInlogWijziging } from "../gedeeld/inloggen.js";
-import { VRAGEN } from "./vragen.js?v=1";
+import { VRAGEN, vasteVraag } from "./vragen.js?v=2";
 import { feestweek } from "./feestvragen.js?v=1";
 import { kipSvg, eiSvg, kuikenVoor, kuikenSvg, toeval } from "./tekeningen.js?v=202612230900";
 import { markeerBezocht } from "../gedeeld/nieuw.js?v=202612202330";
@@ -77,24 +77,6 @@ function weekLabel(maandag) {
   return `Week ${Number(nummer)}, ${maandag.toLocaleDateString("nl-NL", opties)} tot ${zondag.toLocaleDateString("nl-NL", opties)}`;
 }
 
-/** Weken tellen vanaf een vast punt, zodat elke week een eigen plek in de vragenlijst heeft. */
-function weekNummer(maandag) {
-  return Math.round((maandag.getTime() - new Date(2024, 0, 1).getTime()) / (7 * 86400000));
-}
-
-/** Vragen in een vaste, geschudde volgorde. Elke vraag komt pas terug als alles geweest is. */
-const GESCHUD = (() => {
-  const r = toeval("orakelkip-vragen");
-  const lijst = [...VRAGEN];
-  for (let i = lijst.length - 1; i > 0; i--) {
-    const j = Math.floor(r() * (i + 1));
-    [lijst[i], lijst[j]] = [lijst[j], lijst[i]];
-  }
-  return lijst;
-})();
-
-const willekeurigeVraag = (maandag) => GESCHUD[weekNummer(maandag) % GESCHUD.length];
-
 // ---------------------------------------------------------------------------
 // Toestand
 // ---------------------------------------------------------------------------
@@ -116,7 +98,7 @@ const dezeWeek = () => weken[DEZE_WEEK] || {};
 // Volgorde: zelf klaargelegd > opnieuw geschud > feestdag > de vaste vraag van die week.
 // De feestvraag wordt bewaard zodra het ei voor het eerst opengaat (zie tikOpEi), zodat oude weken hun eigen vraag houden.
 const vraagVan = (id, maandag) =>
-  weken[id]?.vraag || weken[id]?.geschud || weken[id]?.feest || willekeurigeVraag(maandag);
+  weken[id]?.vraag || weken[id]?.geschud || weken[id]?.feest || vasteVraag(maandag);
 /** Heb ik deze week al een keer een andere vraag gekozen? (ieder één keer per week) */
 const ikHebGeschud = (w) => Boolean(w?.geschudBij?.[ik]) || w?.geschudDoor === ikEmail;
 /** De naam van een kuiken: zelf gekozen, of de naam waarmee het uitkwam. */
@@ -430,8 +412,8 @@ async function schudOpnieuw() {
   }
 
   const geweest = new Set(Object.values(weken).flatMap((w) => [w.vraag, w.geschud, w.feest]));
-  for (let w = 0; w < GESCHUD.length; w++) {
-    geweest.add(willekeurigeVraag(new Date(DEZE_MAANDAG.getTime() - w * 7 * 86400000)));
+  for (let w = 0; w < VRAGEN.length; w++) {
+    geweest.add(vasteVraag(new Date(DEZE_MAANDAG.getTime() - w * 7 * 86400000)));
   }
   geweest.add(vraagVan(DEZE_WEEK, DEZE_MAANDAG));
 

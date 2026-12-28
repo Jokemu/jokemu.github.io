@@ -9,9 +9,9 @@
 import { klem } from "../papier.js?v=3";
 
 const SPELLEN = {
-  tosti: { titel: "Tosti om 3 uur 's nachts", laad: () => import("./tosti.js?v=2") },
-  kofferbak: { titel: "Past het in de 924?", laad: () => import("./kofferbak.js?v=2") },
-  slagveld: { titel: "Het slagveld", laad: () => import("./slagveld.js?v=2") },
+  tosti: { titel: "Tosti om 3 uur 's nachts", laad: () => import("./tosti.js?v=3") },
+  kofferbak: { titel: "Past het in de 924?", laad: () => import("./kofferbak.js?v=3") },
+  slagveld: { titel: "Het slagveld", laad: () => import("./slagveld.js?v=3") },
 };
 
 export const ROND = Math.PI * 2;

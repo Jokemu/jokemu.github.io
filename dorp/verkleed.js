@@ -14,7 +14,7 @@
 
 import { meng, toeval } from "./papier.js?v=3";
 import { WIELEN, koets } from "./gebouwen.js?v=8";
-import { katMetBles, katMetSokjes } from "./katten.js?v=1";
+import { katMetBles, katMetSokjes } from "./katten.js?v=2";
 import { DAKEN, band, dakdragers, ster, strik } from "./kerstauto.js?v=4";
 
 const ROND = Math.PI * 2;
