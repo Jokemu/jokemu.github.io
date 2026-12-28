@@ -134,6 +134,11 @@ dorp/                             Bebouwde kom (het dorp dat groeit uit alle and
   verloren.js                     wat er elke week kwijtraakt en waar het ligt (dingen en plekken toevoegen mag)
   loketgebouw.js                  het loket voor gevonden voorwerpen en de dame achter de balie
   loket.js, loket.css             het loket van dichtbij: de balie en de kast met alles wat gevonden is
+  schacht.js                      de schacht van de mol bij de garage
+  onder.js, onder.css             onder de grond: naar beneden vegen, de aarde die wegvalt, wat er gezegd wordt
+  onderlagen.js                   de gracht, de eerste vijf meter en de mol
+  onderdiep.js                    alles vanaf zes meter (niet kijken als je verrast wilt worden)
+  onderhulp.js                    gereedschap om lagen mee te tekenen: aarde, holtes, ladder, licht
   bewoners.js                     de mensen op de kade: hoeveel, wanneer en hoe ze eruitzien
   lucht.js                        zon, maan en het weer (standaardplaatsen: bovenin, bij PLEKKEN)
   knop.js                         Niet op drukken: wat de knop per dag doet
@@ -176,6 +181,8 @@ firestore.rules                   wie wat mag lezen en schrijven (plak in Fireba
 **Zelf kiezen:** wie nog niks gekozen heeft ziet de oude versie. Wat iemand kiest wordt bewaard op het apparaat en in de database, bij `dorp` als `beginscherm-<naam>`. Lukt het bewaren in de database niet, dan staat `dorp` nog niet in de regels: plak **firestore.rules** opnieuw in Firebase (stap 7).
 
 **De krant:** elke zondag een nieuwe, over de zondag tot en met de zaterdag ervoor. Er wordt niks voor bewaard: hij wordt elke keer opnieuw geschreven uit de klussen, plannen, tegeltjes, briefjes, tankbeurten, kuikens, foto's en spelletjes. Haal je iets weg, dan staat het dus ook niet meer in de oude krant. Een tijdcapsule blijft geheim tot hij open mag.
+
+**Onder de grond:** elke klus aan de 924 die af is, is een meter. De volgorde is die van het afvinken, dus de eerste klus is de eerste meter. Zet je een klus weer open, dan schuift alles eronder een meter omhoog. Een laag toevoegen kan achteraan bij `DIEP` in `dorp/onderdiep.js`; dieper dan de laatste laag is het gewoon aarde. Zijn alle klussen af, dan kom je er aan de andere kant uit.
 
 **Gevonden voorwerpen:** elke zondag raakt er iets kwijt. Het ligt een week lang op één plek op de site en wie het vindt, brengt het naar het loket. Wat er kwijt is en waar het ligt gaat op volgorde door `DINGEN` en `PLEKKEN` in `dorp/verloren.js`. Zet iets nieuws onderaan `DINGEN`, anders verspringt de rest. Niet in die lijst kijken als je nog wilt zoeken.
 

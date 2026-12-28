@@ -46,7 +46,7 @@
   background: #3f3236;
 }
 
-.laag canvas {
+.laag > canvas {
   position: absolute;
   inset: 0;
   width: 100%;
@@ -130,6 +130,10 @@
   background: none;
   cursor: pointer;
   -webkit-tap-highlight-color: transparent;
+}
+
+.laag .verloren {
+  z-index: 1;
 }
 
 .laag-raak:focus-visible {

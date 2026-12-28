@@ -9,7 +9,7 @@
 
 import { klem, maakVel, naarRgb, toeval } from "./papier.js?v=3";
 import { BAND, ROND, aarde, doorgang, ladder, meng, verloop, vlak } from "./onderhulp.js?v=1";
-import { plaatje } from "../gedeeld/gevonden.js?v=3";
+import { laadStijl, plaatje } from "../gedeeld/gevonden.js?v=3";
 import { GRACHT, GRAVEN, KERN, OVERKANT, laagOp } from "./onderlagen.js?v=1";
 
 const GEZIEN = "dorp-onder"; // zoveel meter heb je al zien opengaan
@@ -115,7 +115,7 @@ export function maakOnder({ dorp, doek, gegevens, naamVan, rustig, klok, nacht, 
       if (laag === GRAVEN) vak.append(onderaan(klaar.length, klussen.length));
       if (laag === OVERKANT) vak.classList.add("overkant");
       const nieuw = klus && i > gezien;
-      const mij = { laag, vak, vast, leven, hoog, meter: echt, tel: {}, beurt: {}, getekend: false, zicht: false, nieuw, opengaan: null, extra: laag === GRACHT ? { water, diep: diepWater(), nacht: nacht() } : { meters: klaar.length, datum: klok(), maand: klok().getMonth(), uur: klok().getHours() } };
+      const mij = { laag, vak, vast, leven, hoog, meter: echt, tel: {}, beurt: {}, getekend: false, nodig: false, zicht: false, nieuw, opengaan: null, extra: laag === GRACHT ? { water, diep: diepWater(), nacht: nacht() } : { meters: klaar.length, datum: klok(), maand: klok().getMonth(), uur: klok().getHours() } };
       if (nieuw) vak.classList.add("dichtgegooid");
       // Kleine dingen bovenop de grote
       for (const [x, y, b, h, tekst, sleutel] of [...(laag.raak || [])].sort((a, b) => b[2] * b[3] - a[2] * a[3])) {
@@ -129,6 +129,7 @@ export function maakOnder({ dorp, doek, gegevens, naamVan, rustig, klok, nacht, 
       // Ligt het verloren ding van deze week hier beneden?
       const zoek = kwijt();
       if (zoek && klus && i === zoek.plek.onder) {
+        laadStijl();
         const k = el("button", "verloren", plaatje(zoek.ding, maat * 0.62));
         k.type = "button";
         k.setAttribute("aria-label", "Er ligt hier iets raars");
@@ -161,9 +162,9 @@ export function maakOnder({ dorp, doek, gegevens, naamVan, rustig, klok, nacht, 
     const ruim = new IntersectionObserver((rij) => {
       for (const { target, isIntersecting } of rij) {
         const l = lagen.find((x) => x.vak === target);
-        if (!l || l.getekend === isIntersecting) continue;
-        if (isIntersecting) werkAf(l);
-        else [l.vast.width, l.leven.width, l.getekend] = [0, 0, false];
+        if (!l) continue;
+        l.nodig = isIntersecting;
+        if (!isIntersecting && l.getekend) [l.vast.width, l.leven.width, l.getekend] = [0, 0, false];
       }
     }, { root: rol, rootMargin: "110% 0px" });
     lagen.forEach((l) => { kijker.observe(l.vak); ruim.observe(l.vak); });
@@ -251,7 +252,9 @@ export function maakOnder({ dorp, doek, gegevens, naamVan, rustig, klok, nacht, 
     for (const l of lagen) if (l.vak.offsetTop + BAND * maat * 0.6 < midden) m = l.meter;
     if (meter.textContent !== `${m} m`) meter.textContent = `${m} m`;
     const diep = klem((y - H * 0.7) / (H * 1.1));
-    licht.style.opacity = diep * klem(0.62 + m * 0.03, 0, 0.95);
+    // Aan de andere kant is het weer dag
+    const buiten = lagen.at(-1).laag === OVERKANT ? klem((y + H - lagen.at(-1).vak.offsetTop) / (H * 0.8)) : 0;
+    licht.style.opacity = diep * klem(0.62 + m * 0.03, 0, 0.95) * (1 - buiten);
     if (y <= 0 && los && !glijden) return sluit();
     // Blijf je bijna boven hangen, dan ben je weer in het dorp
     clearTimeout(stilte);
@@ -319,6 +322,9 @@ export function maakOnder({ dorp, doek, gegevens, naamVan, rustig, klok, nacht, 
     teller = requestAnimationFrame(leef);
     glijden?.();
     if (!blad) return;
+    // Hooguit één laag per beeldje tekenen, die in beeld is eerst. Dan blijft het scrollen soepel.
+    const wacht = lagen.find((l) => l.zicht && !l.getekend) || lagen.find((l) => l.nodig && !l.getekend);
+    if (wacht) werkAf(wacht);
     if (t - laatste < (rustig() ? 400 : 30) || document.hidden) return;
     laatste = t;
     kopieer();
@@ -366,6 +372,9 @@ export function maakOnder({ dorp, doek, gegevens, naamVan, rustig, klok, nacht, 
       c.scale(m, m);
       c.globalAlpha = klem((1.25 - s) * 5);
       vlak(c, tint, (q) => { hoeken.forEach(([x, y], k) => (k ? q.lineTo(x - mx, y - my) : q.moveTo(x - mx, y - my))); q.closePath(); });
+      c.strokeStyle = "rgba(255, 236, 205, 0.09)";
+      c.lineWidth = 0.7;
+      c.stroke();
       c.restore();
     }
   }

@@ -348,32 +348,35 @@ const deur = {
     const { open } = deurNu;
     const gaat = o.tel.deur == null ? 1 : klem((t - o.tel.deur) / 1500);
     const MAAT = [[70, -16, 60, 84], [82, -20, 36, 56], [91, -24, 18, 30], [96.5, -26, 7, 12]];
-    for (let n = 3; n >= 0; n--) {
+    // Eerst de nissen, van groot naar klein. Dan de deuren die nog dicht zijn, van klein naar groot.
+    for (let n = 1; n <= Math.min(3, open); n++) {
       const [x, y, b, h] = MAAT[n];
-      if (n > open) continue; // die zit nog dicht achter een andere
-      if (n) { vlak(c, `hsl(265 12% ${16 + n * 5}%)`, (q) => q.rect(x - 7 + n * 1.4, y - h - 6, b + 14 - n * 2.8, h + 14)); }
+      vlak(c, `hsl(265 12% ${16 + n * 5}%)`, (q) => q.rect(x - 7 + n * 1.4, y - h - 6, b + 14 - n * 2.8, h + 14));
+      if (n < 3) continue;
+      // Het laatste kastje: thee
+      vlak(c, "#fbe6b4", (q) => q.rect(x, y - h, b, h));
+      gloed(c, x + 3.5, y - 6, 44, "255,220,150", 0.8);
+      vlak(c, "#fdfcf8", (q) => { q.moveTo(x + 1.4, y - 5); q.lineTo(x + 5, y - 5); q.lineTo(x + 4.5, y - 1); q.lineTo(x + 1.9, y - 1); q.closePath(); });
+      c.strokeStyle = "#1f5aa6"; c.lineWidth = 0.4; c.beginPath(); c.arc(x + 5.1, y - 3.2, 1, -1.2, 1.4); c.stroke();
+      for (let i = 0; i < 2; i++) { const v = ((stil ? 0.4 : t / 2400) + i / 2) % 1; vlak(c, `rgba(255,255,255,${0.7 * Math.sin(v * Math.PI)})`, (q) => q.arc(x + 3.2 + Math.sin(v * 6 + i) * 0.7, y - 5.4 - v * 5, 0.5 + v * 0.6, 0, ROND)); }
+    }
+    for (let n = Math.min(2, open); n >= 0; n--) {
+      const [x, y, b, h] = MAAT[n];
       const dicht = n === open ? 1 : n === open - 1 ? 1 - zacht(gaat) : 0;
-      if (n === 3 && open >= 3) { // het laatste kastje: thee
-        vlak(c, "#fbe6b4", (q) => q.rect(x, y - h, b, h)); gloed(c, x + 3.5, y - 6, 44, "255,220,150", 0.8);
-        vlak(c, "#fdfcf8", (q) => { q.moveTo(x + 1.4, y - 5); q.lineTo(x + 5, y - 5); q.lineTo(x + 4.5, y - 1); q.lineTo(x + 1.9, y - 1); q.closePath(); }); c.strokeStyle = "#1f5aa6"; c.lineWidth = 0.4; c.beginPath(); c.arc(x + 5.1, y - 3.2, 1, -1.2, 1.4); c.stroke();
-        for (let i = 0; i < 2; i++) { const v = ((stil ? 0.4 : t / 2400) + i / 2) % 1; vlak(c, `rgba(255,255,255,${0.7 * Math.sin(v * Math.PI)})`, (q) => q.arc(x + 3.2 + Math.sin(v * 6 + i) * 0.7, y - 5.4 - v * 5, 0.5 + v * 0.6, 0, ROND)); }
-        continue;
+      if (dicht <= 0.01) continue;
+      c.save(); c.beginPath(); c.rect(x, y - h, b, h); c.clip(); c.translate(0, -(1 - dicht) * h);
+      vlak(c, ["#8d8398", "#a5764a", "#4f86a8"][n], (q) => q.roundRect(x, y - h, b, h, n ? 1.4 : 2)); c.strokeStyle = "rgba(255,255,255,0.25)"; c.lineWidth = 0.8; c.strokeRect(x + 1.6, y - h + 1.6, b - 3.2, h - 3.2);
+      if (n) { vlak(c, "#f0cf7a", (q) => q.arc(x + b * 0.82, y - h * 0.46, Math.max(0.7, b * 0.045), 0, ROND)); vlak(c, "rgba(0,0,0,0.16)", (q) => { q.rect(x + b * 0.18, y - h * 0.86, b * 0.64, h * 0.3); q.rect(x + b * 0.18, y - h * 0.44, b * 0.5, h * 0.32); }); }
+      else for (let i = 0; i < 9; i++) {
+        const [sx, sy] = STEENPLEK(i);
+        const aan = deurNu.stenen[i];
+        const druk = golfje(sinds(o, `steen${i}`, 260));
+        vlak(c, "rgba(20,14,28,0.55)", (q) => q.arc(sx, sy, 6.4, 0, ROND));
+        vlak(c, aan ? "#ffd777" : "#5d5568", (q) => q.arc(sx, sy, 5.5 - druk * 0.8, 0, ROND));
+        vlak(c, aan ? "#fff3c8" : "#746b80", (q) => q.arc(sx - 1, sy - 1.2, 3.2, 0, ROND));
+        if (aan) gloed(c, sx, sy, 13, "255,210,110", 0.6);
       }
-      if (dicht > 0.01) {
-        c.save(); c.beginPath(); c.rect(x, y - h, b, h); c.clip(); c.translate(0, -(1 - dicht) * h);
-        vlak(c, ["#8d8398", "#a5764a", "#4f86a8", "#c8553d"][n], (q) => q.roundRect(x, y - h, b, h, n ? 1.4 : 2)); c.strokeStyle = "rgba(255,255,255,0.25)"; c.lineWidth = 0.8; c.strokeRect(x + 1.6, y - h + 1.6, b - 3.2, h - 3.2);
-        if (n) { vlak(c, "#f0cf7a", (q) => q.arc(x + b * 0.82, y - h * 0.46, Math.max(0.7, b * 0.045), 0, ROND)); vlak(c, "rgba(0,0,0,0.16)", (q) => { q.rect(x + b * 0.18, y - h * 0.86, b * 0.64, h * 0.3); q.rect(x + b * 0.18, y - h * 0.44, b * 0.5, h * 0.32); }); }
-        else for (let i = 0; i < 9; i++) {
-          const [sx, sy] = STEENPLEK(i);
-          const aan = deurNu.stenen[i];
-          const druk = golfje(sinds(o, `steen${i}`, 260));
-          vlak(c, "rgba(20,14,28,0.55)", (q) => q.arc(sx, sy, 6.4, 0, ROND));
-          vlak(c, aan ? "#ffd777" : "#5d5568", (q) => q.arc(sx, sy, 5.5 - druk * 0.8, 0, ROND));
-          vlak(c, aan ? "#fff3c8" : "#746b80", (q) => q.arc(sx - 1, sy - 1.2, 3.2, 0, ROND));
-          if (aan) gloed(c, sx, sy, 13, "255,210,110", 0.6);
-        }
-        c.restore();
-      }
+      c.restore();
     }
     c.restore();
   },

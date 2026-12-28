@@ -75,7 +75,7 @@ export function hol(p, pad, vul, { diep = 1, rand = 0.16 } = {}) {
   c.shadowOffsetX = 1.4 * diep * res;
   c.shadowOffsetY = 3.4 * diep * res;
   c.beginPath();
-  c.rect(-900, -900, 2000, 1800);
+  c.rect(-420, -340, 1040, 400); // groot genoeg voor een breed scherm, maar niet groter: een schaduw kost tijd
   pad(c);
   c.fillStyle = "#000";
   c.fill("evenodd");

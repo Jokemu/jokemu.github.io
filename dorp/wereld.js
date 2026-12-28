@@ -290,7 +290,7 @@ export function bouwWereld(gegevens, { nu = new Date(), naamVan = String, vuil =
   const maatG = G.garageMaat(klaar.length);
   const volgende = G.GARAGE_STAPPEN.find(([vanaf]) => vanaf > klaar.length);
   zet({ id: "schacht", x, y: 5, ...SCHACHT, teken: (p) => schacht(p, klaar.length), vel: `schacht-${klaar.length}`, gloei: [27, -20, 26, "#ffd890"], info: { titel: "Onder de grond", onder: true } });
-  x += SCHACHT.breed + 14;
+  x += SCHACHT.breed + 34; // de vlaggenmast van de garage staat er nog tussen
   const garageX = x;
   zet({
     id: "garage", x, ...maatG, teken: (p) => G.garage(p, klaar.length, allesKlaar), vel: `garage-${klaar.length}-${allesKlaar}`,
