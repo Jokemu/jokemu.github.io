@@ -1,259 +1,223 @@
-// Een kastje op papier: alles op ware grootte, om na te zagen uit triplex. Maakt een pdf van een paar A4'tjes.
+// Eén figuur uit een kastje namaken van hout: een doosje met een zwengel, één schijf en één stok. Maakt een pdf van drie
+// A4'tjes op ware grootte. Bewust niet de hele kast: dit past op een A3 triplex en krijg je in een middag af.
 //
-// De maten van de echte kast staan hieronder. Ze wijken iets af van het scherm: in hout heb je een tweede geleider nodig,
-// anders gaan de stokken schuin hangen. De schijven zelf zijn precies wat je gevijld hebt.
+// Alle hoogtes in MAAT gelden vanaf de bovenkant van de vloer, omlaag is plus. `reken` zet ze om naar de lengte van de stok
+// en kijkt of alles vrij loopt; de test loopt daar alle figuren mee langs.
 
 import { FIGUREN } from "./figuren.js?v=1";
-import { MIN, WIEL, rand } from "./nok.js?v=1";
-import { PLEKKEN, TONEEL, TUSSEN, maakLoop, nokkenVan } from "./kast.js?v=1";
-import { GROOT, KAST, KLEUREN, doekVel, figuurVel, randVel, tekenKast } from "./teken.js?v=1";
+import { MAX, MIN, WIEL, baan, druk, hoogte, rand } from "./nok.js?v=1";
+import { TONEEL } from "./kast.js?v=1";
+import { GROOT, KLEUREN, doekVel, figuurVel, randVel } from "./teken.js?v=1";
 import { Pdf } from "./pdf.js?v=1";
 
 const RAD = Math.PI / 180;
-export const HOUT = {
+export const MAAT = {
   dik: 6, // triplex
+  dun: 3, // triplex voor achterwand, voorkant en figuur
   as: 8, // rondhout
-  lat: 8, // vierkant latje voor de stokken
-  diep: 90,
-  asDiep: 78, // van de bovenkant van de vloer tot het hart van de as
-  geleider: 16, // van de bovenkant van de vloer tot de bovenkant van de geleider
-  bak: 126, // van de bovenkant van de vloer tot de bovenkant van de bodem
+  lat: 8, // vierkant latje, de stok
+  breed: 80, // binnenmaat van links naar rechts
+  diep: 100, // binnenmaat van voor naar achter
+  geleider: 16, // bovenkant van de geleider
+  hart: 82, // hart van de as
+  bodem: 130, // bovenkant van de bodem
+  schroef: 5, // het hart van het wieltje zit zo ver boven het ondereind van de stok
+  naast: 8, // de schijf zit zo ver rechts van het midden: onder het wieltje, een ringetje naast de stok
+  vrij: 2, // zo ver hangt het figuur in de laagste stand boven de vloer
 };
-const KLEURNAAM = ["rood", "geel", "groen", "blauw", "paars"];
+const KRUK = 34; // van as tot handvat; langer en je vingers raken de tafel
 const mm = (x) => `${Math.round(x)} mm`;
 
-/** Lengte van de stok bij een schijf: van het hart van het wieltje tot de onderkant van het figuur, plus wat erachter zit. */
-export const stokLengte = (deel, plakt = 15) => HOUT.asDiep - MIN - WIEL + (deel.hoog || 0) + plakt;
-
-/** In gewone zinnen hoe elk figuur vastzit. */
-export function bouwzinnen(kast) {
-  return kast.delen.map((deel) => {
-    const naam = FIGUREN[deel.figuur]?.naam || "Figuur";
-    const kleur = KLEURNAAM[deel.plek];
-    const x = (PLEKKEN[deel.plek] ?? 0) + (deel.dx || 0);
-    const waar = Math.abs(x) < 2 ? "in het midden" : `${mm(Math.abs(x))} ${x < 0 ? "links" : "rechts"} van het midden`;
-    const opzij = Math.abs(deel.dx || 0) > 7 && ["stok", "twee"].includes(deel.beweger) ? ` Buig een stukje ijzerdraad om ${mm(Math.abs(deel.dx))} naar ${deel.dx < 0 ? "links" : "rechts"} uit te komen.` : "";
-    const L = Math.max(24, stokLengte(deel));
-    if (deel.beweger === "stok") return [naam, `Stok ${kleur}, ${mm(L)}. Het bovenste stuk van 15 mm lijm je achter het figuur.${opzij}`];
-    if (deel.beweger === "twee") return [naam, `Stok ${kleur} en stok ${KLEURNAAM[deel.plek + 1]}, allebei ${mm(L)}. Zet elke stok met één schroefje vast, zodat het figuur kan kantelen. Geef één van de twee schroefgaten 5 mm speling opzij.${opzij}`];
-    if (deel.beweger === "spijker") return [naam, `Draait om een spijker, in een latje op de vloer, ${mm(Math.max(6, 10 + (deel.hoog || 0)))} hoog en 20 mm ${deel.kant === -1 ? "rechts" : "links"} van stok ${kleur}. Die stok is ${mm(Math.max(24, stokLengte(deel, 0)))} en duwt er van onderen tegenaan.`];
-    if (deel.beweger === "wip") return [naam, `Zit aan een wip: een latje van 88 mm met een spijker in het midden, op een steuntje van ${mm(Math.max(8, 15 + (deel.hoog || 0)))}. Aan de ene kant duwt stok ${kleur} (${mm(Math.max(24, stokLengte(deel, 0)))}), aan de andere kant staat het figuur.`];
-    if (deel.beweger === "draai") return [naam, `Draait mee: twee pennenwielen op plek ${deel.plek + 1}, en een rondhoutje van ${mm(Math.max(60, 60 + (deel.hoog || 0)))} door de vloer.${deel.arm ? ` Het figuur hangt aan ${mm(deel.arm)} ijzerdraad.` : ""}`];
-    return [naam, `Staat vast op de vloer, ${waar}${deel.hoog > 4 ? `, op een blokje van ${mm(deel.hoog)}` : ""}.`];
-  });
+/** Alles wat voor dit figuur uit te rekenen valt. */
+export function reken(deel) {
+  const f = FIGUREN[deel.figuur];
+  const b = baan(deel.nokken[0]);
+  const hoogtes = Array.from({ length: 360 }, (_, g) => hoogte(b, g));
+  const [laag, hoog] = [Math.min(...hoogtes), Math.max(...hoogtes)];
+  const maat = Math.min(GROOT * (deel.groot || 1), 92 / f.breed, 100 / f.hoog);
+  const [breed, lang] = [f.breed * maat, f.hoog * maat];
+  const achter = Math.min(30, Math.max(12, lang * 0.55)); // zoveel van de stok zit achter het figuur
+  const wielLaag = MAAT.hart - (MIN + WIEL + laag); // hart van het wieltje in de laagste stand
+  const wielHoog = MAAT.hart - (MIN + WIEL + hoog);
+  const stok = Math.ceil(MAAT.schroef + wielLaag + MAAT.vrij + achter);
+  const verstopt = Math.max(0, -(deel.hoog || 0)); // zoveel zat er op het scherm achter de voorkant
+  const voor = Math.round(Math.min(lang + 2, 16 + verstopt * 0.8));
+  const steilst = Math.max(...Array.from({ length: 360 }, (_, g) => druk(b, g)));
+  return {
+    laag, hoog, maat, breed, lang, achter, stok, voor, steilst, slag: hoog - laag,
+    // Wat er over is: tussen wieltje en geleider, tussen stok en as, schijf en bodem, schijf en voorkant, en onder de geleider om hem erin te steken
+    ruimte: {
+      wielGeleider: wielHoog - WIEL - (MAAT.geleider + MAAT.dik),
+      stokAs: MAAT.hart - MAAT.as / 2 - (wielLaag + MAAT.schroef),
+      schijfBodem: MAAT.bodem - MAAT.hart - MAX,
+      schijfVoor: MAAT.diep / 2 - MAX,
+      insteken: MAAT.bodem - (MAAT.geleider + MAAT.dik) - stok,
+      stokInVloer: stok - MAAT.schroef - wielLaag, // steekt in de laagste stand boven de vloer uit
+    },
+  };
 }
 
-/** Maakt de pdf. `kast` is een kastje zoals in kast.js. */
-export async function maakPdf(kast) {
+/** Welke figuren uit een kastje kun je zo namaken? Alleen die op één stok. */
+export const teMaken = (kast) => kast.delen.filter((d) => d.beweger === "stok" && FIGUREN[d.figuur]);
+
+const cirkelGat = (pdf, x, y, d, kruis = 5) => pdf.cirkel(x, y, d / 2, { dik: 0.3 }).hart(x, y, kruis);
+
+export async function maakPdf(kast, deel) {
   const pdf = new Pdf();
-  const naam = kast.naam || "Zonder naam";
-  const nokken = nokkenVan(kast);
-  const draaiers = kast.delen.filter((d) => d.beweger === "draai");
-  const voet = (tekst) => { const nr = pdf.paginas.length; pdf.tekst(`${naam}, blad ${nr}`, 12, pdf.h - 8, { maat: 3, kleur: "#5b6476" }).tekst(tekst, pdf.b - 12, pdf.h - 8, { maat: 3, kleur: "#5b6476", lijn: "right" }); };
+  const f = FIGUREN[deel.figuur];
+  const r = reken(deel);
+  const { dik, dun, as, lat, breed, diep, geleider, hart, bodem, naast } = MAAT;
+  const kleur = KLEUREN[deel.plek] || KLEUREN[0];
+  const hoogKast = bodem + dik;
+  const grijs = "#5b6476";
+  const voet = () => pdf.tekst(`${f.naam}, blad ${pdf.paginas.length} van 3`, 12, pdf.h - 8, { maat: 3, kleur: grijs }).tekst("Print op 100%, niet passend maken", pdf.b - 12, pdf.h - 8, { maat: 3, kleur: grijs, lijn: "right" });
 
-  // ---------- Blad 1: wat het wordt, wat je nodig hebt ----------
+  // ---------- Blad 1: uitleg ----------
   pdf.pagina();
-  pdf.tekst(naam, 15, 24, { maat: 10, dik: true });
-  pdf.tekst("Een zwengelkastje uit de Bebouwde kom, op ware grootte", 15, 31, { maat: 4, kleur: "#5b6476" });
-  const beeld = document.createElement("canvas");
-  const s = 9;
-  beeld.width = 283 * s * 0.5; beeld.height = 283 * s * 0.5;
-  const c = beeld.getContext("2d");
-  c.scale(s * 0.5, s * 0.5); c.translate(-KAST.x + 4, -KAST.y + 5);
-  tekenKast(c, maakLoop(kast, 200), { res: s * 0.5 });
-  await pdf.beeld(beeld, 12, 35, 94, 94);
-
+  pdf.tekst(`${f.naam} van hout`, 15, 24, { maat: 10, dik: true });
+  pdf.tekst(`Uit het kastje "${kast.naam || "zonder naam"}". Eén zwengel, één schijf, één stok.`, 15, 31, { maat: 4, kleur: grijs });
+  tekenVoorbeeld(pdf, 15, 40, r, deel, kleur);
   let y = 43;
-  pdf.tekst("Klopt de maat?", 116, y, { maat: 4.4, dik: true });
-  y = pdf.alinea("Print op 100%, dus niet \"passend maken\". Leg een pinpas op dit vak. Past hij precies, dan klopt alles.", 116, y + 6, 80, { maat: 3.5 });
-  pdf.pad(rondVak(116, y, 85.6, 53.98, 3.2), { dicht: true, dik: 0.3 });
-  pdf.pad([[121, y + 45], [171, y + 45]], { dik: 0.35 });
-  for (let i = 0; i <= 5; i++) pdf.pad([[121 + i * 10, y + 43], [121 + i * 10, y + 47]], { dik: 0.25 });
-  pdf.tekst("50 mm", 146, y + 41.5, { maat: 3.2, lijn: "center" }).tekst("Pinpas", 158.8, y + 24, { maat: 4, kleur: "#8a93a5", lijn: "center" });
-
-  y = 138;
-  pdf.tekst("Dit heb je nodig", 15, y, { maat: 4.8, dik: true });
+  pdf.tekst("Klopt de maat?", 112, y, { maat: 4.4, dik: true });
+  y = pdf.alinea("Leg een pinpas op dit vak. Past hij precies, dan klopt alles.", 112, y + 6, 84, { maat: 3.5 });
+  pdf.pad(rondVak(112, y, 85.6, 53.98, 3.2), { dicht: true, dik: 0.3 }).tekst("Pinpas", 154.8, y + 28, { maat: 4, kleur: "#8a93a5", lijn: "center" });
+  y += 66;
+  pdf.tekst("Dit heb je nodig", 112, y, { maat: 4.8, dik: true });
+  y += 6.5;
   const lijst = [
-    `Triplex van ${HOUT.dik} mm, ongeveer een A2`,
-    "Triplex of stevig karton van 3 mm voor de achterwand en de figuren",
-    `Rondhout van ${HOUT.as} mm, 30 cm, voor de as`,
-    `Vierkant latje van ${HOUT.lat} × ${HOUT.lat} mm, ongeveer ${Math.ceil(nokken.reduce((t, k) => t + Math.max(24, stokLengte(k.deel)), 80) / 100) * 10} cm`,
-    "Houtlijm, papierlijm, schuurpapier, kleine schroefjes",
-    ...(draaiers.length ? ["Rondhout van 4 mm, 40 cm, voor de pennen"] : []),
+    `Triplex van ${dik} mm, een stuk van A3`,
+    `Triplex van ${dun} mm, een stuk van A4`,
+    `Rondhout van ${as} mm, 20 cm`,
+    `Vierkant latje van ${lat} × ${lat} mm, ${Math.ceil((r.stok + 15) / 10)} cm`,
+    "Een schroefje van 3 × 12 mm met een ringetje",
+    "Kleine spijkertjes, houtlijm, papierlijm, schuurpapier",
+    "Figuurzaag, en boren van 2, 3,5, 8 en 8,5 mm",
   ];
-  y += 6.5;
-  for (const r of lijst) { pdf.cirkel(17, y - 1.1, 0.7, { vul: "#c8452a", lijn: null }); y = pdf.alinea(r, 20, y, 78, { maat: 3.4, regel: 1.34 }) + 0.8; }
+  for (const t of lijst) { pdf.cirkel(114, y - 1.1, 0.7, { vul: "#c8452a", lijn: null }); y = pdf.alinea(t, 117, y, 80, { maat: 3.5 }) + 0.9; }
 
-  y += 3;
-  pdf.pad([[15, y - 4], [15, y + 13]], { lijn: "#c8452a", dik: 0.8 });
-  pdf.alinea("Dit plan is uitgerekend, niet proefgebouwd. Knip eerst één schijf uit dik karton en kijk of het loopt.", 18.5, y, 78, { maat: 3.6, dik: true });
-
-  let z = 138;
-  pdf.tekst("Zo doe je het", 108, z, { maat: 4.8, dik: true });
-  z += 6.5;
+  y = 176.5;
+  pdf.tekst("Zo doe je het", 15, y, { maat: 4.8, dik: true });
+  y += 6.8;
   const stappen = [
-    "Plak de bladen met papierlijm op het hout en zaag langs de lijnen.",
-    `Boor de gaten voor de as in de schijven op ${HOUT.as} mm, die moeten klemmen. In de zijkanten op 8,5 mm, daar moet hij draaien.`,
-    "Zet de kast in elkaar, maar laat één zijkant los.",
-    "Schuif de schijven op de as, op volgorde. Alle strepen dezelfde kant op.",
-    "Schroef onder aan elke stok een wieltje. Het moet los kunnen draaien.",
-    "Steek de stokken door de vloer en de geleider, met het wieltje op de schijf.",
-    "Lijm de tweede zijkant vast en zet de zwengel op de as.",
-    "Draai rustig rond. Klemt er iets, schuur de gaten dan wat ruimer. Lijm pas daarna de schijven vast en plak de figuren op.",
+    "Plak blad 2 en de bovenste helft van blad 3 op het dikke triplex, de rest op het dunne, met papierlijm.",
+    "Van de zijkant heb je er twee nodig. Plak twee stukken triplex met tape op elkaar en zaag en boor ze samen, dan zitten de gaten precies tegenover elkaar. Doe hetzelfde met de vloer en de geleider.",
+    `De as draait in de zijkanten, dus daar boor je 8,5 mm. In de schijf, de ringen en de zwengel boor je ${as} mm, want die moeten klemmen. In het wieltje 3,5 mm.`,
+    "Zaag de vierkante gaten iets te krap en vijl ze bij tot het latje er los doorheen glijdt.",
+    "Lijm de vloer, de geleider en de bodem tussen de zijkanten, op de stippellijnen. Spijker de achterwand erop. De voorkant blijft open.",
+    `Zaag de stok af op ${mm(r.stok)}. Boor met 2 mm een gaatje in de rechterkant, ${MAAT.schroef} mm van onderen, en schroef daar het wieltje op, met het ringetje ertussen. Het moet los draaien.`,
+    "Steek de stok van onderen door de geleider en de vloer, en plak hem met tape in de hoogste stand vast.",
+    `Zaag de as op ${mm(breed + dik * 2 + 25)}. Steek hem van rechts door de zijkant, schuif er een ring, de schijf en de andere ring op, en dan door de linkerkant.`,
+    `Zet de schijf recht onder het wieltje, ${naast} mm rechts van het midden, en lijm hem vast. Lijm de ringen net niet tegen de zijkanten aan. Lijm de zwengel op de as en haal de tape weg.`,
+    `Draai tot de stok op zijn laagst staat. Lijm het figuur voorop, met de onderkant ${MAAT.vrij} mm boven de vloer. Lijm de voorrand tegen de voorkant van de vloer. Draaien doe je met de bovenkant naar je toe.`,
   ];
-  stappen.forEach((r, i) => { pdf.tekst(`${i + 1}`, 108, z, { maat: 3.6, dik: true, kleur: "#1f5aa6" }); z = pdf.alinea(r, 113, z, 84, { maat: 3.4, regel: 1.34 }) + 0.8; });
-  y = Math.max(y + 18, z) + 3;
-  pdf.tekst("Hoe de figuren vastzitten", 15, y, { maat: 4.8, dik: true });
-  y += 6.5;
-  for (const [wie, hoe] of bouwzinnen(kast)) { pdf.tekst(wie, 15, y, { maat: 3.6, dik: true }); y = pdf.alinea(hoe, 45, y, 152, { maat: 3.4, regel: 1.34 }) + 0.8; }
-  voet("Print op 100%");
+  stappen.forEach((t, i) => { pdf.tekst(`${i + 1}`, 15, y, { maat: 3.5, dik: true, kleur: "#1f5aa6" }); y = pdf.alinea(t, 21, y, 174, { maat: 3.5, regel: 1.34 }) + 0.6; });
+  y += 2;
+  const let_op = `Loopt hij zwaar, wrijf dan kaarsvet op de stok en de rand van de schijf.${r.steilst > 36 ? " Deze schijf heeft een steil stuk, dus schuur de vierkante gaten goed glad." : ""} Zakt hij niet vanzelf, plak dan een moer onder aan de stok. Nagerekend, maar nog nooit gebouwd: probeer eerst een schijf van dik karton.`;
+  pdf.pad([[15, y - 3.6], [15, y + 9]], { lijn: "#c8452a", dik: 0.8 });
+  pdf.alinea(let_op, 18.5, y, 176, { maat: 3.5, regel: 1.34 });
+  voet();
 
-  // ---------- Blad 2: de schijven ----------
+  // ---------- Blad 2: triplex 6 mm ----------
   pdf.pagina();
-  pdf.tekst("De schijven", 11, 16, { maat: 6.4, dik: true }).tekst(`Triplex ${HOUT.dik} mm. Van rechts gezien, de bovenkant draait naar je toe.`, 199, 16, { maat: 3.6, kleur: "#5b6476", lijn: "right" });
-  nokken.forEach((k, i) => {
-    const [x, y0] = [57 + (i % 2) * 96, 67 + Math.floor(i / 2) * 88];
-    const r = rand(k.nok);
-    pdf.pad(Array.from({ length: 360 }, (_, g) => [x + Math.sin(g * RAD) * r[g], y0 - Math.cos(g * RAD) * r[g]]), { dicht: true, dik: 0.35 });
-    pdf.cirkel(x, y0, HOUT.as / 2, { dik: 0.3 }).hart(x, y0, 6);
-    pdf.pad([[x, y0 - 7], [x, y0 - r[0] + 1.5]], { lijn: KLEUREN[k.plek], dik: 1 });
-    pdf.cirkel(x, y0, 9, { lijn: KLEUREN[k.plek], dik: 1 });
-    pdf.tekst(`${k.plek + 1}`, x, y0 + 13.6, { maat: 4, dik: true, lijn: "center" });
-    // Naast de schijf, linksboven in zijn vak
-    pdf.tekst(`Plek ${k.plek + 1}, ${KLEURNAAM[k.plek]}`, x - 46, y0 - 41, { maat: 3.4, dik: true, kleur: "#1d2433" }).tekst(FIGUREN[k.deel.figuur]?.naam || "", x - 46, y0 - 36.6, { maat: 3.2, kleur: "#5b6476" });
-  });
-  // Wieltjes en pennenwielen in het vak dat overblijft
-  const los = nokken.length;
-  let [wx, wy] = [20 + (los % 2) * 96, 36 + Math.floor(los / 2) * 88];
-  if (los) {
-    pdf.tekst(`Wieltjes, ${los}×`, wx, wy, { maat: 3.4, dik: true });
-    for (let i = 0; i < los; i++) pdf.cirkel(wx + 8 + i * 15, wy + 11, WIEL, { dik: 0.3 }).cirkel(wx + 8 + i * 15, wy + 11, 1, { dik: 0.2 });
+  pdf.tekst(`Triplex van ${dik} mm`, 11, 13, { maat: 5.4, dik: true });
+  const deelTekst = (t, x, y0, klein = "") => { pdf.tekst(t, x, y0, { maat: 3.4, dik: true }); if (klein) pdf.tekst(klein, x, y0 + 4.2, { maat: 3, kleur: grijs }); };
+  pdf.blok(11, 17, diep, hoogKast, { dik: 0.35 });
+  for (const [van, t] of [[0, "Vloer"], [geleider, "Geleider"], [bodem, "Bodem"]]) pdf.blok(11, 17 + van, diep, dik, { dik: 0.18, streep: [1.6, 1.4] }).tekst(t, 11 + diep - 3, 17 + van + 4.1, { maat: 2.8, kleur: grijs, lijn: "right" });
+  cirkelGat(pdf, 11 + diep / 2, 17 + hart, as + 0.5, 7);
+  deelTekst("Zijkant, 2×", 14, 48, "Gat van 8,5 mm");
+  for (const [x, zy, wat, klein] of [[117, 17, "Vloer", "Zaag hem samen met de geleider"], [117, 17 + diep + 4, "Geleider", ""], [11, 17 + hoogKast + 4, "Bodem", "Zonder gat"]]) {
+    pdf.blok(x, zy, breed, diep, { dik: 0.35 });
+    const g = lat + 0.5;
+    if (wat !== "Bodem") pdf.blok(x + breed / 2 - g / 2, zy + diep / 2 - g / 2, g, g, { dik: 0.3 }).hart(x + breed / 2, zy + diep / 2, 2.4);
+    deelTekst(wat, x + 3, zy + 7, klein);
   }
-  if (draaiers.length) {
-    pdf.tekst(`Pennenwielen, ${draaiers.length * 2}×`, wx, wy + 27, { maat: 3.4, dik: true });
-    for (const i of [0, 1]) {
-      const [px, py] = [wx + 19 + i * 40, wy + 53];
-      pdf.cirkel(px, py, 17, { dik: 0.35 }).cirkel(px, py, HOUT.as / 2, { dik: 0.3 }).hart(px, py, 3);
-      for (let g = 0; g < 8; g++) { const a = (g / 8) * Math.PI * 2; pdf.cirkel(px + Math.cos(a) * 13, py + Math.sin(a) * 13, 2, { dik: 0.25 }); }
-    }
-    pdf.alinea("Eén op de as, één liggend erboven. Acht pennen van 12 mm per wiel.", wx, wy + 31.6, 88, { maat: 3.2, kleur: "#5b6476" });
-  }
-  voet("De streep wijst bij alle schijven dezelfde kant op");
+  voet();
 
-  // ---------- Blad 3 en verder: de figuren ----------
-  let [fx, fy, rijH] = [12, 28, 0];
-  const nieuwBlad = () => { pdf.pagina(); pdf.tekst("De figuren", 15, 20, { maat: 7, dik: true }).tekst("Triplex of karton van 3 mm", 195, 20, { maat: 3.6, kleur: "#5b6476", lijn: "right" }); [fx, fy, rijH] = [12, 28, 0]; };
-  nieuwBlad();
-  const RES = 9; // pixels per getekende mm, ruim 190 per inch op papier
-  for (const deel of kast.delen) {
-    const f = FIGUREN[deel.figuur];
-    if (!f) continue;
-    const maat = GROOT * (deel.groot || 1);
-    const vel = figuurVel(deel.figuur, RES);
-    for (const kant of deel.beweger === "draai" ? [1, -1] : [1]) {
-      const [b, h] = [(vel.basis.width / RES) * maat, (vel.basis.height / RES) * maat];
-      if (fx + b > 200) [fx, fy, rijH] = [12, fy + rijH + 8, 0];
-      if (fy + h > 278) { voet("Knip of zaag langs de rand"); nieuwBlad(); }
-      const doek = document.createElement("canvas");
-      doek.width = vel.basis.width; doek.height = vel.basis.height;
-      const d = doek.getContext("2d");
-      if (kant * (deel.spiegel ? -1 : 1) < 0) { d.translate(doek.width, 0); d.scale(-1, 1); }
-      d.drawImage(vel.basis, 0, 0);
-      await pdf.beeld(doek, fx, fy, b, h);
-      pdf.tekst(f.naam + (kant < 0 ? ", achterkant" : ""), fx + b / 2, fy + h + 2.5, { maat: 3.2, lijn: "center", kleur: "#5b6476" });
-      fx += b + 4;
-      rijH = Math.max(rijH, h);
-    }
-  }
-  voet("Knip of zaag langs de rand");
-
-  // ---------- Achterdoek en voorrand ----------
-  pdf.pagina(true);
+  // ---------- Blad 3: schijf en kleine delen, en het dunne triplex ----------
+  pdf.pagina();
+  pdf.tekst(`Ook triplex van ${dik} mm`, 11, 13, { maat: 5.4, dik: true });
+  const [cx, cy] = [58, 64];
+  const straal = rand(deel.nokken[0]);
+  pdf.pad(Array.from({ length: 360 }, (_, g) => [cx + Math.sin(g * RAD) * straal[g], cy - Math.cos(g * RAD) * straal[g]]), { dicht: true, dik: 0.35 });
+  cirkelGat(pdf, cx, cy, as, 6);
+  pdf.pad([[cx, cy - 7], [cx, cy - straal[0] + 1.5]], { lijn: kleur, dik: 1 }).cirkel(cx, cy, 9.4, { lijn: kleur, dik: 1 });
+  deelTekst("Schijf, van rechts gezien", 11, 21);
+  deelTekst("Wieltje", 118, 21); pdf.cirkel(124, 32, WIEL, { dik: 0.35 }).cirkel(124, 32, 1.75, { dik: 0.25 }).hart(124, 32, 3);
+  deelTekst("Ring, 2×", 142, 21); for (const x of [151, 174]) { pdf.cirkel(x, 34, 9.5, { dik: 0.35 }); cirkelGat(pdf, x, 34, as, 3); }
+  deelTekst("Zwengel", 118, 54, "In het ene gat de as, in het andere 3 cm rondhout");
+  pdf.pad(rondVak(118, 62, KRUK + 16, 16, 7.9), { dicht: true, dik: 0.35 }); cirkelGat(pdf, 126, 70, as, 3); cirkelGat(pdf, 126 + KRUK, 70, as, 3);
+  pdf.pad([[11, 112], [199, 112]], { dik: 0.15, streep: [1, 1.6] });
+  pdf.tekst(`Triplex van ${dun} mm`, 11, 120, { maat: 5.4, dik: true });
+  // Achterwand met een stuk van het achterdoek, voorrand, figuur
+  const RES = 9;
   const doek = doekVel(kast.doek, 8);
-  await pdf.beeld(doek.basis, 43.5 - 9, 12 - 9, doek.basis.width / 8, doek.basis.height / 8, 0.88);
-  pdf.blok(43.5, 12, TONEEL.breed, TONEEL.hoog, { dik: 0.25 });
-  pdf.tekst("Achterdoek: plak het op de achterwand, met de onderkant op de vloer", 43.5, 12 + TONEEL.hoog + 6, { maat: 3.4, kleur: "#5b6476" });
+  const [aw, ah] = [breed + dik * 2, TONEEL.hoog];
+  const stuk = document.createElement("canvas");
+  stuk.width = aw * 8; stuk.height = ah * 8;
+  const midden = klemTussen((TONEEL.breed - aw) / 2 + (deel.plek - 2) * 26, 0, TONEEL.breed - aw);
+  stuk.getContext("2d").drawImage(doek.basis, (9 + midden) * 8, 9 * 8, stuk.width, stuk.height, 0, 0, stuk.width, stuk.height);
+  await pdf.beeld(stuk, 11, 126, aw, ah, 0.88);
+  pdf.blok(11, 126, aw, ah, { dik: 0.3 });
+  pdf.alinea(`Achterdoek. De achterwand zelf is ${aw} × ${ah + hoogKast} mm: het doek boven de vloer, kaal hout eronder.`, 11, 126 + ah + 5, aw, { maat: 3, kleur: grijs });
   const voor = randVel(kast.rand, 8);
-  await pdf.beeld(voor.basis, 43.5 - 9, 150 - 9, voor.basis.width / 8, voor.basis.height / 8, 0.92);
-  pdf.tekst("Voorrand: plak hem op triplex en zet hem voor op de vloer. Hij verbergt de stokken.", 43.5, 194, { maat: 3.4, kleur: "#5b6476" });
-  voet("Print op 100%");
+  const vs = document.createElement("canvas");
+  vs.width = aw * 8; vs.height = r.voor * 8;
+  const vc = vs.getContext("2d");
+  vc.drawImage(voor.basis, (9 + 40) * 8, 12 * 8, aw * 8, 24 * 8, 0, 0, aw * 8, 24 * 8);
+  if (r.voor > 20) { const rijH = 6; for (let q = 20; q < r.voor; q += rijH) vc.drawImage(voor.basis, (9 + 40) * 8, 26 * 8, aw * 8, rijH * 8, 0, q * 8, aw * 8, rijH * 8 + 1); }
+  await pdf.beeld(vs, 108, 126, aw, r.voor, 0.92);
+  pdf.tekst(`Voorrand, ${aw} × ${r.voor} mm. Zaag langs de tekening.`, 108, 126 + r.voor + 4.4, { maat: 3, kleur: grijs });
+  const vel = figuurVel(deel.figuur, RES);
+  const beeld = document.createElement("canvas");
+  beeld.width = vel.basis.width; beeld.height = vel.basis.height;
+  const d = beeld.getContext("2d");
+  if (deel.spiegel) { d.translate(beeld.width, 0); d.scale(-1, 1); }
+  d.drawImage(vel.basis, 0, 0);
+  const [fw, fh] = [(vel.basis.width / RES) * r.maat, (vel.basis.height / RES) * r.maat];
+  const fy = 126 + r.voor + 10;
+  await pdf.beeld(beeld, 108 + (aw - fw) / 2, fy, fw, fh);
+  pdf.tekst(`${f.naam}. Zaag langs de rand.`, 108 + aw / 2, Math.min(fy + fh + 3, 282), { maat: 3, kleur: grijs, lijn: "center" });
+  voet();
+  return pdf.blob(`${f.naam} van hout`);
+}
+const klemTussen = (x, a, b) => Math.min(b, Math.max(a, x));
 
-  // ---------- De kast ----------
-  pdf.pagina();
-  const { dik, diep, asDiep, bak, geleider } = HOUT;
-  const hoogte = TONEEL.hoog + bak + dik;
-  const [zx, zy] = [20, 28];
-  pdf.tekst("Zijkant, 2×", 20, 20, { maat: 7, dik: true }).tekst(`${diep} × ${hoogte} mm, triplex ${dik} mm`, 195, 20, { maat: 3.6, kleur: "#5b6476", lijn: "right" });
-  pdf.blok(zx, zy, diep, hoogte, { dik: 0.35 });
-  const vloer = zy + TONEEL.hoog;
-  for (const [van, wat] of [[vloer, "Vloer"], [vloer + geleider, "Geleider"], [vloer + bak, "Bodem"]]) pdf.blok(zx, van, diep, dik, { dik: 0.2, streep: [1.6, 1.4] }).tekst(wat, zx + 3, van + 4.2, { maat: 3 });
-  pdf.cirkel(zx + diep / 2, vloer + asDiep, (HOUT.as + 0.5) / 2, { dik: 0.3 }).hart(zx + diep / 2, vloer + asDiep, 7);
-  pdf.tekst(`Gat voor de as, ${String(HOUT.as + 0.5).replace(".", ",")} mm`, zx + diep / 2 + 8, vloer + asDiep - 3, { maat: 3 });
-  pdf.pad([[zx + diep, zy], [zx + diep, zy + hoogte]], { lijn: "#1f5aa6", dik: 0.8 }).tekst("achterkant", zx + diep - 2, zy + 6, { maat: 3, lijn: "right", kleur: "#1f5aa6" });
-  const rx = 122;
-  let ry = 40;
-  pdf.tekst("De rest van de kast", rx, ry, { maat: 4.8, dik: true });
-  ry += 7;
-  for (const [wat, maatje] of [["Vloer, 1×", `${TONEEL.breed} × ${diep} mm, met de gaten van het volgende blad`], ["Geleider, 1×", `${TONEEL.breed} × 40 mm, met dezelfde gaten`], ["Bodem, 1×", `${TONEEL.breed} × ${diep} mm`], ["Achterwand, 1×", `${TONEEL.breed + dik * 2} × ${hoogte} mm, triplex van 3 mm`], ["Dak, 1×", `${TONEEL.breed + dik * 2 + 16} × ${diep + 14} mm`], ["As", `rondhout ${HOUT.as} mm, ${TONEEL.breed + dik * 2 + 45} mm lang`], ["Zwengel", "latje van 50 mm met twee gaten, en een stukje rondhout als handvat"]]) { pdf.tekst(wat, rx, ry, { maat: 3.6, dik: true }); ry = pdf.alinea(maatje, rx, ry + 5, 74, { maat: 3.6 }) + 2.4; }
-  voet("Print op 100%");
-
-  // ---------- Vloer en geleider ----------
-  pdf.pagina(true);
-  const [vx, vy] = [(297 - TONEEL.breed) / 2, 22];
-  const midden = 297 / 2;
-  pdf.tekst("Vloer en geleider", vx, 15, { maat: 6, dik: true }).tekst("Zaag de vierkante gaten iets te krap en vijl ze bij", vx + TONEEL.breed, 15, { maat: 3.4, kleur: "#5b6476", lijn: "right" });
-  const bezet = new Map();
-  for (const d of kast.delen) if (d.beweger !== "vast") { bezet.set(d.plek, d.beweger); if (d.beweger === "twee") bezet.set(d.plek + 1, "twee"); }
-  for (const [y0, h, wat] of [[vy, diep, "Vloer (voorkant onder)"], [vy + diep + 14, 40, "Geleider"]]) {
-    pdf.blok(vx, y0, TONEEL.breed, h, { dik: 0.35 }).tekst(wat, vx + 3, y0 + 5.4, { maat: 3.4, dik: true });
-    const hart = y0 + h / 2;
-    pdf.pad([[vx, hart], [vx + TONEEL.breed, hart]], { dik: 0.12, streep: [2, 2] });
-    for (const [plek, b] of bezet) {
-      const gx = midden + PLEKKEN[plek];
-      if (b === "draai") pdf.cirkel(gx, hart, (HOUT.as + 0.5) / 2, { dik: 0.3 }).hart(gx, hart, 2);
-      else pdf.blok(gx - (HOUT.lat + 0.5) / 2, hart - (HOUT.lat + 0.5) / 2, HOUT.lat + 0.5, HOUT.lat + 0.5, { dik: 0.3 }).hart(gx, hart, 2);
-      pdf.cirkel(gx, hart - 11, 2.4, { vul: KLEUREN[plek], lijn: null }).tekst(`${plek + 1}`, gx + 4, hart - 9.8, { maat: 3.4 });
-    }
-  }
-  pdf.tekst(`Hart op hart ${TUSSEN} mm. Zet de schijven recht onder de gaten.`, vx, vy + diep + 14 + 40 + 8, { maat: 3.4, kleur: "#5b6476" });
-  voet("Print op 100%");
-  return pdf.blob(naam);
+/** Een doorsnede van voren, zodat je ziet waar alles zit. Op schaal 1 op 2. */
+function tekenVoorbeeld(pdf, x0, y0, r, deel, kleur) {
+  const s = 0.5;
+  const { dik, breed, geleider, hart, bodem, as, lat, naast, schroef } = MAAT;
+  const top = y0 + 62; // hier ligt de bovenkant van de vloer
+  const mx = x0 + 32;
+  const X = (x) => mx + x * s;
+  const Y = (y) => top + y * s;
+  const hout = "#ead2a8";
+  const vak = (x, y, b, h, vul = hout) => pdf.blok(X(x), Y(y), b * s, h * s, { dik: 0.2, vul });
+  const b2 = breed / 2;
+  vak(-b2 - dik, 0, dik, bodem + dik); vak(b2, 0, dik, bodem + dik);
+  for (const y of [0, geleider, bodem]) vak(-b2, y, breed, dik);
+  vak(-b2 - dik - 5, hart - as / 2, breed + dik * 2 + 5 + 20, as, "#d9b27a");
+  const wiel = hart - (MIN + WIEL + r.laag + r.slag / 2);
+  // Stok, schijf (van opzij), wieltje, ringen
+  vak(-lat / 2, wiel + schroef - r.stok, lat, r.stok, "#f3e3c3");
+  const g = rand(deel.nokken[0]);
+  const [op, neer] = [Math.max(MIN, r.laag + r.slag / 2 + MIN), Math.max(...g)];
+  pdf.blok(X(naast - 3), Y(hart - op), 6 * s, (op + neer) * s, { dik: 0.25, vul: "#dfbd8a", lijn: "#1d2433" });
+  pdf.blok(X(naast - 3), Y(hart - 1.5), 6 * s, 3 * s, { vul: kleur, lijn: null });
+  vak(naast - 3, wiel - WIEL, 6, WIEL * 2, "#c69058");
+  vak(-b2 + 0.5, hart - 9.5, 6, 19, "#dfbd8a"); vak(b2 - 6.5, hart - 9.5, 6, 19, "#dfbd8a");
+  vak(b2 + dik + 14, hart - KRUK - 8, 6, KRUK + 16, "#dfbd8a"); vak(b2 + dik + 14, hart - KRUK - 4, 30, 8, "#d9b27a");
+  const uitleg = (t, x, y, tx, ty) => { pdf.pad([[X(x), Y(y)], [tx, ty - 1]], { dik: 0.15, lijn: "#5b6476" }).tekst(t, tx + 0.8, ty, { maat: 3, kleur: "#1d2433" }); };
+  const rx = x0 + 71;
+  uitleg("vloer", b2 - 2, 3, rx, Y(0)); uitleg("geleider", b2 - 2, geleider + 3, rx, Y(geleider + 4));
+  uitleg("stok", 3, 32, rx, Y(38)); uitleg("wieltje", naast + 3, wiel, rx, Y(64)); uitleg("schijf", naast + 3, hart + 14, rx, Y(hart + 26)); uitleg("ring", b2 - 1, hart + 7, rx, Y(hart + 40)); uitleg("bodem", b2 - 2, bodem + 3, rx, Y(bodem + 5));
+  pdf.tekst("Van voren, half zo groot", x0, y0 + 3, { maat: 3, kleur: "#5b6476" });
+  // Het figuur als vlak erboven
+  const fh = Math.min(r.lang, 100) * s;
+  const base = Y(wiel + schroef - r.stok + r.achter);
+  pdf.blok(X(0) - (r.breed * s) / 2, base - fh, r.breed * s, fh, { dik: 0.2, lijn: "#8a93a5", streep: [1, 1] }).tekst("figuur", X(0), base - fh + 4, { maat: 3, kleur: "#5b6476", lijn: "center" });
 }
 function rondVak(x, y, b, h, r) {
   const uit = [];
   for (const [cx, cy, van] of [[x + b - r, y + r, -90], [x + b - r, y + h - r, 0], [x + r, y + h - r, 90], [x + r, y + r, 180]]) for (let a = 0; a <= 90; a += 15) uit.push([cx + Math.cos((van + a) * RAD) * r, cy + Math.sin((van + a) * RAD) * r]);
   return uit;
-}
-
-/** Het blad met uitleg en de knop. */
-export function afdrukBlad(kast, { el, knop, terug, zeg }) {
-  const naam = `${(kast.naam || "Zwengelkastje").replace(/[^\p{L}\p{N} _-]+/gu, "").trim() || "Zwengelkastje"}.pdf`;
-  const bezig = el("p", "zw-uitleg", "Op papier krijg je de schijven, de figuren, het achterdoek en de kast, allemaal op ware grootte. Zaag je het uit triplex, dan draait het echt.");
-  const rij = el("div", "zw-rij");
-  const maak = knop("zw-hoofd", "Maak de pdf", async () => {
-    maak.disabled = true;
-    maak.textContent = "Even tekenen…";
-    try {
-      const blob = await maakPdf(kast);
-      const adres = URL.createObjectURL(blob);
-      const open = el("a", "zw-hoofd", "Open de pdf");
-      Object.assign(open, { href: adres, target: "_blank", rel: "noopener" });
-      const haal = el("a", "zw-gewoon zw-link", "Bewaar");
-      Object.assign(haal, { href: adres, download: naam });
-      const bestand = new File([blob], naam, { type: "application/pdf" });
-      const deel = navigator.canShare?.({ files: [bestand] }) ? knop("zw-gewoon", "Delen", () => navigator.share({ files: [bestand], title: naam }).catch(() => {})) : null;
-      rij.replaceChildren(...[open, haal, deel].filter(Boolean));
-      open.focus();
-    } catch (fout) {
-      console.warn(fout);
-      maak.disabled = false;
-      maak.textContent = "Maak de pdf";
-      zeg("De pdf maken lukte niet. Probeer het nog een keer.");
-    }
-  });
-  rij.append(maak);
-  const melding = el("p", "zw-melding");
-  melding.hidden = true;
-  return [el("div", "zw-titel", el("h2", "", "Naar het hout"), knop("zw-gewoon", "Terug", terug)), bezig, melding, rij,
-    el("ul", "zw-punten", el("li", "", "Print op 100%, niet passend maken. Op het eerste blad controleer je dat met een pinpas."), el("li", "", "Je hebt triplex van 6 mm nodig, een figuurzaag en een middag."), el("li", "", "Alleen een figuur op karton of een schijf om mee te spelen kan natuurlijk ook."))];
 }

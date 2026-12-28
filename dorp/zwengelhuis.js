@@ -18,8 +18,11 @@ export function zwengelhuis(p) {
   p.lijn("#5a4433", 2.2, [[50, -112], [56, -134], [62, -112]], { diep: 0.7 });
   p.lijn("#5a4433", 1.4, [[52.6, -122], [59.4, -122]], { diep: 0.4 });
   p.veel("#a84c35", [[-3, -86], [115, -86], [88, -116], [24, -116]], { diep: 1.3 });
+  c.save();
+  c.beginPath(); c.moveTo(-3, -86); c.lineTo(115, -86); c.lineTo(88, -116); c.lineTo(24, -116); c.closePath(); c.clip();
   c.fillStyle = "rgba(60, 15, 5, 0.17)";
   for (let y = -112, r = 0; y < -86; y += 5, r++) for (let x = 20 - r * 4.4 + (r % 2) * 3; x < 92 + r * 4.4; x += 6) { c.beginPath(); c.arc(x, y, 3, 0, Math.PI); c.fill(); }
+  c.restore();
   p.blok("#8b3b28", 22, -118, 68, 3, { rond: 1, diep: 0.6 });
 
   // Gepotdekselde gevel: liggende planken
@@ -59,8 +62,6 @@ export function zwengelhuis(p) {
   // Wat hout tegen de gevel, en een krul zaagsel
   for (const [x, h, k, s] of [[71.6, 27, "#c99a63", 0.09], [74, 22, "#b98350", 0.06], [75.4, 31, "#d9ae78", 0.1]]) { c.save(); c.translate(x, 0); c.rotate(s); p.blok(k, 0, -h, 1.8, h, { diep: 0.5 }); c.restore(); }
   p.vorm("#e3c08d", (q) => { q.moveTo(68, 0.6); q.quadraticCurveTo(74, -3.4, 80, 0.6); q.closePath(); }, { diep: 0.3 });
-  // Uithangbord: een houten schijf aan een arm
-  p.lijn("#33302f", 1.1, [[108, -62], [120, -62]], { diep: 0.3 });
   p.sneeuw([[24, -118], [88, -118]], 3.4);
   p.sneeuw([[-2, -88.6], [38, -88.6]], 3);
   p.sneeuw([[74, -88.6], [114, -88.6]], 3);
@@ -95,13 +96,13 @@ export function leefZwengelhuis(c, { t, licht, nacht, wind = 3, etalage = null, 
   c.fillStyle = licht("#5a4433"); c.beginPath(); c.arc(0, 0, 2.5, 0, ROND); c.fill();
   c.fillStyle = licht("#e3b54a"); c.beginPath(); c.arc(0, 0, 1.1, 0, ROND); c.fill();
   c.restore();
-  // De houten schijf aan de gevel draait mee
+  // De houten schijf boven de deur draait mee
   c.save();
-  c.translate(117, -53);
-  c.strokeStyle = licht("#33302f"); c.lineWidth = 0.7; c.beginPath(); c.moveTo(0, -9); c.lineTo(0, 0); c.stroke();
+  c.translate(89, -56);
   c.rotate(f * 0.4);
-  c.fillStyle = licht("#dfbd8a"); c.beginPath(); for (let g = 0; g < 360; g += 12) { const r = 5.6 + 2 * Math.cos((g * Math.PI) / 180); c.lineTo(Math.sin((g * Math.PI) / 180) * r, -Math.cos((g * Math.PI) / 180) * r); } c.closePath(); c.fill();
+  for (const [k, d] of [["rgba(10, 20, 35, 0.35)", 0.9], [licht("#dfbd8a"), 0]]) { c.fillStyle = k; c.beginPath(); for (let g = 0; g < 360; g += 12) { const r = 5.8 + 2 * Math.cos((g * Math.PI) / 180); c.lineTo(Math.sin((g * Math.PI) / 180) * r + d * Math.sin(f * 0.4), -Math.cos((g * Math.PI) / 180) * r + d * Math.cos(f * 0.4)); } c.closePath(); c.fill(); }
   c.strokeStyle = licht("#c8453a"); c.lineWidth = 1; c.beginPath(); c.arc(0, 0, 2.4, 0, ROND); c.stroke();
+  c.fillStyle = licht("#5a4433"); c.beginPath(); c.arc(0, 0, 0.9, 0, ROND); c.fill();
   c.restore();
 }
 /** Loopt vloeiend door, ook als de wind tussendoor verandert. */

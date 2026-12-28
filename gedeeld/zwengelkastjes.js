@@ -26,7 +26,14 @@ export function volgKastjes(ik, bijWijziging) {
     onSnapshot(doc(db, "dorp", SAMEN), (s) => { if (s.exists()) schrijf(SAMEN, (samen = s.data())); meld(); }, fout),
     onSnapshot(doc(db, "dorp", mijn), (s) => { if (s.exists()) schrijf(mijn, (zelf = { opgelost: { ...zelf.opgelost, ...s.data().opgelost } })); meld(); }, fout),
   ];
-  const zet = (naam, wat) => setDoc(doc(db, "dorp", naam), wat, { merge: true }).catch(() => {});
+  const zet = (naam, wat) => {
+    try {
+      setDoc(doc(db, "dorp", naam), wat, { merge: true }).catch(fout);
+    } catch (e) {
+      console.warn("Kastje bewaren lukte niet", e);
+      fout();
+    }
+  };
   return {
     stop: () => stop.forEach((s) => s()),
     bewaar(id, kast) {
@@ -40,14 +47,14 @@ export function volgKastjes(ik, bijWijziging) {
       const { [id]: _, ...over } = samen.kasten || {};
       samen = { ...samen, kasten: over, etalage: samen.etalage === id ? null : samen.etalage };
       schrijf(SAMEN, samen);
-      zet(SAMEN, { kasten: { [id]: deleteField() }, etalage: samen.etalage });
+      zet(SAMEN, { kasten: { [id]: deleteField() }, etalage: samen.etalage ?? null });
       meld();
     },
     /** Welk kastje er in het dorp voor het raam staat: het id van een eigen kastje of van een van de vaste. */
     zetEtalage(id) {
       samen = { ...samen, etalage: id };
       schrijf(SAMEN, samen);
-      zet(SAMEN, { etalage: id });
+      zet(SAMEN, { etalage: id ?? null });
       meld();
     },
     opgelost(id) {

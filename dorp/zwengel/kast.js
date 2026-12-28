@@ -12,7 +12,7 @@
 //   draai    draait rond mee met de as, met `arm` als hij een rondje vliegt (geen schijf)
 //   vast     staat stil
 
-import { SLAG, baan, druk, hoogte, KLEMHOEK, mod } from "./nok.js?v=1";
+import { KLEMHOEK, PUNTEN, SLAG, baan, druk, hoogte, mod } from "./nok.js?v=1";
 
 export const PLEKKEN = [-76, -38, 0, 38, 76];
 export const TUSSEN = 38;
@@ -34,6 +34,22 @@ export const BEWEGERS = {
 /** Alle schijven van een kastje op een rij: waar ze op de as zitten en bij welk deel ze horen. */
 export const nokkenVan = (kast) =>
   kast.delen.flatMap((deel, d) => (deel.nokken || []).map((nok, n) => ({ nok, deel, d, n, plek: deel.plek + n, vast: Boolean(deel.vast) })));
+
+/**
+ * Een kastje dat van buiten komt (de database, een ander apparaat) eerst nakijken. Wat niet klopt gaat eruit, zodat het
+ * tekenen er nooit op stukloopt. Een figuur dat deze versie nog niet kent mag blijven, dat tekent als een vraagteken.
+ */
+export function heel(kast) {
+  if (!kast || !Array.isArray(kast.delen)) return null;
+  const getal = (x, van, tot, anders) => (Number.isFinite(x) ? Math.min(tot, Math.max(van, x)) : anders);
+  const delen = kast.delen.filter((d) => {
+    const soort = BEWEGERS[d?.beweger];
+    if (!soort || typeof d.figuur !== "string" || !Number.isInteger(d.plek) || d.plek < 0 || d.plek > (d.beweger === "twee" ? 3 : 4)) return false;
+    const nokken = d.nokken || [];
+    return nokken.length === soort.nokken && nokken.every((n) => Array.isArray(n) && n.length === PUNTEN && n.every(Number.isFinite));
+  }).slice(0, 14).map((d) => ({ ...d, hoog: getal(d.hoog, -60, 110, 0), dx: getal(d.dx, -180, 180, 0), groot: getal(d.groot, 0.4, 2, 1), ...(d.arm != null && { arm: getal(d.arm, 0, 90, 0) }) }));
+  return { ...kast, naam: String(kast.naam ?? "").slice(0, 40), delen };
+}
 
 /** Welke plekken op de as zijn bezet? */
 export const bezet = (kast) => new Set(kast.delen.flatMap((d) => (d.beweger === "vast" ? [] : d.beweger === "twee" ? [d.plek, d.plek + 1] : [d.plek])));

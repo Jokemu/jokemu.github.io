@@ -248,6 +248,13 @@ function duvel(p) {
   p.bol("#f0c39f", 15, -30, 10, { diep: 0.7 }); p.bol("#cf4632", 15, -28.4, 2.6, { diep: 0.3 }); oog(p, 11, -32, 1.5); oog(p, 19, -32, 1.5); boogje(p, "#8d2f28", 1.6, 15, -27.6, 5, 0.3, Math.PI - 0.3);
 }
 
+function kist(p) {
+  p.blok("#b5542f", 1, -33, 42, 33, { diep: 1 });
+  p.blok("#d9a441", 1, -33, 42, 4, { diep: 0.4 }); p.blok("#d9a441", 1, -5, 42, 5, { diep: 0.4 });
+  for (const [x, k] of [[8, "#f0d9a8"], [18, "#3f8f8a"], [28, "#f0d9a8"]]) p.veel(k, [[x + 4, -26], [x + 8, -19], [x + 4, -12], [x, -19]], { diep: 0.4 });
+  p.blok("#e3b54a", 18, -36, 8, 7, { rond: 1.4, diep: 0.6 }); p.bol("#6b4a1e", 22, -32, 1.2, { diep: 0, rand: 0 });
+}
+
 export const FIGUREN = {
   kip: { naam: "Kip", breed: 44, hoog: 47, teken: kip },
   slaapkip: { naam: "Slapende kip", breed: 44, hoog: 47, teken: (p) => kip(p, { dicht: true }), apart: true },
@@ -281,8 +288,12 @@ export const FIGUREN = {
   koffie: { naam: "Koffie", breed: 40, hoog: 43, teken: koffie },
   kaas: { naam: "Kaas", breed: 38, hoog: 23, teken: kaas },
   bel: { naam: "Bel", breed: 40, hoog: 45, teken: bel },
-  hamer: { naam: "Hamer", breed: 60, hoog: 14, teken: hamer },
-  slagboom: { naam: "Slagboom", breed: 80, hoog: 8, teken: slagboom },
+  hamer: { naam: "Hamer", breed: 60, hoog: 14, spil: [17, -1], teken: hamer },
+  slagboom: { naam: "Slagboom", breed: 80, hoog: 8, spil: [5, -2.4], teken: slagboom },
   deur: { naam: "Deur", breed: 26, hoog: 47, teken: deur },
   vlag: { naam: "Vlag", breed: 40, hoog: 56, teken: vlag },
+  kist: { naam: "Kistje", breed: 44, hoog: 34, teken: kist },
 };
+/** Voor een figuur dat deze versie nog niet kent. */
+const ONBEKEND = { naam: "Onbekend figuur", breed: 30, hoog: 36, teken: (p) => { p.blok("#e9dfc8", 1, -36, 28, 36, { rond: 3 }); p.tekst("?", 15, -10, { maat: 24, kleur: "#8a7a5c", dik: 800 }); } };
+export const figuur = (naam) => FIGUREN[naam] || ONBEKEND;

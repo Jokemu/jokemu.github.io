@@ -2,7 +2,7 @@
 // Wat stilstaat wordt één keer getekend en bewaard. Alles in millimeters; wie tekent zorgt zelf voor de schaal.
 
 import { doorzichtig, klem, maakVel, meng, toeval } from "../papier.js?v=3";
-import { FIGUREN } from "./figuren.js?v=1";
+import { figuur } from "./figuren.js?v=1";
 import { WIEL, mod, rand } from "./nok.js?v=1";
 import { AS, BAK, PLEKKEN, TONEEL, TUSSEN, houding } from "./kast.js?v=1";
 
@@ -155,13 +155,19 @@ function tekenVoor(p, kast) {
   p.vorm(meng(verf, "#000000", 0.22), (q) => { q.moveTo(-B, -TONEEL.hoog - 4); for (let i = 0; i < 14; i++) q.arc(-B + 7.5 + i * 15, -TONEEL.hoog + 1, 7.5, Math.PI, 0, true); q.lineTo(B, -TONEEL.hoog - 6); q.lineTo(-B, -TONEEL.hoog - 6); q.closePath(); }, { diep: 1.2 });
   p.vorm(verf, (q) => { q.moveTo(-B - 14, -TONEEL.hoog - 4); q.lineTo(-B - 14, -TONEEL.hoog - 13); q.quadraticCurveTo(-B + 30, -TONEEL.hoog - 15, -36, -TONEEL.hoog - 19); q.quadraticCurveTo(0, -TONEEL.hoog - 25, 36, -TONEEL.hoog - 19); q.quadraticCurveTo(B - 30, -TONEEL.hoog - 15, B + 14, -TONEEL.hoog - 13); q.lineTo(B + 14, -TONEEL.hoog - 4); q.closePath(); }, { diep: 1.2 });
   p.lijn("#e8c36a", 1, [[-B - 11, -TONEEL.hoog - 7], [B + 11, -TONEEL.hoog - 7]]);
-  // Naambordje
-  const naam = kast.naam || "Zonder naam";
+  c.restore();
+}
+
+/** Het bordje met de naam. Apart van de kast, anders wordt die bij elke letter die je typt opnieuw getekend. */
+function tekenNaam(c, naam) {
+  c.save();
   c.font = '700 9.4px Overpass, "Helvetica Neue", Arial, sans-serif';
+  c.textAlign = "center";
   const lang = Math.min(150, c.measureText(naam).width);
-  p.blok("#f7efdc", -lang / 2 - 8, BAK + 2, lang + 16, 14, { rond: 1.6, diep: 0.5 });
-  for (const k of [-1, 1]) p.bol("#b58a35", k * (lang / 2 + 5), BAK + 9, 0.9, { diep: 0.2, rand: 0 });
-  p.tekst(naam, 0, BAK + 12.4, { maat: 9.4, kleur: "#3a2a1e", dik: 700, breed: 150 });
+  c.fillStyle = "rgba(60, 35, 15, 0.3)"; c.beginPath(); c.roundRect(-lang / 2 - 7.6, BAK + 3, lang + 16, 14, 1.8); c.fill();
+  c.fillStyle = "#f7efdc"; c.beginPath(); c.roundRect(-lang / 2 - 8, BAK + 2, lang + 16, 14, 1.6); c.fill();
+  c.fillStyle = "#b58a35"; for (const k of [-1, 1]) { c.beginPath(); c.arc(k * (lang / 2 + 5), BAK + 9, 0.9, 0, ROND); c.fill(); }
+  c.fillStyle = "#3a2a1e"; c.fillText(naam, 0, BAK + 12.4, 150);
   c.restore();
 }
 
@@ -170,17 +176,29 @@ function tekenVoor(p, kast) {
 // ---------------------------------------------------------------------------
 
 const vellen = new Map();
-/** Een vel op deze scherpte. Er blijven er een paar tientallen bewaard. */
+const RUIMTE = 14e6; // zoveel pixels aan vellen bewaren we hooguit, dat is een kleine 60 MB
+let vol = 0;
+/** Een vel op deze scherpte. Wat het langst niet gebruikt is gaat er als eerste uit. */
 function velVan(sleutel, maak) {
-  if (!vellen.has(sleutel)) {
-    if (vellen.size > 90) vellen.delete(vellen.keys().next().value);
-    vellen.set(sleutel, maak());
+  let vel = vellen.get(sleutel);
+  if (vel) vellen.delete(sleutel);
+  else {
+    vel = maak();
+    vel.sneeuw.width = vel.sneeuw.height = 0; // binnen sneeuwt het niet
+    vel.pixels = vel.basis.width * vel.basis.height;
+    vol += vel.pixels;
   }
-  return vellen.get(sleutel);
+  vellen.set(sleutel, vel);
+  for (const [oud, v] of vellen) {
+    if (vol < RUIMTE || oud === sleutel) break;
+    vol -= v.pixels;
+    vellen.delete(oud);
+  }
+  return vel;
 }
-export const vergeetVellen = () => vellen.clear();
+export const vergeetVellen = () => { vellen.clear(); vol = 0; };
 export function figuurVel(naam, res) {
-  const f = FIGUREN[naam];
+  const f = figuur(naam);
   return velVan(`f|${naam}|${res}`, () => {
     const vel = maakVel(f.breed, f.hoog, f.teken, { res, onder: 8 });
     // Zijn schaduw op het achterdoek
@@ -346,8 +364,7 @@ function tekenZwengel(c, f, warm) {
 
 /** Een figuur neerzetten in zijn houding. `schaduw` eerst apart, dan ligt hij onder alles. */
 function zetFiguur(c, naam, q, res, { groot = 1, schaduw = false, spiegel = false, sterk = 0.3 } = {}) {
-  const f = FIGUREN[naam];
-  if (!f) return;
+  const f = figuur(naam);
   const vel = figuurVel(naam, res);
   const [sx, sy] = f.spil || [f.breed / 2, 0];
   c.save();
@@ -369,7 +386,7 @@ function zetFiguur(c, naam, q, res, { groot = 1, schaduw = false, spiegel = fals
  */
 export function tekenKast(c, loop, { res = 3, kies = -1, warm = false, na = null, zwengel = true } = {}) {
   const { kast, f } = loop;
-  const sleutel = [kast.doek, kast.rand, kast.verf, kast.naam, res].join("|");
+  const sleutel = [kast.doek, kast.rand, kast.verf, res].join("|");
   const achter = velVan(`a|${sleutel}`, () => maakVel(KAST.breed, TONEEL.hoog + 20, (p) => tekenAchter(p, kast), { res, onder: BAK + 24 }));
   const voor = velVan(`v|${sleutel}`, () => maakVel(KAST.breed, TONEEL.hoog + 30, (p) => tekenVoor(p, kast), { res, onder: BAK + 24 }));
   const zet = (vel) => c.drawImage(vel.basis, KAST.x - MARGE, -vel.h - MARGE, vel.basis.width / vel.res, vel.basis.height / vel.res);
@@ -383,6 +400,7 @@ export function tekenKast(c, loop, { res = 3, kies = -1, warm = false, na = null
   c.save();
   c.beginPath(); c.rect(-B, -TONEEL.hoog, TONEEL.breed, TONEEL.hoog + 6); c.clip();
   const staan = kast.delen.map((deel, d) => ({ deel, d, q: houding(deel, loop.stokken.filter((s) => s.d === d).map((s) => s.h), f) }));
+  if (loop.tril) for (const s of staan) s.q.hoek += loop.tril[s.d] || 0; // een bel die net geraakt is
   const orde = [...staan].sort((a, b) => laagVan(a) - laagVan(b));
   if (na) for (const [i, deel] of na.kast.delen.entries()) {
     const q = houding(deel, na.stokken.filter((s) => s.d === i).map((s) => s.h), f);
@@ -396,6 +414,7 @@ export function tekenKast(c, loop, { res = 3, kies = -1, warm = false, na = null
   }
   c.restore();
   zet(voor);
+  tekenNaam(c, kast.naam || "Zonder naam");
   if (zwengel) tekenZwengel(c, f, warm);
 }
 const laagVan = ({ deel, d, q }) => (deel.laag || 0) * 100 + (Math.abs(q.diep) > 0.02 ? Math.sign(q.diep) * 50 : 0) + d;
@@ -412,6 +431,10 @@ function tekenStok(c, { deel, q }, loop) {
     if (Math.abs(q.x - DIK / 2 - x) < 7) return staand(c, x, q.y - 3, 6, 3.6, kleur);
     staand(c, x, q.y + 6, 6, 3.6, kleur);
     return draad([[x, q.y + 9], [q.x, q.y + 9], [q.x, q.y - 4]]);
+  }
+  if (deel.beweger === "twee") {
+    const [dx, dy] = [Math.cos(q.hoek * RAD) * 22, Math.sin(q.hoek * RAD) * 22];
+    for (const [k, dik] of [["rgba(40,20,10,0.35)", 5.4], ["#8a5c33", 4.4], ["#c99a63", 2.6]]) { c.strokeStyle = k; c.lineWidth = dik; c.lineCap = "round"; c.beginPath(); c.moveTo(q.x - dx - DIK / 2, q.y - dy - 1); c.lineTo(q.x + dx - DIK / 2, q.y + dy - 1); c.stroke(); }
   }
   if (deel.beweger === "twee") mijn.forEach((s, i) => staand(c, PLEKKEN[s.plek] - DIK / 2, q.y + (i ? -1 : 1) * Math.sin(-q.hoek * RAD) * TUSSEN / 2 - 2, 6, 3.6, kleur));
   else if (deel.beweger === "spijker") {

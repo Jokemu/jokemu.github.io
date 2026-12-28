@@ -19,7 +19,7 @@ const wijd = (a, b) => Math.abs(((a - b + 540) % 360) - 180);
 const na = (a, b) => (b - a + 360) % 360; // zoveel graden na a komt b
 
 /** Figuur `d` komt minstens zoveel mm op en neer. */
-const slag = (d, mm, tekst) => ({ tekst, mis: (R) => { const r = alle(R, d); const verschil = r[top(r)] - r[dal(r)]; return verschil >= mm ? null : { f: top(r), d, zegt: verschil < 2 ? "Hij komt niet van zijn plek." : `Hij gaat nu ${Math.round(verschil)} mm omhoog. Het moet minstens ${mm} zijn.` }; } });
+const slag = (d, mm, tekst) => ({ tekst, mis: (R) => { const r = alle(R, d); const verschil = r[top(r)] - r[dal(r)]; return verschil >= mm ? null : { f: top(r), d, zegt: verschil < 2 ? "Hij komt niet van zijn plek." : `Hij gaat nu ${Math.floor(verschil)} mm omhoog. Het moet minstens ${mm} zijn.` }; } });
 /** Tel hoe vaak iets per ronde van hoog naar laag gaat. */
 const klappen = (rij, hoog, laag) => {
   const uit = [];
@@ -30,8 +30,8 @@ const klappen = (rij, hoog, laag) => {
 
 export const OPDRACHTEN = [
   {
-    id: "opstaan", naam: "Opstaan", doek: "wei", rand: "gras", verf: "rood",
-    vraag: "De kip komt haar bed niet uit. Tik op haar schijf en trek er een bult aan. De bult duwt de stok omhoog, en de stok de kip.",
+    id: "opstaan", naam: "Opstaan", wissel: { slaapkip: "kip" }, doek: "wei", rand: "gras", verf: "rood",
+    vraag: "De kip wil niet opstaan. Tik op haar schijf en trek er een bult aan. De bult duwt de stok omhoog, en de stok de kip.",
     delen: [{ figuur: "slaapkip", beweger: "stok", plek: 2, nokken: [ronde(18)] }, { figuur: "boom", beweger: "vast", plek: 4, laag: -1 }],
     regels: [slag(0, 15, "De kip komt minstens 15 mm omhoog")],
     tip: "Zet je vinger op de rand en trek naar buiten.", klaar: "Ze is wakker. Blij is ze niet.",
@@ -43,17 +43,17 @@ export const OPDRACHTEN = [
     delen: [{ figuur: "vogel", beweger: "draai", plek: 1, arm: 76, hoog: 40 }, { figuur: "max", beweger: "stok", plek: 2, nokken: [ronde(40)] }, { figuur: "boom", beweger: "vast", plek: 4, laag: -1 }],
     regels: [
       { tekst: "Max zit laag als de vogel langskomt", mis: (R) => { for (let f = 12; f <= 48; f += 2) if (gem(R, 1, f) > 9) return { f: 30, d: 1, zegt: "Vogel tegen kat. Eén-nul voor de vogel." }; return null; } },
-      { tekst: "De rest van de tijd kijkt hij een tijdje omhoog", mis: (R) => { const n = alle(R, 1).filter((x) => x > 20).length; return n >= 120 ? null : { f: 200, d: 1, zegt: "Hij blijft maar beneden zitten. Zo ziet hij niks." }; } },
+      { tekst: "Daarna zit hij een hele tijd rechtop", mis: (R) => { const n = alle(R, 1).filter((x) => x > 20).length; return n >= 120 ? null : { f: 200, d: 1, zegt: "Hij blijft maar beneden zitten. Zo ziet hij niks." }; } },
     ],
     tip: "Draai rustig tot de vogel voor Max hangt. De plek die dan onder het wieltje zit, moet een kuil worden.", klaar: "Niets aan de hand. Hij keek toevallig even naar beneden.",
     voorbeeld: [trappen([[60, 26, 85], [300, 3, 50]])],
   },
   {
     id: "klok", naam: "Twee uur", doek: "nacht", rand: "muur", verf: "blauw",
-    vraag: "Het is twee uur, dus de hamer hoort twee keer te slaan. Hij doet er nu één.",
-    delen: [{ figuur: "bel", beweger: "vast", plek: 2, dx: -14, hoog: 14, laag: -1 }, { figuur: "hamer", beweger: "spijker", plek: 4, kant: 1, hoog: 42, dx: 10, rust: 8, spiegel: true, nokken: [trappen([[0, 2], [60, 26, 90], [200, 2, 12]])] }],
-    regels: [{ tekst: "De hamer slaat precies twee keer per ronde", mis: (R) => { const n = klappen(alle(R, 1), 17, 7); return n.length === 2 ? null : { f: n[0] ?? 0, d: 1, zegt: n.length === 0 ? "Geen slag gehoord. Hij moet eerst hoog en dan laag." : n.length === 1 ? "Eén slag. Zo komt iedereen een uur te vroeg." : `${n.length} slagen. Zo laat is het nog niet.` }; } }],
-    tip: "Onder de schijf zit een knop die dezelfde vorm twee keer op één ronde zet.", klaar: "Twee uur. Bijna tijd voor een tosti.",
+    vraag: "Het is twee uur, dus de hamer hoort twee keer te slaan. Nu slaat hij één keer.",
+    delen: [{ figuur: "bel", beweger: "vast", plek: 2, dx: 14, hoog: 12, laag: -1 }, { figuur: "hamer", beweger: "spijker", plek: 1, kant: 1, hoog: 40, dx: 0, rust: 8, nokken: [trappen([[0, 2], [60, 26, 90], [200, 2, 12]])] }],
+    regels: [{ tekst: "De hamer slaat precies twee keer per ronde", mis: (R) => { const n = klappen(alle(R, 1), 17, 7); return n.length === 2 ? null : { f: n[0] ?? 0, d: 1, zegt: n.length === 0 ? "Geen slag. Hij moet eerst hoog en dan laag." : n.length === 1 ? "Eén slag. Zo komt iedereen een uur te laat." : `${n.length} slagen. Zo laat is het nog niet.` }; } }],
+    tip: "Met de knop Twee keer zet je dezelfde vorm twee keer op één ronde.", klaar: "Twee uur. Bijna tijd voor een tosti.",
     voorbeeld: [maakNok((g) => { const x = g % 180; return x < 105 ? 16 + 24 * (x / 105) ** 1.1 : x < 122 ? 40 - 24 * ((x - 105) / 17) : 16; })],
   },
   {
@@ -62,31 +62,31 @@ export const OPDRACHTEN = [
     delen: [{ figuur: "tosti", beweger: "wip", plek: 1, kant: 1, hoog: 10, nokken: [ronde(24)] }, { figuur: "rooster", beweger: "vast", plek: 2, laag: 1, hoog: 10 }, { figuur: "koffie", beweger: "vast", plek: 4, hoog: 10 }],
     regels: [
       { tekst: "De tosti schiet omhoog", mis: (R) => { const r = R.map((q) => -q[0].y); const snel = r.map((x, f) => r[(f + 22) % 360] - x); const f = top(snel); return snel[f] >= 18 ? null : { f, d: 0, zegt: snel[f] < 3 ? "Er gebeurt niks. Koude tosti." : "Hij komt wel omhoog, maar meer zoals een lift." }; } },
-      { tekst: "Daarna blijft hij even staan", mis: (R) => { const r = R.map((q) => -q[0].y - 10); return r.filter((x) => x > 20).length >= 70 ? null : { f: top(r), d: 0, zegt: "Hij is alweer weg voor je hem kunt pakken." }; } },
+      { tekst: "Daarna blijft hij even staan", mis: (R) => { const r = R.map((q) => -q[0].y - 10); const n = r.filter((x) => x > 20).length; return n >= 70 ? null : { f: top(r), d: 0, zegt: r[top(r)] - r[dal(r)] < 3 ? "Eerst moet hij omhoog." : "Hij is alweer weg voor je hem kunt pakken." }; } },
     ],
-    tip: "Omlaag mag de schijf zo steil als je wilt. Maak eerst een hoge rand, en laat die dan ineens ophouden.", klaar: "Ping. Zonder ping, maar toch.",
+    tip: "Omlaag mag de schijf zo steil als je wilt. Ga met de klok mee langs de rand: eerst een hoog stuk, en dan ineens laag.", klaar: "Ping. Zonder ping, maar toch.",
     voorbeeld: [trappen([[0, 28], [150, 2, 6], [270, 28, 85]])],
   },
   {
-    id: "golf", naam: "Badderen", doek: "zee", rand: "golven", verf: "blauw",
+    id: "golf", naam: "Eén golf", doek: "zee", rand: "golven", verf: "blauw",
     vraag: "Drie eenden op één golf. De eerste doet het goed. De golf hoort daarna onder de tweede door te gaan, en dan onder de derde.",
     delen: [{ figuur: "eend", beweger: "stok", plek: 1, vast: true, dx: -12, nokken: [VORMEN.ei] }, { figuur: "eend", beweger: "stok", plek: 2, nokken: [ronde()] }, { figuur: "eend", beweger: "stok", plek: 3, dx: 12, nokken: [ronde()] }],
     regels: [
       slag(1, 18, "De tweede eend deint mee"), slag(2, 18, "De derde eend ook"),
-      { tekst: "Ze komen netjes na elkaar omhoog", mis: (R) => { const [a, b, c] = [0, 1, 2].map((d) => top(alle(R, d))); const [x, y] = [na(a, b), na(b, c)]; if (x < 60 || x > 150) return { f: b, d: 1, zegt: x < 60 || x > 330 ? "De tweede gaat tegelijk met de eerste omhoog. Dat is geen golf, dat is een lift." : "De tweede is te laat. De golf is al voorbij." }; return y >= 60 && y <= 150 ? null : { f: c, d: 2, zegt: "De derde eend zit op een andere golf." }; } },
+      { tekst: "Ze komen netjes na elkaar omhoog", mis: (R) => { for (const d of [1, 2]) { const r = alle(R, d); if (r[top(r)] - r[dal(r)] < 6) return { f: 0, d, zegt: d === 1 ? "De tweede eend ligt stil." : "De derde eend ligt stil." }; } const [a, b, c] = [0, 1, 2].map((d) => top(alle(R, d))); const [x, y] = [na(a, b), na(b, c)]; if (x < 60 || x > 150) return { f: b, d: 1, zegt: x < 60 || x > 330 ? "De tweede gaat tegelijk met de eerste omhoog. Dat is geen golf, dat is gymles." : "De tweede is te laat. De golf is al voorbij." }; return y >= 60 && y <= 150 ? null : { f: c, d: 2, zegt: "De derde eend zit op een andere golf." }; } },
     ],
-    tip: "Neem de vorm over van de rode of gele schijf, en draai hem daarna een derde ronde op de as. Draaien doe je met je vinger in het midden.", klaar: "Drie eenden, één golf, nul stress.",
+    tip: "Neem de vorm van de gele schijf over en tik op Verzet tot hij een derde ronde gedraaid is. Bij de derde eend twee keer zo ver.", klaar: "Ze kijken alsof het vanzelf ging.",
     voorbeeld: [verzet(VORMEN.ei, 110), verzet(VORMEN.ei, 225)],
   },
   {
-    id: "koffie", naam: "Niet knoeien", doek: "keuken", rand: "toonbank", verf: "oker",
+    id: "koffie", naam: "Niet knoeien", zelfDoen: true, doek: "keuken", rand: "toonbank", verf: "oker",
     vraag: "De koffie staat op twee stokken. Gaat de ene hoger dan de andere, dan hangt hij scheef. Til hem op zonder te morsen.",
     delen: [{ figuur: "koffie", beweger: "twee", plek: 1, hoog: 6, nokken: [trappen([[0, 3], [90, 24, 70], [230, 3, 70]]), ronde(20)] }, { figuur: "cactus", beweger: "vast", plek: 4, laag: -1, hoog: 8 }],
     regels: [
       { tekst: "Er gaat niks overheen", mis: (R) => { const r = R.map((q) => Math.abs(q[0].hoek)); const f = top(r); return r[f] <= 8 ? null : { f, d: 0, zegt: "Koffie op de toonbank. Alweer." }; } },
       slag(0, 14, "De beker gaat minstens 14 mm omhoog"),
     ],
-    tip: "Twee dezelfde schijven, dan blijft hij recht.", klaar: "Geen druppel. Je mag solliciteren.",
+    tip: "Twee dezelfde schijven, dan blijft hij recht. Je mag de moeilijke ook rond vijlen en samen opnieuw beginnen.", klaar: "Geen druppel. Je mag solliciteren.",
     voorbeeld: [trappen([[0, 3], [90, 24, 70], [230, 3, 70]]), trappen([[0, 3], [90, 24, 70], [230, 3, 70]])],
   },
   {
@@ -103,7 +103,7 @@ export const OPDRACHTEN = [
   {
     id: "slagboom", naam: "De slagboom", doek: "gracht", rand: "straat", verf: "zwart",
     vraag: "De 924 rijdt rondjes. Als hij voorlangs komt, moet de slagboom open zijn. Laat hem daarna weer zakken, anders rijdt iedereen erdoor.",
-    delen: [{ figuur: "slagboom", beweger: "spijker", plek: 4, kant: 1, dx: 10, hoog: 16, rust: 26, spiegel: true, nokken: [ronde(16)] }, { figuur: "auto", beweger: "draai", plek: 2, arm: 82, begin: 180, laag: 0, hoog: 10 }],
+    delen: [{ figuur: "slagboom", beweger: "spijker", plek: 1, kant: 1, dx: 0, hoog: 20, rust: -22, nokken: [ronde(16)] }, { figuur: "auto", beweger: "draai", plek: 2, arm: 82, begin: 180, laag: 0, hoog: 10 }],
     regels: [
       { tekst: "De slagboom is open als de auto langskomt", mis: (R) => { for (let f = 0; f < 360; f += 2) if (R[f][1].diep > 0.25 && gem(R, 0, f) < 20) return { f: 180, d: 0, zegt: "Kras in de lak. Dat wordt poetsen." }; return null; } },
       { tekst: "Een kwart van de tijd is hij dicht", mis: (R) => { const n = alle(R, 0).filter((x) => x < 6).length; return n >= 80 ? null : { f: 0, d: 0, zegt: "Hij staat steeds open. Dan heb je geen slagboom maar een vlaggenstok." }; } },
@@ -114,17 +114,17 @@ export const OPDRACHTEN = [
   {
     id: "restje", naam: "Restje hout", doek: "garage", rand: "toonbank", verf: "groen",
     vraag: "Er is nog één klein plankje. De schijf mag dus niet groot zijn, maar de monteur moet wel ver genoeg omhoog om uit het raam te kunnen kijken.",
-    delen: [{ figuur: "monteur", beweger: "stok", plek: 2, nokken: [ronde(24)] }],
-    regels: [slag(0, 17, "De monteur komt minstens 17 mm omhoog"), { tekst: "De schijf past op het plankje (11 cm²)", hout: 11, mis: (R, kast) => { const n = hout(kast.delen[0].nokken[0]); return n <= 11 ? null : { f: 0, d: 0, zegt: `Deze schijf is ${Math.round(n)} cm². Zoveel hout is er niet.` }; } }],
-    tip: "Alles wat geen bult is, mag eraf. Tot op het gat van de as.", klaar: "Het regent. Dat had hij ook kunnen horen.",
+    delen: [{ figuur: "monteur", beweger: "stok", plek: 3, dx: 14, nokken: [ronde(24)] }],
+    regels: [slag(0, 17, "De monteur komt minstens 17 mm omhoog"), { tekst: "De schijf past op het plankje (11 cm²)", hout: 11, mis: (R, kast) => { const n = hout(kast.delen[0].nokken[0]); return n <= 11 ? null : { f: 0, d: 0, zegt: `Deze schijf is ${Math.ceil(n)} cm². Zoveel hout is er niet.` }; } }],
+    tip: "Alles wat geen bult is, mag eraf. Zo klein als het kan.", klaar: "Hij kan net naar buiten kijken. Er is niks te zien.",
     voorbeeld: [trappen([[0, 0.5], [130, 20, 46], [180, 0.5, 46]])],
   },
   {
-    id: "maan", naam: "Volle bak", doek: "nacht", rand: "gras", verf: "blauw",
-    vraag: "De hond huilt naar de maan. Dat is de afspraak. Maar hij doet het nu ook als er geen maan is.",
-    delen: [{ figuur: "maan", beweger: "stok", plek: 1, vast: true, hoog: 36, laag: -1, nokken: [trappen([[0, 1], [110, 29, 60], [250, 1, 60]])] }, { figuur: "hond", beweger: "spijker", plek: 3, kant: 1, rust: -12, hoog: 8, nokken: [VORMEN.drie] }],
+    id: "maan", naam: "Huilen", doek: "nacht", rand: "gras", verf: "blauw",
+    vraag: "De hond huilt naar de maan. Dat is de afspraak. Maar hij doet het nu ook als de maan laag staat.",
+    delen: [{ figuur: "maan", beweger: "stok", plek: 3, dx: 14, vast: true, hoog: -14, laag: -1, nokken: [trappen([[0, 1], [110, 29, 60], [250, 1, 60]])] }, { figuur: "hond", beweger: "spijker", plek: 1, dx: -6, kant: 1, rust: -12, hoog: 8, nokken: [VORMEN.drie] }],
     regels: [
-      { tekst: "Hij huilt alleen als de maan hoog staat", mis: (R) => { const f = R.findIndex((_, i) => gem(R, 1, i) > 17 && gem(R, 0, i) < 14); return f < 0 ? null : { f, d: 1, zegt: "Hij huilt naar een wolk." }; } },
+      { tekst: "Hij huilt alleen als de maan hoog staat", mis: (R) => { const f = R.findIndex((_, i) => gem(R, 1, i) > 17 && gem(R, 0, i) < 14); return f < 0 ? null : { f, d: 1, zegt: "Hij huilt al voor er iets te huilen valt." }; } },
       { tekst: "Eén keer, en lang", mis: (R) => { const r = alle(R, 1); const n = r.filter((x) => x > 21).length; return n >= 60 && klappen(r, 21, 12).length === 1 ? null : { f: top(r), d: 1, zegt: n < 60 ? "Dat is kuchen, geen huilen." : "Eén keer is genoeg. De buren slapen." }; } },
     ],
     tip: "De grijze schijf van de maan zit vast. Kijk bij welke stand hij hoog staat en geef de hond daar zijn bult.", klaar: "Prachtig. De hele straat is wakker.",
@@ -133,7 +133,7 @@ export const OPDRACHTEN = [
   {
     id: "wekker", naam: "Te vroeg", doek: "wei", rand: "hek", verf: "oker",
     vraag: "De haan hoort de zon wakker te maken, niet andersom. Eerst kraait hij, dan komt de zon op, en daarna houdt hij zijn snavel.",
-    delen: [{ figuur: "zon", beweger: "stok", plek: 1, laag: -1, hoog: 20, nokken: [ronde(16)] }, { figuur: "haan", beweger: "spijker", plek: 3, kant: 1, rust: -8, hoog: 10, nokken: [ronde(18)] }],
+    delen: [{ figuur: "zon", beweger: "stok", plek: 1, laag: -1, hoog: -26, nokken: [ronde(16)] }, { figuur: "haan", beweger: "spijker", plek: 3, kant: 1, rust: -8, hoog: 10, nokken: [ronde(18)] }],
     regels: [
       { tekst: "De zon komt op en blijft een halve dag", mis: (R) => { const n = alle(R, 0).filter((x) => x > 20).length; return n >= 130 && n < 300 ? null : { f: top(alle(R, 0)), d: 0, zegt: n >= 300 ? "De zon gaat niet meer onder. Handig, maar niet de bedoeling." : "Een korte dag. Het lijkt wel december." }; } },
       { tekst: "De haan kraait net voor zonsopkomst", mis: (R) => { const [z, k] = [alle(R, 0), alle(R, 1)]; const op = z.findIndex((x, i) => x > 14 && z[(i + 359) % 360] <= 14); const f = top(k); if (k[f] < 19) return { f, d: 1, zegt: "Hij schraapt alleen zijn keel." }; const v = na(f, op); return op >= 0 && v >= 8 && v <= 95 ? null : { f, d: 1, zegt: v > 180 ? "De zon was er al. Daar heb je geen haan voor nodig." : "Dit is veel te vroeg. Ga slapen, haan." }; } },
@@ -144,23 +144,23 @@ export const OPDRACHTEN = [
   },
   {
     id: "terug", naam: "Verkeerde kant op", doek: "keuken", rand: "toonbank", verf: "roze",
-    vraag: "Er is altijd iemand die de zwengel achteruit draait. Dan klemt deze schijf. Zorg dat de muis beide kanten op werkt.",
+    vraag: "De zwengel kan ook achteruit, maar dan klemt deze schijf. Zorg dat de muis beide kanten op werkt.",
     delen: [{ figuur: "kaas", beweger: "vast", plek: 3, laag: 1, hoog: 10 }, { figuur: "muis", beweger: "stok", plek: 2, hoog: 4, nokken: [VORMEN.slak] }],
     beide: true,
     regels: [slag(1, 20, "De muis komt minstens 20 mm omhoog"), { tekst: "Hij klemt niet, welke kant je ook op draait", mis: (R, kast, terug) => (terug ? null : { f: 0, d: 1, zegt: "Achteruit loopt hij vast op die steile kant." }) }],
-    tip: "Steil omlaag wordt achteruit steil omhoog. Maak beide kanten van de bult schuin.", klaar: "Voor- en achteruit. Kaas in beide richtingen.",
+    tip: "Steil omlaag wordt achteruit steil omhoog. Maak beide kanten van de bult schuin.", klaar: "Hij kan nu ook achteruit bij de kaas vandaan. Dat doet hij niet.",
     voorbeeld: [VORMEN.ei],
   },
   {
     id: "mis", naam: "Net te laat", doek: "keuken", rand: "toonbank", verf: "zwart",
-    vraag: "De muis duikt weg, en dán pas komt de poot. Elke keer weer. Zo hoort het in een goed kastje.",
-    delen: [{ figuur: "muis", beweger: "stok", plek: 2, hoog: -12, nokken: [ronde(28)] }, { figuur: "poot", beweger: "stok", plek: 3, dx: -20, hoog: -36, laag: 1, nokken: [ronde(16)] }, { figuur: "kaas", beweger: "vast", plek: 0, dx: 12, hoog: 10 }],
+    vraag: "Muis en poot staan nu gewoon naast elkaar. Laat de muis ineens wegduiken, en de poot vlak daarna komen. Net te laat, elke keer weer.",
+    delen: [{ figuur: "muis", beweger: "stok", plek: 2, hoog: -12, nokken: [ronde(28)] }, { figuur: "poot", beweger: "stok", plek: 3, dx: -20, hoog: -36, laag: 1, nokken: [ronde(36)] }, { figuur: "kaas", beweger: "vast", plek: 0, dx: 12, hoog: 10 }],
     regels: [
       { tekst: "Muis en poot zijn nooit tegelijk boven", mis: (R) => { const f = R.findIndex((_, i) => gem(R, 0, i) > 12 && gem(R, 1, i) > 12); return f < 0 ? null : { f, d: 0, zegt: "Hebbes. Dat was niet de bedoeling." }; } },
       { tekst: "De poot komt vlak nadat de muis weg is", mis: (R) => { const [m, p] = [klappen(alle(R, 0), 20, 9), alle(R, 1)]; if (!m.length) return { f: 0, d: 0, zegt: "De muis komt niet boven en weer weg." }; const op = p.findIndex((x, i) => x > 15 && p[(i + 359) % 360] <= 15); if (op < 0) return { f: 0, d: 1, zegt: "De poot doet niet mee." }; const v = Math.min(...m.map((x) => na(x, op))); return v <= 50 ? null : { f: op, d: 1, zegt: "Veel te laat. Zo grappig is dat niet." }; } },
       slag(1, 20, "De poot komt minstens 20 mm omhoog"),
     ],
-    tip: "Laat de muis steil zakken, dat mag. De bult van de poot begint waar die van de muis ophoudt.", klaar: "Al veertig jaar. Hij heeft hem nog nooit gehad.",
+    tip: "Laat de muis steil zakken, dat mag. De bult van de poot begint waar die van de muis ophoudt.", klaar: "De poot probeert het al veertig jaar. Nog nooit raak.",
     voorbeeld: [trappen([[0, 28, 85], [150, 2, 14]]), trappen([[0, 2], [150, 28, 80], [262, 2, 40]])],
   },
   {
@@ -177,7 +177,7 @@ export const OPDRACHTEN = [
     vraag: "De monteur duikt achter de 924. Pas als hij weg is, komt er rook. En als de rook weg is, komt hij weer boven alsof er niks gebeurd is.",
     delen: [{ figuur: "rook", beweger: "stok", plek: 3, hoog: -27, dx: -8, nokken: [VORMEN.ei] }, { figuur: "monteur", beweger: "stok", plek: 2, hoog: -13, dx: -12, nokken: [ronde(38)] }, { figuur: "auto", beweger: "vast", plek: 2, laag: 1, hoog: 9 }],
     regels: [
-      { tekst: "Rook komt er alleen als de monteur weg is", mis: (R) => { const f = R.findIndex((_, i) => gem(R, 0, i) > 13 && gem(R, 1, i) > 11); return f < 0 ? null : { f, d: 1, zegt: "Hij staat middenin de rook. Dat geeft vragen." }; } },
+      { tekst: "Rook komt er alleen als de monteur weg is", mis: (R) => { const f = R.findIndex((_, i) => gem(R, 0, i) > 13 && gem(R, 1, i) > 11); return f < 0 ? null : { f, d: 1, zegt: "Hij staat midden in de rook. Dat geeft vragen." }; } },
       slag(0, 21, "Er komt flink wat rook"),
       { tekst: "Daarna komt de monteur weer boven", mis: (R) => { const r = alle(R, 1); return r.filter((x) => x > 21).length >= 90 ? null : { f: top(r), d: 1, zegt: "Hij blijft beneden. Zou het erg zijn?" }; } },
     ],

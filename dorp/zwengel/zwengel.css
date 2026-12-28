@@ -3,6 +3,7 @@
 .zwengel {
   --wand: light-dark(#cdb491, #51443a);
   --wand-diep: light-dark(#bb9f7a, #453930);
+  --kies: light-dark(var(--bord), #9dbcff);
   position: fixed;
   inset: 0;
   z-index: 45;
@@ -146,7 +147,7 @@
 }
 
 .zw-tabs button[aria-pressed="true"] {
-  background: var(--papier);
+  background: light-dark(var(--papier), #34426f);
   box-shadow: 0 2px 7px -3px rgba(30, 20, 10, 0.5);
 }
 
@@ -250,6 +251,20 @@
   color: var(--gedempt);
 }
 
+/* Blijft onderaan staan, ook als de uitleg langer is dan het scherm */
+.zw-vast {
+  position: sticky;
+  z-index: 1;
+  bottom: calc(-18px - env(safe-area-inset-bottom));
+  margin: 0 -16px;
+  padding: 7px 16px calc(env(safe-area-inset-bottom) + 9px);
+  background: linear-gradient(transparent, var(--papier) 8px);
+}
+
+.zw-vast + .zw-rij {
+  margin-top: -9px;
+}
+
 /* De verfkleur van een schijf, als knop */
 .zw-schijven {
   display: flex;
@@ -312,6 +327,7 @@
   gap: 10px;
   margin: 0 -16px;
   padding: 2px 16px 8px;
+  align-items: flex-start;
   overflow-x: auto;
   overscroll-behavior-x: contain;
   scrollbar-width: none;
@@ -332,7 +348,7 @@
 }
 
 .zw-kaart[aria-pressed="true"] {
-  box-shadow: 0 0 0 2.5px var(--bord);
+  box-shadow: 0 0 0 2.5px var(--kies);
 }
 
 .zw-kaart span {
@@ -410,6 +426,16 @@
   line-height: 1.35;
 }
 
+.zw-regels li > div {
+  flex: 1;
+}
+
+.zw-inhoud .zw-waar {
+  align-self: center;
+  flex: none;
+  min-height: 40px;
+}
+
 .zw-bol {
   flex: none;
   width: 24px;
@@ -452,25 +478,91 @@
 
 .vijlt .zw-inhoud {
   height: auto;
-  padding-top: 12px;
-  gap: 9px;
+  padding: 9px 12px calc(env(safe-area-inset-bottom) + 10px);
+  gap: 5px;
 }
 
-.zw-vijlkop {
-  display: flex;
-  align-items: center;
-  gap: 10px;
-  min-height: 52px;
-}
-
-.zw-vijlkop .zw-melding {
-  flex: 1;
+.vijlt .zw-inhoud > .zw-melding {
+  min-height: 40px;
   padding: 0;
   background: none;
 }
 
+.zw-vijlkop,
+.zw-bron {
+  display: flex;
+  align-items: center;
+  gap: 7px;
+}
+
+.zw-bron span {
+  flex: 1;
+  font-size: 15px;
+}
+
+.zw-bron .zw-gewoon {
+  min-height: 40px;
+  margin-left: 4px;
+}
+
+.zw-wie {
+  flex: 1;
+  min-width: 0;
+  padding-top: 3px;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+  font-size: 17px;
+}
+
+.zw-wie::before {
+  content: "";
+  display: inline-block;
+  width: 13px;
+  height: 13px;
+  margin-right: 8px;
+  border-radius: 50%;
+  background: var(--verf);
+  vertical-align: -1px;
+}
+
+.zw-teller {
+  padding: 5px 9px 2px;
+  border-radius: 8px;
+  background: light-dark(#e2f1e6, #24432f);
+  font-size: 14px;
+  font-weight: 600;
+  white-space: nowrap;
+  font-variant-numeric: tabular-nums;
+}
+
+.zw-teller:empty {
+  display: none;
+}
+
+.zw-teller.teveel {
+  background: light-dark(#fbe3dc, #56291f);
+}
+
+.zw-inhoud .zw-stapterug {
+  width: 44px;
+  height: 44px;
+  flex: none;
+  display: grid;
+  place-items: center;
+}
+
+.zw-stapterug:disabled {
+  opacity: 0.3;
+}
+
+.zw-vijlkop :is(.zw-hoofd, .zw-gewoon) {
+  flex: none;
+  min-height: 44px;
+}
+
 .zw-vijlkop .zw-hoofd {
-  padding: 3px 20px 0;
+  padding: 3px 17px 0 13px;
 }
 
 .zw-tools {
@@ -496,8 +588,12 @@
   background: light-dark(#ebe5d6, #121a33);
 }
 
-.zw-tool:disabled {
-  opacity: 0.35;
+.zw-tool[aria-pressed="true"] {
+  background: light-dark(#dfe8f6, #34426f);
+}
+
+.zw-tool[aria-pressed="false"] {
+  color: var(--gedempt);
 }
 
 /* ---------- Zelf bouwen ---------- */
@@ -558,9 +654,10 @@
   color: var(--gedempt);
 }
 
-.zw-keuzes button[aria-pressed="true"] {
-  border-color: var(--bord);
-  box-shadow: inset 0 0 0 1px var(--bord);
+.zw-keuzes button[aria-pressed="true"],
+.zw-inhoud .zw-figuur[aria-pressed="true"] {
+  border-color: var(--kies);
+  box-shadow: inset 0 0 0 1.5px var(--kies);
 }
 
 .zw-keuzes button:disabled {
@@ -637,6 +734,7 @@
 }
 
 .zw-chips .zw-verf {
+  border-color: light-dark(rgba(60, 35, 20, 0.35), rgba(255, 255, 255, 0.45));
   width: 44px;
   height: 44px;
   padding: 0;
@@ -649,7 +747,7 @@
 }
 
 .zw-verf[aria-pressed="true"] {
-  box-shadow: 0 0 0 2px var(--papier), 0 0 0 4.5px var(--bord);
+  box-shadow: 0 0 0 2px var(--papier), 0 0 0 4.5px var(--kies);
 }
 
 .zw-naam {
@@ -674,19 +772,43 @@
 .zwengel.breed .zw-blad,
 .zwengel.breed.vijlt .zw-blad {
   inset: 0 0 0 auto;
-  width: 390px;
+  width: var(--zij);
   border-radius: 0;
 }
 
 .zwengel.breed .zw-inhoud {
-  height: 100%;
-  padding: 76px 22px 26px;
+  height: calc(100% - 68px);
+  margin-top: 68px;
+  padding: 8px 22px 26px;
 }
 
 .zwengel.breed .zw-kop {
   left: auto;
-  width: 390px;
+  width: var(--zij);
   padding: 18px 22px 0;
+}
+
+.zwengel.breed .zw-kaarten {
+  flex-wrap: wrap;
+  overflow: visible;
+}
+
+/* Een telefoon op zijn kant: alles een maatje krapper */
+@media (max-height: 480px) {
+  .zwengel.breed .zw-inhoud {
+    height: calc(100% - 56px);
+    margin-top: 56px;
+    padding: 6px 14px 18px;
+  }
+
+  .zwengel.breed .zw-kop {
+    padding: 10px 14px 0;
+  }
+
+  .zwengel.breed .zw-kaarten {
+    margin: 0 -14px;
+    padding: 2px 14px 8px;
+  }
 }
 
 .zwengel.breed .zw-tools {
@@ -699,4 +821,13 @@
     animation: none;
     transition: none !important;
   }
+}
+
+/* Voor een schermlezer: de uitslag van het proefdraaien */
+.zw-stem {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  overflow: hidden;
+  clip-path: inset(50%);
 }
