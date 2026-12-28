@@ -16,7 +16,7 @@ import { SLAG, baan, druk, hoogte, KLEMHOEK, mod } from "./nok.js?v=1";
 
 export const PLEKKEN = [-76, -38, 0, 38, 76];
 export const TUSSEN = 38;
-export const TONEEL = { breed: 210, hoog: 148 };
+export const TONEEL = { breed: 210, hoog: 122 };
 export const AS = 62; // zo ver zit de as onder de vloer
 export const BAK = 114; // hoogte van de bak met de schijven
 const ARM = 20; // de stok duwt zo ver naast de spijker

@@ -108,6 +108,29 @@ export function vijl(nok, graden, naar, breed = 16, sterk = 1) {
     return w < 0.004 ? r : Math.round(r + (doel - r) * w);
   });
 }
+/**
+ * Houdt de kant die omhoog loopt rolbaar. Trek je een bult omhoog, dan komt het stuk ervoor een beetje mee; vijl je een
+ * kuil, dan gaat het stuk erna mee omlaag. Zo krijg je met een brede vijl vanzelf een helling waar het wieltje tegenop kan.
+ * Omlaag mag altijd steil, behalve met `beide` (dan moet hij ook achteruit kunnen).
+ */
+export function rolbaar(nok, omhoog, beide = false) {
+  const n = [...nok];
+  const stap = (r) => 0.072 * (r + 60);
+  const kant = (d) => {
+    for (let k = 0; k < PUNTEN * 2; k++) {
+      // `laag` ligt vlak voor `hoog`, gezien in de richting waarin het wieltje klimt
+      const i = mod(omhoog ? -k * d : k * d, PUNTEN);
+      const [laag, hoog] = omhoog ? [mod(i - d, PUNTEN), i] : [i, mod(i + d, PUNTEN)];
+      const over = n[hoog] - n[laag] - stap(n[laag]);
+      if (over <= 0) continue;
+      if (omhoog) n[laag] = Math.round(n[laag] + over);
+      else n[hoog] = Math.round(n[hoog] - over);
+    }
+  };
+  kant(1);
+  if (beide) kant(-1);
+  return n;
+}
 /** Haalt hobbels eruit. */
 export const glad = (nok, keer = 1) => {
   let n = nok;
