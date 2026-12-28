@@ -1,0 +1,332 @@
+/* Onder de grond: het dorp schuift omhoog en je zakt door de lagen. */
+
+.onder {
+  position: absolute;
+  inset: 0;
+  z-index: 2;
+  overflow: hidden;
+  color: #f6ecd8;
+}
+
+.onder-rol {
+  position: absolute;
+  inset: 0;
+  overflow: hidden auto;
+  overscroll-behavior: contain;
+  scrollbar-width: none;
+  outline: none;
+  -webkit-overflow-scrolling: touch;
+}
+
+.onder-rol::-webkit-scrollbar {
+  display: none;
+}
+
+/* Het dorp zelf rolt mee omhoog */
+.onder-lucht {
+  position: relative;
+  height: 100%;
+}
+
+.onder-waas {
+  position: absolute;
+  inset: auto 0 0;
+  height: 84px;
+}
+
+.onder-dorp {
+  display: block;
+  width: 100%;
+  height: 100%;
+}
+
+.laag {
+  position: relative;
+  overflow: hidden;
+  background: #3f3236;
+}
+
+.laag canvas {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+}
+
+.laag-leven {
+  pointer-events: none;
+}
+
+.gracht {
+  background: #1f4a54;
+}
+
+/* De naam van de laag staat op de aarde erboven, met eronder welke klus hem gegraven heeft */
+.laag-kop {
+  position: absolute;
+  top: 0;
+  padding-bottom: 6px;
+  display: grid;
+  grid-template-columns: auto 1fr;
+  align-content: center;
+  column-gap: 13px;
+  text-shadow: 0 1px 3px rgba(20, 10, 18, 0.7);
+  pointer-events: none;
+}
+
+.laag-kop b {
+  grid-row: 1 / 4;
+  align-self: center;
+  font-size: 34px;
+  font-weight: 800;
+  line-height: 1;
+  letter-spacing: -0.03em;
+  color: #f0d24c;
+}
+
+.laag-kop h2 {
+  margin: 0 0 2px;
+  font-size: 18px;
+  font-weight: 700;
+  line-height: 1.15;
+}
+
+.laag-kop p {
+  margin: 0;
+  font-size: 14.5px;
+  line-height: 1.28;
+  display: -webkit-box;
+  -webkit-box-orient: vertical;
+  -webkit-line-clamp: 2;
+  overflow: hidden;
+}
+
+.laag-kop b:only-child {
+  grid-row: auto;
+}
+
+.laag-kop .wie {
+  opacity: 0.82;
+}
+
+.dichtgegooid .laag-kop h2 {
+  color: transparent;
+  text-shadow: none;
+}
+
+.laag-kop h2 {
+  transition: color 0.6s 0.7s;
+}
+
+.dichtgegooid .laag-raak {
+  display: none;
+}
+
+.laag-raak {
+  position: absolute;
+  padding: 0;
+  border: 0;
+  border-radius: 8px;
+  background: none;
+  cursor: pointer;
+  -webkit-tap-highlight-color: transparent;
+}
+
+.laag-raak:focus-visible {
+  outline: 3px solid #f0d24c;
+  outline-offset: -2px;
+}
+
+/* Wat er gezegd wordt als je ergens op tikt */
+.zegje {
+  position: absolute;
+  z-index: 2;
+  max-width: min(290px, calc(100% - 24px));
+  margin: 0;
+  padding: 10px 13px 11px;
+  border-radius: 9px;
+  background: #fbf6e8;
+  color: #26231c;
+  font-size: 16px;
+  line-height: 1.35;
+  text-wrap: pretty;
+  box-shadow: 0 10px 22px -10px rgba(5, 3, 14, 0.85);
+  pointer-events: none;
+  animation: zegje 0.2s ease-out;
+}
+
+.zegje::after {
+  content: "";
+  position: absolute;
+  left: calc(var(--punt) - 7px);
+  top: calc(100% - 1px);
+  border: 7px solid transparent;
+  border-top-color: #fbf6e8;
+  border-bottom: 0;
+}
+
+@keyframes zegje {
+  from {
+    opacity: 0;
+    transform: translateY(6px);
+  }
+}
+
+/* Lamplicht: hoe dieper, hoe donkerder de randen */
+.onder-licht {
+  position: absolute;
+  inset: 0;
+  opacity: 0;
+  pointer-events: none;
+  background: radial-gradient(ellipse 92% 56% at 50% 48%, transparent 42%, rgba(7, 4, 17, 0.72) 100%);
+}
+
+/* Helemaal onderaan */
+.graven {
+  overflow: visible;
+}
+
+.onder-voet {
+  position: relative;
+  z-index: 1;
+  margin-top: 0;
+  padding: 26px 24px calc(env(safe-area-inset-bottom) + 96px);
+  background: linear-gradient(#3f3236, #17101a 58%, #0b0711);
+  text-align: center;
+}
+
+.graven .onder-voet {
+  position: absolute;
+  top: 100%;
+  left: 0;
+  right: 0;
+}
+
+.onder-voet p {
+  max-width: 24em;
+  margin: 0 auto 10px;
+  font-size: 17px;
+  line-height: 1.42;
+  text-wrap: balance;
+}
+
+.onder-voet .hint {
+  font: italic 600 24px/1.2 "Cormorant Garamond", Georgia, serif;
+  color: #f0d24c;
+}
+
+.onder-voet a {
+  display: inline-block;
+  padding: 12px 4px;
+  color: inherit;
+  font-size: 16px;
+  text-underline-offset: 4px;
+}
+
+.overkant {
+  background: #f8dba0;
+}
+
+/* ---------- Knoppen ---------- */
+
+.onder-omhoog,
+.onder-meter {
+  position: absolute;
+  top: calc(env(safe-area-inset-top) + 12px);
+  margin: 0;
+  min-height: 44px;
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  opacity: 0;
+  transition: opacity 0.25s;
+}
+
+.onder-omhoog {
+  left: 12px;
+  padding: 1px 17px 0 14px;
+  border: 0;
+  border-radius: 22px;
+  background: #fbf6e8;
+  color: #26231c;
+  font: inherit;
+  font-size: 16px;
+  font-weight: 600;
+  pointer-events: none;
+  box-shadow: 0 8px 20px -10px rgba(5, 3, 14, 0.9);
+}
+
+.onder-meter {
+  right: 12px;
+  min-width: 62px;
+  padding: 2px 13px 0;
+  justify-content: center;
+  border-radius: 6px;
+  background: #f0d24c;
+  color: #3a2a20;
+  font-size: 20px;
+  font-weight: 800;
+  box-shadow:
+    inset 0 0 0 2px #f0d24c,
+    inset 0 0 0 3.5px #3a2a20,
+    0 8px 20px -10px rgba(5, 3, 14, 0.9);
+}
+
+.onderweg :is(.onder-omhoog, .onder-meter) {
+  opacity: 1;
+}
+
+.onderweg .onder-omhoog {
+  pointer-events: auto;
+}
+
+.onder-omhoog:focus-visible {
+  outline: 3px solid #f0d24c;
+  outline-offset: 3px;
+}
+
+/* Zolang je beneden bent zijn de borden van het dorp even weg */
+.dorp > .kop,
+.knop-onder,
+.terug-glas {
+  transition: opacity 0.2s;
+}
+
+.onder-open :is(.dorp > .kop, .knop-onder, .terug-glas) {
+  opacity: 0;
+  pointer-events: none;
+}
+
+.dorp > .kop {
+  z-index: 3;
+}
+
+/* Het knopje in het dorp: zo diep is de mol al */
+.knop-onder {
+  position: absolute;
+  left: 50%;
+  bottom: calc(env(safe-area-inset-bottom) + 14px);
+  min-height: 44px;
+  padding: 1px 16px 0 13px;
+  border: 0;
+  border-radius: 7px;
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  background: #f0d24c;
+  color: #3a2a20;
+  font: inherit;
+  font-size: 17px;
+  font-weight: 800;
+  transform: translateX(-50%);
+  box-shadow:
+    inset 0 0 0 2px #f0d24c,
+    inset 0 0 0 3.5px #3a2a20,
+    0 10px 20px -12px rgba(12, 14, 40, 0.8);
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .zegje {
+    animation: none;
+  }
+}

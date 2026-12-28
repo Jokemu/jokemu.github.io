@@ -18,7 +18,7 @@ import { PAKKEN } from "./verkleed.js?v=5";
 import { VISSER, gevangen } from "./kade.js?v=2";
 import { SPULLEN, maakSneeuwveld } from "./sneeuwpop.js?v=2";
 import { zondagVan } from "./krant.js?v=2";
-import { weekSleutel } from "./verloren.js?v=1";
+import { kwijtIn, weekSleutel } from "./verloren.js?v=1";
 import { leverIn, volgVondsten } from "../gedeeld/vondsten.js?v=1";
 import { aaiKat } from "./zwerfkatten.js?v=2";
 import { openSpel } from "./spel/spel.js?v=3";
@@ -58,6 +58,8 @@ let sleep = null;
 let gekozen = null;
 let terugspelen = null;
 let laatsteTijd = 0;
+let onder = null; // onder de grond, zie haalOnder
+let onderLading = null;
 
 // ---------------------------------------------------------------------------
 // Dorp opbouwen zodra de gegevens er zijn
@@ -84,6 +86,9 @@ function herbouw() {
   tekenNieuws();
   werkKrantBij();
   kijkOfJeIetsBrengt();
+  $("onder-diep").textContent = `${gegevens.klussen.filter((k) => k.klaar).length} m`;
+  $("knop-onder").hidden = false;
+  setTimeout(haalOnder, 1200); // zodat hij klaarstaat als je omhoog veegt
   // Staat het kaartje open van iets dat je net nog een keer deed, dan klopt de tekst meteen weer
   const zelfde = gekozen?.info.herhaal && wereld.items.find((i) => i.id === gekozen.id);
   if (zelfde) toonKaartje(zelfde), $("keren").hidden || tekenKeren();
@@ -156,7 +161,7 @@ function meetKop(t) {
 
 function beeldje(t) {
   requestAnimationFrame(beeldje);
-  if (document.hidden || spelOpen || !beeld.wereld || $("dorp").hidden) return;
+  if (document.hidden || spelOpen || onder?.dorpWeg() || !beeld.wereld || $("dorp").hidden) return;
   const beweegt = sleep || doel != null || Math.abs(snelheid) > 0.05 || beeld.effect || beeld.opgekomen.size || terugspelen || (!rustig.matches && beeld.danst());
   // In rust is 30 beeldjes per seconde genoeg, dat scheelt batterij
   if (t - laatsteTijd < (beweegt ? 0 : rustig.matches ? 1000 : 32)) return;
@@ -195,6 +200,17 @@ function koppelDoek() {
       if (e.pointerType === "mouse") doek.style.cursor = (beeld.wat(e.offsetX, e.offsetY)?.id ?? "water") === "water" ? "" : "pointer";
       return;
     }
+    // Omhoog vegen: het dorp schuift weg en je ziet wat eronder zit
+    if (sleep.duik) {
+      sleep.snelY = (sleep.vorigeY - e.clientY) / Math.max(1, e.timeStamp - sleep.tijd);
+      Object.assign(sleep, { vorigeY: e.clientY, tijd: e.timeStamp });
+      return onder.trek(sleep.y - e.clientY);
+    }
+    if (onder && !sleep.ver && !terugspelen && sleep.y - e.clientY > 12 && sleep.y - e.clientY > Math.abs(e.clientX - sleep.beginX) * 1.4) {
+      Object.assign(sleep, { duik: true, y: e.clientY, vorigeY: e.clientY, tijd: e.timeStamp });
+      sluitKaartje();
+      return;
+    }
     if (Math.abs(e.clientX - sleep.beginX) > 6 && !sleep.ver) {
       sleep.ver = true;
       sluitKaartje();
@@ -208,8 +224,9 @@ function koppelDoek() {
   });
   const los = (e) => {
     if (!sleep) return;
-    const { ver, tijd } = sleep;
+    const { ver, tijd, duik, snelY = 0 } = sleep;
     sleep = null;
+    if (duik) return onder.los(snelY);
     if (!ver) {
       snelheid = 0;
       if (e.type === "pointerup") tik(beeld.wat(e.offsetX, e.offsetY), e.offsetX);
@@ -223,6 +240,7 @@ function koppelDoek() {
     beeld.camX += (Math.abs(e.deltaX) > Math.abs(e.deltaY) ? e.deltaX : e.deltaY) / beeld.zoom;
   }, { passive: false });
   doek.addEventListener("keydown", (e) => {
+    if (e.key === "ArrowDown") return e.preventDefault(), daalAf();
     const { lengte, start } = beeld.wereld || {};
     const naar = { ArrowLeft: beeld.camX - 160, ArrowRight: beeld.camX + 160, Home: 0, End: lengte, Enter: start }[e.key];
     if (naar == null) return;
@@ -240,6 +258,7 @@ function tik(item, x) {
   if (item.info.hemel) return openSterren();
   if (item.info.krant) return pakKrant();
   if (item.info.loket) return pakLoket();
+  if (item.info.onder) return daalAf();
   if (item.info.verloren) return pakVondst(item.info.verloren);
   if (item.soort === "kat") aaiKat(item);
   toonKaartje(item);
@@ -266,6 +285,7 @@ function gaNaar(id, { nieuw = false } = {}) {
   if (item.info.hemel) openSterren();
   else if (item.info.krant) pakKrant();
   else if (item.info.loket) pakLoket(nieuw);
+  else if (item.info.onder) daalAf();
   else if (!item.info.knop) toonKaartje(item);
 }
 
@@ -400,7 +420,7 @@ function tekenNieuws() {
     }),
   );
 
-  const opvallend = items.filter((i) => i.info && !i.info.knop && /^(hok|super|huis-bakker|tosti|krantenlezer|loket|visser|sneeuwpop|telescoop|plek-|kerk|tegelhuis|bouw-|garage|auto|ballon-|kat-|molen-1$)/.test(i.id));
+  const opvallend = items.filter((i) => i.info && !i.info.knop && /^(hok|super|huis-bakker|tosti|krantenlezer|loket|schacht|visser|sneeuwpop|telescoop|plek-|kerk|tegelhuis|bouw-|garage|auto|ballon-|kat-|molen-1$)/.test(i.id));
   $("register").replaceChildren(
     ...opvallend.map((i) => {
       const knop = document.createElement("button");
@@ -478,13 +498,14 @@ async function pakLoket(nieuw = false) {
 }
 
 /** Het verloren ding van deze week lag in het dorp. */
-async function pakVondst({ ding, plek }) {
+async function pakVondst({ ding, plek }, weg) {
   sluitKaartje();
   const { toonVondst } = await import("../gedeeld/gevonden.js?v=1");
   toonVondst({
     ding,
     inleveren: () => {
       vondsten = { ...vondsten, [weekSleutel()]: leverIn(ik, weekSleutel(), plek.waar) };
+      weg?.();
       herbouw();
     },
     daarna: () => pakLoket(true),
@@ -497,6 +518,40 @@ function kijkOfJeIetsBrengt() {
   history.replaceState(null, "", location.pathname + location.search);
   const v = vondsten[weekSleutel()];
   gaNaar("loket", { nieuw: v?.door.toLowerCase() === ik.toLowerCase() && Date.now() - v.op < 5 * 60000 });
+}
+
+// ---------------------------------------------------------------------------
+// Onder de grond
+// ---------------------------------------------------------------------------
+
+/** Haalt alles van onder de grond op, één keer. */
+function haalOnder() {
+  return (onderLading ??= import("./onder.js?v=1").then(
+    ({ maakOnder }) => {
+      onder = maakOnder({
+        dorp: $("dorp"),
+        doek: $("doek"),
+        gegevens: () => gegevens,
+        naamVan,
+        rustig: () => rustig.matches,
+        klok: () => beeld.klok(),
+        nacht: () => beeld.nacht(),
+        kwijt: () => (vondsten[weekSleutel()] ? null : kwijtIn(weekSleutel())),
+        pakVondst,
+        dicht: () => $("doek").focus({ preventScroll: true }),
+      });
+    },
+    () => (onderLading = null),
+  ));
+}
+
+async function daalAf() {
+  if (terugspelen) stopTerugspelen();
+  sluitKaartje();
+  sluitBladen();
+  await haalOnder();
+  if (!onder) return meld("Het luik klemt. Check je internet.");
+  onder.daal();
 }
 
 // ---------------------------------------------------------------------------
@@ -1246,6 +1301,7 @@ $("knop-sterren").addEventListener("click", () => {
   sluitBladen();
   openSterren();
 });
+$("knop-onder").addEventListener("click", daalAf);
 $("knop-krant").addEventListener("click", () => gaNaar("krantenlezer"));
 $("sterren-meer").addEventListener("click", () => openSterren(true));
 $("terugspelen").addEventListener("click", begin);
@@ -1262,6 +1318,7 @@ document.addEventListener("keydown", (e) => {
   if (e.key !== "Escape") return;
   if (krantblad?.krantOpen()) return krantblad.sluitKrant();
   if (loketblad?.loketOpen()) return loketblad.sluitLoket();
+  if (onder?.isOpen()) return onder.boven();
   if (terugspelen) stopTerugspelen();
   if (veld) sluitSneeuw();
   sluitBladen();
@@ -1270,6 +1327,7 @@ document.addEventListener("keydown", (e) => {
 window.addEventListener("resize", () => {
   beeld.meet();
   houdBinnen();
+  onder?.pas();
 });
 // De borden zijn getekend met het echte lettertype, dus even opnieuw zodra dat binnen is
 document.fonts?.load("700 12px Overpass").then(() => beeld.vergeetVellen());

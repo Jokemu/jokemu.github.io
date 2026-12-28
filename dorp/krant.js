@@ -157,7 +157,7 @@ export function maakKrant(gegevens, zondag, naamVan = String) {
       rubriek: "Uit de garage", gewicht: klem(48 + n * 8, 0, 92),
       kop: n === 1 ? `${klaar[0].titel}: klaar` : `${groot(telwoord(n))} klussen af aan de 924`,
       kort: n === 1 ? ["924 WEER", "BETER"] : [`${n} KLUSSEN`, "KLAAR"],
-      tekst: [`${kies("Er is weer gesleuteld.", "In de garage brandde nog laat licht.", "De handen waren zwart, de lijst werd korter.")} De teller staat op ${af} van de ${gegevens.klussen.length}.`],
+      tekst: [`${kies("Er is weer gesleuteld.", "In de garage brandde nog laat licht.", "De handen waren zwart, de lijst werd korter.")} De teller staat op ${af} van de ${gegevens.klussen.length}.`, `Onder het dorp groef de mol door tot ${af} meter. Wat hij vond staat niet in deze krant.`],
       lijst: klaar.map((k) => [k.titel, k.klaarDoor ? `door ${wie(k.klaarDoor)}` : k.soort || ""]),
       beeld: ["garage", "auto"], link: ["../klussen/", "Naar de klussen"],
     });

@@ -303,7 +303,8 @@ export const DINGEN = [
 
 // `pagina` is de map waar het ligt. Op een gewone pagina komt het in `in`, op de plek van `stijl` (css), op de onderrand
 // van `op`, of op de kaart op een van de lege plekken naast de weg (`leeg`: 0 is bovenaan, 1 is onderaan).
-// In het dorp zoekt wereld.js er een plek voor: `bij` welk gebouw, en hoe ver ernaast en erboven.
+// In het dorp zoekt wereld.js er een plek voor: `bij` welk gebouw, en hoe ver ernaast en erboven. Of `onder`: op die
+// diepte onder de grond (onder.js).
 // `waar` staat op het kaartje, `hint` is wat ze er bij het loket over kwijt wil.
 export const PLEKKEN = [
   { pagina: "kip", in: ".weide", stijl: "right: 15%; bottom: 44px", waar: "op het erf", hint: "ergens waar de hele dag gekakeld wordt" },
@@ -317,6 +318,7 @@ export const PLEKKEN = [
   { pagina: "dorp", bij: "garage", dx: 24, dy: 9, waar: "naast de garage", hint: "vlak bij iemand met zwarte handen" },
   { pagina: "kaart", in: "#spelden", leeg: 0.8, waar: "ver weg op de kaart", hint: "voorbij alles wat al geweest is" },
   { pagina: "dorp", bij: "kerk", dx: 84, dy: 9, waar: "naast de kerk", hint: "binnen gehoorsafstand van de klok" },
+  { pagina: "dorp", onder: 2, dx: 60, waar: "op 2 meter, bij de winterslaper", hint: "een stuk dieper dan je denkt, bij iemand die snurkt" },
 ];
 
 // ---------------------------------------------------------------------------

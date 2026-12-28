@@ -26,6 +26,7 @@
     <script type="module" src="../gedeeld/terug.js?v=1"></script>
     <link rel="stylesheet" href="dorp.css?v=10" />
     <link rel="stylesheet" href="spel/spel.css?v=1" />
+    <link rel="stylesheet" href="onder.css?v=1" />
     <link rel="stylesheet" href="../gedeeld/offline.css?v=1" />
     <script type="module" src="../gedeeld/offline.js?v=1"></script>
     <script type="module" src="dorp.js?v=25"></script>
@@ -79,6 +80,11 @@
       <p class="datum" id="datum" hidden aria-live="off"></p>
 
       <!-- Uitleg bij waar je op tikt -->
+      <button class="knop-onder" type="button" id="knop-onder" aria-label="Onder de grond kijken" hidden>
+        <svg width="12" height="12" viewBox="0 0 12 12" aria-hidden="true"><path d="M6 1v9M2 6.4l4 4 4-4" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" /></svg>
+        <span id="onder-diep"></span>
+      </button>
+
       <section class="kaartje papier" id="kaartje" hidden aria-live="polite">
         <button class="sluiten" type="button" id="kaartje-dicht" aria-label="Sluiten">
           <svg width="16" height="16" viewBox="0 0 16 16" aria-hidden="true">

@@ -18,6 +18,7 @@ import { PAKKEN } from "./verkleed.js?v=5";
 import { BIEFSTUK, TOSTI, VISSER, isOpen, tekenTosti, tekenVisser } from "./kade.js?v=2";
 import { kuikenVoor } from "../kip/tekeningen.js?v=202612230900";
 import { maakBewoners } from "./bewoners.js?v=3";
+import { SCHACHT, schacht } from "./schacht.js?v=1";
 import { LOKET, loket } from "./loketgebouw.js?v=1";
 import { kwijtIn, middenin, nummerVan, weekSleutel } from "./verloren.js?v=1";
 import { maakKrant, zondagVan } from "./krant.js?v=2";
@@ -242,7 +243,10 @@ export function bouwWereld(gegevens, { nu = new Date(), naamVan = String, vuil =
     id: "tegelhuis", x, breed: maatT.breed, hoog: maatT.hoog, teken: (p) => G.tegelhuis(p, opVolgorde.map((q) => q.id)), vel: `tegelhuis-${opVolgorde.map((q) => q.id).join()}`,
     info: { titel: "Het tegelhuis", quotes: opVolgorde, link: "../quotes/", linkTekst: "Naar de tegeltjes" },
   });
-  for (const q of opVolgorde) meld(tijd(q.gemaakt), "Een nieuw tegeltje in de gevel van het tegelhuis", "tegelhuis");
+  // Alle tegeltjes van één dag samen, anders staat het nieuws vol
+  const perDag = new Map();
+  for (const q of opVolgorde) if (tijd(q.gemaakt)) perDag.set(new Date(tijd(q.gemaakt)).toDateString(), [...(perDag.get(new Date(tijd(q.gemaakt)).toDateString()) || []), tijd(q.gemaakt)]);
+  for (const dag of perDag.values()) meld(dag.at(-1), dag.length === 1 ? "Een nieuw tegeltje in de gevel van het tegelhuis" : `${dag.length} nieuwe tegeltjes in de gevel van het tegelhuis`, "tegelhuis");
   x += maatT.breed + 5;
   Object.assign(huis("tuinstraat", { titel: "Tuinstraat 7", tekst: "Er bakt nu iemand een biefstuk. Uit de vriezer.", dicht: "Kijkt uit op de bouwplaats." }), { soort: "nachtkok", uren: BIEFSTUK });
   // Het loket: de laatste vondsten staan op de plank achter het luik
@@ -279,12 +283,14 @@ export function bouwWereld(gegevens, { nu = new Date(), naamVan = String, vuil =
     x += G.BOUW.breed + 6;
   });
 
-  // ---------- De garage ----------
+  // ---------- De garage, met de schacht van de mol ervoor ----------
   x += 26;
   const klaar = klussen.filter((k) => k.klaar).sort((a, b) => tijd(a.klaarOp) - tijd(b.klaarOp));
   const allesKlaar = klussen.length > 0 && klaar.length === klussen.length;
   const maatG = G.garageMaat(klaar.length);
   const volgende = G.GARAGE_STAPPEN.find(([vanaf]) => vanaf > klaar.length);
+  zet({ id: "schacht", x, y: 5, ...SCHACHT, teken: (p) => schacht(p, klaar.length), vel: `schacht-${klaar.length}`, gloei: [27, -20, 26, "#ffd890"], info: { titel: "Onder de grond", onder: true } });
+  x += SCHACHT.breed + 14;
   const garageX = x;
   zet({
     id: "garage", x, ...maatG, teken: (p) => G.garage(p, klaar.length, allesKlaar), vel: `garage-${klaar.length}-${allesKlaar}`,
