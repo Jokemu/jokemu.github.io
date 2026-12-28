@@ -6,7 +6,7 @@ import { bijInlogWijziging } from "../gedeeld/inloggen.js";
 import { laatstBezocht, markeerBezocht } from "../gedeeld/nieuw.js?v=202612202330";
 import { opgeslagen } from "../gedeeld/opslaan.js?v=1";
 import { maakBeeld } from "./beeld.js?v=24";
-import { bouwWereld, datumTekst } from "./wereld.js?v=22";
+import { bouwWereld, datumTekst } from "./wereld.js?v=23";
 import { PLEKKEN, WEERKEUZES, gekozenWeer, haalWeer, kiesPlek, plekNu, uurVoor, weerZin, zoekPlek, zonNu } from "./lucht.js?v=3";
 import { haalNoorderlicht, hemelVan, kalender, klokTijd, laadSterren } from "./sterren.js?v=4";
 import { effectVanVandaag } from "./knop.js?v=4";
@@ -19,6 +19,7 @@ import { VISSER, gevangen } from "./kade.js?v=2";
 import { SPULLEN, maakSneeuwveld } from "./sneeuwpop.js?v=2";
 import { weekSleutel } from "./verloren.js?v=4";
 import { leverIn, volgVondsten } from "../gedeeld/vondsten.js?v=1";
+import { volgKastjes } from "../gedeeld/zwengelkastjes.js?v=1";
 import { aaiKat } from "./zwerfkatten.js?v=2";
 import { openSpel } from "./spel/spel.js?v=3";
 
@@ -154,7 +155,7 @@ function meetKop(t) {
 
 function beeldje(t) {
   requestAnimationFrame(beeldje);
-  if (document.hidden || spelOpen || kijkerblad?.kijkerOpen() || !beeld.wereld || $("dorp").hidden) return;
+  if (document.hidden || spelOpen || kijkerblad?.kijkerOpen() || zwengelblad?.werkplaatsOpen() || !beeld.wereld || $("dorp").hidden) return;
   const beweegt = sleep || doel != null || Math.abs(snelheid) > 0.05 || beeld.effect || beeld.opgekomen.size || terugspelen || (!rustig.matches && beeld.danst());
   // In rust is 30 beeldjes per seconde genoeg, dat scheelt batterij
   if (t - laatsteTijd < (beweegt ? 0 : rustig.matches ? 1000 : 32)) return;
@@ -239,6 +240,7 @@ function tik(item, x) {
   if (item.info.hemel) return pakKijker();
   if (item.info.krant) return pakKrant();
   if (item.info.loket) return pakLoket();
+  if (item.info.zwengel) return pakZwengel();
   if (item.info.verloren) return pakVondst(item.info.verloren);
   if (item.soort === "kat") aaiKat(item);
   toonKaartje(item);
@@ -265,6 +267,7 @@ function gaNaar(id, { nieuw = false } = {}) {
   if (item.info.hemel) pakKijker();
   else if (item.info.krant) pakKrant();
   else if (item.info.loket) pakLoket(nieuw);
+  else if (item.info.zwengel) pakZwengel();
   else if (!item.info.knop) toonKaartje(item);
 }
 
@@ -399,7 +402,7 @@ function tekenNieuws() {
     }),
   );
 
-  const opvallend = items.filter((i) => i.info && !i.info.knop && /^(hok|super|huis-bakker|tosti|krantenlezer|loket|visser|sneeuwpop|telescoop|plek-|kerk|tegelhuis|bouw-|garage|auto|ballon-|kat-|molen-1$)/.test(i.id));
+  const opvallend = items.filter((i) => i.info && !i.info.knop && /^(hok|super|huis-bakker|tosti|krantenlezer|loket|zwengelwerk|visser|sneeuwpop|telescoop|plek-|kerk|tegelhuis|bouw-|garage|auto|ballon-|kat-|molen-1$)/.test(i.id));
   $("register").replaceChildren(
     ...opvallend.map((i) => {
       const knop = document.createElement("button");
@@ -458,6 +461,42 @@ async function pakKijker() {
   } catch (fout) {
     console.warn(fout);
     meld("De sterrenkijker doet het even niet. Check je internet.");
+  }
+}
+
+// ---------------------------------------------------------------------------
+// Het Zwengelwerk: houten kastjes waarin papieren figuren bewegen
+// ---------------------------------------------------------------------------
+
+let zwengelblad = null; // pas ophalen als je naar binnen gaat
+let kastjes = null; // de opslag, zodra je bent ingelogd
+let kastjesStand = { kasten: {}, etalage: null, opgelost: {}, lukt: true };
+let etalageNu = "";
+
+/** Zet het gekozen kastje voor het raam. Dat tekenwerk komt pas als het dorp er al staat. */
+async function werkEtalageBij() {
+  try {
+    const { etalageKast, maakEtalage } = await import("./zwengel/etalage.js?v=1");
+    const kast = etalageKast(kastjesStand);
+    const sleutel = JSON.stringify(kast);
+    if (sleutel === etalageNu) return;
+    etalageNu = sleutel;
+    beeld.etalage = maakEtalage(kast);
+  } catch (fout) {
+    console.warn("De etalage blijft leeg", fout);
+  }
+}
+
+async function pakZwengel() {
+  sluitKaartje();
+  sluitBladen();
+  try {
+    if (!zwengelblad) [zwengelblad] = await Promise.all([import("./zwengel/werkplaats.js?v=1"), laadOpmaak("zwengel/zwengel.css?v=1")]);
+    const { etalageId } = await import("./zwengel/etalage.js?v=1");
+    zwengelblad.openWerkplaats({ opslag: kastjes, stand: () => kastjesStand, begin: etalageId(kastjesStand), rustig: rustig.matches, dicht: () => $("doek").focus({ preventScroll: true }) });
+  } catch (fout) {
+    console.warn(fout);
+    meld("De werkplaats is even dicht. Check je internet.");
   }
 }
 
@@ -1266,6 +1305,7 @@ document.addEventListener("keydown", (e) => {
   if (krantblad?.krantOpen()) return krantblad.sluitKrant();
   if (loketblad?.loketOpen()) return loketblad.sluitLoket();
   if (kijkerblad?.kijkerOpen()) return kijkerblad.sluitKijker();
+  if (zwengelblad?.werkplaatsOpen()) return zwengelblad.sluitWerkplaats();
   if (terugspelen) stopTerugspelen();
   if (veld) sluitSneeuw();
   sluitBladen();
@@ -1294,7 +1334,13 @@ bijInlogWijziging((gebruiker) => {
   ik = gebruiker.email;
   werkWeerBij();
   volgSpelstand();
+  kastjes = volgKastjes(ik, (stand) => {
+    kastjesStand = stand;
+    zwengelblad?.werkStandBij();
+    setTimeout(werkEtalageBij, begonnen ? 0 : 1200);
+  });
   stopLuisteren.push(
+    kastjes.stop,
     volgVondsten(ik, (nieuw, lukt) => {
       const anders = JSON.stringify(nieuw) !== JSON.stringify(vondsten);
       [vondsten, loketLukt, loketBinnen] = [nieuw, lukt, true];

@@ -14,6 +14,7 @@ import { discokleur, vuurpijl } from "./knop.js?v=4";
 import { loopRond, tekenBewoner } from "./bewoners.js?v=3";
 import { loopKatten, tekenKat } from "./zwerfkatten.js?v=2";
 import { leefLoket } from "./loketgebouw.js?v=2";
+import { leefZwengelhuis } from "./zwengelhuis.js?v=1";
 import { leefLezer, standVan } from "./krantenlezer.js?v=2";
 import { maakWolken } from "./wolken.js?v=4";
 import { tekenNachtlucht } from "./nachtlucht.js?v=2";
@@ -571,6 +572,7 @@ export function maakBeeld(doek, { tegel = false } = {}) {
     visser: (i, t, datum) => leefVisser(c, { t, datum, licht: inLicht, nacht: licht.nacht, gloei: b.gloei, water: WATERLIJN - i.y, stil: rustig.matches }),
     krantenlezer: (i, t) => leefLezer(c, { stand: i.stand, t, kort: i.kort, licht: inLicht, stil: rustig.matches, kou: b.weer.temp < 7 }),
     loket: (i, t) => leefLoket(c, { t, licht: inLicht, stil: rustig.matches }),
+    zwengelwerk: (i, t) => leefZwengelhuis(c, { t, licht: inLicht, nacht: licht.nacht, wind: b.weer.wind, etalage: b.etalage, stil: rustig.matches }),
     /** Om drie uur 's nachts gaat er bij één huis nog licht aan. */
     nachtkok(i, t) {
       if (i.open) leefBiefstuk(c, velVan(i).ramen, { t, gloei: b.gloei, stil: rustig.matches });

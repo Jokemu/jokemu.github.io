@@ -49,6 +49,7 @@
 
 .zw-kop {
   position: absolute;
+  z-index: 1;
   inset: 0 0 auto;
   display: flex;
   align-items: center;
