@@ -197,6 +197,10 @@ export function figuurVel(naam, res) {
   });
 }
 
+/** Het achterdoek en de voorrand los, voor op papier. */
+export const doekVel = (naam, res) => maakVel(TONEEL.breed, TONEEL.hoog, (p) => { p.c.beginPath(); p.c.rect(0, -TONEEL.hoog, TONEEL.breed, TONEEL.hoog); p.c.clip(); (DOEKEN[naam] || DOEKEN.wei).teken(p); }, { res, onder: 0 });
+export const randVel = (naam, res) => maakVel(TONEEL.breed, 24, (p) => { p.c.beginPath(); p.c.rect(0, -30, TONEEL.breed, 36); p.c.clip(); (RANDEN[naam] || RANDEN.gras).teken(p); }, { res, onder: 8 });
+
 // ---------------------------------------------------------------------------
 // De as en de schijven
 // ---------------------------------------------------------------------------
@@ -233,7 +237,8 @@ const wiel = (c, x, y, r) => { c.beginPath(); for (let g = 0; g < 360; g += 20) 
  *   potlood een vorm om na te volgen
  */
 export function tekenSchijfGroot(c, r, f, kleur, { plat = 1, klem: rood = [], smal = [], potlood = null, vast = false } = {}) {
-  const punt = (g, straal) => { const a = (f - g) * RAD; return [Math.sin(a) * straal * plat, -Math.cos(a) * straal]; };
+  // Van rechts gezien, net als in de kast: vooruit draaien is tegen de klok in
+  const punt = (g, straal) => { const a = (f - g) * RAD; return [-Math.sin(a) * straal * plat, -Math.cos(a) * straal]; };
   const pad = (rij, extra = 0, dx = 0, dy = 0) => { c.beginPath(); for (let g = 0; g < 360; g += 2) { const [x, y] = punt(g, rij[g] + extra); g ? c.lineTo(x + dx, y + dy) : c.moveTo(x + dx, y + dy); } c.closePath(); };
   const hout = vast ? "#b4ada4" : "#dfbd8a";
   c.save();
@@ -243,7 +248,7 @@ export function tekenSchijfGroot(c, r, f, kleur, { plat = 1, klem: rood = [], sm
   c.fillStyle = meng(hout, "#4a2c14", 0.42); pad(r, 0, 0, 1.4); c.fill();
   c.fillStyle = hout; pad(r); c.fill();
   // Nerven, die meedraaien met het hout
-  c.save(); pad(r); c.clip(); c.scale(plat, 1); c.rotate(f * RAD);
+  c.save(); pad(r); c.clip(); c.scale(plat, 1); c.rotate(-f * RAD);
   c.strokeStyle = "rgba(120, 72, 30, 0.2)"; c.lineWidth = 0.55;
   for (let y = -46; y < 46; y += 3.1) { c.beginPath(); for (let x = -46; x <= 46; x += 4) c.lineTo(x, y + Math.sin(x / 11 + y * 0.7) * 1.3 + Math.sin(y * 3) * 1.1); c.stroke(); }
   const glans = c.createRadialGradient(-14, -18, 4, 0, 0, 52); glans.addColorStop(0, "rgba(255,248,225,0.42)"); glans.addColorStop(1, "rgba(120,70,30,0.12)"); c.fillStyle = glans; c.fillRect(-50, -50, 100, 100);

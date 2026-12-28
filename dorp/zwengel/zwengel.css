@@ -277,6 +277,31 @@
   box-shadow: 0 2px 5px -1px rgba(40, 20, 5, 0.6), inset 0 0 0 1px rgba(255, 255, 255, 0.35);
 }
 
+.zwengel a.zw-hoofd,
+.zwengel a.zw-link {
+  text-decoration: none;
+  font: 600 16px/1.2 Overpass, "Helvetica Neue", Arial, sans-serif;
+}
+
+.zwengel a.zw-hoofd {
+  padding: 3px 20px 0;
+}
+
+.zwengel a.zw-link {
+  display: inline-flex;
+  align-items: center;
+  color: inherit;
+  font-size: 15px;
+}
+
+.zw-punten {
+  padding-left: 20px;
+  display: grid;
+  gap: 6px;
+  font-size: 16px;
+  line-height: 1.4;
+}
+
 /* ---------- Kaarten met kastjes ---------- */
 
 .zw-kaarten {

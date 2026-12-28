@@ -140,8 +140,23 @@ function teken(t) {
   c.beginPath(); c.ellipse(4, BAK + 22, 124, 6, 0, 0, ROND); c.fill();
   tekenKast(c, v.loop, { res: v.res, kies: v.kies, warm: v.sleep?.soort === "zwengel", na: v.na });
   tekenEffecten(c, t);
+  if (v.wenk && !v.vijlOpen) tekenWenk(c, t);
   c.restore();
   if (uit > 0) tekenBank(c, uit);
+}
+
+/** De eerste keer: een pijl om de zwengel heen. Weg zodra je zelf een halve slag gedraaid hebt. */
+function tekenWenk(c, t) {
+  const p = o.rustig ? 0.5 : (t / 1500) % 1;
+  const [x, y] = [ZWENGEL.x, AS];
+  c.save();
+  c.translate(x, y); c.scale(0.55, 1);
+  c.lineWidth = 3.4; c.lineCap = "round"; c.strokeStyle = "rgba(255, 252, 240, 0.95)"; c.shadowColor = "rgba(50, 25, 10, 0.5)"; c.shadowBlur = 5;
+  c.beginPath(); c.arc(0, 0, 50, -0.5, -0.5 - 1.6 * (0.35 + 0.65 * p), true); c.stroke();
+  const a = -0.5 - 1.6 * (0.35 + 0.65 * p);
+  c.translate(Math.cos(a) * 50, Math.sin(a) * 50); c.rotate(a - Math.PI / 2 + 0.12);
+  c.beginPath(); c.moveTo(-9, -7); c.lineTo(1, 0); c.lineTo(-9, 7); c.stroke();
+  c.restore();
 }
 
 /** De snijmat met de schijf erop, terwijl het toneel erboven gewoon doorgaat. */
@@ -251,12 +266,13 @@ function lus(t) {
     if (loop.klem != null && Math.abs(v.sleep.graden) > 1) klemtNu(t);
     v.sleep.graden = 0;
   } else {
-    rol(loop, dt, v.motor ? MOTOR : 0);
+    rol(loop, dt, v.motor ? MOTOR : 0, v.vijlOpen);
     if (loop.klem != null && v.motor) { v.motor = false; klemtNu(t); werkKnoppenBij(); }
   }
   if (v.na) for (const s of v.na.stokken) s.h = hoogte(s.baan, loop.f);
   const verschil = loop.f - wasF;
   if (verschil) volgProef(verschil, wasF);
+  if (v.wenk && v.sleep?.draait && (v.wenk -= Math.abs(verschil)) <= 0) { v.wenk = 0; try { localStorage.setItem("zwengel-gedraaid", "ja"); } catch {} }
 
   for (const p of loop.ploffen.splice(0)) { const [x, y] = plekVan(p.d); v.effecten.push({ soort: "plof", x, y: Math.min(0, y), hard: p.hard, t0: t, duur: 420 }); if (p.hard > 0.7) navigator.vibrate?.(8); }
   v.effecten = v.effecten.filter((e) => t < e.t0 + e.duur);
@@ -266,7 +282,7 @@ function lus(t) {
   const uitWas = v.uit;
   v.uit = o.rustig ? naar : v.uit + klem(naar - v.uit, -dt * 4.2, dt * 4.2);
 
-  const beweegt = verschil || loop.stokken.some((s) => s.los) || v.effecten.length || v.krullen.length || v.uit !== uitWas || v.schud > t || v.sleep;
+  const beweegt = verschil || loop.stokken.some((s) => s.los) || v.effecten.length || v.krullen.length || v.uit !== uitWas || v.schud > t || v.sleep || (v.wenk && !o.rustig);
   if (!beweegt && !v.vuil) return;
   v.vuil = false;
   teken(t);
@@ -377,7 +393,7 @@ function bedien(doek) {
       const [x, y] = opBank(e);
       const [r, a] = [Math.hypot(x, y), Math.atan2(x, -y) / RAD];
       if (y < -MAX - 12 || r > MAX + 16) { s.soort = "rol"; s.draait = true; v.motor = false; return; }
-      const g = mod(v.loop.f - a, 360);
+      const g = mod(v.loop.f + a, 360);
       const nuRand = schijfNu().rand[Math.floor(g)];
       s.a = a;
       if (r > Math.min(nuRand * 0.62, nuRand - 6)) {
@@ -401,7 +417,8 @@ function bedien(doek) {
     }
     if (s.soort === "schijf" || s.soort === "zwengel") {
       const a = s.soort === "schijf" ? (([x, y]) => Math.atan2(x, -y) / RAD)(opBank(e)) : hoekZwengel(...opKast(e));
-      s.graden += mod(a - s.a + 180, 360) - 180;
+      const boog = mod(a - s.a + 180, 360) - 180;
+      s.graden += s.soort === "schijf" ? -boog : boog;
       s.a = a;
       return;
     }
@@ -443,7 +460,7 @@ function bedien(doek) {
 function haal(s, e) {
   const [x, y] = opBank(e);
   const straal = klem(Math.hypot(x, y) + s.verzet, MIN, MAX);
-  const g = mod(v.loop.f - Math.atan2(x, -y) / RAD, 360);
+  const g = mod(v.loop.f + Math.atan2(x, -y) / RAD, 360);
   const boog = mod(g - s.g + 180, 360) - 180;
   const oud = schijfNu().rand[Math.floor(g)];
   if (Math.abs(boog) < 90) {
@@ -849,7 +866,8 @@ export function openWerkplaats(opties) {
   const inhoud = el("div", "zw-inhoud");
   blad.append(doek, kop, el("div", "zw-blad", inhoud));
   document.body.append(blad);
-  v = { doek, c: doek.getContext("2d"), kop, inhoud, tab: "kastjes", tabBouw: "delen", werk: {}, krullen: [], effecten: [], rood: [], smal: [], wachtrij: [], uit: 0, breedte: 17, schud: 0, sleep: null, kiezer: null };
+  v = { doek, c: doek.getContext("2d"), kop, inhoud, tab: "kastjes", tabBouw: "delen", werk: {}, krullen: [], effecten: [], rood: [], smal: [], wachtrij: [], uit: 0, breedte: 17, schud: 0, sleep: null, kiezer: null, wenk: 0 };
+  try { v.wenk = localStorage.getItem("zwengel-gedraaid") ? 0 : 180; } catch {}
   meet();
   kiesKastje(opties.begin || KASTJES[0].id);
   bedien(doek);

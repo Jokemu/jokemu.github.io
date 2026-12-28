@@ -137,6 +137,18 @@ dorp/                             Bebouwde kom (het dorp dat groeit uit alle and
   verloren.js                     wat er elke week kwijtraakt en waar het ligt (dingen en plekken toevoegen mag)
   loketgebouw.js                  het loket voor gevonden voorwerpen en de dame achter de balie
   loket.js, loket.css             het loket van dichtbij: de balie en de kast met alles wat gevonden is
+  zwengelhuis.js                  het Zwengelwerk van buiten: de werkplaats met het molentje en de etalage
+  zwengel/                        het Zwengelwerk van binnen: houten kastjes waarin papieren figuren bewegen
+    nok.js                        het rekenwerk van een schijf: vijlen, wat het wieltje doet, waar het klemt
+    kast.js                       het rekenwerk van een kastje: stokken, wippen, draaien, vallen
+    teken.js                      het tekenwerk: kast, achterdoeken, voorranden, schijven
+    figuren.js                    de papieren figuren (toevoegen mag, dan staan ze ook in de la)
+    kastjes.js                    de kastjes die er al staan (toevoegen mag)
+    opdrachten.js                 de opdrachten met hun regels en een voorbeeld dat werkt (toevoegen mag)
+    keuren.js                     kijkt na of een opdracht gelukt is
+    werkplaats.js, zwengel.css    het scherm: draaien, vijlen, opdrachten, zelf bouwen
+    etalage.js                    het kastje dat voor het raam draait, op de echte wind
+    afdruk.js, pdf.js             de bouwtekening op ware grootte, om na te zagen
   bewoners.js                     de mensen op de kade: hoeveel, wanneer en hoe ze eruitzien
   lucht.js                        zon, maan en het weer (standaardplaatsen: bovenin, bij PLEKKEN)
   knop.js                         Niet op drukken: wat de knop per dag doet
@@ -164,6 +176,7 @@ gedeeld/                          code die meerdere pagina's gebruiken
   nieuw.js                        onthoudt je laatste bezoek, voor de "Nieuw"-bolletjes
   gevonden.js, gevonden.css       legt het verloren ding van de week neer, als het op die pagina ligt
   vondsten.js                     wie wat gevonden heeft (database: `dorp`, `gevonden-<naam>`)
+  zwengelkastjes.js               zelfgemaakte zwengelkastjes (database: `dorp`, `zwengelkastjes` en `zwengel-<naam>`)
   terug.css, terug.js             de terugknop: een rondje glas linksboven, op elke pagina hetzelfde
   glas.css, glas.js               helder glas dat de pagina eronder breekt (echt breken kan alleen in Chrome, Edge en Android)
   reacties.js, reacties.css       hartje, lach, ster en duim

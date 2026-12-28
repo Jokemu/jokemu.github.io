@@ -116,9 +116,13 @@ function val(loop, s, dt) {
   }
 }
 
-/** Uitdraaien: de as loopt door als je loslaat, zwaarder als er figuren omhoog moeten. `motor` houdt hem op snelheid. */
-export function rol(loop, dt, motor = 0) {
+/**
+ * Uitdraaien: de as loopt door als je loslaat, zwaarder als er figuren omhoog moeten. `motor` houdt hem op snelheid.
+ * Op de `bank` drukt er niks op de schijf, dan blijft hij gewoon liggen.
+ */
+export function rol(loop, dt, motor = 0, bank = false) {
   if (motor) loop.w += (motor - loop.w) * Math.min(1, dt * 5);
+  else if (bank) loop.w = Math.abs(loop.w) < 12 ? 0 : loop.w * Math.exp(-dt * 4.5);
   else {
     loop.w -= last(loop) * 230 * dt;
     loop.w *= Math.exp(-dt / 1.5);
