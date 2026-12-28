@@ -17,7 +17,6 @@ import * as G from "./gebouwen.js?v=8";
 import { PAKKEN } from "./verkleed.js?v=5";
 import { VISSER, gevangen } from "./kade.js?v=2";
 import { SPULLEN, maakSneeuwveld } from "./sneeuwpop.js?v=2";
-import { zondagVan } from "./krant.js?v=5";
 import { weekSleutel } from "./verloren.js?v=4";
 import { leverIn, volgVondsten } from "../gedeeld/vondsten.js?v=1";
 import { aaiKat } from "./zwerfkatten.js?v=2";
@@ -82,7 +81,6 @@ function herbouw() {
   bekendeIds = ids;
   houdBinnen();
   tekenNieuws();
-  werkKrantBij();
   kijkOfJeIetsBrengt();
   // Staat het kaartje open van iets dat je net nog een keer deed, dan klopt de tekst meteen weer
   const zelfde = gekozen?.info.herhaal && wereld.items.find((i) => i.id === gekozen.id);
@@ -417,17 +415,7 @@ function tekenNieuws() {
 // De krant van de man op het bankje
 // ---------------------------------------------------------------------------
 
-const KRANT_GELEZEN = "dorp-krant";
 let krantblad = null; // pas ophalen als je de krant pakt
-
-/** Ligt er een krant die je nog niet gelezen hebt? Dan staat dat onder het bord. */
-function werkKrantBij() {
-  let gelezen = "";
-  try {
-    gelezen = localStorage.getItem(KRANT_GELEZEN);
-  } catch {}
-  $("knop-krant").hidden = !begonnen || gelezen === zondagVan(Date.now()).toDateString();
-}
 
 /** Haalt een stylesheet op. Klaar zodra hij er is. */
 const laadOpmaak = (href) => new Promise((klaar) => document.head.append(Object.assign(document.createElement("link"), { rel: "stylesheet", href, onload: klaar, onerror: klaar })));
@@ -453,10 +441,6 @@ async function pakKrant() {
   }
   const spelers = [{ naam: naamVan(ik), ...spelstand.jij }, { naam: spelstand.naamAnder, ...spelstand.ander }];
   krantblad.openKrant({ gegevens: { ...alles(), spelers }, naarLoket: () => pakLoket(), items: beeld.wereld.items, naamVan, fotosVan, weerPlek: plekNu(), rustig: rustig.matches, dicht: () => $("doek").focus({ preventScroll: true }) });
-  try {
-    localStorage.setItem(KRANT_GELEZEN, zondagVan(Date.now()).toDateString());
-  } catch {}
-  werkKrantBij();
 }
 
 // ---------------------------------------------------------------------------
@@ -1248,7 +1232,6 @@ $("knop-sterren").addEventListener("click", () => {
   sluitBladen();
   openSterren();
 });
-$("knop-krant").addEventListener("click", () => gaNaar("krantenlezer"));
 $("sterren-meer").addEventListener("click", () => openSterren(true));
 $("terugspelen").addEventListener("click", begin);
 $("poets-doek").addEventListener("pointerdown", (e) => {

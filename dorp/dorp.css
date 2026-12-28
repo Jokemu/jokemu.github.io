@@ -240,12 +240,6 @@ button {
   text-align: left;
 }
 
-/* De krant van zondag, tot je hem gelezen hebt */
-.plaatsnaam #knop-krant {
-  grid-area: 4 / 1 / 5 / 2;
-  margin-top: 5px;
-}
-
 /* Op de telefoon: een laag bord over de volle breedte, zodat er meer dorp te zien is.
    Naam en tijd staan op één regel, datum en weer eronder, en de hemelregel hangt los onder het bord. */
 @media (max-width: 620px) {
@@ -318,16 +312,6 @@ button {
     background: var(--bord);
     font-size: 14px;
     box-shadow: 0 8px 18px -12px rgba(12, 14, 40, 0.75);
-  }
-
-  /* Naast de hemelregel, rechts onder het bord */
-  .plaatsnaam #knop-krant {
-    grid-area: auto;
-    left: auto;
-    right: -2px;
-    margin: 0;
-    background: #fbf6e8;
-    color: #20242f;
   }
 
   .naar-nu {
