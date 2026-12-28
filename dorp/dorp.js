@@ -211,7 +211,8 @@ function koppelDoek() {
       sluitKaartje();
       return;
     }
-    if (Math.abs(e.clientX - sleep.beginX) > 6 && !sleep.ver) {
+    if (Math.abs(e.clientX - sleep.beginX) > 10 && !sleep.ver) { // een tik mag een beetje schuiven
+      sleep.x = e.clientX;
       sleep.ver = true;
       sluitKaartje();
     }
@@ -451,7 +452,8 @@ function werkKrantBij() {
 /** Haalt een stylesheet op. Klaar zodra hij er is. */
 const laadOpmaak = (href) => new Promise((klaar) => document.head.append(Object.assign(document.createElement("link"), { rel: "stylesheet", href, onload: klaar, onerror: klaar })));
 /** De letters van de krant en de kaartjes. Daar wacht niemand op. */
-const laadLetters = () => void laadOpmaak("https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,700;1,500;1,600&family=Newsreader:ital,opsz,wght@0,6..72,400;0,6..72,600;1,6..72,400&display=swap");
+let letters = null;
+const laadLetters = () => void (letters ??= laadOpmaak("https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,700;1,500;1,600&family=Newsreader:ital,opsz,wght@0,6..72,400;0,6..72,600;1,6..72,400&display=swap"));
 
 /** Foto's die in die week bij een plan zijn gezet. */
 async function fotosVan(van, tot) {
@@ -526,7 +528,7 @@ function kijkOfJeIetsBrengt() {
 
 /** Haalt alles van onder de grond op, één keer. */
 function haalOnder() {
-  return (onderLading ??= import("./onder.js?v=1").then(
+  return (onderLading ??= import("./onder.js?v=2").then(
     ({ maakOnder }) => {
       onder = maakOnder({
         dorp: $("dorp"),
@@ -538,6 +540,7 @@ function haalOnder() {
         nacht: () => beeld.nacht(),
         kwijt: () => (vondsten[weekSleutel()] ? null : kwijtIn(weekSleutel())),
         pakVondst,
+        letters: laadLetters,
         dicht: () => $("doek").focus({ preventScroll: true }),
       });
     },

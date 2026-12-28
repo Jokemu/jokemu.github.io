@@ -51,7 +51,7 @@ export function naarTafereel(c, laag, { breed, maat, res }) {
   c.setTransform(res, 0, 0, res, ((breed / maat - 200) / 2) * res, (laag.hoog + (laag.naam ? BAND : 0)) * res);
 }
 
-export function maakOnder({ dorp, doek, gegevens, naamVan, rustig, klok, nacht, kwijt, pakVondst, dicht }) {
+export function maakOnder({ dorp, doek, gegevens, naamVan, rustig, klok, nacht, kwijt, pakVondst, letters, dicht }) {
   let blad = null;
   let rol, beeld, meter, licht;
   let lagen = [];
@@ -65,9 +65,12 @@ export function maakOnder({ dorp, doek, gegevens, naamVan, rustig, klok, nacht, 
   let zwijgen = 0;
   let vinger = false; // op het scherm
   let stilte = 0;
+  let tik = null; // een vinger die misschien ergens op tikt
+  let geraakt = -Infinity;
 
   function open() {
     if (blad) return;
+    letters();
     H = dorp.clientHeight;
     const W = (breedte = dorp.clientWidth);
     maat = klem(W / 200, 1.6, 2.5);
@@ -123,7 +126,7 @@ export function maakOnder({ dorp, doek, gegevens, naamVan, rustig, klok, nacht, 
         k.type = "button";
         k.setAttribute("aria-label", `Bekijk iets in ${laag.naam || (laag === GRAVEN ? "de kuil" : "de gracht")}`);
         k.style.cssText = `left:${W / 2 + (x - 100) * maat}px;bottom:${(-y - h) * maat}px;width:${b * maat}px;height:${h * maat}px`;
-        k.addEventListener("click", () => zeg(mij, x + b / 2, y, tekst, sleutel));
+        k.addEventListener("click", () => zeg(mij, x + b / 2, y, tekst, sleutel, h));
         vak.append(k);
       }
       // Ligt het verloren ding van deze week hier beneden?
@@ -170,8 +173,27 @@ export function maakOnder({ dorp, doek, gegevens, naamVan, rustig, klok, nacht, 
     lagen.forEach((l) => { kijker.observe(l.vak); ruim.observe(l.vak); });
     rol.addEventListener("scroll", opRol, { passive: true });
     for (const soort of ["pointerdown", "wheel", "touchstart"]) rol.addEventListener(soort, () => (glijden = null), { passive: true });
-    rol.addEventListener("touchstart", () => (vinger = true), { passive: true });
-    for (const soort of ["touchend", "touchcancel"]) rol.addEventListener(soort, () => ((vinger = false), opRol()), { passive: true });
+    rol.addEventListener("touchstart", (e) => {
+      vinger = true;
+      const { clientX: x, clientY: y } = e.touches[0];
+      tik = e.touches.length === 1 ? { x, y, tijd: e.timeStamp } : null;
+    }, { passive: true });
+    rol.addEventListener("touchmove", (e) => {
+      const { clientX: x, clientY: y } = e.touches[0];
+      if (tik && Math.hypot(x - tik.x, y - tik.y) > 12) tik = null;
+    }, { passive: true });
+    for (const soort of ["touchend", "touchcancel"]) rol.addEventListener(soort, (e) => {
+      vinger = false;
+      if (tik && soort === "touchend" && e.timeStamp - tik.tijd < 500) raak(tik.x, tik.y);
+      tik = null;
+      opRol();
+    }, { passive: true });
+    // De browser stuurt zelf ook nog een klik, als het beeld stilstond. Eén keer is genoeg.
+    blad.addEventListener("click", (e) => {
+      if (!e.isTrusted || performance.now() - geraakt > 700) return;
+      e.stopPropagation();
+      e.preventDefault();
+    }, true);
     teller = requestAnimationFrame(leef);
   }
 
@@ -213,9 +235,29 @@ export function maakOnder({ dorp, doek, gegevens, naamVan, rustig, klok, nacht, 
     return vak;
   }
 
+  /**
+   * Tikken terwijl het beeld nog doorrolt: de browser stopt dan alleen het scrollen en stuurt geen klik. Daarom kijken we
+   * zelf wat er onder je vinger zit, en nemen we iets wat er vlak naast ligt ook goed.
+   */
+  function raak(x, y) {
+    let doel = document.elementFromPoint(x, y)?.closest("button, a");
+    if (doel && !rol.contains(doel)) return;
+    if (!doel) {
+      let dichtst = 18;
+      for (const k of rol.querySelectorAll(".laag:not(.dichtgegooid) .laag-raak")) {
+        const r = k.getBoundingClientRect();
+        const ver = Math.hypot(Math.max(r.left - x, 0, x - r.right), Math.max(r.top - y, 0, y - r.bottom));
+        if (ver < dichtst) [dichtst, doel] = [ver, k];
+      }
+    }
+    if (!doel) return;
+    geraakt = performance.now();
+    doel.click();
+  }
+
   // ---------- Praten ----------
 
-  function zeg(l, x, y, tekst, sleutel = String(x)) {
+  function zeg(l, x, y, tekst, sleutel = String(x), h = 0) {
     l.tel[sleutel] = performance.now();
     navigator.vibrate?.(8);
     let zin = typeof tekst === "function" ? tekst({ ...l.extra, t: performance.now(), tel: l.tel }) : tekst;
@@ -231,7 +273,13 @@ export function maakOnder({ dorp, doek, gegevens, naamVan, rustig, klok, nacht, 
     z.style.left = `${links}px`;
     z.style.setProperty("--punt", `${klem(midden - links, 16, z.offsetWidth - 16)}px`);
     // Boven het ding, maar niet door de naam van de laag heen
-    z.style.top = `${Math.max((l.laag.naam ? BAND - 6 : 2) * maat, l.hoog + y * maat - z.offsetHeight - 9)}px`;
+    let top = Math.max((l.laag.naam ? BAND - 6 : 2) * maat, l.hoog + y * maat - z.offsetHeight - 9);
+    // Zit het zo hoog in beeld dat de knoppen ervoor hangen, dan komt het eronder
+    if (l.vak.offsetTop + top - rol.scrollTop < 66) {
+      top = Math.min(l.hoog - z.offsetHeight - 4, l.hoog + (y + h) * maat + 9);
+      z.classList.add("eronder");
+    }
+    z.style.top = `${top}px`;
     clearTimeout(zwijgen);
     zwijgen = setTimeout(() => z.remove(), 2400 + zin.length * 55);
   }
@@ -343,7 +391,7 @@ export function maakOnder({ dorp, doek, gegevens, naamVan, rustig, klok, nacht, 
   /** Een meter die je nog niet gezien hebt zit nog vol aarde, tot je erbij bent. */
   function stortIn(l, c, t, breed) {
     const top = l.vak.offsetTop - rol.scrollTop;
-    if (!l.opengaan && top < H * 0.62 && top + l.hoog > H * 0.4 && !glijden) {
+    if (!l.opengaan && top < H * 0.62 && top + l.hoog > H * 0.18 && !glijden) {
       l.opengaan = t;
       navigator.vibrate?.([12, 60, 18]);
       try {
@@ -355,8 +403,8 @@ export function maakOnder({ dorp, doek, gegevens, naamVan, rustig, klok, nacht, 
     if (v >= 1) return (l.nieuw = false);
     const r = toeval(`kluit-${l.meter}`);
     const zij = (breed / maat - 200) / 2;
-    const [kol, rijen] = [Math.ceil((200 + zij * 2) / 21), Math.ceil((l.laag.hoog + 6) / 19)];
-    const punt = (i, j) => { const q = toeval(`punt-${l.meter}-${i}-${j}`); return [-zij - 4 + i * 21 + (q() - 0.5) * 13, -l.laag.hoog - 2 + j * 19 + (q() - 0.5) * 11]; };
+    const [kol, rijen] = [Math.ceil((200 + zij * 2) / 21) + 2, Math.ceil((l.laag.hoog + 6) / 19)];
+    const punt = (i, j) => { const q = toeval(`punt-${l.meter}-${i}-${j}`); return [-zij - 18 + i * 21 + (q() - 0.5) * 13, -l.laag.hoog - 2 + j * 19 + (q() - 0.5) * 11]; };
     for (let j = 0; j < rijen; j++) for (let i = 0; i < kol; i++) {
       const hoeken = [punt(i, j), punt(i + 1, j), punt(i + 1, j + 1), punt(i, j + 1)];
       const tint = meng(l.laag.kleur, r() < 0.5 ? "#e8cfa8" : "#1a1018", r() * 0.2);

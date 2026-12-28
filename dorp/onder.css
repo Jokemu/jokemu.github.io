@@ -171,6 +171,14 @@
   border-bottom: 0;
 }
 
+.zegje.eronder::after {
+  top: auto;
+  bottom: calc(100% - 1px);
+  border: 7px solid transparent;
+  border-bottom-color: #fbf6e8;
+  border-top: 0;
+}
+
 @keyframes zegje {
   from {
     opacity: 0;
