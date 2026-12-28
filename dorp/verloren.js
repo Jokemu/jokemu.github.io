@@ -4,6 +4,7 @@
 // naar het loket. Beide lijsten gaan op volgorde rond, dus iedereen zoekt in dezelfde week hetzelfde ding op dezelfde plek.
 //
 // Een ding toevoegen? Zet het onderaan bij DINGEN. `teken` tekent het op de grond (y = 0), van x = 0 tot `breed`.
+// `kort` is voor de kop in de krant, als het eerste woord van de naam daar gek staat.
 
 const ROND = Math.PI * 2;
 
@@ -118,7 +119,7 @@ export const DINGEN = [
     },
   },
   {
-    naam: "Een houten eend op wielen", breed: 38, hoog: 30, zegt: "Kwam uit zichzelf naar binnen gerold.",
+    naam: "Een houten eend op wielen", kort: "eend", breed: 38, hoog: 30, zegt: "Kwam uit zichzelf naar binnen gerold.",
     teken: (p) => {
       p.lijn("#8d7a5c", 0.8, [[34, -5], [38, -2], [36, 0]], { diep: 0.2 });
       p.blok("#a8794a", 5, -6.6, 28, 3, { rond: 1, diep: 0.6 });
@@ -209,7 +210,7 @@ export const DINGEN = [
     },
   },
   {
-    naam: "Een veel te groot bouwsteentje", breed: 40, hoog: 24, zegt: "Al in mijn voet gehad.",
+    naam: "Een veel te groot bouwsteentje", kort: "bouwsteentje", breed: 40, hoog: 24, zegt: "Al in mijn voet gehad.",
     teken: (p) => {
       for (const x of [4, 13, 22, 31]) p.blok("#b3322b", x, -22, 6, 6, { rond: 1, diep: 0.6 });
       p.blok("#c93b32", 0, -18, 40, 18, { rond: 1, diep: 1 });
@@ -217,7 +218,7 @@ export const DINGEN = [
     },
   },
   {
-    naam: "Het laatste stukje van een puzzel", breed: 28, hoog: 30, zegt: "Iemand is nu heel boos.",
+    naam: "Het laatste stukje van een puzzel", kort: "puzzelstukje", breed: 28, hoog: 30, zegt: "Iemand is nu heel boos.",
     teken: (p) => {
       p.vorm("#7fa9c4", (c) => {
         c.moveTo(3, -22); c.lineTo(9, -22); c.bezierCurveTo(7, -31, 18, -31, 16, -22); c.lineTo(22, -22);

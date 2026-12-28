@@ -2,7 +2,7 @@
 // dit bestand het neer. Tik erop en je kunt het inleveren bij het loket in het dorp.
 // Is het deze week op een andere pagina, dan doet dit bestand niets.
 
-import { kwijtIn, weekSleutel } from "../dorp/verloren.js?v=1";
+import { kwijtIn, weekSleutel } from "../dorp/verloren.js?v=3";
 import { maakVel } from "../dorp/papier.js?v=3";
 
 const hier = location.pathname.split("/").filter((d) => d && d !== "index.html").at(-1) || "";

@@ -9,7 +9,7 @@
 
 import { klem, maakVel, naarRgb, toeval } from "./papier.js?v=3";
 import { BAND, ROND, aarde, doorgang, ladder, meng, verloop, vlak } from "./onderhulp.js?v=1";
-import { plaatje } from "../gedeeld/gevonden.js?v=1";
+import { plaatje } from "../gedeeld/gevonden.js?v=3";
 import { GRACHT, GRAVEN, KERN, OVERKANT, laagOp } from "./onderlagen.js?v=1";
 
 const GEZIEN = "dorp-onder"; // zoveel meter heb je al zien opengaan
@@ -117,7 +117,8 @@ export function maakOnder({ dorp, doek, gegevens, naamVan, rustig, klok, nacht, 
       const nieuw = klus && i > gezien;
       const mij = { laag, vak, vast, leven, hoog, meter: echt, tel: {}, beurt: {}, getekend: false, zicht: false, nieuw, opengaan: null, extra: laag === GRACHT ? { water, diep: diepWater(), nacht: nacht() } : { meters: klaar.length, datum: klok(), maand: klok().getMonth(), uur: klok().getHours() } };
       if (nieuw) vak.classList.add("dichtgegooid");
-      for (const [x, y, b, h, tekst, sleutel] of laag.raak || []) {
+      // Kleine dingen bovenop de grote
+      for (const [x, y, b, h, tekst, sleutel] of [...(laag.raak || [])].sort((a, b) => b[2] * b[3] - a[2] * a[3])) {
         const k = el("button", "laag-raak");
         k.type = "button";
         k.setAttribute("aria-label", `Bekijk iets in ${laag.naam || (laag === GRAVEN ? "de kuil" : "de gracht")}`);
@@ -216,9 +217,10 @@ export function maakOnder({ dorp, doek, gegevens, naamVan, rustig, klok, nacht, 
   function zeg(l, x, y, tekst, sleutel = String(x)) {
     l.tel[sleutel] = performance.now();
     navigator.vibrate?.(8);
-    let zin = typeof tekst === "function" ? tekst(l.extra) : tekst;
+    let zin = typeof tekst === "function" ? tekst({ ...l.extra, t: performance.now(), tel: l.tel }) : tekst;
     if (Array.isArray(zin)) zin = zin[(l.beurt[sleutel] = (l.beurt[sleutel] ?? -1) + 1) % zin.length];
     blad.querySelector(".zegje")?.remove();
+    if (!zin) return;
     const z = el("p", "zegje", zin);
     z.setAttribute("role", "status");
     l.vak.append(z);

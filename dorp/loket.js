@@ -6,10 +6,10 @@
 //     nieuw     de week van wat je net inleverde: dat valt op de plank
 //     lukt      false als de database niet meedoet
 
-import { DINGEN, kwijtIn, middenin, nummerVan, weekSleutel } from "./verloren.js?v=1";
-import { baliedame, ogen } from "./loketgebouw.js?v=1";
+import { DINGEN, kwijtIn, middenin, nummerVan, weekSleutel } from "./verloren.js?v=3";
+import { baliedame, ogen } from "./loketgebouw.js?v=2";
 import { klem, maakVel, zetVel } from "./papier.js?v=3";
-import { plaatje } from "../gedeeld/gevonden.js?v=1";
+import { plaatje } from "../gedeeld/gevonden.js?v=3";
 
 const el = (tag, klas = "", ...inhoud) => {
   const e = document.createElement(tag);

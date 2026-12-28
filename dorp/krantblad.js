@@ -4,7 +4,7 @@
 //     items     alles wat in het dorp staat, om plaatjes van te maken
 //     fotosVan  (van, tot) → belofte van foto's die in die week bij een plan zijn gezet
 
-import { NAAM, dagTekst, maakKrant, weekVerder, zondagVan } from "./krant.js?v=2";
+import { NAAM, dagTekst, maakKrant, weekVerder, zondagVan } from "./krant.js?v=4";
 import { klem, maakVel, zetVel } from "./papier.js?v=3";
 import * as G from "./gebouwen.js?v=8";
 import { PLEKGEBOUWEN } from "./reserve.js?v=11";

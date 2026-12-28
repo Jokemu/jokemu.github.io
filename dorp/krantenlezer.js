@@ -186,16 +186,26 @@ export function leefLezer(c, { stand, t, licht, kort, stil, kou }) {
     c.beginPath(); c.arc(x + 5 + q * 7, y - q * 6, 1.4 + q * 2.6, 0, ROND); c.fill();
     c.globalAlpha = 1;
   }
-  // Om de zoveel tijd slaat hij een blad om
-  const p = klem(((t % 11000) - 9400) / 1300);
+  // Om de zoveel tijd slaat hij een blad om. Dat gebeurt aan zijn kant, dus wij zien alleen de bovenrand van het blad
+  // achter de voorpagina langskomen.
+  const p = klem(((t % 11000) - 9000) / 1700);
   if (p <= 0 || p >= 1) return;
   const zacht = p * p * (3 - 2 * p);
-  const rand = Math.cos(zacht * Math.PI) * 20; // van rechts naar links
-  const op = Math.sin(zacht * Math.PI) * 5;
-  vlak(rand > 0 ? KLEUR.papier : KLEUR.papierDonker, () => { c.moveTo(x, -30); c.quadraticCurveTo(x + rand * 0.5, -32 - op, x + rand, -31.4 - op); c.lineTo(x + rand, -9 - op * 0.6); c.quadraticCurveTo(x + rand * 0.5, -9 - op * 0.5, x, -7.6); });
-  c.strokeStyle = "rgba(42,44,54,0.28)";
-  c.lineWidth = 0.55;
-  for (let i = 0; i < 9; i++) {
-    c.beginPath(); c.moveTo(x + rand * 0.16, -27 + i * 2 - op * 0.3); c.lineTo(x + rand * 0.86, -27.6 + i * 2 - op * 0.9); c.stroke();
-  }
+  const rand = x - Math.cos(zacht * Math.PI) * 19; // van zijn rechterhand naar zijn linker
+  const op = Math.sin(zacht * Math.PI) * 7.4;
+  const slap = Math.sin(zacht * Math.PI * 2) * 2.4; // het papier loopt een beetje achter
+  const blad = (dy) => { c.moveTo(x, -29.6 + dy); c.quadraticCurveTo((x + rand) / 2 - slap, -31.4 - op * 0.72 + dy, rand, -31 - op + dy); };
+  c.save();
+  c.beginPath();
+  c.moveTo(x - 26, -60); c.lineTo(x + 26, -60); c.lineTo(x + 20, -31.5); c.lineTo(x, -30.1); c.lineTo(x - 20, -31.5);
+  c.closePath();
+  c.clip();
+  vlak(KLEUR.papierDonker, () => { blad(0); c.lineTo(rand, -8); c.lineTo(x, -7.6); });
+  c.strokeStyle = "rgba(42,44,54,0.3)";
+  c.lineWidth = 0.5;
+  for (let i = 1; i < 5; i++) { c.beginPath(); blad(i * 1.9); c.stroke(); }
+  c.strokeStyle = "rgba(255,255,255,0.75)";
+  c.lineWidth = 0.4;
+  c.beginPath(); blad(0.1); c.stroke();
+  c.restore();
 }

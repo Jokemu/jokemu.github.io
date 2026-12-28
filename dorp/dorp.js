@@ -5,8 +5,8 @@ import { GEBRUIKERS, db, naamVan } from "../gedeeld/firebase.js";
 import { bijInlogWijziging } from "../gedeeld/inloggen.js";
 import { laatstBezocht, markeerBezocht } from "../gedeeld/nieuw.js?v=202612202330";
 import { opgeslagen } from "../gedeeld/opslaan.js?v=1";
-import { maakBeeld } from "./beeld.js?v=19";
-import { bouwWereld, datumTekst } from "./wereld.js?v=19";
+import { maakBeeld } from "./beeld.js?v=21";
+import { bouwWereld, datumTekst } from "./wereld.js?v=21";
 import { PLEKKEN, WEERKEUZES, gekozenWeer, haalWeer, kiesPlek, plekNu, uurVoor, weerZin, zoekPlek, zonNu } from "./lucht.js?v=3";
 import { haalNoorderlicht, hemelVan, kalender, klokTijd, laadSterren } from "./sterren.js?v=3";
 import { effectVanVandaag } from "./knop.js?v=4";
@@ -17,8 +17,8 @@ import * as G from "./gebouwen.js?v=8";
 import { PAKKEN } from "./verkleed.js?v=5";
 import { VISSER, gevangen } from "./kade.js?v=2";
 import { SPULLEN, maakSneeuwveld } from "./sneeuwpop.js?v=2";
-import { zondagVan } from "./krant.js?v=2";
-import { kwijtIn, weekSleutel } from "./verloren.js?v=1";
+import { zondagVan } from "./krant.js?v=4";
+import { kwijtIn, weekSleutel } from "./verloren.js?v=3";
 import { leverIn, volgVondsten } from "../gedeeld/vondsten.js?v=1";
 import { aaiKat } from "./zwerfkatten.js?v=2";
 import { openSpel } from "./spel/spel.js?v=3";
@@ -464,7 +464,7 @@ async function pakKrant() {
   sluitBladen();
   if (!krantblad) {
     try {
-      [krantblad] = await Promise.all([import("./krantblad.js?v=2"), laadOpmaak("krant.css?v=1"), laadLetters()]);
+      [krantblad] = await Promise.all([import("./krantblad.js?v=4"), laadOpmaak("krant.css?v=1"), laadLetters()]);
     } catch {
       return meld("De krant is er nog niet. Check je internet.");
     }
@@ -489,7 +489,7 @@ async function pakLoket(nieuw = false) {
   sluitBladen();
   if (!loketblad) {
     try {
-      [loketblad] = await Promise.all([import("./loket.js?v=1"), laadOpmaak("loket.css?v=1"), laadLetters()]);
+      [loketblad] = await Promise.all([import("./loket.js?v=3"), laadOpmaak("loket.css?v=1"), laadLetters()]);
     } catch {
       return meld("Het loket is even dicht. Check je internet.");
     }
@@ -500,7 +500,7 @@ async function pakLoket(nieuw = false) {
 /** Het verloren ding van deze week lag in het dorp. */
 async function pakVondst({ ding, plek }, weg) {
   sluitKaartje();
-  const { toonVondst } = await import("../gedeeld/gevonden.js?v=1");
+  const { toonVondst } = await import("../gedeeld/gevonden.js?v=3");
   toonVondst({
     ding,
     inleveren: () => {
