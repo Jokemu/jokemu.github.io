@@ -237,8 +237,11 @@ export const laadRekenen = async () => void (A ??= await import("./sterrenkunde.
 export function dwaallichten(d) {
   const plek = plekNu();
   const kijker = new A.Observer(plek.breedte, plek.lengte, 0);
+  const maan = plekAanDeHemel(A.Body.Moon, d, kijker);
+  // Hoe ver de maan echt van de zon af staat. Of hij groeit of krimpt weet de gemiddelde maanfase al
+  const boog = uitElkaar(maan, plekAanDeHemel(A.Body.Sun, d, kijker)) / 360;
   return [
-    { naam: "Maan", maan: true, fase: maanfase(d), ...plekAanDeHemel(A.Body.Moon, d, kijker) },
+    { naam: "Maan", maan: true, fase: maanfase(d) < 0.5 ? boog : 1 - boog, ...maan },
     ...Object.entries(PLANETEN).map(([sleutel, planeet]) => ({ ...planeet, ...plekAanDeHemel(A.Body[sleutel], d, kijker) })),
   ];
 }

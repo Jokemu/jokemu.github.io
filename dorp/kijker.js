@@ -27,7 +27,7 @@ const kortste = (graden) => mod(graden + 180, 360) - 180;
 const OVER = {
   Maan: "Kijk langs de rand van de schaduw, daar zie je de kraters het best.",
   Mercurius: "Blijft altijd dicht bij de zon. Je ziet hem alleen vlak na zonsondergang of vlak voor zonsopkomst.",
-  Venus: "Na de maan het helderste wat er 's nachts te zien is.",
+  Venus: "Na de maan het helderste wat er te zien is, 's avonds in het westen of 's ochtends in het oosten.",
   Mars: "De rode planeet. Die kleur is roest.",
   Jupiter: "De grootste planeet. Met een gewone verrekijker zie je zijn vier grote manen al.",
   Saturnus: "Met een echte sterrenkijker zie je zijn ringen.",
@@ -70,7 +70,9 @@ const beelden = BEELDEN.map(([naam, tekst, plek, lijnen]) => {
   return { naam, tekst, banen, midden, wijd, label: pijl(...plek), hoeken: new Set(lijnen.flatMap((l) => Array.from({ length: l.length / 2 }, (_, i) => `${l[i * 2]},${l[i * 2 + 1]}`))) };
 });
 const namen = NAMEN.map(([naam, ra, dec, mag]) => ({ naam, mag, v: pijl(ra, dec), sleutel: `${ra},${dec}` }));
-const vlekken = VLEKKEN.map(([soort, naam, ra, dec]) => ({ soort, naam, v: pijl(ra, dec) }));
+/** Bij welk sterrenbeeld een vlek hoort: kijk je daarnaar, dan krijgt hij zijn naam erbij. */
+const HOORTBIJ = { Plejaden: "Stier", Andromedastelsel: "Andromeda", Orionnevel: "Orion", Kribbe: "Kreeft" };
+const vlekken = VLEKKEN.map(([soort, naam, ra, dec]) => ({ soort, naam, bij: HOORTBIJ[naam], v: pijl(ra, dec) }));
 
 /** De melkweg op zijn echte plek: een paar honderd zachte vlekken langs de evenaar van ons sterrenstelsel. */
 const melkweg = (() => {
@@ -158,7 +160,8 @@ function nachtVan(ms) {
   let [begin, eind] = [nu, nu];
   for (let i = 0; i < 288 && zonDonker(begin - STAP); i++) begin -= STAP;
   for (let i = 0; i < 288 && zonDonker(eind + STAP); i++) eind += STAP;
-  return [begin, eind, overdag ? Math.min(begin + 2.5 * 36e5, (begin + eind) / 2) : nu, overdag];
+  const bijna = begin - ms < 1.5 * 36e5; // het schemert al, dan beginnen we waar het donker wordt
+  return [begin, eind, !overdag ? nu : bijna ? begin : Math.min(begin + 2.5 * 36e5, (begin + eind) / 2), overdag];
 }
 
 /** Zet de stand van de hemel klaar voor dit moment. */
@@ -175,6 +178,12 @@ function zetTijd(ms) {
 const keer = (m, [x, y, z]) => [m[0] * x + m[1] * y + m[2] * z, m[3] * x + m[4] * y + m[5] * z, m[6] * x + m[7] * y + m[8] * z];
 const naarHoek = ([x, y, z]) => [mod(Math.atan2(x, y) / RAD, 360), Math.asin(klem(z, -1, 1)) / RAD];
 const hoekVan = (doel) => (doel.midden ? naarHoek(keer(k.draai, doel.midden)) : [doel.richting, doel.hoogte]);
+/** De ster van een beeld die nu het hoogst staat. */
+const hoogste = (b) => b.banen.flat().reduce((top, v) => (opHoog(v) > opHoog(top) ? v : top));
+const opHoog = (v) => k.draai[6] * v[0] + k.draai[7] * v[1] + k.draai[8] * v[2];
+const top = (b) => naarHoek(keer(k.draai, hoogste(b)));
+/** Waar de naam komt. Zit die plek onder de grond, dan bij de hoogste ster. */
+const naamPlek = (b) => (boven(b.label, 3) ? b.label : hoogste(b));
 const vers = (doel) => (doel.midden ? doel : k.dwaal.find((d) => d.naam === doel.naam));
 
 /** Zet de lens klaar: `L` voor wat je vanaf de grond meet, `M` voor wat aan de hemel vastzit. */
@@ -193,7 +202,7 @@ function zet(m, [x, y, z]) {
 }
 const inBeeld = ([x, y, f], marge = 0) => f > 0 && Math.hypot(x - k.cx, y - k.cy) < k.R + marge;
 /** Is dit deel van de hemel boven de grond? */
-const boven = (v, graden = 0) => k.draai[6] * v[0] + k.draai[7] * v[1] + k.draai[8] * v[2] > Math.sin(graden * RAD);
+const boven = (v, graden = 0) => opHoog(v) > Math.sin(graden * RAD);
 
 // ---------------------------------------------------------------------------
 // Tekenen
@@ -204,7 +213,7 @@ function schrijf(c, tekst, x, y, maat, kleur, sterk, lijn = "center", wijkt = fa
   c.font = `600 ${maat}px ${LETTER}`;
   const lang = c.measureText(tekst).width;
   const vak = [lijn === "left" ? x : x - lang / 2, y - maat, lang, maat * 1.3];
-  if (wijkt && k.bezet.some(([a, b, l, h]) => a < vak[0] + vak[2] + 4 && a + l + 4 > vak[0] && b < vak[1] + vak[3] && b + h > vak[1])) return;
+  if (wijkt && k.bezet.some(([a, b, l, h]) => a < vak[0] + vak[2] + 4 && a + l + 4 > vak[0] && b < vak[1] + vak[3] && b + h > vak[1])) return false;
   k.bezet.push(vak);
   c.textAlign = lijn;
   c.globalAlpha = sterk * 0.75;
@@ -215,6 +224,7 @@ function schrijf(c, tekst, x, y, maat, kleur, sterk, lijn = "center", wijkt = fa
   c.globalAlpha = sterk;
   c.fillStyle = kleur;
   c.fillText(tekst, x, y);
+  return true;
 }
 const maatVan = (mag) => klem(3.05 - mag * 0.5, 0.55, 3.8) * (0.9 + 0.1 * Math.min(3, k.zoom));
 
@@ -252,7 +262,7 @@ function tekenVast(c) {
   c.globalCompositeOperation = "source-over";
 
   // Dichterbij zie je ook de zwakkere sterren
-  const grens = 4.7 + (k.zoom - 1) * 0.6 - s * 1.6;
+  const grens = 4.7 + (k.zoom - 1) * 0.6 - s * 1.2;
   k.twinkel = [];
   k.bezet = [];
   for (const q of HEMEL) {
@@ -284,12 +294,13 @@ function tekenVast(c) {
     if (!inBeeld(mid, 2.2 * b.wijd * RAD * S + 20)) continue;
     c.strokeStyle = "#b9caff";
     c.lineWidth = 1.1;
-    c.globalAlpha = 0.45;
+    c.globalAlpha = 0.45 * (1 - s * 0.7); // in de schemer zie je de zwakke hoeksterren ook niet
     c.beginPath();
     lijnen(c, b);
     c.stroke();
-    const l = zet(k.M, b.label);
-    if (boven(b.label, 3) && inBeeld(l, -18)) schrijf(c, b.naam, l[0], l[1], 13, "#cbd7ff", 0.8);
+    const waar = naamPlek(b);
+    const l = zet(k.M, waar);
+    if (boven(waar, 5) && inBeeld(l, -18)) schrijf(c, b.naam, l[0], l[1] - (waar === b.label ? 0 : 12), 13, "#cbd7ff", 0.8, "center", waar !== b.label);
   }
   for (const n of namen) {
     if (k.gekozen?.hoeken?.has(n.sleutel) || k.zoom < (n.mag < 0.6 ? 1.25 : 1.9)) continue;
@@ -297,7 +308,7 @@ function tekenVast(c) {
     if (inBeeld(p, -14)) schrijf(c, n.naam, p[0] + maatVan(n.mag) + 6, p[1] + 4, 12, "#dfe6fb", 0.7, "left", true);
   }
   for (const n of vlekken) {
-    if (k.zoom < 1.5) continue;
+    if (k.zoom < 1.5 || n.bij === k.gekozen?.naam) continue;
     const p = zet(k.M, n.v);
     if (inBeeld(p, -14)) schrijf(c, n.naam, p[0], p[1] + Math.max(16, 1.5 * RAD * S + 10), 12, "#e2c9ee", 0.75, "center", true);
   }
@@ -365,6 +376,18 @@ function tekenGrond(c) {
   }
   c.globalAlpha = 1;
 }
+/** Kijk je zo hoog dat de letters aan de horizon buiten beeld vallen, dan staat de kant onderaan in de lens. */
+function tekenKant(c) {
+  if (k.alt > 80 || zet(k.L, richting(k.az, -3.4))[1] + 6 < k.cy + k.R - 10) return;
+  c.font = `600 13px ${LETTER}`;
+  c.textAlign = "center";
+  const tekst = `naar het ${STREEK[Math.round(k.az / 45) % 8]}`;
+  const [y, lang] = [k.cy + k.R - 32, c.measureText(tekst).width];
+  c.fillStyle = "rgba(9, 14, 42, 0.62)";
+  c.beginPath(); c.roundRect(k.cx - lang / 2 - 11, y - 16, lang + 22, 24, 12); c.fill();
+  c.fillStyle = "#c9d4f8";
+  c.fillText(tekst, k.cx, y);
+}
 
 function teken(t) {
   const { c, vast, grond, dpr } = k;
@@ -394,12 +417,18 @@ function teken(t) {
       lijnen(c, g, 1 - (1 - deel) ** 3);
       c.stroke();
     }
-    const l = zet(k.M, g.label);
-    if (boven(g.label, 1) && inBeeld(l, -10)) schrijf(c, g.naam, l[0], l[1], 16, "#ffe3a6", deel);
+    // Eerst de sterren, dan de naam van het beeld op een plek die nog vrij is
+    for (const n of vlekken) {
+      const p = n.bij === g.naam && zet(k.M, n.v);
+      if (p && inBeeld(p, -14)) schrijf(c, n.naam, p[0], p[1] + Math.max(18, 1.5 * RAD * k.S + 10), 13, "#ffe3a6", deel, "center", true);
+    }
     for (const n of namen) {
       const p = g.hoeken.has(n.sleutel) && zet(k.M, n.v);
       if (p && inBeeld(p, -14)) schrijf(c, n.naam, p[0] + maatVan(n.mag) + 7, p[1] + 4, 13, "#ffe3a6", deel, "left", true);
     }
+    const waar = naamPlek(g);
+    const l = zet(k.M, waar);
+    if (boven(waar, 1) && inBeeld(l, -10)) for (const dy of waar === g.label ? [0, 26, -26, 48, -48] : [-14, -36]) if (schrijf(c, g.naam, l[0], l[1] + dy, 16, "#ffe3a6", deel, "center", true)) break;
   }
   for (const [x, y, m, q] of k.twinkel) ster(c, x, y, m, q.kleur, opties.rustig ? 1 : 0.84 + 0.16 * Math.sin(t / (430 + q.los * 40) + q.los * 5), { stralen: q.mag < 1.3 ? m * 4.4 : 0 });
   c.globalAlpha = 1;
@@ -413,6 +442,8 @@ function teken(t) {
   }
   c.setTransform(1, 0, 0, 1, 0, 0);
   c.drawImage(grond, 0, 0);
+  c.setTransform(dpr, 0, 0, dpr, 0, 0);
+  tekenKant(c);
 }
 
 // ---------------------------------------------------------------------------
@@ -523,8 +554,9 @@ function tikOp(e) {
   if (dwaal) return kies(dwaal);
   let [beste, afstand] = [null, 30];
   for (const b of beelden) {
-    const l = zet(k.M, b.label);
-    if (boven(b.label, 3) && l[2] > 0 && Math.abs(l[0] - x) < 44 && Math.abs(l[1] - 5 - y) < 16) return kies(b);
+    const waar = naamPlek(b);
+    const l = zet(k.M, waar);
+    if (boven(waar, 5) && l[2] > 0 && Math.abs(l[0] - x) < 44 && Math.abs(l[1] - (waar === b.label ? 5 : 17) - y) < 16) return kies(b);
     for (const baan of b.banen) {
       const p = baan.map((v) => zet(k.M, v));
       for (let i = 1; i < p.length; i++) {
@@ -563,20 +595,22 @@ function vertel() {
   const g = k.gekozen;
   const uur = klokTijd(new Date(k.tijd));
   if (!g) {
-    k.titel.textContent = k.overdag ? "Vanavond te zien" : "Nu te zien";
-    k.tekst.textContent = `${k.overdag ? `Overdag zie je geen sterren, dus dit is vanavond om ${uur}. ` : ""}Sleep om rond te kijken en tik op een sterrenbeeld.`;
+    const straks = new Date(k.tijd).toLocaleTimeString("nl-NL", { hour: "numeric", timeZone: "Europe/Amsterdam" }) >= "18" ? "vanavond" : "vannacht";
+    k.titel.textContent = k.geschoven ? `Te zien om ${uur}` : k.overdag ? `${straks[0].toUpperCase()}${straks.slice(1)} te zien` : "Nu te zien";
+    k.tekst.textContent = `${k.overdag ? `Het is nog te licht voor sterren, dus dit is ${straks} om ${uur}. ` : ""}Sleep om rond te kijken en tik op een sterrenbeeld.`;
     return;
   }
-  const [az, alt] = hoekVan(vers(g));
+  let [az, alt] = hoekVan(vers(g));
+  if (g.banen && alt < 4) [az, alt] = top(g); // het midden is al weg, maar een deel staat er nog
   const waar = STREEK[Math.round(az / 45) % 8];
-  const stand = alt < 2 ? `Om ${uur} is hij onder.` : alt > 72 ? `Staat om ${uur} bijna recht boven je.` : `Staat om ${uur} ${alt > 45 ? "hoog " : alt < 20 ? "laag " : ""}in het ${waar}.`;
+  const stand = alt < 2 ? `Om ${uur} onder de horizon.` : alt > 72 ? `Staat om ${uur} bijna recht boven je.` : `Staat om ${uur} ${alt > 45 ? "hoog " : alt < 20 ? "laag " : ""}in het ${waar}.`;
   k.titel.textContent = g.naam;
   k.tekst.textContent = `${g.tekst || OVER[g.naam]} ${stand}`;
 }
 
 /** De knopjes met wat er op dit uur boven de horizon staat. */
 function vulRij() {
-  const lijst = [...k.dwaal.filter((d) => d.hoogte > 4), ...beelden.filter((b) => hoekVan(b)[1] > 14)];
+  const lijst = [...k.dwaal.filter((d) => d.hoogte > 4), ...beelden.filter((b) => hoekVan(b)[1] > 4 && top(b)[1] > 14)];
   if (k.gekozen && !lijst.some((d) => d.naam === k.gekozen.naam)) lijst.unshift(vers(k.gekozen));
   const sleutel = lijst.map((d) => d.naam).join();
   if (k.rijSleutel === sleutel) return;
@@ -595,7 +629,7 @@ function zetKlok(ms) {
   if (opties.rustig) zetTijd(ms);
   const d = new Date(ms);
   k.klok.textContent = klokTijd(d);
-  k.dag.textContent = d.toLocaleDateString("nl-NL", { weekday: "short", day: "numeric", month: "short" }).replaceAll(".", "");
+  k.dag.textContent = d.toLocaleDateString("nl-NL", { timeZone: "Europe/Amsterdam", weekday: "short", day: "numeric", month: "short" }).replaceAll(".", "");
   k.schuif.setAttribute("aria-valuetext", klokTijd(d));
 }
 
@@ -715,6 +749,7 @@ export async function openKijker(nieuw) {
   schuif.addEventListener("input", () => {
     zetKlok(begin + schuif.value * STAP);
     k.overdag = false;
+    k.geschoven = true;
     vertel();
   });
   schuif.addEventListener("change", () => {

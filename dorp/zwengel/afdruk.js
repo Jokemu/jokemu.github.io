@@ -106,7 +106,8 @@ export async function maakPdf(kast, deel) {
     "Figuurzaag, vijltje, schuurpapier",
     "Boren van 2, 3,5, 8 en 8,5 mm",
   ]) { pdf.cirkel(114, y - 1.3, 0.8, { vul: "#c8452a", lijn: null }); y = pdf.alinea(t, 117.5, y, 80, { maat: 4 }) + 1.2; }
-  tekenVoorbeeld(pdf, 15, 122, r, deel, kleur);
+  const vak = tekenVoorbeeld(pdf, 15, 122, r, deel, kleur);
+  await pdf.beeld(figuurPlaat(deel, r), vak.x, vak.y, vak.b, vak.h);
   voet();
 
   // ---------- Blad 2: zo doe je het ----------
@@ -206,6 +207,26 @@ export async function maakPdf(kast, deel) {
 }
 const klemTussen = (x, a, b) => Math.min(b, Math.max(a, x));
 
+const RUIM = 2; // zoveel mm wit rond het figuur
+/** Het figuur zoals het straks op de stok zit. */
+function figuurPlaat(deel, r) {
+  const RES = 8;
+  const vel = figuurVel(deel.figuur, RES);
+  const m = r.maat;
+  const doek = document.createElement("canvas");
+  doek.width = (r.breed + RUIM * 2) * RES; doek.height = (r.lang + RUIM * 2) * RES;
+  const c = doek.getContext("2d");
+  c.fillStyle = "#ffffff"; c.fillRect(0, 0, doek.width, doek.height);
+  c.scale(RES, RES);
+  c.translate(RUIM + r.breed / 2, RUIM + r.lang);
+  c.fillStyle = "#f3e3c3"; c.fillRect(-MAAT.lat / 2, -r.achter, MAAT.lat, r.achter + RUIM);
+  c.strokeStyle = "#1d2433"; c.lineWidth = 0.28; c.strokeRect(-MAAT.lat / 2, -r.achter, MAAT.lat, r.achter + RUIM + 1);
+  if (deel.spiegel) c.scale(-1, 1);
+  c.scale(m, m);
+  c.drawImage(vel.basis, -r.breed / m / 2 - 9, -r.lang / m - 9, vel.basis.width / RES, vel.basis.height / RES);
+  return doek;
+}
+
 /** Een doorsnede van voren, zodat je ziet waar alles zit. Op driekwart van de echte maat. */
 function tekenVoorbeeld(pdf, x0, y0, r, deel, kleur) {
   const s = 0.72;
@@ -237,10 +258,10 @@ function tekenVoorbeeld(pdf, x0, y0, r, deel, kleur) {
   uitleg("stok", 3, 30, Y(27)); uitleg("wieltje", naast + 3, wiel, Y(38)); uitleg("schijf", naast + 3, hart + 14, Y(hart + 24)); uitleg("ring", b2 - 1, hart + 7, Y(hart + 14)); uitleg("bodem", b2 - 2, bodem + 3, Y(bodem + 5));
   uitleg("zwengel", b2 + dik + 20, hart - 22, Y(hart - 20));
   pdf.tekst("Van voren, iets kleiner dan echt", x0, y0 + 4, { maat: 3.6, kleur: "#5b6476" });
-  // Het figuur als vlak erboven
-  const fh = r.lang * s;
-  const base = Y(wiel + schroef - r.stok + r.achter);
-  pdf.blok(X(0) - (r.breed * s) / 2, base - fh, r.breed * s, fh, { dik: 0.2, lijn: "#8a93a5", streep: [1, 1] }).tekst("figuur", X(0), base - fh + 4, { maat: 3.6, kleur: "#5b6476", lijn: "center" });
+  // Hier komt het figuur: de onderkant een eindje onder de top van de stok
+  const onder = Y(wiel + schroef - r.stok + r.achter);
+  const [b, h] = [(r.breed + RUIM * 2) * s, (r.lang + RUIM * 2) * s];
+  return { x: X(0) - b / 2, y: onder - h + RUIM * s, b, h };
 }
 function rondVak(x, y, b, h, r) {
   const uit = [];
