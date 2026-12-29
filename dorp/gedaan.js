@@ -388,11 +388,51 @@ function noot(c, x, y, maat, dubbel) {
   c.restore();
 }
 
+/** De gitarist op zijn kruk, met zijn voeten op het podium. */
+function gitarist(p, x) {
+  for (const k of [-1, 1]) p.lijn("#7a4a2c", 1.4, [[x + k * 2.4, -27], [x + k * 5, -11]], { diep: 0.3 });
+  p.lijn("#7a4a2c", 1, [[x - 3.8, -17], [x + 3.8, -17]]);
+  p.blok("#8f5a34", x - 6, -28.4, 12, 2.6, { rond: 1.2, diep: 0.4 });
+  // Benen, met de schoenen
+  for (const [a, b] of [[-8, -9], [7.4, 8.6]]) {
+    p.lijn("#2f3646", 4, [[x + Math.sign(a) * 2, -29], [x + a, -26.4], [x + b, -14.4]], { diep: 0.4 });
+    p.vorm("#4a2e20", (k) => { k.moveTo(x + b - 2.2, -14.4); k.lineTo(x + b + 2, -14.4); k.lineTo(x + b + 2.2, -11); k.lineTo(x + b - 5, -11); k.quadraticCurveTo(x + b - 5, -13, x + b - 2.2, -13.4); k.closePath(); }, { diep: 0.3 });
+  }
+  // Overhemd
+  const romp = (k) => { k.moveTo(x - 3, -46); k.lineTo(x + 3, -46); k.quadraticCurveTo(x + 7, -45, x + 6.4, -39); k.lineTo(x + 5.4, -28); k.lineTo(x - 5.4, -28); k.lineTo(x - 6.4, -39); k.quadraticCurveTo(x - 7, -45, x - 3, -46); k.closePath(); };
+  p.vorm("#4f7390", romp, { diep: 0.6 });
+  verloop(p, romp, [x - 6, 0, x + 6, 0], [0, "rgba(255,255,255,0.2)"], [0.5, "rgba(255,255,255,0)"], [1, "rgba(0,20,50,0.3)"]);
+  p.lijn("#4f7390", 3.4, [[x + 5, -43], [x + 10, -36.4], [x + 5.6, -32.6]], { diep: 0.4 });
+  // Gitaar: klankkast, klankgat, hals en snaren
+  apart(p, x + 2, -32, () => {
+    p.blok("#5a3a24", -25, -1.1, 19, 2.2, { diep: 0.3 });
+    p.blok("#3b2418", -29, -1.7, 4.6, 3.4, { rond: 0.6, diep: 0.3 });
+    for (const [dx, dy] of [[-28, -2.4], [-26.4, -2.4], [-28, 2.4], [-26.4, 2.4]]) p.bol("#e2d6bc", dx, dy, 0.6, PLAT);
+    const kast = (k) => { k.moveTo(-8, 0); k.bezierCurveTo(-8.6, -6.4, -1.4, -6.4, 0.6, -4.2); k.bezierCurveTo(3, -8.4, 11, -7.4, 11, 0); k.bezierCurveTo(11, 7.4, 3, 8.4, 0.6, 4.2); k.bezierCurveTo(-1.4, 6.4, -8.6, 6.4, -8, 0); k.closePath(); };
+    p.vorm("#d99a4e", kast, { diep: 0.8, rand: 0.6 });
+    verloop(p, kast, [-6, -7, 8, 7], [0, "rgba(255,255,255,0.3)"], [0.4, "rgba(255,255,255,0)"], [1, "rgba(80,30,0,0.32)"]);
+    p.bol("#7a4a24", 0.4, 0, 2.5, PLAT);
+    p.bol("#2b1810", 0.4, 0, 1.9, PLAT);
+    p.blok("#4a2c1a", 6, -2.4, 1.6, 4.8, { rond: 0.4, diep: 0.2 });
+    for (const d of [-0.6, 0, 0.6]) p.lijn("rgba(255,250,235,0.85)", 0.25, [[-26, d], [6.6, d]]);
+  }, { draai: 0.42 });
+  // Handen: links op de hals, rechts bij de snaren
+  p.lijn("#4f7390", 3.2, [[x - 5, -43], [x - 12, -38.6], [x - 14.6, -40.4]], { diep: 0.4 });
+  p.bol("#e9bd97", x - 15, -41, 1.8, { diep: 0.3 });
+  p.bol("#e9bd97", x + 4, -32.4, 1.8, { diep: 0.3 });
+  // Hoofd
+  p.blok("#e9bd97", x - 1.4, -48, 2.8, 3, PLAT);
+  p.bol("#e9bd97", x - 0.6, -51.4, 4.3, { diep: 0.4 });
+  p.vorm("#5a3d2a", (k) => { k.moveTo(x - 5, -51.4); k.bezierCurveTo(x - 6, -58, x + 5, -58.6, x + 4.2, -50.6); k.quadraticCurveTo(x + 2.6, -54.4, x - 1.6, -54); k.quadraticCurveTo(x - 4, -53.6, x - 5, -51.4); k.closePath(); }, { diep: 0.3 });
+  for (const d of [-2.4, 0.8]) p.bol("#2b1f1a", x + d, -51.2, 0.45, PLAT);
+  p.lijn("#a85a48", 0.6, [[x - 2.2, -49], [x - 0.8, -48.5], [x + 0.6, -49]]);
+}
+
 const DOOS = { x: 12, breed: 130, rand: -48, midden: 77 };
 const ballet = {
-  naam: "Muziekdoos met ballet", breed: 206, hoog: 138,
+  naam: "Muziekdoos met ballet", breed: 244, hoog: 138,
   zoek: /ballet|spitzen|zwanenmeer|notenkraker/,
-  tekst: "Mooier dan verwacht. En die operazangeres haalt hier elke avond dezelfde noot.",
+  tekst: "Mooier dan verwacht. Met tussendoor een gitaar, en een operazangeres die alle noten haalde.",
   teken(p) {
     const { c } = p;
     const { x: X, breed: B, rand: Y, midden: M } = DOOS;
@@ -438,8 +478,10 @@ const ballet = {
     danseres(c, M + 27, Y - 1, { armen: "wijd", draai: Math.PI, haar: "#b98a4a", tutu: "#d8545a", lijfje: "#8f1f2c", onder: "#a8303a", top: "#f0a0a0", maat: 0.86, schaduw: p.res }, (k) => k);
     danseres(c, M + 47, Y - 1, { armen: "hoog", draai: Math.PI, haar: "#4a2f20", tutu: "#f0cf72", lijfje: "#c98f2a", onder: "#d9aa3e", top: "#fbeebc", maat: 0.8, schaduw: p.res }, (k) => k);
     // De operazangeres op haar eigen podium
-    p.blok("#8a5a34", 162, -9, 42, 9, { diep: 0.9 });
-    p.blok("#a9713f", 160, -11, 46, 3.4, { diep: 0.6 });
+    p.blok("#8a5a34", 162, -9, 80, 9, { diep: 0.9 });
+    for (const x of [182, 202, 222]) p.lijn("rgba(50,24,8,0.3)", 0.7, [[x, -7], [x, -0.6]]);
+    p.blok("#a9713f", 160, -11, 84, 3.4, { diep: 0.6 });
+    gitarist(p, 224);
     const jurk = (k) => { k.moveTo(180, -39); k.quadraticCurveTo(178.6, -31, 171, -11); k.lineTo(198, -11); k.quadraticCurveTo(189, -30, 188, -39); k.closePath(); };
     p.vorm("#8f2238", jurk, { diep: 0.9 });
     verloop(p, jurk, [171, 0, 198, 0], [0, "rgba(255,255,255,0.2)"], [0.45, "rgba(255,255,255,0)"], [1, "rgba(30,0,16,0.4)"]);
@@ -469,7 +511,7 @@ const ballet = {
     if (o.nacht > 0.08) {
       kamerlicht(c, Array.from({ length: 40 }, (_, i) => [DOOS.midden + Math.cos((i / 40) * ROND) * 60, -84 + Math.max(-36, Math.min(35, Math.sin((i / 40) * ROND) * 52))]), o.nacht, o.uur);
       o.gloei("#ffe0b0", DOOS.midden, -78, 48, o.nacht * 0.16);
-      o.gloei("#ffd9a0", 182, -36, 30, o.nacht * 0.24);
+      o.gloei("#ffd9a0", 200, -34, 40, o.nacht * 0.24);
       for (const k of [-1, 1]) for (let i = 0; i < 4; i++) { const h = -0.95 + i * 0.36; o.gloei("#ffe9b8", DOOS.midden + k * Math.cos(h) * 44, -80 + Math.sin(h) * 34, 6, o.nacht * 0.7); }
     }
     danseres(c, DOOS.midden, DOOS.rand - 3, { draai: 0.4 + t / 900 }, binnen(o));
@@ -480,6 +522,13 @@ const ballet = {
       c.globalAlpha = Math.min(1, q * 7, (1 - q) * 4) * 0.92;
       c.fillStyle = o.nacht > 0.4 ? "#ffe6b0" : ["#7a2f48", "#8f6a1e", "#2f5d6b"][i % 3];
       noot(c, 176 - q * 16 + Math.sin(q * 7 + i * 1.7) * 7, -50 - q * 62, 0.8 + q * 0.4, i % 2 === 1);
+    }
+    // En van de gitaar
+    for (let i = 0; i < 3; i++) {
+      const q = o.stil ? 0.3 + i * 0.22 : (t / 6100 + i / 3) % 1;
+      c.globalAlpha = Math.min(1, q * 7, (1 - q) * 4) * 0.85;
+      c.fillStyle = o.nacht > 0.4 ? "#ffe6b0" : ["#8f6a1e", "#2f5d6b", "#7a2f48"][i];
+      noot(c, 228 + Math.sin(q * 6 + i * 2.1) * 6, -60 - q * 44, 0.7 + q * 0.3, i === 1);
     }
     c.globalAlpha = 1;
   },
@@ -1279,29 +1328,47 @@ const kerstshow = {
 };
 
 // ---------------------------------------------------------------------------
-// Kookwinkel: een rieten mand vol lepels, dille en kamille, met bekers en glazen op een kist. De 924 staat voor de deur.
+// Kookwinkel: een rieten mand vol lepels, dille en kamille, met twee bolle mokken en hoge glazen op een kist. De 924 staat voor de deur.
 // ---------------------------------------------------------------------------
 
-/** Een beker van aardewerk met een oor. */
-function beker(p, x, y, kleur, stip) {
+/** De bolle mok: blauwgroen glazuur dat van een bruine rand naar beneden loopt, vol schuimende melk. */
+function mok(p, x, y) {
   const { c } = p;
-  c.strokeStyle = kleur;
-  c.lineWidth = 1.5;
+  c.strokeStyle = "#6b8f8c";
+  c.lineWidth = 1.9;
   c.beginPath();
-  c.arc(x + 4.8, y - 4.6, 2.5, -1.5, 1.5);
+  c.ellipse(x + 6, y - 6.4, 3, 2.9, 0.1, -1.7, 1.7);
   c.stroke();
-  const lijf = (k) => { k.moveTo(x - 4.6, y - 9); k.lineTo(x + 4.6, y - 9); k.quadraticCurveTo(x + 4.8, y - 1, x + 3.2, y); k.lineTo(x - 3.2, y); k.quadraticCurveTo(x - 4.8, y - 1, x - 4.6, y - 9); k.closePath(); };
-  p.vorm(kleur, lijf, { diep: 0.6, rand: 0.5 });
-  verloop(p, lijf, [x - 4.6, 0, x + 4.6, 0], [0, "rgba(255,255,255,0.36)"], [0.4, "rgba(255,255,255,0)"], [1, "rgba(0,0,0,0.24)"]);
-  p.lijn(stip, 0.9, [[x - 4.4, y - 7], [x + 4.4, y - 7]]);
-  for (let i = 0; i < 6; i++) p.bol(stip, x - 3 + (i % 3) * 3, y - 4.8 + (i > 2 ? 2.4 : 0), 0.45, PLAT);
+  c.strokeStyle = "#a5764a";
+  c.lineWidth = 0.5;
+  c.beginPath();
+  c.ellipse(x + 6, y - 6.4, 2.2, 2.1, 0.1, -1.6, 1.6);
+  c.stroke();
+  const lijf = (k) => { k.moveTo(x - 4.9, y - 10.6); k.bezierCurveTo(x - 7.6, y - 7, x - 6.4, y - 1, x - 3, y); k.lineTo(x + 3, y); k.bezierCurveTo(x + 6.4, y - 1, x + 7.6, y - 7, x + 4.9, y - 10.6); k.closePath(); };
+  p.vorm("#7ba19d", lijf, { diep: 0.7, rand: 0.35 });
+  c.save();
+  c.beginPath();
+  lijf(c);
+  c.clip();
+  // Het glazuur druipt: eerst donkerbruin, dan een lichte rand
+  const r = toeval(`mok-${x}`);
+  for (let i = 0; i < 24; i++) { const mx = x - 6.4 + i * 0.56; p.lijn("#c3d3b4", 0.5, [[mx, y - 9.6], [mx, y - 6.6 + r() * 1.3]]); p.lijn("#4f3a2c", 0.45, [[mx + 0.2, y - 9.8], [mx + 0.2, y - 8.2 + r() * 0.9]]); }
+  for (let i = 0; i < 40; i++) p.bol(i % 2 ? "rgba(200,222,208,0.5)" : "rgba(60,96,100,0.35)", x - 6 + r() * 12, y - 6 + r() * 5.6, 0.32, PLAT);
+  c.restore();
+  verloop(p, lijf, [x - 6.4, 0, x + 6.4, 0], [0, "rgba(255,255,255,0.3)"], [0.35, "rgba(255,255,255,0)"], [1, "rgba(0,20,30,0.32)"]);
+  p.vorm("#a5764a", (k) => k.ellipse(x, y - 10.6, 5, 1.6, 0, 0, 7), { diep: 0.2 });
+  p.vorm("#f6f1e2", (k) => k.ellipse(x, y - 10.5, 4.3, 1.15, 0, 0, 7), PLAT);
+  for (const [a, b, s] of [[-2.4, 0, 0.5], [-0.8, -0.4, 0.6], [1, 0.1, 0.5], [2.5, -0.2, 0.4]]) p.bol("#ffffff", x + a, y - 10.6 + b, s, PLAT);
 }
 
-/** Een geribbeld waterglas. */
-function waterglas(p, x, y, kleur = "rgba(214,234,236,0.72)") {
-  p.vorm(kleur, (k) => { k.moveTo(x - 3.4, y - 9); k.lineTo(x + 3.4, y - 9); k.lineTo(x + 2.7, y); k.lineTo(x - 2.7, y); k.closePath(); }, { diep: 0.5, rand: 0.7 });
-  for (const d of [-1.6, 0, 1.6]) p.lijn("rgba(110,150,160,0.5)", 0.5, [[x + d * 1.1, y - 7], [x + d * 0.9, y - 1]]);
-  p.lijn("rgba(255,255,255,0.95)", 0.7, [[x - 2.6, y - 8], [x - 2.2, y - 2]]);
+/** Een hoog, recht glas op een dun voetje. */
+function hoogglas(p, x, y) {
+  p.vorm("rgba(222,238,240,0.8)", (k) => k.ellipse(x, y - 0.6, 3.8, 0.9, 0, 0, 7), { diep: 0.4, rand: 0.6 });
+  p.vorm("rgba(206,228,234,0.5)", (k) => k.rect(x - 2.7, y - 15, 5.4, 14), { diep: 0.5, rand: 0.8 });
+  p.lijn("rgba(255,255,255,0.95)", 0.7, [[x - 1.7, y - 13.6], [x - 1.7, y - 2.4]]);
+  p.lijn("rgba(110,150,160,0.5)", 0.4, [[x + 2.4, y - 14], [x + 2.4, y - 1.6]]);
+  p.vorm("rgba(245,252,252,0.9)", (k) => k.ellipse(x, y - 15, 2.7, 0.8, 0, 0, 7), PLAT);
+  p.vorm("rgba(150,186,194,0.7)", (k) => k.ellipse(x, y - 15, 2.1, 0.5, 0, 0, 7), PLAT);
 }
 
 const kookwinkel = {
@@ -1415,11 +1482,9 @@ const kookwinkel = {
     p.blok("#efe6d2", 115, -19.4, 42, 1.8, { rond: 0.6, diep: 0.4 });
     p.vorm("#efe6d2", (k) => { k.moveTo(122, -18); k.lineTo(150, -18); k.lineTo(150, -12); k.quadraticCurveTo(136, -10.6, 122, -12); k.closePath(); }, { diep: 0.4 });
     for (const x of [124.6, 126.4, 145.8, 147.6]) p.lijn("#7d9f8a", 0.6, [[x, -17.8], [x, -11.9]]);
-    beker(p, 122.6, -19.4, "#7d9f8a", "#f3efe4");
-    beker(p, 135, -19.4, "#c98a72", "#f3efe4");
-    for (const x of [146, 153]) waterglas(p, x, -19.4);
-    waterglas(p, 149.6, -29, "rgba(176,212,204,0.75)");
-    p.blok("#b98a52", 143, -29.4, 13.6, 1.2, { rond: 0.4, diep: 0.3 });
+    mok(p, 121.4, -19.4);
+    mok(p, 134.4, -19.4);
+    for (const x of [147.4, 154]) hoogglas(p, x, -19.4);
     apart(p, 136, -5, () => { p.blok("#25372e", -8, -3.4, 16, 6, { rond: 0.6, diep: 0.3 }); p.tekst("NIEUW", 0, 1.2, { maat: 4, kleur: "#f7f3e6", dik: 800 }); }, { draai: -0.05 });
     // De 924 voor de deur
     apart(p, 158, 0, () => auto(p), { maat: 0.87 });
