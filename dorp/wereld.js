@@ -19,6 +19,7 @@ import { BIEFSTUK, TOSTI, VISSER, isOpen, tekenTosti, tekenVisser } from "./kade
 import { kuikenVoor } from "../kip/tekeningen.js?v=202612230900";
 import { maakBewoners } from "./bewoners.js?v=3";
 import { LOKET, loket } from "./loketgebouw.js?v=2";
+import { NOTENBANK, notenbank } from "./notenbankgebouw.js?v=1";
 import { ZWENGELHUIS, ZWENGELWERK_OPEN, zwengelhuis } from "./zwengelhuis.js?v=2";
 import { kwijtIn, middenin, nummerVan, weekSleutel } from "./verloren.js?v=4";
 import { maakKrant, zondagVan } from "./krant.js?v=5";
@@ -256,6 +257,9 @@ export function bouwWereld(gegevens, { nu = new Date(), naamVan = String, vuil =
   zet({ id: "loket", soort: "loket", x, ...LOKET, teken: (p) => loket(p, plank.map((k) => k.ding)), vel: `loket-${plank.map((k) => k.nummer).join()}`, tot: 23, info: { titel: "Gevonden voorwerpen", loket: true } });
   for (const [w, v] of Object.entries(vondsten)) if (nummerVan(w) >= 0) meld(v.op, `${naamVan(v.door)} bracht ${middenin(kwijtIn(w).ding.naam)} naar het loket`, "loket");
   x += LOKET.breed + 12;
+  x += 3;
+  zet({ id: "notenbank", soort: "notenbank", x, ...NOTENBANK, teken: notenbank, vel: "notenbank", tot: 21, info: { titel: "De Notenbank", noten: true } });
+  x += NOTENBANK.breed + 14;
   if (ZWENGELWERK_OPEN) {
     x += 2;
     zet({ id: "zwengelwerk", soort: "zwengelwerk", x, ...ZWENGELHUIS, teken: zwengelhuis, vel: "zwengelhuis", tot: 24, info: { titel: "Het Zwengelwerk", zwengel: true } });

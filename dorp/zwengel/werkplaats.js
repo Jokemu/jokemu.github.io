@@ -964,7 +964,7 @@ function namaakBlad(kast, delen, maakPdf, reken) {
 
 async function drukAf() {
   try {
-    const { maakPdf, reken, teMaken } = await import("./afdruk.js?v=1");
+    const { maakPdf, reken, teMaken } = await import("./afdruk.js?v=2");
     v.motor = false;
     const kast = diep(v.kast);
     v.kiezer = () => namaakBlad(kast, teMaken(kast), maakPdf, reken);

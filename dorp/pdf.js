@@ -84,7 +84,7 @@ export class Pdf {
     ding(2, `/Type /Pages /Count ${this.paginas.length} /Kids [${this.paginas.map((_, i) => `${P + i * 2} 0 R`).join(" ")}]`);
     ding(3, "/Type /Font /Subtype /Type1 /BaseFont /Helvetica /Encoding /WinAnsiEncoding");
     ding(4, "/Type /Font /Subtype /Type1 /BaseFont /Helvetica-Bold /Encoding /WinAnsiEncoding");
-    ding(5, `/Title (${tekens(titel)}) /Producer (Zwengelwerk)`);
+    ding(5, `/Title (${tekens(titel)}) /Producer (jokemu.nl)`);
     this.beelden.forEach((q, i) => ding(B + i, `/Type /XObject /Subtype /Image /Width ${q.b} /Height ${q.h} /ColorSpace /DeviceRGB /BitsPerComponent 8 /Filter /DCTDecode`, q.data));
     this.paginas.forEach((q, i) => {
       const beelden = [...q.beelden].map((nr) => `/B${nr} ${B + nr - 1} 0 R`).join(" ");

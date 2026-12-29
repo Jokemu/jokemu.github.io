@@ -5,8 +5,8 @@ import { GEBRUIKERS, db, naamVan } from "../gedeeld/firebase.js";
 import { bijInlogWijziging } from "../gedeeld/inloggen.js";
 import { laatstBezocht, markeerBezocht } from "../gedeeld/nieuw.js?v=202612202330";
 import { opgeslagen } from "../gedeeld/opslaan.js?v=1";
-import { maakBeeld } from "./beeld.js?v=25";
-import { bouwWereld, datumTekst } from "./wereld.js?v=24";
+import { maakBeeld } from "./beeld.js?v=26";
+import { bouwWereld, datumTekst } from "./wereld.js?v=25";
 import { PLEKKEN, WEERKEUZES, gekozenWeer, haalWeer, kiesPlek, plekNu, uurVoor, weerZin, zoekPlek, zonNu } from "./lucht.js?v=3";
 import { haalNoorderlicht, hemelVan, kalender, klokTijd, laadSterren } from "./sterren.js?v=4";
 import { effectVanVandaag } from "./knop.js?v=4";
@@ -20,6 +20,7 @@ import { SPULLEN, maakSneeuwveld } from "./sneeuwpop.js?v=2";
 import { weekSleutel } from "./verloren.js?v=4";
 import { leverIn, volgVondsten } from "../gedeeld/vondsten.js?v=1";
 import { volgKastjes } from "../gedeeld/zwengelkastjes.js?v=1";
+import { volgNotenbank } from "../gedeeld/notenbank.js?v=1";
 import { ZWENGELWERK_OPEN } from "./zwengelhuis.js?v=2";
 import { aaiKat } from "./zwerfkatten.js?v=2";
 import { openSpel } from "./spel/spel.js?v=3";
@@ -156,7 +157,7 @@ function meetKop(t) {
 
 function beeldje(t) {
   requestAnimationFrame(beeldje);
-  if (document.hidden || spelOpen || kijkerblad?.kijkerOpen() || zwengelblad?.werkplaatsOpen() || !beeld.wereld || $("dorp").hidden) return;
+  if (document.hidden || spelOpen || kijkerblad?.kijkerOpen() || zwengelblad?.werkplaatsOpen() || notenblad?.notenbankOpen() || !beeld.wereld || $("dorp").hidden) return;
   const beweegt = sleep || doel != null || Math.abs(snelheid) > 0.05 || beeld.effect || beeld.opgekomen.size || terugspelen || (!rustig.matches && beeld.danst());
   // In rust is 30 beeldjes per seconde genoeg, dat scheelt batterij
   if (t - laatsteTijd < (beweegt ? 0 : rustig.matches ? 1000 : 32)) return;
@@ -242,6 +243,7 @@ function tik(item, x) {
   if (item.info.krant) return pakKrant();
   if (item.info.loket) return pakLoket();
   if (item.info.zwengel) return pakZwengel();
+  if (item.info.noten) return pakNoten();
   if (item.info.verloren) return pakVondst(item.info.verloren);
   if (item.soort === "kat") aaiKat(item);
   toonKaartje(item);
@@ -269,6 +271,7 @@ function gaNaar(id, { nieuw = false } = {}) {
   else if (item.info.krant) pakKrant();
   else if (item.info.loket) pakLoket(nieuw);
   else if (item.info.zwengel) pakZwengel();
+  else if (item.info.noten) pakNoten();
   else if (!item.info.knop) toonKaartje(item);
 }
 
@@ -403,7 +406,7 @@ function tekenNieuws() {
     }),
   );
 
-  const opvallend = items.filter((i) => i.info && !i.info.knop && /^(hok|super|huis-bakker|tosti|krantenlezer|loket|zwengelwerk|visser|sneeuwpop|telescoop|plek-|kerk|tegelhuis|bouw-|garage|auto|ballon-|kat-|molen-1$)/.test(i.id));
+  const opvallend = items.filter((i) => i.info && !i.info.knop && /^(hok|super|huis-bakker|tosti|krantenlezer|loket|notenbank|zwengelwerk|visser|sneeuwpop|telescoop|plek-|kerk|tegelhuis|bouw-|garage|auto|ballon-|kat-|molen-1$)/.test(i.id));
   $("register").replaceChildren(
     ...opvallend.map((i) => {
       const knop = document.createElement("button");
@@ -466,6 +469,27 @@ async function pakKijker() {
 }
 
 // ---------------------------------------------------------------------------
+// De Notenbank
+// ---------------------------------------------------------------------------
+
+let notenblad = null; // pas ophalen als je naar binnen gaat
+let noten = null; // de opslag, zodra je bent ingelogd
+let notenStand = { leningen: [], slot: null };
+let notenLukt = true;
+
+async function pakNoten() {
+  sluitKaartje();
+  sluitBladen();
+  try {
+    if (!notenblad) [notenblad] = await Promise.all([import("./notenbank.js?v=1"), laadOpmaak("notenbank.css?v=1"), laadLetters()]);
+    notenblad.openNotenbank({ bank: noten, stand: () => notenStand, lukt: () => notenLukt, wie: GEBRUIKERS, naamVan, rustig: rustig.matches, dicht: () => $("doek").focus({ preventScroll: true }) });
+  } catch (fout) {
+    console.warn(fout);
+    meld("De Notenbank is even dicht. Check je internet.");
+  }
+}
+
+// ---------------------------------------------------------------------------
 // Het Zwengelwerk: houten kastjes waarin papieren figuren bewegen
 // ---------------------------------------------------------------------------
 
@@ -492,7 +516,7 @@ async function pakZwengel() {
   sluitKaartje();
   sluitBladen();
   try {
-    if (!zwengelblad) [zwengelblad] = await Promise.all([import("./zwengel/werkplaats.js?v=1"), laadOpmaak("zwengel/zwengel.css?v=1")]);
+    if (!zwengelblad) [zwengelblad] = await Promise.all([import("./zwengel/werkplaats.js?v=2"), laadOpmaak("zwengel/zwengel.css?v=1")]);
     const { etalageId } = await import("./zwengel/etalage.js?v=1");
     zwengelblad.openWerkplaats({ opslag: kastjes, stand: () => kastjesStand, begin: etalageId(kastjesStand), rustig: rustig.matches, dicht: () => $("doek").focus({ preventScroll: true }) });
   } catch (fout) {
@@ -1307,6 +1331,7 @@ document.addEventListener("keydown", (e) => {
   if (loketblad?.loketOpen()) return loketblad.sluitLoket();
   if (kijkerblad?.kijkerOpen()) return kijkerblad.sluitKijker();
   if (zwengelblad?.werkplaatsOpen()) return zwengelblad.sluitWerkplaats();
+  if (notenblad?.notenbankOpen()) return notenblad.sluitNotenbank();
   if (terugspelen) stopTerugspelen();
   if (veld) sluitSneeuw();
   sluitBladen();
@@ -1341,6 +1366,11 @@ bijInlogWijziging((gebruiker) => {
     setTimeout(werkEtalageBij, begonnen ? 0 : 1200);
   });
   if (kastjes) stopLuisteren.push(kastjes.stop);
+  noten = volgNotenbank(ik, (stand, lukt) => {
+    [notenStand, notenLukt] = [stand, lukt];
+    notenblad?.werkNotenbankBij();
+  });
+  stopLuisteren.push(noten.stop);
   stopLuisteren.push(
     volgVondsten(ik, (nieuw, lukt) => {
       const anders = JSON.stringify(nieuw) !== JSON.stringify(vondsten);

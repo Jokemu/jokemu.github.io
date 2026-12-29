@@ -1,0 +1,680 @@
+/* De Notenbank van binnen: een marmeren balie, een kast met potten noten, en wat erachter zit. */
+
+.notenbank {
+  --muur: light-dark(#d5e2d4, #22332c);
+  --muur-diep: light-dark(#c3d4c4, #1a2923);
+  --vloer: light-dark(#f1ebdd, #161f1b);
+  --vel: light-dark(#fffdf6, #243029);
+  --tint: light-dark(#ece4d0, #324238);
+  --hout: light-dark(#a87648, #6b4a30);
+  --hout-diep: light-dark(#7f5631, #4b3321);
+  --inkt: light-dark(#232b27, #eef2ea);
+  --zacht: light-dark(#5c6a62, #a9b8ae);
+  --groen: light-dark(#2f5d50, #8fc7b2);
+  --knop: #2f5d50;
+  --streep: light-dark(#ddd4bf, #3b4d43);
+  --rood: light-dark(#a83a26, #f0a18e);
+  --kop: "Cormorant Garamond", Georgia, serif;
+  position: fixed;
+  inset: 0;
+  z-index: 45;
+  color: var(--inkt);
+  background: rgba(8, 12, 34, 0.58);
+  outline: none;
+  animation: noten-licht 0.25s;
+}
+
+.notenbank.weg {
+  opacity: 0;
+  transition: opacity 0.22s;
+}
+
+.noten-in {
+  position: absolute;
+  inset: 0;
+  overflow: hidden auto;
+  overscroll-behavior: contain;
+  display: flex;
+  flex-direction: column;
+  background: var(--vloer);
+}
+
+/* ---------- De balie ---------- */
+
+.noten-balie {
+  position: relative;
+  flex: none;
+  min-height: calc(env(safe-area-inset-top) + 226px);
+  padding: calc(env(safe-area-inset-top) + 70px) 14px 48px clamp(196px, 52%, 400px);
+  background:
+    linear-gradient(105deg, transparent 30%, rgba(120, 130, 130, 0.22) 31%, transparent 33% 62%, rgba(120, 130, 130, 0.18) 63%, transparent 66%) 0 100% / 100% 30px no-repeat,
+    linear-gradient(#f4f1ea, #d9d5cb) 0 100% / 100% 30px no-repeat,
+    repeating-linear-gradient(90deg, transparent 0 74px, var(--muur-diep) 74px 77px),
+    var(--muur);
+  box-shadow: 0 10px 16px -10px rgba(0, 0, 0, 0.5);
+}
+
+.noten-doek {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+}
+
+.noten-directeur {
+  position: absolute;
+  padding: 0;
+  border: 0;
+  border-radius: 20px;
+  background: none;
+}
+
+.noten-praat {
+  position: relative;
+  width: fit-content;
+  max-width: 440px;
+  margin: 0;
+  padding: 12px 14px 11px;
+  border-radius: 12px 12px 12px 2px;
+  background: #fffdf6;
+  color: #232b27;
+  font-size: 16px;
+  line-height: 1.36;
+  text-wrap: pretty;
+  box-shadow: 0 8px 18px -10px rgba(0, 0, 0, 0.6);
+}
+
+.noten-dicht {
+  position: absolute;
+  top: calc(env(safe-area-inset-top) + 14px);
+  right: 14px;
+  width: 44px;
+  height: 44px;
+  border: 0;
+  border-radius: 50%;
+  background: #fffdf6;
+  color: #232b27;
+  display: grid;
+  place-items: center;
+  box-shadow: 0 6px 16px -8px rgba(0, 0, 0, 0.7);
+}
+
+/* ---------- De kast met noten ---------- */
+
+.noten-achter {
+  position: relative;
+  flex: 1 0 auto;
+  min-height: 470px;
+  overflow: hidden;
+}
+
+.noten-kast {
+  position: absolute;
+  inset: 0;
+  padding: 16px 14px calc(env(safe-area-inset-bottom) + 16px);
+  display: flex;
+  flex-direction: column;
+  background: var(--hout);
+  box-shadow: inset 0 0 0 6px var(--hout-diep);
+}
+
+.noten-kast.open {
+  transform: translateX(-103%);
+  transition: transform 0.95s cubic-bezier(0.6, 0, 0.3, 1);
+}
+
+.noten-planken {
+  flex: 1;
+  width: 100%;
+  max-width: 640px;
+  max-height: 620px;
+  margin: 0 auto;
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  grid-auto-rows: 1fr;
+}
+
+.noten-pot {
+  position: relative;
+  padding: 10px 2px 0;
+  border: 0;
+  border-bottom: 12px solid var(--hout-diep);
+  border-radius: 0;
+  background: light-dark(#6a4a32, #33241a);
+  color: #fff8e8;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: flex-end;
+  gap: 2px;
+}
+
+.noten-pot canvas {
+  width: auto;
+  max-width: 100%;
+  height: clamp(104px, 17dvh, 168px);
+}
+
+.noten-pot span {
+  position: absolute;
+  bottom: 14px;
+  max-width: calc(100% - 12px);
+  padding: 4px 9px 2px;
+  border-radius: 3px;
+  background: #fbf6e8;
+  color: #2f3d36;
+  font: 700 16px/1.15 var(--kop);
+  box-shadow: 0 2px 4px -1px rgba(0, 0, 0, 0.5);
+}
+
+.noten-pot:active canvas {
+  transform: rotate(-3deg);
+}
+
+.noten-bordje {
+  width: fit-content;
+  margin: 16px auto 0;
+  padding: 8px 16px 6px;
+  border-radius: 4px;
+  background: #d9a53a;
+  color: #3a2a10;
+  font-size: 15px;
+  font-weight: 600;
+}
+
+.noten-deur {
+  position: absolute;
+  inset: 0;
+  z-index: 1;
+  display: grid;
+  place-items: center;
+  background: light-dark(#5f6c70, #2b3437);
+}
+
+.noten-deur svg {
+  width: min(76%, 300px);
+}
+
+.noten-deur .wiel {
+  transform-origin: 120px 120px;
+}
+
+.noten-deur.open .wiel {
+  transform: rotate(300deg);
+  transition: transform 0.8s cubic-bezier(0.5, 0, 0.3, 1);
+}
+
+.noten-deur.open {
+  opacity: 0;
+  transition: opacity 0.35s 0.9s;
+}
+
+.noten-kast {
+  z-index: 2;
+}
+
+/* ---------- De kluis ---------- */
+
+.noten-inhoud {
+  max-width: 620px;
+  margin: 0 auto;
+  padding: 20px 14px calc(env(safe-area-inset-bottom) + 28px);
+  display: flex;
+  flex-direction: column;
+  gap: 16px;
+}
+
+.noten-inhoud p {
+  margin: 0;
+}
+
+.noten-inhoud h2 {
+  margin: 0;
+  font: 700 27px/1.1 var(--kop);
+  outline: none;
+}
+
+.noten-kaart,
+.noten-vorm,
+.noten-contract {
+  display: flex;
+  flex-direction: column;
+  gap: 14px;
+  padding: 18px 16px 16px;
+  border-radius: 12px;
+  background: var(--vel);
+  box-shadow: 0 10px 24px -18px rgba(20, 30, 25, 0.8);
+}
+
+.noten-wat {
+  margin-top: -10px !important;
+  color: var(--zacht);
+  font-size: 15.5px;
+}
+
+.noten-midden {
+  position: relative;
+  display: flex;
+  align-items: center;
+  gap: 20px;
+}
+
+.noten-midden canvas,
+.noten-leeg canvas {
+  flex: none;
+  width: 132px;
+  height: 168px;
+}
+
+.noten-stand {
+  display: flex;
+  flex-direction: column;
+}
+
+.noten-stand strong {
+  color: var(--groen);
+  font: 700 62px/0.86 var(--kop);
+  font-variant-numeric: lining-nums;
+  letter-spacing: -0.01em;
+}
+
+.noten-stand b {
+  margin-top: 4px;
+  font: 700 24px/1.1 var(--kop);
+}
+
+.noten-stand > span:last-child {
+  margin-top: 10px;
+  color: var(--zacht);
+  font-size: 15.5px;
+  line-height: 1.35;
+}
+
+.noten-label {
+  margin-bottom: 8px;
+  font-weight: 600;
+}
+
+.noten-afspraak {
+  font-size: 15.5px;
+}
+
+.noten-rij {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 8px;
+}
+
+.noten-hoofd,
+.noten-gewoon,
+.noten-stil {
+  min-height: 48px;
+  padding: 3px 18px 0;
+  border: 0;
+  border-radius: 24px;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  font-weight: 600;
+  text-decoration: none;
+}
+
+.noten-hoofd {
+  flex: 1 1 auto;
+  background: var(--knop);
+  color: #fffdf6;
+}
+
+.noten-hoofd:disabled {
+  opacity: 0.4;
+}
+
+.noten-gewoon {
+  background: none;
+  color: var(--inkt);
+  box-shadow: inset 0 0 0 1.5px var(--streep);
+}
+
+.noten-stil {
+  padding: 3px 10px 0;
+  background: none;
+  color: var(--zacht);
+  text-decoration: underline;
+  text-underline-offset: 3px;
+}
+
+.noten-stil.zeker,
+.noten-fout {
+  color: var(--rood);
+}
+
+.noten-fout {
+  font-weight: 600;
+}
+
+.noten-fout:empty {
+  display: none;
+}
+
+.noten-betaal {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+  padding: 14px;
+  border-radius: 10px;
+  background: var(--tint);
+}
+
+.noten-betaal .noten-gewoon {
+  background: var(--vel);
+}
+
+.notenbank label,
+.noten-kopje {
+  font-weight: 600;
+}
+
+.noten-geld {
+  display: flex;
+  gap: 8px;
+}
+
+.notenbank input:not([type="checkbox"]) {
+  width: 100%;
+  min-height: 48px;
+  padding: 3px 14px 0;
+  border: 1.5px solid var(--streep);
+  border-radius: 10px;
+  background: var(--vel);
+  color: inherit;
+  font: inherit;
+  font-size: 18px;
+}
+
+.noten-geld .noten-hoofd {
+  flex: none;
+}
+
+.noten-veld {
+  display: flex;
+  flex-direction: column;
+  gap: 7px;
+}
+
+.noten-veld > div:empty {
+  display: none;
+}
+
+.noten-veld > div > .noten-veld {
+  margin-top: 8px;
+}
+
+.noten-keuzes {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+}
+
+.noten-keuzes button {
+  flex: 1 1 auto;
+  min-height: 48px;
+  padding: 3px 14px 0;
+  border: 1.5px solid var(--streep);
+  border-radius: 10px;
+  background: none;
+}
+
+.noten-keuzes button[aria-pressed="true"] {
+  border-color: var(--knop);
+  background: var(--knop);
+  color: #fffdf6;
+  font-weight: 600;
+}
+
+.noten-afschrift summary {
+  min-height: 40px;
+  padding-top: 10px;
+  color: var(--zacht);
+  font-weight: 600;
+  cursor: pointer;
+}
+
+.noten-inhoud ul,
+.noten-slot {
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.noten-afschrift li {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  padding: 4px 0;
+  border-top: 1px solid var(--streep);
+  font-size: 15.5px;
+}
+
+.noten-afschrift li span {
+  flex: 1;
+  color: var(--zacht);
+  line-height: 1.3;
+}
+
+.noten-afschrift li b {
+  flex: none;
+}
+
+.noten-stempel {
+  position: absolute;
+  top: 50%;
+  right: 6px;
+  padding: 8px 16px 4px;
+  border: 4px solid #b0392e;
+  border-radius: 8px;
+  color: #b0392e;
+  background: rgba(255, 253, 246, 0.8);
+  font: 700 34px/1 var(--kop);
+  transform: translateY(-50%) rotate(-11deg);
+}
+
+.noten-midden .noten-stempel {
+  top: auto;
+  right: 0;
+  bottom: -4px;
+  transform: rotate(-9deg);
+  animation: noten-stempel 0.35s 2.2s cubic-bezier(0.4, 0, 0.9, 0.6) backwards;
+}
+
+.noten-leeg {
+  display: flex;
+  align-items: center;
+  gap: 18px;
+  padding: 4px;
+}
+
+.noten-klaar {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  margin-top: 8px;
+}
+
+.noten-klaar li button {
+  width: 100%;
+  padding: 11px 4px 9px;
+  border: 0;
+  border-top: 1px solid var(--streep);
+  background: none;
+  display: grid;
+  grid-template-columns: 1fr auto;
+  gap: 2px 12px;
+  text-align: left;
+}
+
+.noten-klaar em {
+  grid-area: 1 / 2;
+  color: var(--zacht);
+  font-style: normal;
+  font-size: 14.5px;
+}
+
+.noten-klaar span {
+  grid-column: 1 / -1;
+  color: var(--zacht);
+  font-size: 15.5px;
+}
+
+.noten-voet {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  margin-top: 6px;
+  color: var(--zacht);
+  font-size: 15px;
+  text-align: center;
+}
+
+.noten-let-op {
+  padding: 12px 14px;
+  border-radius: 10px;
+  background: var(--tint);
+}
+
+/* ---------- De overeenkomst en het slot ---------- */
+
+.noten-kop {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+}
+
+.noten-papier {
+  position: relative;
+  aspect-ratio: 210 / 297;
+  background: #fff;
+  border-radius: 2px;
+  box-shadow: 0 1px 0 rgba(0, 0, 0, 0.1), 0 14px 28px -16px rgba(0, 0, 0, 0.65);
+}
+
+.noten-papier canvas {
+  display: block;
+  width: 100%;
+  height: auto;
+}
+
+.noten-papier .noten-stempel {
+  right: 12%;
+  font-size: 56px;
+}
+
+.noten-wacht {
+  min-height: 48px;
+  padding-top: 13px;
+  color: var(--zacht);
+}
+
+.noten-vink {
+  min-height: 44px;
+  display: flex;
+  align-items: center;
+  gap: 12px;
+}
+
+.noten-vink input {
+  width: 24px;
+  height: 24px;
+  accent-color: var(--knop);
+}
+
+.noten-vink span {
+  padding-top: 3px;
+}
+
+.noten-weg {
+  justify-content: center;
+}
+
+.noten-slot {
+  display: grid;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  gap: 8px;
+}
+
+.noten-slot li {
+  min-height: 48px;
+  padding: 4px 2px 0;
+  border: 1.5px dashed var(--streep);
+  border-radius: 10px;
+  display: grid;
+  place-items: center;
+  color: var(--zacht);
+  font-size: 14px;
+}
+
+.noten-slot li.vol {
+  border: 1.5px solid var(--knop);
+  color: var(--inkt);
+  font-weight: 600;
+}
+
+.noten-planken.klein {
+  overflow: hidden;
+  border-radius: 8px;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+}
+
+.klein .noten-pot canvas {
+  height: 96px;
+}
+
+.notenbank :focus-visible {
+  outline: 3px solid #d9a53a;
+  outline-offset: 2px;
+}
+
+@keyframes noten-licht {
+  from {
+    opacity: 0;
+  }
+}
+
+@keyframes noten-stempel {
+  from {
+    opacity: 0;
+    transform: rotate(-9deg) scale(2.2);
+  }
+}
+
+@media (min-width: 700px) {
+  .noten-planken {
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    max-height: 460px;
+  }
+
+  .noten-in {
+    inset: 24px;
+    max-width: 860px;
+    margin: 0 auto;
+    border-radius: 8px;
+  }
+
+  .noten-dicht {
+    top: 40px;
+    right: max(40px, 50vw - 414px);
+  }
+
+  .noten-balie {
+    padding-left: 380px;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .notenbank,
+  .notenbank * {
+    animation: none !important;
+    transition: none !important;
+  }
+}

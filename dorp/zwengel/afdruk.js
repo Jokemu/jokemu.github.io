@@ -8,7 +8,7 @@ import { FIGUREN } from "./figuren.js?v=1";
 import { MAX, MIN, WIEL, baan, druk, hoogte, rand } from "./nok.js?v=1";
 import { TONEEL } from "./kast.js?v=1";
 import { GROOT, KLEUREN, doekVel, figuurVel, randVel } from "./teken.js?v=1";
-import { Pdf } from "./pdf.js?v=1";
+import { Pdf } from "../pdf.js?v=1";
 
 const RAD = Math.PI / 180;
 export const MAAT = {
