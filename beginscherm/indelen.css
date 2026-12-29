@@ -1,0 +1,287 @@
+/* Tegels indelen (indelen.js): slepen, hoekjes en de balk onderin. */
+
+/* Een tegel die je over de rand sleept maakt de pagina niet groter */
+.deelt-in {
+  overflow-x: clip;
+}
+
+.deelt-in .oud {
+  padding-bottom: calc(env(safe-area-inset-bottom) + 170px);
+  overflow-y: clip;
+}
+
+.deelt-in .oud > :not(.tegels) {
+  opacity: 0.45;
+}
+
+.wordt-ingedeeld .tegel {
+  cursor: grab;
+  transition: none;
+  touch-action: pan-y;
+  -webkit-touch-callout: none;
+  -webkit-user-select: none;
+  user-select: none;
+  -webkit-tap-highlight-color: transparent;
+  scroll-margin: 20px 0 calc(env(safe-area-inset-bottom) + 150px);
+}
+
+.wordt-ingedeeld .tegel:active {
+  transform: none;
+}
+
+.wordt-ingedeeld .tegel:hover .naam {
+  text-decoration: none;
+}
+
+.wordt-ingedeeld .tegel > :not(.greep) {
+  pointer-events: none;
+}
+
+.wordt-ingedeeld .nieuw {
+  display: none;
+}
+
+.wordt-ingedeeld .tegel.gekozen {
+  outline: 3px solid var(--tekst);
+  outline-offset: 2px;
+}
+
+.wordt-ingedeeld .tegel.in-hand {
+  z-index: 6;
+  outline: none;
+  cursor: grabbing;
+  box-shadow: 0 18px 36px -8px rgba(20, 14, 8, 0.55);
+}
+
+/* Waar hij terechtkomt als je loslaat */
+.plekje {
+  border: 2px dashed var(--gedempt);
+  border-radius: 10px;
+  background: var(--veld);
+}
+
+.plekje[hidden] {
+  display: none;
+}
+
+/* Het hoekje waar je aan trekt. Alleen op de gekozen tegel, anders pak je het per ongeluk als je wilt scrollen */
+.greep {
+  display: none;
+  position: absolute;
+  z-index: 4;
+  right: 0;
+  bottom: 0;
+  width: 46px;
+  height: 46px;
+  cursor: nwse-resize;
+  touch-action: none;
+}
+
+.greep::after {
+  content: "";
+  position: absolute;
+  right: 6px;
+  bottom: 6px;
+  width: 21px;
+  height: 21px;
+  border: solid #fff;
+  border-width: 0 5px 5px 0;
+  border-radius: 0 0 9px;
+  filter: drop-shadow(0 0 1px rgba(0, 0, 0, 0.75)) drop-shadow(0 1px 2px rgba(0, 0, 0, 0.35));
+}
+
+.gekozen > .greep {
+  display: block;
+}
+
+@media (hover: hover) {
+  .tegel:hover > .greep {
+    display: block;
+  }
+}
+
+.in-hand > .greep {
+  display: none;
+}
+
+.aan-rechts > .greep {
+  right: auto;
+  left: 0;
+  cursor: nesw-resize;
+}
+
+.aan-rechts > .greep::after {
+  right: auto;
+  left: 6px;
+  border-width: 0 0 5px 5px;
+  border-radius: 0 0 0 9px;
+}
+
+/* ---------- De balk ---------- */
+
+.indeel-balk {
+  position: fixed;
+  z-index: 30;
+  left: 50%;
+  bottom: calc(env(safe-area-inset-bottom) + 12px);
+  width: min(540px, 100vw - 24px);
+  padding: 8px 8px 10px 16px;
+  border: 1px solid var(--rand);
+  border-radius: 22px;
+  background: light-dark(#fff, #262321);
+  color: var(--tekst);
+  box-shadow: 0 14px 40px -8px rgba(20, 14, 8, 0.45);
+  font-size: 14px;
+  translate: -50% 0;
+  transition:
+    translate 0.25s,
+    opacity 0.25s;
+  animation: indeel-op 0.3s cubic-bezier(0.2, 0.8, 0.3, 1);
+}
+
+.indeel-balk.even-weg {
+  translate: -50% 40px;
+  opacity: 0;
+  pointer-events: none;
+}
+
+@keyframes indeel-op {
+  from {
+    translate: -50% 40px;
+    opacity: 0;
+  }
+}
+
+.indeel-kop {
+  display: flex;
+  align-items: center;
+}
+
+.indeel-kop b {
+  flex: 1;
+  min-width: 0;
+  overflow: hidden;
+  padding-block: 0.15em;
+  font: italic 600 22px/1.1 var(--serif);
+  white-space: nowrap;
+  text-overflow: ellipsis;
+}
+
+.indeel-balk button {
+  min-height: 44px;
+  border: 0;
+  background: none;
+  color: inherit;
+  font: 600 14px/1 Inter, system-ui, sans-serif;
+  cursor: pointer;
+  -webkit-tap-highlight-color: transparent;
+}
+
+.indeel-balk button:disabled {
+  opacity: 0.3;
+  cursor: default;
+}
+
+.indeel-balk button:focus-visible {
+  outline: 2px solid currentcolor;
+  outline-offset: -3px;
+}
+
+.indeel-balk .indeel-pijl {
+  flex: none;
+  width: 38px;
+  padding: 0;
+  border-radius: 12px;
+}
+
+.indeel-pijl svg {
+  display: block;
+  width: 22px;
+  height: 22px;
+  margin: auto;
+  fill: none;
+  stroke: currentcolor;
+  stroke-width: 1.9;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+}
+
+.indeel-balk .indeel-klaar {
+  flex: none;
+  margin-left: 6px;
+  padding: 0 17px;
+  border-radius: 16px;
+  background: var(--tekst);
+  color: var(--achtergrond);
+}
+
+.indeel-maat,
+.indeel-tip {
+  min-height: 44px;
+  margin: 6px 8px 0 0;
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+
+.indeel-maat > div {
+  flex: 1 1 auto;
+  display: flex;
+  border-radius: 13px;
+  background: var(--veld);
+}
+
+.indeel-maat button {
+  flex: 1 1 auto;
+  padding: 0 8px;
+  border-radius: 13px;
+  color: var(--gedempt);
+}
+
+.indeel-maat button[aria-pressed="true"] {
+  background: var(--tekst);
+  color: var(--achtergrond);
+}
+
+.indeel-tip {
+  justify-content: space-between;
+}
+
+.indeel-tip p {
+  margin: 0;
+  max-width: 34em;
+  line-height: 1.35;
+  color: var(--gedempt);
+  text-wrap: pretty;
+}
+
+.indeel-tip button {
+  flex: none;
+  padding: 0;
+  text-decoration: underline;
+  text-underline-offset: 3px;
+}
+
+.indeel-balk:not(.met-tegel) :is(.indeel-maat, [data-doe="eerder"], [data-doe="later"]),
+.indeel-balk.met-tegel .indeel-tip {
+  display: none;
+}
+
+.indeel-stand {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  margin: 0;
+  overflow: hidden;
+  clip-path: inset(50%);
+}
+
+.uitleg #deel-in {
+  display: none;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .indeel-balk {
+    animation: none;
+  }
+}

@@ -14,12 +14,12 @@ import { db, naamVan, GEBRUIKERS } from "./gedeeld/firebase.js";
 import { koppelInlogformulier, bijInlogWijziging, uitloggen } from "./gedeeld/inloggen.js";
 import { laatstBezocht, tijdVan, laatsteReactieVan } from "./gedeeld/nieuw.js?v=202612202330";
 import { volgLijstjes } from "./gedeeld/lijstjes.js?v=3";
-import { magZien } from "./gedeeld/proef.js?v=1";
-import { maakDorpTegel } from "./dorp/tegel.js?v=32";
+import { magZien } from "./gedeeld/proef.js?v=2";
+import { maakDorpTegel } from "./dorp/tegel.js?v=33";
 import * as garage from "./beginscherm/garage.js?v=7";
-import * as tegels from "./beginscherm/tegels.js?v=6";
+import * as tegels from "./beginscherm/tegels.js?v=7";
 import { ONDERDELEN } from "./beginscherm/onderdelen.js?v=2";
-import { openKiezen, volgKeuze } from "./beginscherm/kiezen.js?v=2";
+import { bewaarTegels, openKiezen, volgKeuze } from "./beginscherm/kiezen.js?v=3";
 import { wijzerSvg, zetWijzer } from "./beginscherm/wijzer.js?v=1";
 
 const $ = (id) => document.getElementById(id);
@@ -52,6 +52,7 @@ function toonScherm(keuze) {
   const inGarage = keuze.versie !== "oud";
   const nieuw = inGarage ? garage : tegels;
   if (scherm !== nieuw) {
+    tegels.stopIndelen();
     scherm = nieuw;
     vak.className = inGarage ? "garage" : "oud";
     scherm.teken(vak, delen);
@@ -62,7 +63,7 @@ function toonScherm(keuze) {
     for (const [id, gegevens] of Object.entries(laatste)) scherm.zet[id](...gegevens);
     werkNieuwBij();
   }
-  if (inGarage) garage.stelIn(vak, keuze);
+  scherm.stelIn(vak, keuze);
   document.documentElement.classList.toggle("in-garage", inGarage);
   vak.hidden = false;
   kleurBalk(inGarage);
@@ -196,6 +197,8 @@ function koppelUitleg() {
   );
 }
 
+$("deel-in").addEventListener("click", () => tegels.deelIn(bewaarTegels));
+
 /** In de garage is de balk bovenin je telefoon altijd donker. */
 function kleurBalk(donker) {
   const meta = document.querySelector('meta[name="theme-color"]');
@@ -243,6 +246,7 @@ bijInlogWijziging((gebruiker) => {
   const ingelogd = Boolean(gebruiker);
   $("inlogscherm").hidden = ingelogd;
   if (!ingelogd) {
+    tegels.stopIndelen();
     vak.hidden = true;
     document.documentElement.classList.remove("in-garage");
     kleurBalk(false);

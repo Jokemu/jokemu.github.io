@@ -11,6 +11,8 @@ import { tegelStijl, tegelSvg } from "../quotes/tegel.js?v=11";
 import { opBeginscherm } from "../gedeeld/lijstjes.js?v=3";
 import { isDonker, kleurVan, magneet, stukjes } from "../lijstjes/platen.js?v=1";
 import { tafereel } from "../lijstjes/tafereel.js?v=1";
+import { indelen, stopIndelen } from "./indelen.js?v=1";
+import { bijVorm, indelingVan, vormNu, zetNeer } from "./indeling.js?v=1";
 import { wijzerSvg, zetWijzer } from "./wijzer.js?v=1";
 
 const SOORTEN_KLUSSEN = ["Nodig", "Comfort", "Esthetisch"];
@@ -106,6 +108,7 @@ const TEGELS = {
 
 /** Tekent alles in `vak`. De begroeting, het nieuws en het dorp bestaan al en krijgen hier hun plek. */
 export function teken(vak, { groet, nieuws, doek, weer, onderdelen }) {
+  stopIndelen();
   vak.innerHTML = `
     <header class="welkom"></header>
     <nav class="tegels" aria-label="Onderdelen"></nav>`;
@@ -115,18 +118,53 @@ export function teken(vak, { groet, nieuws, doek, weer, onderdelen }) {
       const stijl = TEGELS[onderdeel.stijl] ? onderdeel.stijl : "algemeen";
       const tegel = document.createElement("a");
       tegel.href = `${onderdeel.id}/`;
+      tegel.dataset.tegel = onderdeel.id;
       tegel.className = `tegel tegel-${stijl}`;
       tegel.setAttribute("aria-label", onderdeel.titel || onderdeel.id);
       tegel.innerHTML = TEGELS[stijl](onderdeel) + `<span class="nieuw" data-nieuw="${onderdeel.id}" hidden></span>`;
       return tegel;
     }),
   );
-  // Lijstjes die zelf een tegel zijn (werkLijstjesBij)
-  const lijstjes = vak.querySelector(".tegel-lijstjes");
-  vak.querySelector(".tegels").classList.toggle("zonder-lijstjes", !lijstjes);
-  if (lijstjes) lijstjes.before(Object.assign(document.createElement("div"), { className: "eigen", id: "eigen-tegels" }));
   vak.querySelector('[data-plek="doek"]').append(doek);
   vak.querySelector('[data-plek="weer"]').append(weer);
+  legNeer();
+}
+
+// ---------------------------------------------------------------------------
+// Waar alles ligt
+// ---------------------------------------------------------------------------
+
+let bewaard = {}; // { telefoon: ["klussen 2 3", …], computer: […] }, voor zover je iets veranderd hebt
+
+const raster = () => document.querySelector(".oud .tegels");
+const rijenNu = () => indelingVan([...raster().children].map((t) => t.dataset.tegel).filter(Boolean), bewaard[vormNu()]);
+
+function legNeer() {
+  if (!raster() || raster().classList.contains("wordt-ingedeeld")) return;
+  zetNeer(raster(), rijenNu());
+}
+bijVorm(() => {
+  stopIndelen();
+  legNeer();
+});
+
+export { stopIndelen };
+
+/** De keuzes uit kiezen.js. */
+export function stelIn(vak, keuze) {
+  bewaard = keuze.tegels;
+  legNeer();
+}
+
+/** Tegels verslepen en groter of kleiner maken. `bewaar(vorm, rijen)` krijgt null als het weer de standaard is. */
+export function deelIn(bewaar) {
+  const vorm = vormNu();
+  indelen(raster(), {
+    rijen: rijenNu(),
+    standaard: () => indelingVan(rijenNu().map((t) => t.id)),
+    bewaar: (rijen) => bewaar(vorm, rijen),
+    klaar: legNeer,
+  });
 }
 
 /** Wat er in een rood bolletje staat. */
@@ -290,11 +328,11 @@ function werkBordBij(briefjes) {
     `${open} ${open === 1 ? "briefje" : "briefjes"}` +
     (dicht ? `, ${dicht} ${dicht === 1 ? "envelop" : "enveloppen"}` : "");
 
-  // De nieuwste briefjes hangen echt op het bord
+  // De nieuwste briefjes hangen echt op het bord. Hoeveel je er ziet hangt af van de maat van de tegel (tegels.css)
   const kleuren = { geel: "#f6e7a8", blauw: "#cfe0ee", groen: "#cfe0c3", roze: "#f3d0c8" };
   const opVolgordeVanNieuw = [...actief].sort((a, b) => (b.gemaakt || 0) - (a.gemaakt || 0));
   const leesbaar = opVolgordeVanNieuw.find((b) => !(b.opentOp > nu));
-  const nieuwste = [leesbaar, ...opVolgordeVanNieuw.filter((b) => b !== leesbaar)].filter(Boolean).slice(0, 2);
+  const nieuwste = [leesbaar, ...opVolgordeVanNieuw.filter((b) => b !== leesbaar)].filter(Boolean).slice(0, 8);
   $("bord-briefjes").replaceChildren(
     ...nieuwste.map((b) => {
       const vak = document.createElement("span");
@@ -343,6 +381,8 @@ function maakTegel(l) {
   const inhoud = stukje("div", "tegel-inhoud", "");
   inhoud.append(t.naam, t.stand);
   t.tegel.href = `lijstjes/#${l.id}`;
+  t.tegel.dataset.tegel = `lijst:${l.id}`;
+  t.tegel.className = "tegel tegel-lijst";
   t.tegel.append(inhoud);
   eigen.set(l.id, t);
   return t;
@@ -350,14 +390,14 @@ function maakTegel(l) {
 function werkTegel(l) {
   const t = eigen.get(l.id) || maakTegel(l);
   const kleur = kleurVan(l.kleur);
-  t.tegel.className = isDonker(kleur) ? "tegel tegel-lijst donker" : "tegel tegel-lijst";
+  t.tegel.classList.toggle("donker", isDonker(kleur));
   t.tegel.style.setProperty("--kleur", kleur);
   t.tegel.classList.toggle("lang", /\S{12}/.test(l.naam));
-  const volgende = l.dingen.find((d) => !d.klaarOp);
+  const volgende = l.dingen.filter((d) => !d.klaarOp).slice(0, 12);
   t.naam.textContent = l.naam;
   t.stand.textContent = l.af ? "Alles af" : l.totaal ? `${l.klaar} van ${l.totaal} klaar` : "Nog leeg";
-  t.nu.textContent = volgende?.tekst || "";
-  if (volgende) t.stand.after(t.nu);
+  t.nu.replaceChildren(...volgende.map((d) => stukje("i", "", d.tekst)));
+  if (volgende.length) t.stand.after(t.nu);
   else t.nu.remove();
   t.stuks = stukjes(l.klaar, l.totaal);
   if (t.plaat !== l.plaat) {
@@ -375,7 +415,7 @@ let blaadjes = ""; // wat er nu op de koelkast hangt
 function werkLijstjesBij(lijsten) {
   const open = lijsten.filter((l) => !l.af);
   $("lijstjes-samenvatting").textContent = !lijsten.length ? "Maak er een" : !open.length ? "Alles af" : `${open.length} ${open.length === 1 ? "lijstje" : "lijstjes"} open`;
-  const boven = (lijsten.length ? lijsten.slice(0, 4) : [{ naam: "Nog leeg", kleur: "geel", plaat: "slinger", dingen: [] }]).map((l) => ({ ...l, dingen: l.dingen.filter((d) => !d.klaarOp).slice(0, 4).map((d) => d.tekst) }));
+  const boven = (lijsten.length ? lijsten.slice(0, 6) : [{ naam: "Nog leeg", kleur: "geel", plaat: "slinger", dingen: [] }]).map((l) => ({ ...l, dingen: l.dingen.filter((d) => !d.klaarOp).slice(0, 14).map((d) => d.tekst) }));
   const sleutel = JSON.stringify(boven.map((l) => [l.naam, l.kleur, l.plaat, l.dingen]));
   if (blaadjes !== sleutel) {
     blaadjes = sleutel;
@@ -391,11 +431,10 @@ function werkLijstjesBij(lijsten) {
   }
 
   const tegels = lijsten.filter((l) => opBeginscherm(l));
-  const vak = $("eigen-tegels");
-  vak.parentElement.classList.toggle("met-eigen", tegels.length > 0);
   for (const [id, t] of eigen) if (!tegels.some((l) => l.id === id)) { kijker.unobserve(t.beeld); t.tegel.remove(); eigen.delete(id); }
-  // Alleen verzetten wat niet goed staat: van een tegel die verplaatst wordt stopt de beweging
-  tegels.map(werkTegel).forEach((tegel, i) => { if (vak.children[i] !== tegel) vak.insertBefore(tegel, vak.children[i] || null); });
+  // Tegels die er al liggen blijven liggen, want van een tegel die verplaatst wordt stopt de beweging
+  tegels.map(werkTegel).forEach((tegel) => tegel.parentElement !== raster() && raster().append(tegel));
+  legNeer();
 }
 
 /** Eerstvolgende plek met een datum; anders de eerste met een jaar of seizoen. */

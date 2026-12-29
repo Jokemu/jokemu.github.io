@@ -2,10 +2,11 @@
 //
 // Elke tik wordt meteen bewaard, alleen voor jezelf: op dit apparaat (dan staat het er de volgende keer direct), en in
 // de database, zodat je telefoon en je computer hetzelfde laten zien. In de database staat het bij "dorp", als
-// beginscherm-<naam>. Mag dat niet van de regels, dan blijft het gewoon op dit apparaat.
+// beginscherm-<naam>. Daar staat ook bij hoe je de tegels hebt neergelegd (`tegels`, zie indeling.js). Mag dat niet van de regels, dan blijft het gewoon op dit apparaat.
 
 import { doc, onSnapshot, setDoc } from "https://www.gstatic.com/firebasejs/12.11.0/firebase-firestore.js";
 import { db } from "../gedeeld/firebase.js";
+import { alsTekst, schoneIndeling } from "./indeling.js?v=1";
 
 const DRIE = [["plat", "Plat"], ["beetje", "Beetje"], ["3d", "3D"]];
 
@@ -28,7 +29,7 @@ const STANDAARD = { versie: "oud", muur: "beetje", lamp: "beetje", bord: "beetje
 const alles = (hoe) => Object.fromEntries(RIJEN.map(([id]) => [id, id === "spiegel" && hoe === "beetje" ? "slank" : hoe]));
 
 let wie = "";
-let keuze = { ...STANDAARD, op: 0 };
+let keuze = { ...STANDAARD, tegels: {}, op: 0 };
 let toon = () => {};
 let blad = null;
 
@@ -41,7 +42,7 @@ const plek = () => doc(db, "dorp", `beginscherm-${wie}`);
 
 /** Alleen keuzes die bestaan. Wat ontbreekt wordt de standaard. */
 function schoon(ruw) {
-  const goed = { ...STANDAARD, op: Number(ruw.op) || 0 };
+  const goed = { ...STANDAARD, tegels: schoneIndeling(ruw.tegels), op: Number(ruw.op) || 0 };
   for (const [id, , opties] of [["versie", "", VERSIES], ...RIJEN]) {
     if (opties.some(([waarde]) => waarde === ruw[id])) goed[id] = ruw[id];
   }
@@ -77,6 +78,14 @@ function kies(nieuw) {
   );
 }
 
+/** Zo liggen de tegels nu, op een telefoon of op een computer. Zonder `rijen` geldt de standaard weer. */
+export function bewaarTegels(vorm, rijen) {
+  const tegels = { ...keuze.tegels };
+  if (rijen) tegels[vorm] = alsTekst(rijen);
+  else delete tegels[vorm];
+  kies({ tegels });
+}
+
 /**
  * Roept `toonKeuze(keuze)` aan zodra bekend is wat `naam` gekozen heeft, en daarna bij elke verandering.
  * Geeft een functie terug om te stoppen (bij uitloggen).
@@ -85,7 +94,7 @@ export function volgKeuze(naam, toonKeuze) {
   wie = naam;
   toon = toonKeuze;
   const hier = leesHier();
-  keuze = hier || { ...STANDAARD, op: 0 };
+  keuze = hier || { ...STANDAARD, tegels: {}, op: 0 };
 
   let getoond = false;
   const eersteKeer = () => {

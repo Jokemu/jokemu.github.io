@@ -97,7 +97,8 @@ export function maakBeeld(doek, { tegel = false } = {}) {
   // ---------- Maten ----------
 
   b.meet = () => {
-    const vak = doek.getBoundingClientRect();
+    // Een tegel die je versleept is even kleiner. Daarvoor hoeft niet alles opnieuw getekend te worden.
+    const vak = tegel ? { width: doek.clientWidth, height: doek.clientHeight } : doek.getBoundingClientRect();
     if (!vak.width || !vak.height) return;
     const dpr = Math.min(window.devicePixelRatio || 1, 2.5, Math.sqrt(5.2e6 / (vak.width * vak.height)));
     if (vak.width === b.B && vak.height === b.H && dpr === b.dpr) return;
@@ -105,7 +106,7 @@ export function maakBeeld(doek, { tegel = false } = {}) {
     b.H = vak.height;
     b.dpr = dpr;
     if (tegel) {
-      b.zoom = b.H / 345;
+      b.zoom = klem(b.H, 150, 430) / 345;
       b.grond = b.H * 0.79;
     } else {
       b.zoom = klem(b.H / 640, 0.7, 1.55);
