@@ -5,7 +5,7 @@ import { huis, huisHoogte, huisVoor } from "./gebouwen.js?v=10";
 import { NAMEN } from "./zwerfkatten.js?v=3";
 import { kattenkop } from "./katten.js?v=2";
 import { maakVel } from "./papier.js?v=4";
-import { PLEKGEBOUWEN } from "./reserve.js?v=13";
+import { PLEKGEBOUWEN } from "./reserve.js?v=14";
 import { popOpMaat, tekenPop } from "./sneeuwpop.js?v=3";
 
 const ZOEKEN_VANAF = 24; // bij minder dingen heb je geen zoekveld nodig

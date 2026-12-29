@@ -8,10 +8,10 @@
 
 import { toeval } from "./papier.js?v=4";
 import { PLEK_MAAT, PLEK_TEKENING, deur } from "./gebouwen.js?v=10";
-import { PLEKKEN_ERBIJ } from "./plekken.js?v=4";
+import { PLEKKEN_ERBIJ } from "./plekken.js?v=5";
 import { HUIZEN_ERBIJ } from "./huizen.js?v=4";
-import { PLANNEN_ERBIJ } from "./plannen.js?v=1";
-import { GEDAAN_ERBIJ } from "./gedaan.js?v=4";
+import { PLANNEN_ERBIJ } from "./plannen.js?v=2";
+import { GEDAAN_ERBIJ } from "./gedaan.js?v=5";
 
 const WIT = "#f5f0e4";
 
@@ -446,7 +446,7 @@ export const PLEKGEBOUWEN = {
   ...Object.fromEntries(Object.entries(BESTAAND).map(([k, [naam, zoek]]) => [k, { naam, zoek, ...PLEK_MAAT[k], teken: PLEK_TEKENING[k] }])),
 };
 // Wat het meest zegt over een plan gaat voor: een biermuseum is eerder een brouwerij dan een museum
-const VOLGORDE = ["ophalen", "motorpak", "kostuumfilm", "kookwinkel", "tafel", "heer", "bierpul", "brouwerij", "curry", "sushi", "katten", "karaoke", "pool", "bowling", "steentjes", "italiereis", "japan", "noorwegen", "rotterdam", "vakantiepark", "pizza", "pannenkoek", "ijs", "boeken", "sterrenwacht", "rageroom", "kerstshow", "tanken", "escaperoom", "camera", "carrotcake", "platenzaak", "theater", "popcorn", "blokken", "podium", "bioscoop", "reuzenrad", "dierentuin", "plantenkas", "circuit", "tent", "kasteel", "museum", "chalet", "blokhut", "ijzerentoren", "londen", "wolkenkrabbers", "grieks", "italie", "pagode", "sporthal", "zwembad", "hotel", "bungalow", "vuurtoren", "feest", "cafe", "markt"];
+const VOLGORDE = ["ophalen", "motorpak", "ballet", "kostuumfilm", "kookwinkel", "tafel", "heer", "bierpul", "brouwerij", "curry", "sushi", "katten", "karaoke", "pool", "bowling", "steentjes", "italiereis", "japan", "noorwegen", "rotterdam", "vakantiepark", "pizza", "pannenkoek", "ijs", "boeken", "sterrenwacht", "rageroom", "kerstshow", "tanken", "escaperoom", "camera", "carrotcake", "platenzaak", "theater", "popcorn", "blokken", "podium", "bioscoop", "reuzenrad", "dierentuin", "plantenkas", "circuit", "tent", "kasteel", "museum", "chalet", "blokhut", "ijzerentoren", "londen", "wolkenkrabbers", "grieks", "italie", "pagode", "sporthal", "zwembad", "hotel", "bungalow", "vuurtoren", "feest", "cafe", "markt"];
 
 /** Welk gebouw hoort bij dit plan? Zelf gekozen gaat voor; anders past de naam; anders een gewoon huis. */
 export function gebouwVoor(plek) {

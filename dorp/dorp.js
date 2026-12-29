@@ -6,14 +6,14 @@ import { bijInlogWijziging } from "../gedeeld/inloggen.js";
 import { laatstBezocht, markeerBezocht } from "../gedeeld/nieuw.js?v=202612202330";
 import { opgeslagen } from "../gedeeld/opslaan.js?v=1";
 import { maakBeeld } from "./beeld.js?v=29";
-import { bouwWereld, datumTekst } from "./wereld.js?v=28";
+import { bouwWereld, datumTekst } from "./wereld.js?v=29";
 import { PLEKKEN, WEERKEUZES, gekozenWeer, haalWeer, kiesPlek, plekNu, uurVoor, weerZin, zoekPlek, zonNu } from "./lucht.js?v=4";
 import { haalNoorderlicht, hemelVan, kalender, klokTijd, laadSterren } from "./sterren.js?v=5";
 import { effectVanVandaag } from "./knop.js?v=5";
 import { klem, maakVel } from "./papier.js?v=4";
 import { dakVan, feestVan, komende } from "./feestdagen.js?v=7";
-import { terreinTegels, vulPlattegrond } from "./plattegrond.js?v=3";
-import { PLEKGEBOUWEN } from "./reserve.js?v=13";
+import { terreinTegels, vulPlattegrond } from "./plattegrond.js?v=4";
+import { PLEKGEBOUWEN } from "./reserve.js?v=14";
 import * as G from "./gebouwen.js?v=10";
 import { PAKKEN } from "./verkleed.js?v=7";
 import { VISSER, gevangen } from "./kade.js?v=3";
@@ -457,7 +457,7 @@ async function pakKrant() {
   sluitBladen();
   if (!krantblad) {
     try {
-      [krantblad] = await Promise.all([import("./krantblad.js?v=7"), laadOpmaak("krant.css?v=1"), laadLetters()]);
+      [krantblad] = await Promise.all([import("./krantblad.js?v=8"), laadOpmaak("krant.css?v=1"), laadLetters()]);
     } catch {
       return meld("De krant is er nog niet. Check je internet.");
     }

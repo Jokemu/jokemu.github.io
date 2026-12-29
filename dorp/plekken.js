@@ -1181,7 +1181,7 @@ const escaperoom = {
 
 const theater = {
   naam: "Theater", breed: 146, hoog: 122,
-  zoek: /theater|ballet|voorstelling|opera|musical|cabaret|\bdans/,
+  zoek: /theater|voorstelling|opera|musical|cabaret|\bdans/,
   teken(p) {
     const { c } = p;
     p.blok("#cfc6b6", 0, -4, 146, 4.4, { diep: 0.6 });

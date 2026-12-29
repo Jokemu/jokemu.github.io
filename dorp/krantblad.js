@@ -4,10 +4,10 @@
 //     items     alles wat in het dorp staat, om plaatjes van te maken
 //     fotosVan  (van, tot) → belofte van foto's die in die week bij een plan zijn gezet
 
-import { NAAM, dagTekst, maakKrant, weekVerder, zondagVan } from "./krant.js?v=7";
+import { NAAM, dagTekst, maakKrant, weekVerder, zondagVan } from "./krant.js?v=8";
 import { klem, maakVel, zetVel } from "./papier.js?v=4";
 import * as G from "./gebouwen.js?v=10";
-import { PLEKGEBOUWEN } from "./reserve.js?v=13";
+import { PLEKGEBOUWEN } from "./reserve.js?v=14";
 import { kuikenSvg, kuikenVoor } from "../kip/tekeningen.js?v=202612230900";
 
 const el = (tag, klas = "", ...inhoud) => {
