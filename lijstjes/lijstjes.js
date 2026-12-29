@@ -2,9 +2,9 @@
 // klaar is. Het adres van een lijstje is lijstjes/#<id>, dus een tegel op het beginscherm kan er recht naartoe.
 
 import { GEBRUIKERS, naamVan } from "../gedeeld/firebase.js";
-import { extrasVan, laat, volgNeemt } from "../gedeeld/gasten.js?v=1";
+import { extrasVan, laat, volgNeemt } from "../gedeeld/gasten.js?v=2";
 import { bijInlogWijziging } from "../gedeeld/inloggen.js";
-import { WEG, volgLijstjes } from "../gedeeld/lijstjes.js?v=1";
+import { WEG, volgLijstjes } from "../gedeeld/lijstjes.js?v=2";
 import { markeerBezocht } from "../gedeeld/nieuw.js?v=202612202330";
 import { magZien } from "../gedeeld/proef.js?v=1";
 import { GROEPEN, KLEUREN, PLATEN, isDonker, kleurVan, magneet, plaatVan, stukjes } from "./platen.js?v=1";

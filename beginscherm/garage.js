@@ -10,7 +10,7 @@ import { kipSvg } from "../kip/tekeningen.js?v=202612230900";
 import { tegelStijl, tegelSvg } from "../quotes/tegel.js?v=11";
 import { zonNu } from "../dorp/lucht.js?v=3";
 import { maakGlas } from "../gedeeld/glas.js?v=1";
-import { opBeginscherm } from "../gedeeld/lijstjes.js?v=1";
+import { opBeginscherm } from "../gedeeld/lijstjes.js?v=2";
 import { isDonker, kleurVan, magneet } from "../lijstjes/platen.js?v=1";
 
 const $ = (id) => document.getElementById(id);

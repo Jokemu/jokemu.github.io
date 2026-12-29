@@ -8,7 +8,7 @@
 
 import { deleteField, doc, onSnapshot, setDoc } from "https://www.gstatic.com/firebasejs/12.11.0/firebase-firestore.js";
 import { db, naamVan } from "./firebase.js";
-import { bewaarKopie, nieuweCode, trekIn } from "./gasten.js?v=1";
+import { bewaarKopie, nieuweCode, trekIn } from "./gasten.js?v=2";
 
 export const nieuwId = () => Date.now().toString(36) + Math.random().toString(36).slice(2, 7);
 /** Hiermee haal je iets weg: `zet(id, { dingen: { abc: WEG } })`. */

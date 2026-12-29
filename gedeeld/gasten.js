@@ -4,8 +4,13 @@
 //   gastlijsten/{code}                { naam, kleur, plaat, van, kopjes, dingen: { id: { tekst, kop, volg, klaar } } }
 //   gastlijsten/{code}/neemt/{ding}   { wie, op } en bij iets extra's ook { tekst }; ding is een id van het lijstje, of extra1 tot extra20
 
-import { collection, deleteDoc, doc, onSnapshot, setDoc } from "https://www.gstatic.com/firebasejs/12.11.0/firebase-firestore.js";
-import { db } from "./firebase.js";
+import { initializeApp } from "https://www.gstatic.com/firebasejs/12.11.0/firebase-app.js";
+import { collection, deleteDoc, doc, initializeFirestore, onSnapshot, setDoc } from "https://www.gstatic.com/firebasejs/12.11.0/firebase-firestore.js";
+import { app, db as metInlog } from "./firebase.js";
+
+let db = metInlog;
+/** Voor de gastpagina: een eigen verbinding zonder inlog. Zo krijgt iedereen daar hetzelfde te zien, ook Jochem en Emma zelf. */
+export const zonderInlog = () => { db = initializeFirestore(initializeApp(app.options, "gast"), {}); };
 
 export const LANGSTE_NAAM = 30;
 export const LANGSTE_EXTRA = 80;

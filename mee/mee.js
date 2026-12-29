@@ -1,7 +1,7 @@
 // Wat een gast ziet: één lijstje van iemand anders, zonder inloggen. De code staat achter het # in de link, dus die komt
 // niet bij de server terecht. Je vult één keer je naam in en tikt op wat je op je neemt.
 
-import { LANGSTE_EXTRA, LANGSTE_NAAM, extrasVan, isCode, laat, neem, neemExtra, volgKopie, volgNeemt } from "../gedeeld/gasten.js?v=1";
+import { LANGSTE_EXTRA, LANGSTE_NAAM, extrasVan, isCode, laat, neem, neemExtra, volgKopie, volgNeemt, zonderInlog } from "../gedeeld/gasten.js?v=2";
 import { laatMeelopen } from "../lijstjes/meelopen.js?v=1";
 import { kleurVan, magneet, stukjes } from "../lijstjes/platen.js?v=1";
 import { tafereel } from "../lijstjes/tafereel.js?v=1";
@@ -9,6 +9,8 @@ import { tafereel } from "../lijstjes/tafereel.js?v=1";
 const $ = (id) => document.getElementById(id);
 const el = (tag, klas = "", ...inhoud) => { const e = document.createElement(tag); if (klas) e.className = klas; e.append(...inhoud.flat().filter((i) => i != null && i !== false && i !== "")); return e; };
 const knop = (klas, tekst, doe, label) => { const k = el("button", klas, tekst); k.type = "button"; if (label) k.setAttribute("aria-label", label); k.addEventListener("click", doe); return k; };
+
+zonderInlog();
 
 const NAAM = "mee-naam";
 let code = "";

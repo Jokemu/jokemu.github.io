@@ -8,7 +8,7 @@ import { berekenVerbruik, eenOp, getal, korteDatum } from "../gedeeld/verbruik.j
 import { GEBRUIKERS } from "../gedeeld/firebase.js";
 import { kipSvg } from "../kip/tekeningen.js?v=202612230900";
 import { tegelStijl, tegelSvg } from "../quotes/tegel.js?v=11";
-import { opBeginscherm } from "../gedeeld/lijstjes.js?v=1";
+import { opBeginscherm } from "../gedeeld/lijstjes.js?v=2";
 import { isDonker, kleurVan, magneet, stukjes } from "../lijstjes/platen.js?v=1";
 import { tafereel } from "../lijstjes/tafereel.js?v=1";
 import { wijzerSvg, zetWijzer } from "./wijzer.js?v=1";
