@@ -112,7 +112,6 @@ lijstjes/                         Lijstjes: een koelkast met zelfgemaakte lijstj
   index.html, lijstjes.css        opbouw en opmaak
   lijstjes.js                     werking (afvinken, regels slepen, maken en aanpassen)
   platen.js, platen.css           de magneten, en de taferelen die voller worden bij elk vinkje (ook voor het beginscherm)
-  dingletters.js, .css            het woord Lijstjes, geschreven met dingen (een duimstok, een kaars, …)
   meerplaten.js                   nog zeventien plaatjes (toevoegen mag, zet ze ook bij GROEPEN in platen.js)
   knipsels.js                     kleine papieren dingen waar de plaatjes uit bestaan
   sjablonen.js                    de sjablonen waarmee je kunt beginnen (toevoegen mag)

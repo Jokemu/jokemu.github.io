@@ -9,7 +9,6 @@ import { GEBRUIKERS } from "../gedeeld/firebase.js";
 import { eiSvg, kipSvg, kuikenSvg, kuikenVoor } from "../kip/tekeningen.js?v=202612230900";
 import { tegelStijl, tegelSvg } from "../quotes/tegel.js?v=11";
 import { opBeginscherm } from "../gedeeld/lijstjes.js?v=3";
-import { dingLetters } from "../lijstjes/dingletters.js?v=1";
 import { isDonker, kleurVan, magneet, stukjes } from "../lijstjes/platen.js?v=1";
 import { tafereel } from "../lijstjes/tafereel.js?v=1";
 import { indelen, stopIndelen } from "./indelen.js?v=2";
@@ -97,7 +96,7 @@ const TEGELS = {
   lijstjes: (onderdeel) => `
     <div class="tegel-inhoud">
       <div class="koelkast-boven">
-        ${naam("Lijstjes")}
+        ${naam(veiligeTekst(onderdeel.titel))}
         <span class="stand" id="lijstjes-samenvatting">Laden…</span>
       </div>
       <div class="koelkast-deur" id="lijstjes-blaadjes" aria-hidden="true"></div>
@@ -129,7 +128,6 @@ export function teken(vak, { groet, nieuws, doek, weer, onderdelen }) {
       return tegel;
     }),
   );
-  vak.querySelector(".tegel-lijstjes .naam")?.replaceChildren(...dingLetters());
   volgMaat($("quotes-wand"), tekenWand);
   volgMaat($("bord-briefjes"), tekenBriefjes);
   vak.querySelector('[data-plek="doek"]').append(doek);
