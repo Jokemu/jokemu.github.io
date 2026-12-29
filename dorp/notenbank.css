@@ -21,6 +21,7 @@
   color: var(--inkt);
   background: rgba(8, 12, 34, 0.58);
   outline: none;
+  touch-action: manipulation; /* snel achter elkaar tikken zoomt niet in */
   animation: noten-licht 0.25s;
 }
 
@@ -46,8 +47,9 @@
   position: relative;
   flex: none;
   z-index: 3;
-  min-height: calc(env(safe-area-inset-top) + clamp(238px, 31dvh, 262px));
-  padding: calc(env(safe-area-inset-top) + 74px) 14px 84px clamp(196px, 52%, 400px);
+  /* svh: anders verspringt alles als de adresbalk van je telefoon weggaat of terugkomt */
+  min-height: calc(env(safe-area-inset-top) + clamp(238px, 31svh, 262px));
+  padding: calc(env(safe-area-inset-top) + 74px) 14px 66px clamp(196px, 52%, 400px);
   background: #3f6d5e;
   box-shadow: 0 8px 18px -6px rgba(0, 0, 0, 0.6);
 }
@@ -67,8 +69,21 @@
   background: none;
 }
 
-.noten-praat {
+/* Alle zinnen liggen onzichtbaar op elkaar, zodat er altijd plek is voor de langste */
+.noten-woorden {
   position: relative;
+  display: grid;
+  align-items: start;
+}
+
+.noten-maat {
+  visibility: hidden;
+}
+
+.noten-praat,
+.noten-maat {
+  grid-area: 1 / 1;
+  box-sizing: border-box;
   width: fit-content;
   max-width: 440px;
   margin: 0;
@@ -134,7 +149,8 @@
   flex: 1;
   width: 100%;
   max-width: 640px;
-  max-height: 620px;
+  /* Past op het scherm met de adresbalk in beeld. Gaat die weg, dan blijven de potten even groot. */
+  max-height: clamp(397px, 100svh - 356px - env(safe-area-inset-top) - env(safe-area-inset-bottom), 620px);
   margin: 0 auto 24px;
   display: grid;
   min-height: 0;

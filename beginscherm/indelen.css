@@ -106,6 +106,25 @@
   display: none;
 }
 
+/* Op een telefoon komt een brede tegel tot de rand van het scherm, en daar zit het terug- en vooruitvegen. Dan zit het
+   greepje onderaan in het midden. */
+@media (max-width: 999px) {
+  .hele-breedte > .greep {
+    right: calc(50% - 45px);
+    width: 90px;
+    height: 40px;
+  }
+
+  .hele-breedte > .greep::after {
+    right: 22px;
+    bottom: 7px;
+    width: 46px;
+    height: 0;
+    border-width: 0 0 6px;
+    border-radius: 3px;
+  }
+}
+
 .aan-rechts > .greep {
   right: auto;
   left: 0;
@@ -130,6 +149,7 @@
   padding: 8px 8px 10px 16px;
   border: 1px solid var(--rand);
   border-radius: 22px;
+  touch-action: manipulation;
   background: light-dark(#fff, #262321);
   color: var(--tekst);
   box-shadow: 0 14px 40px -8px rgba(20, 14, 8, 0.45);

@@ -11,8 +11,8 @@ import { tegelStijl, tegelSvg } from "../quotes/tegel.js?v=11";
 import { opBeginscherm } from "../gedeeld/lijstjes.js?v=3";
 import { isDonker, kleurVan, magneet, stukjes } from "../lijstjes/platen.js?v=1";
 import { tafereel } from "../lijstjes/tafereel.js?v=1";
-import { indelen, stopIndelen } from "./indelen.js?v=1";
-import { bijVorm, indelingVan, vormNu, zetNeer } from "./indeling.js?v=1";
+import { indelen, stopIndelen } from "./indelen.js?v=2";
+import { bijVorm, indelingVan, vormNu, zetNeer } from "./indeling.js?v=2";
 import { wijzerSvg, zetWijzer } from "./wijzer.js?v=1";
 
 const SOORTEN_KLUSSEN = ["Nodig", "Comfort", "Esthetisch"];

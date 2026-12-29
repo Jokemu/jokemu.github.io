@@ -4,9 +4,13 @@
 //   Grootte    aan het hoekje van een tegel trekken, of een tegel aantikken en het onderin kiezen
 //   Toetsen    pijltjes verplaatsen de tegel waar je op staat, Escape stopt
 //
+// Zolang je bezig bent kun je niet per ongeluk op een andere pagina komen. Een telefoon ziet een beweging vanaf de rand
+// van het scherm namelijk als terug- of vooruitvegen, en het hoekje van een brede tegel zit precies daar. Daarom staat er
+// een extra stap in de geschiedenis: terug betekent dan stoppen met indelen, en vooruit is er niks meer.
+//
 // Elke verandering wordt meteen bewaard en is terug te draaien met het pijltje in de balk.
 
-import { HOOGTES, alsTekst, dichtstbij, kolommen, leg, zetNeer } from "./indeling.js?v=1";
+import { HOOGTES, alsTekst, dichtstbij, kolommen, leg, zetNeer } from "./indeling.js?v=2";
 
 const BREEDTES = { 2: ["Half", "Heel"], 4: ["Kwart", "Half", "Driekwart", "Heel"] };
 const HOOG = ["Laag", "Gewoon", "Hoog"];
@@ -33,6 +37,9 @@ const balkHtml = (breed) => `
   </div>
   <p class="indeel-stand" role="status"></p>`;
 
+// Ververst tijdens het indelen: dan is die extra stap niet meer nodig
+if (history.state?.deeltIn) history.replaceState(null, "");
+
 let bezig = null;
 export const stopIndelen = () => bezig?.();
 
@@ -49,6 +56,7 @@ export function indelen(vak, { rijen, standaard, bewaar, klaar }) {
   let gekozen = "";
   let sleep = null; // de tegel die je vasthoudt
   let trek = null; // de tegel waar je het hoekje van vasthoudt
+  let vast = 0; // wanneer je voor het laatst iets vasthad
 
   const tegels = () => [...vak.children].filter((t) => t.dataset.tegel);
   const tegelVan = (id) => tegels().find((t) => t.dataset.tegel === id);
@@ -80,6 +88,15 @@ export function indelen(vak, { rijen, standaard, bewaar, klaar }) {
   }
   vak.append(plekje);
   document.body.append(balk);
+
+  const { scrollRestoration } = history;
+  history.scrollRestoration = "manual"; // anders springt de pagina als de extra stap weer weg is
+  history.pushState({ deeltIn: true }, "");
+  luister(window, "popstate", () => {
+    // Was je net aan het slepen, dan was het geen echte veeg terug
+    if (Date.now() - vast < 1000) history.pushState({ deeltIn: true }, "");
+    else stop();
+  });
 
   // ---------- Verleggen ----------
 
@@ -221,6 +238,7 @@ export function indelen(vak, { rijen, standaard, bewaar, klaar }) {
   }
 
   function volg() {
+    vast = Date.now();
     const { tegel, maat, gx, gy, x, y } = sleep;
     const kader = vak.getBoundingClientRect();
     const { stapX, stapY } = maten();
@@ -306,8 +324,12 @@ export function indelen(vak, { rijen, standaard, bewaar, klaar }) {
   };
   luister(vak, "touchstart", (e) => {
     const tegel = e.target.closest(".tegel");
+    if (e.target.closest(".greep")) {
+      if (e.cancelable) e.preventDefault(); // geen veeg en geen tik, alleen trekken
+      return vingerWeg();
+    }
     // Schuift de pagina nog door, dan is deze vinger er om dat te stoppen (`cancelable` is dan niet waar)
-    if (!e.cancelable || e.touches.length > 1 || !tegel || e.target.closest(".greep") || sleep) return vingerWeg();
+    if (!e.cancelable || e.touches.length > 1 || !tegel || sleep) return vingerWeg();
     const { clientX: x, clientY: y } = e.touches[0];
     vinger = { x, y, wacht: setTimeout(() => vinger && til(tegel, vinger.x, vinger.y), VASTHOUDEN) };
   }, { passive: false });
@@ -341,15 +363,16 @@ export function indelen(vak, { rijen, standaard, bewaar, klaar }) {
     kies(id);
     e.target.setPointerCapture(e.pointerId);
     const links = tegel.classList.contains("aan-rechts");
-    trek = { id: e.pointerId, tegel: id, begin: rijen, links, boven: tegel.offsetTop, kant: tegel.offsetLeft + (links ? tegel.offsetWidth : 0), plek: leg(rijen).get(id) };
+    trek = { id: e.pointerId, tegel: id, begin: rijen, links, x: e.clientX, y: e.clientY + scrollY, breed: tegel.offsetWidth, hoog: tegel.offsetHeight, plek: leg(rijen).get(id) };
+    vast = Date.now();
     tegel.classList.add("trekt");
   }
   function trekHoek(e) {
     const { kier, stapX, stapY } = maten();
-    const kader = vak.getBoundingClientRect();
-    const [x, y] = [e.clientX - kader.left, e.clientY - kader.top];
-    const b = klem(Math.round(((trek.links ? trek.kant - x : x - trek.kant) + kier) / stapX), 1, breed - (trek.links ? 0 : trek.plek.x));
-    const hoog = (y - trek.boven + kier) / stapY;
+    vast = Date.now();
+    const dx = (e.clientX - trek.x) * (trek.links ? -1 : 1);
+    const b = klem(Math.round((trek.breed + dx + kier) / stapX), 1, breed - (trek.links ? 0 : trek.plek.x));
+    const hoog = (trek.hoog + e.clientY + scrollY - trek.y + kier) / stapY;
     const h = HOOGTES.reduce((beste, k) => (Math.abs(k - hoog) < Math.abs(beste - hoog) ? k : beste));
     verleg(metMaat(trek.begin, trek.tegel, b, h));
     werkBalkBij();
@@ -357,6 +380,7 @@ export function indelen(vak, { rijen, standaard, bewaar, klaar }) {
   function laatHoekLos() {
     const { begin, tegel } = trek;
     trek = null;
+    vast = Date.now();
     netGesleept = true;
     tegelVan(tegel)?.classList.remove("trekt");
     legVast(begin);
@@ -411,6 +435,14 @@ export function indelen(vak, { rijen, standaard, bewaar, klaar }) {
       t.classList.remove("gekozen", "in-hand", "trekt");
       t.querySelector(".greep")?.remove();
     }
+    // Tik je twee keer op Klaar, dan komt de tweede op de tegel eronder terecht
+    const even = new AbortController();
+    vak.addEventListener("click", (e) => e.preventDefault(), { capture: true, signal: even.signal });
+    setTimeout(() => even.abort(), 500);
+    if (history.state?.deeltIn) {
+      addEventListener("popstate", () => (history.scrollRestoration = scrollRestoration), { once: true });
+      history.back();
+    } else history.scrollRestoration = scrollRestoration;
     klaar();
   }
   bezig = stop;

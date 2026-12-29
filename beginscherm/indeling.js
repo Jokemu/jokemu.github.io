@@ -141,6 +141,7 @@ export function zetNeer(vak, rijen, { volgorde = true } = {}) {
     t.style.gridArea = `${p.y + 1} / ${p.x + 1} / span ${p.h} / span ${p.b}`;
     // Aan de rechterkant kun je alleen naar links groter maken
     t.classList.toggle("aan-rechts", p.x > 0 && p.x + p.b === breed);
+    t.classList.toggle("hele-breedte", p.b === breed);
   }
   if (volgorde) {
     [...plekken].filter(([id]) => tegels.has(id)).sort(([, a], [, b]) => a.y - b.y || a.x - b.x).forEach(([id], i) => {

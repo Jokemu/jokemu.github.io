@@ -17,9 +17,9 @@ import { volgLijstjes } from "./gedeeld/lijstjes.js?v=3";
 import { magZien } from "./gedeeld/proef.js?v=4";
 import { maakDorpTegel } from "./dorp/tegel.js?v=33";
 import * as garage from "./beginscherm/garage.js?v=7";
-import * as tegels from "./beginscherm/tegels.js?v=7";
+import * as tegels from "./beginscherm/tegels.js?v=8";
 import { ONDERDELEN } from "./beginscherm/onderdelen.js?v=2";
-import { bewaarTegels, openKiezen, volgKeuze } from "./beginscherm/kiezen.js?v=3";
+import { bewaarTegels, openKiezen, volgKeuze } from "./beginscherm/kiezen.js?v=4";
 import { wijzerSvg, zetWijzer } from "./beginscherm/wijzer.js?v=1";
 
 const $ = (id) => document.getElementById(id);

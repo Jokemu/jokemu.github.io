@@ -6,7 +6,7 @@
 
 import { doc, onSnapshot, setDoc } from "https://www.gstatic.com/firebasejs/12.11.0/firebase-firestore.js";
 import { db } from "../gedeeld/firebase.js";
-import { alsTekst, schoneIndeling } from "./indeling.js?v=1";
+import { alsTekst, schoneIndeling } from "./indeling.js?v=2";
 
 const DRIE = [["plat", "Plat"], ["beetje", "Beetje"], ["3d", "3D"]];
 

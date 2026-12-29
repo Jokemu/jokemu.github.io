@@ -51,6 +51,16 @@ const PRAAT = [
   "Nee, u kunt hier niet pinnen.",
 ];
 
+const WELKOM = "Welkom bij de Notenbank. Kijken mag, opeten niet.";
+const KLAAR = "De overeenkomst ligt klaar. Twee keer printen en allebei tekenen.";
+const OPEN = {
+  niks: "Er ligt niks open. Rustig zo.",
+  een: (c) => `Nog ${eikels(c)} te gaan. Kijkt er iemand mee? Tik op mij.`,
+  meer: (n) => `Er liggen ${n} mapjes open. Kijkt er iemand mee? Tik op mij.`,
+};
+/** Alles wat veel ruimte vraagt. De balie is zo hoog als de langste zin, dus er verspringt niks als hij iets anders zegt. */
+const ZINNEN = [WELKOM, KLAAR, OPEN.niks, OPEN.een(123450), OPEN.meer(10), ...PRAAT, ...Object.values(POTTEN).flatMap(([, ...zinnen]) => zinnen)];
+
 let blad = null;
 let v = null; // wat er op het scherm staat
 let o = null;
@@ -85,12 +95,14 @@ export function openNotenbank(opties) {
   for (const d of [achtergrond, doek]) d.setAttribute("aria-hidden", "true");
   const praat = el("p", "noten-praat");
   praat.setAttribute("role", "status");
+  const woorden = el("div", "noten-woorden", praat, ZINNEN.map((zin) => el("span", "noten-maat", zin)));
+  for (const zin of woorden.querySelectorAll(".noten-maat")) zin.setAttribute("aria-hidden", "true");
   const directeur = knop("noten-directeur", "", () => (v.kast ? (zeg(PRAAT[v.praatje++ % PRAAT.length]), (v.blijTot = performance.now() + 900)) : opSlot()), "De directeur");
   const dicht = knop("noten-dicht", "", sluitNotenbank, "Weg uit de Notenbank");
   dicht.innerHTML = `<svg width="16" height="16" viewBox="0 0 16 16" aria-hidden="true"><path d="M3 3l10 10M13 3L3 13" stroke="currentColor" stroke-width="1.6" stroke-linecap="round"/></svg>`;
   const inhoud = el("div", "noten-inhoud");
   const achter = el("div", "noten-achter", inhoud);
-  const rol = el("div", "noten-in", el("header", "noten-balie", achtergrond, doek, directeur, praat), achter);
+  const rol = el("div", "noten-in", el("header", "noten-balie", achtergrond, doek, directeur, woorden), achter);
   blad.append(rol, dicht);
   v = { achtergrond, doek, praat, directeur, inhoud, achter, rol, scherm: "open", id: null, betaalt: null, net: null, praatje: 0, blijTot: 0, potten: new Map(), stuks: new Map(), beeldje: 0, pdf: null, kast: null, getikt: [], keer: {}, wegOm: 0 };
   document.body.append(blad);
@@ -99,7 +111,7 @@ export function openNotenbank(opties) {
   meetBalie();
   schilderKluis();
   zetKast();
-  zeg("Welkom bij de Notenbank. Kijken mag, opeten niet.");
+  zeg(WELKOM);
   document.addEventListener("visibilitychange", opzij);
   blad.focus({ preventScroll: true });
   v.beeldje = requestAnimationFrame(lus);
@@ -220,7 +232,7 @@ function opSlot() {
   if (v.pdf) { URL.revokeObjectURL(v.pdf); v.pdf = null; }
   zetKast();
   if (!o.rustig) v.kast.animate([{ transform: "translateX(-103%)" }, { transform: "none" }], { duration: 260, easing: "cubic-bezier(0.2, 0.7, 0.3, 1)" });
-  zeg("Welkom bij de Notenbank. Kijken mag, opeten niet.");
+  zeg(WELKOM);
 }
 /** Ben je langer dan een minuut weg, dan is de kast weer dicht. */
 function opzij() {
@@ -237,9 +249,7 @@ function maakDeur() {
 
 function begroet() {
   const open = o.stand().leningen.filter((l) => l.open);
-  zeg(!open.length ? "Er ligt niks open. Rustig zo."
-    : open.length === 1 ? `Nog ${eikels(open[0].open)} te gaan. Kijkt er iemand mee? Tik op mij.`
-      : `Er liggen ${open.length} mapjes open. Kijkt er iemand mee? Tik op mij.`);
+  zeg(!open.length ? OPEN.niks : open.length === 1 ? OPEN.een(open[0].open) : OPEN.meer(open.length));
 }
 function naar(scherm, id = null) {
   Object.assign(v, { scherm, id, betaalt: null });
@@ -400,7 +410,7 @@ function nieuwBlad() {
     if (keuze.soort === "maand" && !(afspraak.bedrag = centen(perMaand.value))) return mis("Vul in hoeveel er per maand terugkomen.", perMaand);
     if (keuze.soort === "datum" && !(afspraak.datum = dag.value)) return mis("Kies een dag.", dag);
     const wat = { lener: keuze.lener, gever: keuze.lener === a ? b : a, bedrag: c, waarvoor: waarvoor.value.trim(), afspraak, regels: regels.waarde() };
-    zeg("De overeenkomst ligt klaar. Twee keer printen en allebei tekenen.");
+    zeg(KLAAR);
     naar("contract", o.bank.leen(wat));
   });
   return [vorm];
