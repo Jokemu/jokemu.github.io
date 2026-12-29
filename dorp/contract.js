@@ -81,10 +81,10 @@ export function tekenContract(c, lening, naamVan, res) {
 
   // Wie, wat, hoeveel
   schrijf(`${lener} leent van ${gever}`, 105, 68, 7.4, { dik: 700, letter: KOP, lijn: "center" });
-  schrijf(vol(lening.bedrag), 105, 83.5, 17, { dik: 700, letter: KOP, lijn: "center", kleur: GROEN });
-  let y = 91;
+  schrijf(vol(lening.bedrag), 105, 81.5, 17, { dik: 700, letter: KOP, lijn: "center", kleur: GROEN });
+  let y = 92.5;
   if (lening.waarvoor) { c.font = `400 4.6px ${TEKST}`; const [eerste, ...meer] = regels(c, `voor ${lening.waarvoor}`, 140); schrijf(meer.length ? `${eerste}…` : eerste, 105, y, 4.6, { lijn: "center", kleur: ZACHT }); }
-  y = 103;
+  y = 104;
   schrijf("Dit spreken we af", 26, y, 6.4, { dik: 700, letter: KOP });
   y += 7.6;
   const punten = [
@@ -111,7 +111,8 @@ export function tekenContract(c, lening, naamVan, res) {
   // Het strookje onderaan: tien eikels en verder niks, dus wie het ziet hangen weet van niks
   y = 248;
   c.strokeStyle = "rgba(31, 42, 56, 0.55)"; c.lineWidth = 0.25; c.setLineDash([2, 1.6]); c.beginPath(); c.moveTo(17, y); c.lineTo(193, y); c.stroke(); c.setLineDash([]);
-  schrijf(`Knip dit strookje af en hang het op. Bij elke ${euro(Math.round(lening.bedrag / 10))} die terug is kleur je een eikel in. Er staat niks bij, dus niemand weet wat het is.`, 105, y - 2.4, 2.7, { lijn: "center", kleur: ZACHT });
+  schrijf(`Knip dit strookje af en hang het op. Bij elke ${euro(Math.round(lening.bedrag / 10))} die terug is kleur je een eikel in.`, 105, y - 7.4, 3.5, { lijn: "center", kleur: ZACHT });
+  schrijf("Er staat niks bij, dus niemand weet wat het is.", 105, y - 2.6, 3.5, { lijn: "center", kleur: ZACHT });
   for (let i = 0; i < 10; i++) eikelLijn(c, 33 + i * 16, y + 16.6, 1.65);
 }
 
