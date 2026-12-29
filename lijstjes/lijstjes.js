@@ -6,6 +6,7 @@ import { extrasVan, laat, volgNeemt } from "../gedeeld/gasten.js?v=1";
 import { bijInlogWijziging } from "../gedeeld/inloggen.js";
 import { WEG, volgLijstjes } from "../gedeeld/lijstjes.js?v=1";
 import { markeerBezocht } from "../gedeeld/nieuw.js?v=202612202330";
+import { magZien } from "../gedeeld/proef.js?v=1";
 import { GROEPEN, KLEUREN, PLATEN, isDonker, kleurVan, magneet, plaatVan, stukjes } from "./platen.js?v=1";
 import { laatMeelopen } from "./meelopen.js?v=1";
 import { tafereel } from "./tafereel.js?v=1";
@@ -498,7 +499,7 @@ function meld(tekst, terug) {
 bijInlogWijziging((gebruiker) => {
   kast?.stop();
   kast = null;
-  if (!gebruiker) {
+  if (!gebruiker || !magZien("lijstjes", gebruiker.email)) {
     location.replace("../"); // Inloggen gebeurt op de startpagina
     return;
   }

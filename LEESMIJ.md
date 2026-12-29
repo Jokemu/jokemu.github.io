@@ -197,6 +197,7 @@ gedeeld/                          code die meerdere pagina's gebruiken
   lijstjes.js                     de lijstjes bewaren (database: `dorp/lijstjes`, en `dorp/lijstjes-<naam>` voor wat alleen van jou is)
   zwengelkastjes.js               zelfgemaakte zwengelkastjes (database: `dorp`, `zwengelkastjes` en `zwengel-<naam>`)
   terug.css, terug.js             de terugknop: een rondje glas linksboven, op elke pagina hetzelfde
+  proef.js                        wat nog getest wordt en wie het al mag zien (nu: lijstjes, alleen Jochem)
   zweven.js                       laat de zwevende knoppen opzij gaan terwijl je naar beneden leest
   glas.css, glas.js               helder glas dat de pagina eronder breekt (echt breken kan alleen in Chrome, Edge en Android)
   reacties.js, reacties.css       hartje, lach, ster en duim

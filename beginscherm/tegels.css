@@ -52,6 +52,15 @@
     gap: 10px;
   }
 
+  .tegels.zonder-lijstjes {
+    grid-template-areas:
+      "porsche porsche"
+      "logboek logboek"
+      "kaart bord"
+      "kip quotes"
+      "dorp dorp";
+  }
+
   .tegels.met-eigen {
     grid-template-areas:
       "porsche porsche"
@@ -782,6 +791,13 @@
         "logboek logboek bord bord kaart kaart quotes quotes"
         "lijstjes lijstjes lijstjes dorp dorp dorp dorp dorp";
       gap: 14px;
+    }
+
+    .tegels.zonder-lijstjes {
+      grid-template-areas:
+        "porsche porsche porsche porsche kaart kaart kip kip"
+        "logboek logboek bord bord kaart kaart quotes quotes"
+        "dorp dorp dorp dorp dorp dorp dorp dorp";
     }
 
     .tegels.met-eigen {

@@ -11,7 +11,6 @@ import { tegelStijl, tegelSvg } from "../quotes/tegel.js?v=11";
 import { opBeginscherm } from "../gedeeld/lijstjes.js?v=1";
 import { isDonker, kleurVan, magneet, stukjes } from "../lijstjes/platen.js?v=1";
 import { tafereel } from "../lijstjes/tafereel.js?v=1";
-import { ONDERDELEN } from "./onderdelen.js?v=2";
 import { wijzerSvg, zetWijzer } from "./wijzer.js?v=1";
 
 const SOORTEN_KLUSSEN = ["Nodig", "Comfort", "Esthetisch"];
@@ -106,13 +105,13 @@ const TEGELS = {
 };
 
 /** Tekent alles in `vak`. De begroeting, het nieuws en het dorp bestaan al en krijgen hier hun plek. */
-export function teken(vak, { groet, nieuws, doek, weer }) {
+export function teken(vak, { groet, nieuws, doek, weer, onderdelen }) {
   vak.innerHTML = `
     <header class="welkom"></header>
     <nav class="tegels" aria-label="Onderdelen"></nav>`;
   vak.querySelector(".welkom").append(groet, nieuws);
   vak.querySelector(".tegels").append(
-    ...ONDERDELEN.map((onderdeel) => {
+    ...onderdelen.map((onderdeel) => {
       const stijl = TEGELS[onderdeel.stijl] ? onderdeel.stijl : "algemeen";
       const tegel = document.createElement("a");
       tegel.href = `${onderdeel.id}/`;
@@ -123,10 +122,9 @@ export function teken(vak, { groet, nieuws, doek, weer }) {
     }),
   );
   // Lijstjes die zelf een tegel zijn (werkLijstjesBij)
-  const eigen = document.createElement("div");
-  eigen.className = "eigen";
-  eigen.id = "eigen-tegels";
-  vak.querySelector(".tegel-lijstjes").before(eigen);
+  const lijstjes = vak.querySelector(".tegel-lijstjes");
+  vak.querySelector(".tegels").classList.toggle("zonder-lijstjes", !lijstjes);
+  if (lijstjes) lijstjes.before(Object.assign(document.createElement("div"), { className: "eigen", id: "eigen-tegels" }));
   vak.querySelector('[data-plek="doek"]').append(doek);
   vak.querySelector('[data-plek="weer"]').append(weer);
 }

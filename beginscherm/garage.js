@@ -12,7 +12,6 @@ import { zonNu } from "../dorp/lucht.js?v=3";
 import { maakGlas } from "../gedeeld/glas.js?v=1";
 import { opBeginscherm } from "../gedeeld/lijstjes.js?v=1";
 import { isDonker, kleurVan, magneet } from "../lijstjes/platen.js?v=1";
-import { ONDERDELEN } from "./onderdelen.js?v=2";
 
 const $ = (id) => document.getElementById(id);
 const METERS = ["Comfort", "Nodig", "Esthetisch"]; // van links naar rechts
@@ -126,7 +125,7 @@ const EI = `
 // ---------------------------------------------------------------------------
 
 /** Tekent alles in `vak`. De begroeting, het nieuws en het dorp bestaan al en krijgen hier hun plek. */
-export function teken(vak, { groet, nieuws, doek, weer }) {
+export function teken(vak, { groet, nieuws, doek, weer, onderdelen }) {
   vak.innerHTML = `
     ${VERLOPEN}
     <div class="muur">
@@ -190,7 +189,7 @@ export function teken(vak, { groet, nieuws, doek, weer }) {
           <span class="nieuw" data-nieuw="logboek" hidden></span>
         </section>
         <nav class="balk" id="balk" aria-label="Alle onderdelen">
-          ${ONDERDELEN.map((o) => `<a href="${o.id}/"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="${o.icoon || "M6 12h12M12 6v12"}" /></svg>${veiligeTekst(o.kort || o.titel)}${o.id === "lijstjes" ? `<span class="nieuw" data-nieuw="lijstjes" hidden></span>` : ""}</a>`).join("")}
+          ${onderdelen.map((o) => `<a href="${o.id}/"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="${o.icoon || "M6 12h12M12 6v12"}" /></svg>${veiligeTekst(o.kort || o.titel)}${o.id === "lijstjes" ? `<span class="nieuw" data-nieuw="lijstjes" hidden></span>` : ""}</a>`).join("")}
         </nav>
         <section class="kaartje berichten" id="berichten" aria-label="Nieuw"><h2>Nieuw</h2></section>
       </div>

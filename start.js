@@ -14,6 +14,7 @@ import { db, naamVan, GEBRUIKERS } from "./gedeeld/firebase.js";
 import { koppelInlogformulier, bijInlogWijziging, uitloggen } from "./gedeeld/inloggen.js";
 import { laatstBezocht, tijdVan, laatsteReactieVan } from "./gedeeld/nieuw.js?v=202612202330";
 import { volgLijstjes } from "./gedeeld/lijstjes.js?v=1";
+import { magZien } from "./gedeeld/proef.js?v=1";
 import { maakDorpTegel } from "./dorp/tegel.js?v=32";
 import * as garage from "./beginscherm/garage.js?v=5";
 import * as tegels from "./beginscherm/tegels.js?v=4";
@@ -41,7 +42,7 @@ function huidigeWeekId() {
 const vak = $("startpagina");
 
 /** Deze blijven bestaan als je van beginscherm wisselt, ze krijgen alleen een andere plek. */
-const delen = { groet: $("begroeting"), nieuws: $("nieuws"), doek: $("dorp-doek"), weer: $("dorp-weer") };
+const delen = { groet: $("begroeting"), nieuws: $("nieuws"), doek: $("dorp-doek"), weer: $("dorp-weer"), onderdelen: [] };
 const instellingen = $("instellingen");
 const laatste = {}; // onderdeel-id → wat er voor het laatst binnenkwam, voor als je wisselt
 let scherm = null;
@@ -80,6 +81,7 @@ function zet(id, ...gegevens) {
 const nieuwsteTijd = (tijden) => Math.max(0, ...tijden.map(tijdVan));
 const actiesVanAnder = {}; // onderdeel-id → tijden (ms) van wat de ander daar deed
 let anderEmail = "";
+let wieErIs = ""; // logt er iemand anders in, dan begint het beginscherm opnieuw
 let ligtErEenEi = false;
 
 function werkNieuwBij(id, tijden) {
@@ -252,13 +254,24 @@ bijInlogWijziging((gebruiker) => {
     GEBRUIKERS.find((g) => g.email.toLowerCase() !== ikEmail)?.email || ""
   ).toLowerCase();
   const ik = ikEmail.split("@")[0];
+  if (wieErIs !== ikEmail) {
+    wieErIs = ikEmail;
+    scherm = null;
+    for (const oud of [laatste, actiesVanAnder]) for (const id of Object.keys(oud)) delete oud[id];
+    delen.onderdelen = ONDERDELEN.filter((o) => magZien(o.id, ikEmail)); // iets wat nog getest wordt ziet niet iedereen
+    for (const regel of document.querySelectorAll("[data-proef]")) regel.hidden = !magZien(regel.dataset.proef, ikEmail);
+  }
 
   stopLuisteren.push(
     volgKeuze(ik, toonScherm),
-    volgLijstjes(ikEmail, ({ lijsten }) => {
-      zet("lijstjes", lijsten);
-      werkNieuwBij("lijstjes", ACTIES_VAN_ANDER.lijstjes(lijsten));
-    }).stop,
+    ...(magZien("lijstjes", ikEmail)
+      ? [
+          volgLijstjes(ikEmail, ({ lijsten }) => {
+            zet("lijstjes", lijsten);
+            werkNieuwBij("lijstjes", ACTIES_VAN_ANDER.lijstjes(lijsten));
+          }).stop,
+        ]
+      : []),
     onSnapshot(
       collection(db, "klussen"),
       (snapshot) => {
