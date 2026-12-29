@@ -15,6 +15,13 @@ const draai = (p, x, y, hoek, teken, maat = 1) => { p.c.save(); p.c.translate(x,
 const vlam = (p, x, y, m = 1) => { p.vorm("#f3a63b", (c) => { c.moveTo(x, y - 8 * m); c.quadraticCurveTo(x + 3.6 * m, y - 2.6 * m, x, y); c.quadraticCurveTo(x - 3.6 * m, y - 2.6 * m, x, y - 8 * m); }, { diep: 0.2, rand: 0 }); p.vorm("#fff0b8", (c) => { c.moveTo(x, y - 5 * m); c.quadraticCurveTo(x + 1.7 * m, y - 1.8 * m, x, y - 0.6 * m); c.quadraticCurveTo(x - 1.7 * m, y - 1.8 * m, x, y - 5 * m); }, PLAT); };
 const glans = (p, x, y, r, kleur = "255, 214, 130") => { const g = p.c.createRadialGradient(x, y, 0, x, y, r); g.addColorStop(0, `rgba(${kleur}, 0.6)`); g.addColorStop(1, `rgba(${kleur}, 0)`); p.c.fillStyle = g; p.c.fillRect(x - r, y - r, r * 2, r * 2); };
 
+/** Een wijnglas met de voet op (x, y). */
+const glas = (p, x, y, m = 0.72) => draai(p, x, y, 0, (q) => {
+  q.vorm("rgba(222, 234, 236, 0.92)", (c) => { c.moveTo(-5, -22); c.quadraticCurveTo(-5, -10, 0, -9); c.quadraticCurveTo(5, -10, 5, -22); c.closePath(); }, { diep: 0.5 });
+  q.vorm("#a5303a", (c) => { c.moveTo(-4.4, -17); c.quadraticCurveTo(-4, -10.6, 0, -10); c.quadraticCurveTo(4, -10.6, 4.4, -17); c.closePath(); }, PLAT);
+  q.blok("#dbe6e8", -0.7, -9, 1.4, 9, PLAT);
+  el(q, "#dbe6e8", 0, 0.4, 4.4, 1.3, { diep: 0.4 });
+}, m);
 const boompje = (p, x, y, m, kleur = "#3f7550") => { for (const [h, b] of [[0, 17], [-13, 14], [-25, 10.6]]) p.veel(kleur, [[x - b * m, y + h * m], [x, y + (h - 21) * m], [x + b * m, y + h * m]], { diep: 0.7 }); };
 const cadeau = (p, x, y, b, h, kleur, lint) => { p.blok(kleur, x, y - h, b, h, { diep: 0.8 }); p.blok(lint, x + b / 2 - 1.6, y - h, 3.2, h, PLAT); p.blok(lint, x, y - h * 0.62, b, 2.8, PLAT); for (const d of [-1, 1]) el(p, lint, x + b / 2 + d * 3.6, y - h - 1.8, 3.6, 2, { scheef: d * -0.4, diep: 0.4 }); };
 const doos = (p, x, y, b, h, tint = "#c69a63") => { p.blok(tint, x, y - h, b, h, { diep: 0.9 }); p.c.fillStyle = "rgba(90, 55, 20, 0.22)"; p.c.fillRect(x, y - h + 6, b, 0.8); p.blok("#e6d3a8", x + b / 2 - 3, y - h, 6, h * 0.42, { diep: 0.2, rand: 0.2 }); };
@@ -38,12 +45,12 @@ export const PLATEN = {
     delen: [
       [8, (p) => { for (let i = 0; i < 9; i++) { const [x, y] = [14 + i * 21.5, -118 + Math.sin((i / 8) * Math.PI) * 14]; if (i) p.lijn("#5b4a3a", 0.8, [[x - 21.5, -118 + Math.sin(((i - 1) / 8) * Math.PI) * 14], [x, y]]); p.veel(FEL[i % 6], [[x - 5, y], [x + 5, y], [x, y + 12]], { diep: 0.5 }); } }],
       [0, (p) => { p.veel("#b0392e", [[88, -64], [112, -64], [116, -48], [84, -48]], { diep: 0.2 }); p.veel("#b0392e", [[84, -48], [116, -48], [118, -16], [100, -10], [82, -16]], { diep: 0.5 }); }],
-      [1, (p) => { for (const x of [46, 154]) { el(p, "#ffffff", x, -54, 17, 4.6, { diep: 0.7 }); el(p, "#e7dfcf", x, -54.4, 11, 2.7, PLAT); } }],
-      [2, (p) => { for (const x of [24, 71, 129, 176]) p.blok("#8f9b9f", x - 0.8, -58, 1.6, 9, { rond: 0.8, diep: 0.4 }); }],
+      [6, (p) => { p.vorm("#6d8fa8", (c) => { c.moveTo(146, -70); c.lineTo(168, -70); c.quadraticCurveTo(166, -60, 157, -60); c.quadraticCurveTo(148, -60, 146, -70); }, { diep: 0.7 }); for (const [x, y] of [[150, -71], [156, -72], [162, -71], [153, -75], [160, -75]]) el(p, "#6f9c52", x, y, 3.4, 3.2, { diep: 0.4 }); }],
+      [1, (p) => { for (const x of [36, 68, 134, 166]) { el(p, "#ffffff", x, -53, 12, 3.6, { diep: 0.7 }); el(p, "#e7dfcf", x, -53.3, 7.6, 2, PLAT); } }],
+      [2, (p) => { for (const x of [21, 52, 150, 181]) p.blok("#8f9b9f", x - 0.8, -57, 1.6, 8, { rond: 0.8, diep: 0.4 }); }],
       [5, (p) => { p.blok("#2e5d43", 128, -92, 11, 34, { rond: 3, diep: 0.8 }); p.blok("#2e5d43", 131.4, -102, 4.2, 12, { rond: 1, diep: 0.5 }); p.blok("#f4ecd6", 128, -80, 11, 11, PLAT); p.blok("#b0392e", 130.8, -104, 5.4, 6, { rond: 1, diep: 0.3 }); }],
-      [3, (p) => { for (const x of [68, 178]) { p.vorm("rgba(222, 234, 236, 0.92)", (c) => { c.moveTo(x - 5, -80); c.quadraticCurveTo(x - 5, -68, x, -67); c.quadraticCurveTo(x + 5, -68, x + 5, -80); c.closePath(); }, { diep: 0.5 }); p.vorm("#a5303a", (c) => { c.moveTo(x - 4.4, -75); c.quadraticCurveTo(x - 4, -68.6, x, -68); c.quadraticCurveTo(x + 4, -68.6, x + 4.4, -75); c.closePath(); }, PLAT); p.blok("#dbe6e8", x - 0.7, -67, 1.4, 9, PLAT); el(p, "#dbe6e8", x, -57.6, 4.4, 1.3, { diep: 0.4 }); } }],
+      [3, (p) => { for (const x of [27, 59, 143, 175]) glas(p, x, -59); }],
       [4, (p) => { for (const x of [83, 119]) { p.blok("#d9a53a", x - 3.4, -60, 6.8, 5, { rond: 1, diep: 0.5 }); p.blok("#fbf4e2", x - 1.9, -84, 3.8, 25, { rond: 0.8, diep: 0.6 }); } }],
-      [6, (p) => { p.vorm("#6d8fa8", (c) => { c.moveTo(20, -66); c.lineTo(42, -66); c.quadraticCurveTo(40, -56, 31, -56); c.quadraticCurveTo(22, -56, 20, -66); }, { diep: 0.7 }); for (const [x, y] of [[24, -67], [30, -68], [36, -67], [27, -71], [34, -71]]) el(p, "#6f9c52", x, y, 3.4, 3.2, { diep: 0.4 }); }],
       [7, (p) => { el(p, "#e9e2d2", 101, -56, 25, 5.4, { diep: 0.8 }); p.vorm("#b9713a", (c) => { c.moveTo(80, -58); c.bezierCurveTo(78, -80, 122, -82, 122, -58); c.closePath(); }, { diep: 0.9, rand: 0.4 }); for (const d of [-1, 1]) { draai(p, 101 + d * 16, -62, d * 0.9, (q) => { q.vorm("#a86230", (c) => c.ellipse(0, -5, 5.4, 8.4, 0, 0, ROND), { diep: 0.6 }); q.blok("#f4ecda", -1.5, -18, 3, 7, { rond: 1.4, diep: 0.4 }); }); } for (const x of [82, 90, 112, 120]) el(p, "#5f9150", x, -56, 4, 2.4, { diep: 0.3 }); }],
       [9, (p) => { for (const x of [83, 119]) { glans(p, x, -90, 26); vlam(p, x, -84); } }],
     ],
