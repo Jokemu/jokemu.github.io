@@ -74,6 +74,7 @@ button {
 /* ---------- Het vriesvak met de naam, en de naad van de deur ---------- */
 
 .koelkast {
+  display: flow-root;
   overflow-x: clip; /* de naad loopt door tot buiten beeld */
 }
 
@@ -244,11 +245,28 @@ a.blaadje:active {
 
 /* ---------- Eén lijstje van dichtbij ---------- */
 
+/* Dan is het vriesvak niet nodig: de lijst begint meteen, met alleen de terugknop erop */
+.dichtbij {
+  padding-top: calc(env(safe-area-inset-top) + 30px);
+}
+
+.dichtbij .vriesvak {
+  position: absolute;
+  inset: 0 0 auto;
+  z-index: 1;
+}
+
+.dichtbij h1,
+.dichtbij .vriesvak::before,
+.dichtbij .vriesvak::after {
+  display: none;
+}
+
 .blaadje.groot {
   max-width: 560px;
-  margin: 44px auto 0;
+  margin: 0 auto;
   padding: 0 18px calc(env(safe-area-inset-bottom) + 28px);
-  min-height: calc(100dvh - 140px);
+  min-height: calc(100dvh - 30px);
 }
 
 .magneetplek {
@@ -265,34 +283,21 @@ a.blaadje:active {
 }
 
 .beeld {
-  margin: 0 -18px 18px;
-  padding: 26px 0 0;
+  margin: 0 -18px 16px;
+  padding: 22px 0 0;
   overflow: hidden;
   background:
     linear-gradient(rgba(255, 255, 255, 0.16), rgba(0, 0, 0, 0.05)),
     var(--kleur);
 }
 
-.tafereel {
-  display: block;
-  width: min(88%, 380px);
-  height: auto;
+.beeld .tafereel {
+  width: min(68%, 320px);
   margin: 0 auto;
 }
 
-.tafereel.erbij {
-  animation: erbij 0.45s cubic-bezier(0.3, 1.6, 0.5, 1);
-  transform-origin: 50% 100%;
-}
-
-@keyframes erbij {
-  35% {
-    transform: scale(1.03, 0.97);
-  }
-}
-
 .groot h2 {
-  font-size: 38px;
+  font-size: 34px;
 }
 
 .blaadje .stand {
@@ -300,8 +305,66 @@ a.blaadje:active {
   font-size: 16px;
 }
 
+.stand-rij {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  margin-top: 2px;
+}
+
+.blaadje .stand-rij .stand {
+  margin: 0;
+}
+
+.nodig-uit {
+  flex: none;
+  min-height: 40px;
+  padding: 0 16px;
+  border: 1.5px solid var(--letter);
+  border-radius: 20px;
+  background: none;
+  font-weight: 600;
+}
+
+/* Wie van de gasten dit op zich neemt */
+.tekst-vak {
+  flex: 1;
+  overflow-wrap: anywhere;
+}
+
+.tekst-vak em {
+  display: block;
+  color: var(--zacht);
+  font-style: normal;
+  font-size: 14.5px;
+}
+
+.tekst-vak em:empty {
+  display: none;
+}
+
+.extra-vak {
+  margin-top: 22px;
+}
+
+.extra-vak li {
+  min-height: 48px;
+}
+
+.zien {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+}
+
+.zien button {
+  min-height: 44px;
+  padding: 0 14px;
+}
+
 .secties section {
-  margin-top: 24px;
+  margin-top: 22px;
 }
 
 .kop {
@@ -555,6 +618,11 @@ li.sleept {
   box-shadow: 0 12px 26px -10px rgba(0, 0, 0, 0.7);
 }
 
+/* Boven de knop, niet eroverheen */
+body:has(.knop-nieuw:not([hidden])) .melding {
+  bottom: calc(env(safe-area-inset-bottom) + 86px);
+}
+
 .melding button {
   min-height: 40px;
   margin: -6px -10px -6px 0;
@@ -591,7 +659,7 @@ li.sleept {
   padding: 22px 18px calc(env(safe-area-inset-bottom) + 24px);
   display: flex;
   flex-direction: column;
-  gap: 22px;
+  gap: 18px;
 }
 
 .kaart h2 {
@@ -648,24 +716,47 @@ li.sleept {
   box-shadow: inset 0 0 0 1.5px var(--knop);
 }
 
+/* Eén rij om doorheen te vegen */
 .sjablonen {
+  margin: 0 -18px;
+  padding: 2px 18px 4px;
+  overflow-x: auto;
+  scrollbar-width: none;
+  scroll-snap-type: x proximity;
+  scroll-padding: 18px;
   display: flex;
-  flex-wrap: wrap;
   gap: 8px;
 }
 
 .sjablonen button {
-  min-height: 46px;
-  padding: 0 14px;
+  flex: none;
+  width: 108px;
+  min-height: 96px;
+  padding: 6px 4px 9px;
   display: flex;
+  flex-direction: column;
   align-items: center;
-  gap: 5px;
+  justify-content: flex-end;
+  gap: 2px;
+  scroll-snap-align: start;
+  font-size: 14px;
+  line-height: 1.2;
 }
 
 .sjablonen .magneet {
-  width: 34px;
-  height: 34px;
-  margin-left: -7px;
+  width: 46px;
+  height: 46px;
+  margin-bottom: auto;
+}
+
+/* Het lege blaadje */
+.sjablonen .leeg-blad {
+  width: 32px;
+  height: 40px;
+  margin: 3px 0 auto;
+  border-top: 7px solid #f1cd62;
+  background: #fffdf6;
+  box-shadow: 0 2px 6px rgba(20, 35, 30, 0.4);
 }
 
 .uitleg,
@@ -729,10 +820,73 @@ li.sleept {
   cursor: pointer;
 }
 
-.platen {
+/* Kleur en plaatje, dichtgeklapt op één regel */
+.uiterlijk {
+  border: 1.5px solid var(--blad-streep);
+  border-radius: 6px;
+}
+
+.uiterlijk summary {
+  min-height: 50px;
+  padding: 0 14px 0 5px;
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  font-weight: 600;
+  cursor: pointer;
+  list-style: none;
+  -webkit-tap-highlight-color: transparent;
+}
+
+.uiterlijk summary::-webkit-details-marker {
+  display: none;
+}
+
+.uiterlijk summary::after {
+  content: "";
+  width: 9px;
+  height: 9px;
+  margin: -5px 4px 0 auto;
+  border: solid currentColor;
+  border-width: 0 2px 2px 0;
+  transform: rotate(45deg);
+  transition: transform 0.2s;
+}
+
+.uiterlijk[open] summary::after {
+  margin-top: 4px;
+  transform: rotate(225deg);
+}
+
+.uiterlijk .nu {
+  width: 40px;
+  height: 40px;
+  border-radius: 4px;
+  background: var(--kleur);
   display: grid;
-  grid-template-columns: repeat(5, minmax(0, 1fr));
-  gap: 8px;
+  place-items: center;
+}
+
+.uiterlijk .nu .magneet {
+  width: 34px;
+  height: 34px;
+}
+
+.uiterlijk > div {
+  margin: 8px 12px 16px;
+}
+
+.platen > span {
+  display: block;
+  margin: 14px 0 6px;
+  color: var(--blad-zacht);
+  font-size: 15px;
+}
+
+.platen > div {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(56px, 1fr));
+  gap: 7px;
 }
 
 .platen button {
@@ -863,7 +1017,7 @@ li.sleept {
   }
 
   .blaadje.groot {
-    margin-bottom: 60px;
+    margin-block: 30px 60px;
     min-height: 0;
     padding-inline: 34px;
   }
@@ -879,6 +1033,13 @@ li.sleept {
 
   .kaart form {
     padding: 28px;
+  }
+
+  .sjablonen {
+    margin-inline: -28px;
+    padding-inline: 28px;
+    scroll-padding: 28px;
+    scrollbar-width: thin;
   }
 }
 

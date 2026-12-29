@@ -2,12 +2,13 @@
 // `dorp/lijstjes-<naam>` (allebei één briefje, dus er zijn geen nieuwe regels voor nodig). Van de lijstjes van de ander
 // haalt de site alleen de gezamenlijke op. Alles staat ook op het apparaat zelf.
 //
-//   { lijsten: { id: { naam, kleur, plaat, tegel, op, door, kopjes: { id: { naam, volg } },
+//   { lijsten: { id: { naam, kleur, plaat, tegel, op, door, gast: { code, kopjes: ["id"] of null }, kopjes: { id: { naam, volg } },
 //                      dingen: { id: { tekst, kop, volg, op, door, klaarOp, klaarDoor } } } },
 //     sjablonen: { id: { naam, kleur, plaat, kopjes: [{ naam, dingen: ["…"] }] } } }
 
 import { deleteField, doc, onSnapshot, setDoc } from "https://www.gstatic.com/firebasejs/12.11.0/firebase-firestore.js";
-import { db } from "./firebase.js";
+import { db, naamVan } from "./firebase.js";
+import { bewaarKopie, nieuweCode, trekIn } from "./gasten.js?v=1";
 
 export const nieuwId = () => Date.now().toString(36) + Math.random().toString(36).slice(2, 7);
 /** Hiermee haal je iets weg: `zet(id, { dingen: { abc: WEG } })`. */
@@ -32,6 +33,14 @@ function netjes(id, l, eigen) {
   const klaar = dingen.filter((d) => d.klaarOp).length;
   return { ...l, id, eigen, naam: l.naam || "Lijstje", kopjes, dingen, klaar, totaal: dingen.length, af: dingen.length > 0 && klaar === dingen.length, laatst: Math.max(l.op || 0, ...dingen.map((d) => Math.max(d.op || 0, d.klaarOp || 0))) };
 }
+/** Wat een gast te zien krijgt: de tekst en of het al geregeld is, zonder e-mailadressen. */
+export function kopieVoorGasten(l, van) {
+  const mag = (kop) => !l.gast.kopjes || l.gast.kopjes.includes(kop || "");
+  const kopjes = Object.fromEntries(Object.entries(l.kopjes || {}).filter(([id, k]) => k && mag(id)).map(([id, k]) => [id, { naam: k.naam, volg: k.volg || 0 }]));
+  const dingen = Object.fromEntries(Object.entries(l.dingen || {}).filter(([, d]) => d?.tekst && mag(l.kopjes?.[d.kop] ? d.kop : "")).map(([id, d]) => [id, { tekst: d.tekst, kop: kopjes[d.kop] ? d.kop : "", volg: d.volg || 0, klaar: Boolean(d.klaarOp) }]));
+  return { naam: l.naam, kleur: l.kleur, plaat: l.plaat, van, kopjes, dingen };
+}
+
 /** Hoort dit lijstje als tegel op het beginscherm? Als alles klaar is blijft hij er nog een dag staan. */
 export const opBeginscherm = (l, nu = Date.now()) => Boolean(l.tegel) && (!l.af || nu - l.laatst < 24 * 3600 * 1000);
 
@@ -57,10 +66,13 @@ export function volgLijstjes(ik, bijWijziging) {
   const bewaarHier = (blad) => { try { localStorage.setItem(hier(blad), JSON.stringify(stand[blad])); } catch {} };
   const fout = (e) => { console.warn("Lijstjes:", e?.code || e); lukt = false; meld(); };
   const stoppen = Object.entries(bladen).map(([blad, naam]) => onSnapshot(doc(db, "dorp", naam), (s) => { lukt = true; if (s.exists()) { stand[blad] = s.data(); bewaarHier(blad); } meld(); }, fout));
+  /** Zijn er mensen uitgenodigd, dan gaat elke verandering ook naar de kopie die zij zien. */
+  const naarGasten = (l) => bewaarKopie(l.gast.code, kopieVoorGasten(l, naamVan(ik)));
   const schrijf = (blad, wat) => {
     stand[blad] = samen(stand[blad], wat);
     bewaarHier(blad);
     meld();
+    for (const id of Object.keys(wat.lijsten || {})) { const l = stand[blad].lijsten[id]; if (l?.gast?.code) naarGasten(l).catch((e) => console.warn("Kopie voor de gasten:", e?.code || e)); }
     try { setDoc(doc(db, "dorp", bladen[blad]), voorDb(wat), { merge: true }).catch(fout); } catch (e) { fout(e); }
   };
   const bladVan = (id) => (stand.eigen.lijsten?.[id] ? "eigen" : "samen");
@@ -90,7 +102,25 @@ export function volgLijstjes(ik, bijWijziging) {
       schrijf(naar, { lijsten: { [id]: heel } });
       schrijf(van, { lijsten: { [id]: WEG } });
     },
-    gooiWeg: (id) => zet(id, WEG),
+    /** `dingen` zijn de ids waar een gast zijn naam bij heeft gezet, die namen gaan dan ook weg. */
+    gooiWeg(id, dingen) {
+      const code = lijst(id)?.gast?.code;
+      zet(id, WEG);
+      if (code) trekIn(code, dingen).catch(() => {});
+    },
+    /** Maakt een geheime link, of verandert welke kopjes de gasten zien (`kopjes`: ids, of null voor alles). Kan mislukken. */
+    async nodigUit(id, kopjes = null) {
+      const gast = { code: lijst(id).gast?.code || nieuweCode(), kopjes };
+      await naarGasten({ ...lijst(id), gast });
+      zet(id, { gast });
+      return gast.code;
+    },
+    /** De link doet daarna niks meer. `dingen` zijn de ids waar een gast zijn naam bij heeft gezet. */
+    async stopUitnodigen(id, dingen) {
+      const code = lijst(id)?.gast?.code;
+      zet(id, { gast: WEG });
+      if (code) await trekIn(code, dingen);
+    },
     /** Een weggegooid lijstje weer terugzetten. */
     zetTerug: (id, eigen, heel) => schrijf(eigen ? "eigen" : "samen", { lijsten: { [id]: heel } }),
     rauw: (id) => structuredClone(lijst(id)),

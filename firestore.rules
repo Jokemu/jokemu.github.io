@@ -29,6 +29,31 @@ service cloud.firestore {
     match /dorp/{ding} {
       allow read, write: if magErin();
     }
+    // Een kopie van een lijstje voor mensen die jullie uitnodigen. Zij loggen niet in, maar hebben een link met een code van
+    // 22 tekens. Zonder die code is er niks te vinden, want alleen jullie mogen de lijst met codes opvragen.
+    match /gastlijsten/{code} {
+      allow get: if true;
+      allow list, create, update, delete: if magErin();
+
+      // Een gast mag alleen zijn naam bij iets zetten of die weghalen, en iets extra's opschrijven (hoogstens twintig dingen).
+      match /neemt/{ding} {
+        function lijstje() {
+          return get(/databases/$(database)/documents/gastlijsten/$(code)).data;
+        }
+        function netBriefje() {
+          let b = request.resource.data;
+          return b.keys().hasOnly(['wie', 'tekst', 'op'])
+            && b.wie is string && b.wie.size() > 0 && b.wie.size() <= 30
+            && b.op is number
+            && ((ding in lijstje().dingen && !('tekst' in b))
+              || (ding.matches('extra([1-9]|1[0-9]|20)') && b.tekst is string && b.tekst.size() > 0 && b.tekst.size() <= 80));
+        }
+        allow read: if true;
+        allow create: if magErin() || netBriefje();
+        allow update: if magErin(); // een gast kan niet over de naam van een ander heen schrijven
+        allow delete: if magErin() || exists(/databases/$(database)/documents/gastlijsten/$(code));
+      }
+    }
     // Foto's bij plekken op de kaart (verkleind, max. ~1 MB per foto)
     match /fotos/{foto} {
       allow read, delete: if magErin();

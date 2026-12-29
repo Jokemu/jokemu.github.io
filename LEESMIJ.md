@@ -107,8 +107,11 @@ logboek/                          Benzineverslaving: logboek van de 924 (tanken,
 lijstjes/                         Lijstjes: een koelkast met zelfgemaakte lijstjes onder magneten
   index.html, lijstjes.css        opbouw en opmaak
   lijstjes.js                     werking (afvinken, regels slepen, maken en aanpassen)
-  platen.js                       de magneten, en de taferelen die voller worden bij elk vinkje (ook voor het beginscherm)
+  platen.js, platen.css           de magneten, en de taferelen die voller worden bij elk vinkje (ook voor het beginscherm)
+  meerplaten.js                   nog zeventien plaatjes (toevoegen mag, zet ze ook bij GROEPEN in platen.js)
+  knipsels.js                     kleine papieren dingen waar de plaatjes uit bestaan
   sjablonen.js                    de sjablonen waarmee je kunt beginnen (toevoegen mag)
+mee/                              Wat een gast ziet die is uitgenodigd voor een lijstje, zonder inloggen
 quotes/                           Dat moet op een tegeltje (quotemuur)
   index.html                      opbouw (muur, uitgelicht tegeltje, nieuwe quote)
   quotes.css                      opmaak
@@ -188,6 +191,7 @@ gedeeld/                          code die meerdere pagina's gebruiken
   gevonden.js, gevonden.css       legt het verloren ding van de week neer, als het op die pagina ligt
   vondsten.js                     wie wat gevonden heeft (database: `dorp`, `gevonden-<naam>`)
   notenbank.js                    wat er in de kluis ligt, en de volgorde van het slot (database: `dorp/notenbank`)
+  gasten.js                       mensen uitnodigen voor een lijstje: de geheime link en wie wat neemt (database: `gastlijsten`)
   lijstjes.js                     de lijstjes bewaren (database: `dorp/lijstjes`, en `dorp/lijstjes-<naam>` voor wat alleen van jou is)
   zwengelkastjes.js               zelfgemaakte zwengelkastjes (database: `dorp`, `zwengelkastjes` en `zwengel-<naam>`)
   terug.css, terug.js             de terugknop: een rondje glas linksboven, op elke pagina hetzelfde

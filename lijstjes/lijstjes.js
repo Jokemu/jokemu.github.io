@@ -2,10 +2,11 @@
 // klaar is. Het adres van een lijstje is lijstjes/#<id>, dus een tegel op het beginscherm kan er recht naartoe.
 
 import { GEBRUIKERS, naamVan } from "../gedeeld/firebase.js";
+import { extrasVan, laat, volgNeemt } from "../gedeeld/gasten.js?v=1";
 import { bijInlogWijziging } from "../gedeeld/inloggen.js";
 import { WEG, volgLijstjes } from "../gedeeld/lijstjes.js?v=1";
 import { markeerBezocht } from "../gedeeld/nieuw.js?v=202612202330";
-import { KLEUREN, PLATEN, kleurVan, magneet, plaatVan, stukjes, tafereel } from "./platen.js?v=1";
+import { GROEPEN, KLEUREN, PLATEN, kleurVan, magneet, plaatVan, stukjes, tafereel } from "./platen.js?v=1";
 import { SJABLONEN } from "./sjablonen.js?v=1";
 
 // Voor de "Nieuw"-bolletjes op de startpagina
@@ -40,6 +41,7 @@ let ander = "";
 let openId = null;
 let viaDeur = false; // kwam je bij het lijstje vanaf de deur, of recht vanaf het beginscherm?
 let wijzigt = false; // regels aanpassen
+let gasten = { code: "", neemt: {}, stop: null }; // wat gasten op zich nemen, van het open lijstje
 
 const lijst = (id) => stand.lijsten.find((l) => l.id === id);
 const hoeveel = (l) => (!l.totaal ? "Nog leeg" : l.af ? "Alles af" : `${l.klaar} van ${l.totaal}`);
@@ -88,11 +90,14 @@ function maakGroot(l) {
   g.naam = el("h2");
   g.stand = el("p", "stand");
   g.lijst = el("div", "secties");
+  g.nodig = knop("nodig-uit", "", () => openGasten(lijst(l.id)));
+  g.extras = el("ul");
+  g.extraVak = el("section", "extra-vak", el("div", "kop", el("h3", "", "Nemen gasten nog mee")), g.extras);
   g.kopje = erbijVeld("Nieuw kopje", "Kopje", (teksten) => { const kop = kast.kopje(l.id, teksten[0]); g.secties.get(kop)?.erbij.querySelector("input").focus(); });
   g.kopje.classList.add("nieuw-kopje");
   g.wijzig = knop("gewoon", "", () => { wijzigt = !wijzigt; werkGroot(); if (!wijzigt) document.activeElement?.blur?.(); });
   g.onder = el("div", "onder", g.wijzig, knop("gewoon", "Lijstje aanpassen", () => openKaart(lijst(l.id))));
-  vak.replaceChildren(g.magneet, g.beeld, g.naam, g.stand, g.lijst, g.kopje, g.onder);
+  vak.replaceChildren(g.magneet, g.beeld, g.naam, el("div", "stand-rij", g.stand, g.nodig), g.lijst, g.extraVak, g.kopje, g.onder);
 }
 
 function werkGroot() {
@@ -109,13 +114,18 @@ function werkGroot() {
   const stuks = stukjes(l.klaar, l.totaal);
   const plaatje = `${plaatVan(l.plaat)}|${stuks}|${l.naam}`;
   if (g.plaatje !== plaatje) {
-    const doek = tafereel(l.plaat, stuks, Math.min(420, vak.clientWidth || 360));
-    if (g.stuks >= 0 && stuks > g.stuks) doek.classList.add("erbij");
-    g.beeld.replaceChildren(doek);
+    g.beeld.replaceChildren(tafereel(l.plaat, stuks, 320, g.stuks >= 0 && g.stuks < stuks ? g.stuks : stuks));
     g.magneet.replaceChildren(magneet(l.plaat, l.naam, { maat: 1.3 }));
     Object.assign(g, { plaatje, stuks });
   }
   g.wijzig.textContent = wijzigt ? "Klaar met aanpassen" : "Regels aanpassen";
+
+  volgGasten(l);
+  const helpers = new Set(Object.values(gasten.neemt).map((n) => n.wie));
+  g.nodig.textContent = !l.gast ? "Uitnodigen" : helpers.size ? `${helpers.size} ${helpers.size === 1 ? "gast helpt" : "gasten helpen"}` : "Uitgenodigd";
+  const extras = extrasVan(gasten.neemt);
+  g.extraVak.hidden = !extras.length;
+  g.extras.replaceChildren(...extras.map((x) => el("li", "", el("span", "tekst", x.tekst), el("small", "", x.wie), knop("kruis", "×", () => laat(gasten.code, x.id).catch(() => {}), `${x.tekst} weghalen`))));
 
   // Eerst wat onder geen kopje hoort, dan de kopjes. Zonder kopjes is er gewoon één lange lijst.
   const los = l.dingen.some((d) => !d.kop);
@@ -127,6 +137,15 @@ function werkGroot() {
     werkSectie(s, l, k);
     return s.vak;
   }));
+}
+
+/** Luistert mee met wat gasten op zich nemen, zolang dit lijstje openstaat. */
+function volgGasten(l) {
+  const code = l?.gast?.code || "";
+  if (gasten.code === code) return;
+  gasten.stop?.();
+  gasten = { code, neemt: {}, stop: null };
+  if (code) gasten.stop = volgNeemt(code, (neemt) => { if (gasten.code === code) { gasten.neemt = neemt; werkGroot(); } }, (e) => console.warn("Gasten:", e?.code || e));
 }
 
 function maakSectie(id, kop) {
@@ -161,8 +180,9 @@ function maakRegel(id, ding) {
   r.vink = Object.assign(el("input"), { type: "checkbox" });
   r.vink.addEventListener("change", () => { navigator.vibrate?.(r.vink.checked ? 14 : 6); r.li.classList.toggle("net", r.vink.checked); kast.vink(id, ding, r.vink.checked); });
   r.tekst = el("span", "tekst");
+  r.neemt = el("em");
   r.wie = el("small");
-  r.label = el("label", "", r.vink, el("i", "vakje"), r.tekst, r.wie);
+  r.label = el("label", "", r.vink, el("i", "vakje"), el("span", "tekst-vak", r.tekst, r.neemt), r.wie);
   r.sleep = knop("sleep", "", () => {}, "Verslepen");
   r.sleep.innerHTML = `<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 8h14M5 12h14M5 16h14" /></svg>`;
   r.veld = Object.assign(el("input"), { type: "text", maxLength: 200, autocomplete: "off" });
@@ -185,6 +205,8 @@ function werkRegel(r, l, d) {
   r.li.classList.toggle("klaar", Boolean(d.klaarOp));
   r.vink.checked = Boolean(d.klaarOp);
   r.tekst.textContent = d.tekst;
+  const wie = gasten.neemt[d.id]?.wie;
+  r.neemt.textContent = wie ? `${wie} neemt dit` : "";
   r.wie.textContent = d.klaarOp && !l.eigen && d.klaarDoor ? naamVan(d.klaarDoor) : "";
   if (document.activeElement !== r.veld) r.veld.value = d.tekst;
   r.label.hidden = wijzigt;
@@ -279,22 +301,32 @@ function openKaart(l = null) {
   eigenKleur.addEventListener("input", () => { keuze.kleur = eigenKleur.value; kleuren.zet(""); zelf.style.setProperty("--kleur", eigenKleur.value); zelf.setAttribute("aria-pressed", "true"); });
   kleuren.append(zelf);
 
-  const platen = rij("platen", "Plaatje", Object.keys(PLATEN).map((p) => [p, magneet(p, naam.value || "A"), PLATEN[p].naam]), keuze.plaat, (p) => { keuze.plaat = p; });
+  // De plaatjes, in groepjes
+  const plaatKnop = (p) => { const k = knop("", magneet(p, naam.value || "A"), () => { keuze.plaat = p; kiesPlaat(p); }, PLATEN[p].naam); k.dataset.waarde = p; k.title = PLATEN[p].naam; return k; };
+  const platen = el("div", "platen", ...Object.entries(GROEPEN).flatMap(([groep, lijst]) => { const vak = el("div", "", ...lijst.map(plaatKnop)); vak.setAttribute("role", "group"); vak.setAttribute("aria-label", groep); return [el("span", "", groep), vak]; }));
+  const kiesPlaat = (p) => { for (const k of platen.querySelectorAll("button")) k.setAttribute("aria-pressed", String(k.dataset.waarde === p)); };
+  kiesPlaat(keuze.plaat);
   const letters = () => platen.querySelector('[data-waarde="slinger"]').replaceChildren(magneet("slinger", naam.value || "A"));
 
   const alle = [...stand.sjablonen.map((s) => ({ ...s, mijn: true })), ...SJABLONEN];
   const uitleg = el("p", "uitleg");
   const sjabloonWeg = knop("stil", "Dit sjabloon weggooien", () => { kast.gooiSjabloonWeg(sjabloon.id); openKaart(); });
   sjabloonWeg.hidden = true;
-  const begin = rij("sjablonen", "Begin met", [["", "Leeg"], ...alle.map((s) => [s.id, [magneet(s.plaat, s.naam), s.naam]])], "", (id) => {
+  const begin = rij("sjablonen", "Begin met", [["", [el("i", "leeg-blad"), "Leeg"]], ...alle.map((s) => [s.id, [magneet(s.plaat, s.naam), s.naam]])], "", (id) => {
     sjabloon = alle.find((s) => s.id === id) || null;
     sjabloonWeg.hidden = !sjabloon?.mijn;
     const [koppen, dingen] = [sjabloon?.kopjes.filter((k) => k.naam).length, sjabloon?.kopjes.reduce((som, k) => som + (k.dingen?.length || 0), 0)];
     uitleg.textContent = sjabloon ? `${[dingen && `${dingen} dingen om te doen`, koppen && `${koppen} kopjes`].filter(Boolean).join(" en ")}. Daarna kun je alles nog veranderen.` : "";
     if (!zelfNaam) naam.value = sjabloon?.naam || "";
-    if (sjabloon) { Object.assign(keuze, { kleur: sjabloon.kleur, plaat: plaatVan(sjabloon.plaat) }); kleuren.zet(sjabloon.kleur); platen.zet(keuze.plaat); zelf.setAttribute("aria-pressed", String(!KLEUREN[sjabloon.kleur])); if (!KLEUREN[sjabloon.kleur]) zelf.style.setProperty("--kleur", kleurVan(sjabloon.kleur)); }
+    if (sjabloon) { Object.assign(keuze, { kleur: sjabloon.kleur, plaat: plaatVan(sjabloon.plaat) }); kleuren.zet(sjabloon.kleur); kiesPlaat(keuze.plaat); zelf.setAttribute("aria-pressed", String(!KLEUREN[sjabloon.kleur])); if (!KLEUREN[sjabloon.kleur]) zelf.style.setProperty("--kleur", kleurVan(sjabloon.kleur)); }
     letters();
   });
+  // Kleur en plaatje staan achter één regel, want een sjabloon kiest ze al
+  const nu = el("span", "nu");
+  const toonNu = () => { nu.style.setProperty("--kleur", kleurVan(keuze.kleur)); nu.replaceChildren(magneet(keuze.plaat, naam.value || "A")); };
+  const uiterlijk = el("details", "uiterlijk", el("summary", "", nu, el("span", "", "Kleur en plaatje")), kleuren, platen);
+  toonNu();
+  vorm.oninput = vorm.onclick = toonNu;
   const wie = rij("wie", "Van wie", [["samen", `Samen met ${ander}`], ["eigen", "Alleen voor mij"]], keuze.eigen ? "eigen" : "samen", (w) => { keuze.eigen = w === "eigen"; });
   const tegel = Object.assign(el("input"), { type: "checkbox", checked: keuze.tegel });
   tegel.addEventListener("change", () => { keuze.tegel = tegel.checked; });
@@ -308,15 +340,14 @@ function openKaart(l = null) {
     dicht, titel,
     !l && veld("Begin met", begin, uitleg, sjabloonWeg),
     el("div", "veld", Object.assign(el("label", "veldnaam", "Naam"), { htmlFor: "lijst-naam" }), naam, fout),
-    veld("Kleur", kleuren),
-    veld("Plaatje", platen),
+    uiterlijk,
     veld("Voor wie?", wie),
     el("label", "schuif", tegel, el("i"), el("span", "", el("b", "", "Eigen tegel op het beginscherm"), "Je ziet hem voller worden, en als alles af is gaat hij weer weg.")),
     Object.assign(el("button", "hoofd", l ? "Bewaar" : "Hang op"), { type: "submit" }),
     l && el("div", "meer",
       l.klaar > 0 && knop("gewoon", "Alle vinkjes weg", () => { const oud = kast.rauw(l.id); kast.opnieuw(l.id); $("kaart").close(); meld("Alle vinkjes zijn weg.", () => kast.zetTerug(l.id, lijst(l.id)?.eigen, oud)); }),
       l.totaal + l.kopjes.length > 0 && knop("gewoon", "Bewaar als sjabloon", () => { kast.maakSjabloon(l.id); $("kaart").close(); meld(`${l.naam} staat nu bij de sjablonen.`); }),
-      knop("gewoon rood", "Weggooien", () => { const oud = kast.rauw(l.id); $("kaart").close(); kast.gooiWeg(l.id); naarDeur(); meld(`${l.naam} is weg.`, () => kast.zetTerug(l.id, l.eigen, oud)); })),
+      knop("gewoon rood", "Weggooien", () => { const oud = kast.rauw(l.id); $("kaart").close(); kast.gooiWeg(l.id, Object.keys(gasten.neemt)); naarDeur(); meld(`${l.naam} is weg.`, () => kast.zetTerug(l.id, l.eigen, oud)); })),
   ].filter(Boolean));
   vorm.onsubmit = (e) => {
     e.preventDefault();
@@ -329,6 +360,78 @@ function openKaart(l = null) {
     toon();
   };
   if (!$("kaart").open) $("kaart").showModal();
+  $("kaart").scrollTop = 0;
+  titel.tabIndex = -1;
+  titel.focus({ preventScroll: true });
+}
+/** Mensen van buiten uitnodigen: een geheime link, en kiezen wat ze zien. */
+function openGasten(l) {
+  const vorm = $("kaart-vorm");
+  const adres = (code) => new URL(`../mee/#${code}`, location.href.split("#")[0]).href;
+  const titel = el("h2", "", "Mensen uitnodigen");
+  titel.id = "kaart-titel";
+  const fout = el("p", "fout");
+  fout.setAttribute("role", "alert");
+  const dicht = knop("sluiten", "", () => $("kaart").close(), "Sluiten");
+  dicht.innerHTML = `<svg width="16" height="16" viewBox="0 0 16 16" aria-hidden="true"><path d="M3 3l10 10M13 3L3 13" stroke="currentColor" stroke-width="1.6" stroke-linecap="round"/></svg>`;
+
+  // Welke kopjes ze zien. Wat onder geen kopje staat is ook een keuze, als er kopjes zijn.
+  const koppen = [...(l.dingen.some((d) => !d.kop) ? [{ id: "", naam: "Zonder kopje" }] : []), ...l.kopjes];
+  const aan = new Set(l.gast?.kopjes || koppen.map((k) => k.id));
+  const kiesbaar = l.kopjes.length > 0 && koppen.length > 1;
+  const kopjes = () => (aan.size === koppen.length ? null : [...aan]);
+  const keuzes = el("div", "zien", ...koppen.map((k) => {
+    const b = knop("", k.naam, async () => {
+      if (aan.has(k.id) && aan.size === 1) return;
+      if (aan.has(k.id)) aan.delete(k.id); else aan.add(k.id);
+      b.setAttribute("aria-pressed", String(aan.has(k.id)));
+      if (lijst(l.id)?.gast) probeer();
+    });
+    b.setAttribute("aria-pressed", String(aan.has(k.id)));
+    return b;
+  }));
+  keuzes.setAttribute("role", "group");
+  keuzes.setAttribute("aria-label", "Wat mogen ze zien?");
+
+  const link = Object.assign(el("input"), { type: "text", readOnly: true });
+  link.setAttribute("aria-label", "De link");
+  link.addEventListener("focus", () => link.select());
+  const deel = knop("hoofd", "", async () => {
+    if (!lijst(l.id)?.gast && !(await probeer())) return;
+    const url = adres(lijst(l.id).gast.code);
+    try {
+      if (navigator.share) return await navigator.share({ title: l.naam, text: `${l.naam}: wat neem jij mee?`, url });
+      await navigator.clipboard.writeText(url);
+      deel.textContent = "Gekopieerd";
+      setTimeout(() => { deel.textContent = "Kopieer de link"; }, 2500);
+    } catch { link.focus(); } // afgebroken, of kopiëren mag niet: dan staat de link er nog om zelf te pakken
+  });
+  const stop = knop("gewoon rood", "Stop met uitnodigen", async () => {
+    $("kaart").close();
+    await kast.stopUitnodigen(l.id, Object.keys(gasten.neemt)).catch((e) => console.warn(e));
+    meld("De link werkt niet meer.");
+  });
+  const linkVak = el("div", "veld", el("span", "veldnaam", "De link"), link);
+  function werk() {
+    const code = lijst(l.id)?.gast?.code;
+    linkVak.hidden = stop.hidden = !code;
+    if (code) link.value = adres(code);
+    deel.textContent = !code ? "Maak een link" : navigator.share ? "Deel de link" : "Kopieer de link";
+  }
+  async function probeer() {
+    try { await kast.nodigUit(l.id, kopjes()); fout.textContent = ""; werk(); return true; }
+    catch (e) { console.warn(e); fout.textContent = e?.code === "permission-denied" ? "Dit mag nog niet van de database. Plak eerst de nieuwe regels in Firebase." : "Dat lukte niet. Check je internet en probeer het nog een keer."; return false; }
+  }
+  vorm.onsubmit = (e) => e.preventDefault();
+  vorm.oninput = vorm.onclick = null;
+  vorm.replaceChildren(...[
+    dicht, titel,
+    el("p", "uitleg", `Wie de link heeft, ziet alleen ${l.naam} en kan zijn naam zetten bij wat hij op zich neemt. Inloggen hoeft niet, en bij de rest van de site komen ze niet.`),
+    kiesbaar && el("div", "veld", el("span", "veldnaam", "Wat mogen ze zien?"), keuzes),
+    linkVak, fout, deel, stop,
+  ].filter(Boolean));
+  werk();
+  $("kaart").showModal();
   $("kaart").scrollTop = 0;
   titel.tabIndex = -1;
   titel.focus({ preventScroll: true });
@@ -352,9 +455,10 @@ function toon() {
   if (was !== openId) wijzigt = false;
   $("deur").hidden = Boolean(l);
   $("groot").hidden = !l;
+  $("pagina").classList.toggle("dichtbij", Boolean(l));
   $("knop-nieuw").hidden = !ik || Boolean(l) || !stand.lijsten.length;
   if (l) werkGroot();
-  else { g = null; document.title = "Lijstjes"; tekenDeur(); }
+  else { volgGasten(null); g = null; document.title = "Lijstjes"; tekenDeur(); }
   if (was !== openId) scrollTo(0, l ? 0 : deurStand);
 }
 addEventListener("popstate", toon); // ook bij een tik op een blaadje

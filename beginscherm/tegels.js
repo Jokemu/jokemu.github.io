@@ -319,6 +319,9 @@ function werkBordBij(briefjes) {
 /** Een stukje tekst in een eigen element, zodat niemand html in zijn lijstje kan zetten. */
 const stukje = (tag, klas, tekst) => Object.assign(document.createElement(tag), { className: klas, textContent: tekst });
 
+/** De tegels die er al staan. Verandert er niks aan een lijstje, dan blijft zijn tegel gewoon staan. */
+const eigen = new Map();
+
 function werkLijstjesBij(lijsten) {
   const open = lijsten.filter((l) => !l.af);
   $("lijstjes-samenvatting").textContent = !lijsten.length ? "Maak er een" : !open.length ? "Alles af" : `${open.length} ${open.length === 1 ? "lijstje" : "lijstjes"} open`;
@@ -336,18 +339,23 @@ function werkLijstjesBij(lijsten) {
   $("eigen-tegels").parentElement.classList.toggle("met-eigen", tegels.length > 0);
   $("eigen-tegels").replaceChildren(
     ...tegels.map((l) => {
+      const stuks = stukjes(l.klaar, l.totaal);
+      const volgende = l.dingen.find((d) => !d.klaarOp);
+      const sleutel = [l.naam, l.kleur, l.plaat, l.klaar, l.totaal, volgende?.tekst].join("|");
+      const was = eigen.get(l.id);
+      if (was?.sleutel === sleutel) return was.tegel;
       const tegel = document.createElement("a");
+      eigen.set(l.id, { sleutel, tegel, stuks });
       const kleur = kleurVan(l.kleur);
       tegel.href = `lijstjes/#${l.id}`;
       tegel.className = isDonker(kleur) ? "tegel tegel-lijst donker" : "tegel tegel-lijst";
       tegel.style.setProperty("--kleur", kleur);
-      tegel.classList.toggle("lang", /\S{13}/.test(l.naam));
+      tegel.classList.toggle("lang", /\S{12}/.test(l.naam));
       const inhoud = document.createElement("div");
       inhoud.className = "tegel-inhoud";
-      const volgende = l.dingen.find((d) => !d.klaarOp);
       inhoud.append(stukje("h2", "naam", l.naam), stukje("span", "stand", l.af ? "Alles af" : l.totaal ? `${l.klaar} van ${l.totaal} klaar` : "Nog leeg"));
       if (volgende) inhoud.append(stukje("span", "nu", volgende.tekst));
-      tegel.append(tafereel(l.plaat, stukjes(l.klaar, l.totaal), 280), inhoud);
+      tegel.append(tafereel(l.plaat, stuks, 280, was?.stuks < stuks ? was.stuks : stuks), inhoud);
       return tegel;
     }),
   );

@@ -5,37 +5,8 @@
 // komt, van achter naar voren: [wanneer, teken], waarbij `wanneer` de volgorde is waarin het verschijnt.
 
 import { maakVel, toeval, zetVel } from "../dorp/papier.js?v=3";
-
-const ROND = Math.PI * 2;
-const PLAT = { diep: 0, rand: 0 };
-const el = (p, kleur, x, y, rx, ry, o = {}) => p.vorm(kleur, (c) => c.ellipse(x, y, rx, ry, o.scheef || 0, 0, ROND), { diep: 0.6, ...o });
-const pad = (p, kleur, punten, o) => p.veel(kleur, punten, { diep: 0.7, ...o });
-/** Gedraaid tekenen rond (x, y). */
-const draai = (p, x, y, hoek, teken, maat = 1) => { p.c.save(); p.c.translate(x, y); p.c.rotate(hoek); p.c.scale(maat, maat); teken(p); p.c.restore(); };
-const vlam = (p, x, y, m = 1) => { p.vorm("#f3a63b", (c) => { c.moveTo(x, y - 8 * m); c.quadraticCurveTo(x + 3.6 * m, y - 2.6 * m, x, y); c.quadraticCurveTo(x - 3.6 * m, y - 2.6 * m, x, y - 8 * m); }, { diep: 0.2, rand: 0 }); p.vorm("#fff0b8", (c) => { c.moveTo(x, y - 5 * m); c.quadraticCurveTo(x + 1.7 * m, y - 1.8 * m, x, y - 0.6 * m); c.quadraticCurveTo(x - 1.7 * m, y - 1.8 * m, x, y - 5 * m); }, PLAT); };
-const glans = (p, x, y, r, kleur = "255, 214, 130") => { const g = p.c.createRadialGradient(x, y, 0, x, y, r); g.addColorStop(0, `rgba(${kleur}, 0.6)`); g.addColorStop(1, `rgba(${kleur}, 0)`); p.c.fillStyle = g; p.c.fillRect(x - r, y - r, r * 2, r * 2); };
-
-/** Een strik van rood lint. */
-const strik = (p, x, y, m) => { for (const d of [-1, 1]) { p.veel("#a62722", [[x, y], [x + d * 2.6 * m, y + 3.4 * m], [x + d * 1.2 * m, y + 3.8 * m]], { diep: 0.2, rand: 0 }); p.vorm("#d23b33", (c) => { c.moveTo(x, y); c.bezierCurveTo(x + d * 1.6 * m, y - 3.4 * m, x + d * 4.8 * m, y - 2.8 * m, x + d * 4.4 * m, y - 0.4 * m); c.bezierCurveTo(x + d * 4 * m, y + 1.4 * m, x + d * 1.6 * m, y + 1 * m, x, y); }, { diep: 0.35, rand: 0.3 }); } p.bol("#a62722", x, y, 0.9 * m, { diep: 0.2 }); };
-/** Bessen aan een takje, en een kerstster, plat op stof gedrukt. */
-const takje = (p, x, y, hoek) => draai(p, x, y, hoek, (q) => { q.lijn("#6f8168", 0.6, [[-8, 0], [8, -1]]); for (const [a, b, h] of [[-5, 0, -0.9], [-1, -0.4, 2.2], [3, -0.6, -0.8]]) draai(q, a, b, h, (r) => r.vorm("#7d9075", (c) => c.ellipse(0, -3, 1.3, 3, 0, 0, ROND), PLAT)); for (const [a, b] of [[7, -3.4], [9.4, -1.4], [6.4, 1.6], [9, 1.6]]) q.bol("#c23a34", a, b, 1.15, PLAT); });
-const kerstster = (p, x, y, m, hoek) => draai(p, x, y, hoek, (q) => {
-  for (const h of [0.5, 2.7, 4.6]) draai(q, 0, 0, h, (r) => r.vorm("#4f6350", (c) => { c.moveTo(0, -2); c.quadraticCurveTo(-4, -7, 0, -12); c.quadraticCurveTo(4, -7, 0, -2); }, PLAT));
-  for (const [n, lang, kleur, start] of [[6, 8.6, "#b52f2f", 0], [5, 5.6, "#d2483f", 0.5]]) for (let k = 0; k < n; k++) draai(q, 0, 0, start + (k / n) * ROND, (r) => r.vorm(kleur, (c) => { c.moveTo(0, 0); c.quadraticCurveTo(-lang * 0.42, -lang * 0.5, 0, -lang); c.quadraticCurveTo(lang * 0.42, -lang * 0.5, 0, 0); }, PLAT));
-  for (const [a, b] of [[-0.9, 0], [0.9, 0.3], [0, -0.9]]) q.bol("#e9c25c", a, b, 0.7, PLAT);
-}, m);
-/** Waar de borden staan. */
-const BORDEN = [36, 68, 137, 169];
-
-const boompje = (p, x, y, m, kleur = "#3f7550") => { for (const [h, b] of [[0, 17], [-13, 14], [-25, 10.6]]) p.veel(kleur, [[x - b * m, y + h * m], [x, y + (h - 21) * m], [x + b * m, y + h * m]], { diep: 0.7 }); };
-const cadeau = (p, x, y, b, h, kleur, lint) => { p.blok(kleur, x, y - h, b, h, { diep: 0.8 }); p.blok(lint, x + b / 2 - 1.6, y - h, 3.2, h, PLAT); p.blok(lint, x, y - h * 0.62, b, 2.8, PLAT); for (const d of [-1, 1]) el(p, lint, x + b / 2 + d * 3.6, y - h - 1.8, 3.6, 2, { scheef: d * -0.4, diep: 0.4 }); };
-const doos = (p, x, y, b, h, tint = "#c69a63") => { p.blok(tint, x, y - h, b, h, { diep: 0.9 }); p.c.fillStyle = "rgba(90, 55, 20, 0.22)"; p.c.fillRect(x, y - h + 6, b, 0.8); p.blok("#e6d3a8", x + b / 2 - 3, y - h, 6, h * 0.42, { diep: 0.2, rand: 0.2 }); };
-const blad = (p, x, y, hoek, m, kleur = "#4f8a5b") => draai(p, x, y, hoek, (q) => {
-  q.vorm(kleur, (c) => { c.moveTo(0, 0); c.bezierCurveTo(-12, -2, -15, -15, 0, -27); c.bezierCurveTo(15, -15, 12, -2, 0, 0); }, { diep: 0.8, rand: 0.35 });
-  q.lijn("rgba(20, 50, 30, 0.35)", 0.8, [[0, -1], [0, -23]]);
-  for (const d of [-1, 1]) for (const [a, b] of [[-6, -9], [-11, -15], [-16, -20]]) q.lijn("rgba(20, 50, 30, 0.28)", 0.7, [[0, a], [d * 7, b]]);
-}, m);
-const FEL = ["#d5523c", "#efb83e", "#4f86b8", "#5d9b6b", "#e58a4a", "#a583c4"];
+import { ROND, PLAT, el, draai, vlam, glans, strik, takje, kerstster, BORDEN, boompje, cadeau, doos, blad, FEL } from "./knipsels.js?v=1";
+import { MEER } from "./meerplaten.js?v=1";
 
 export const PLATEN = {
   // ------------------------------------------------------------------------- een kersttafel die gedekt wordt
@@ -278,6 +249,16 @@ export const PLATEN = {
     ],
   },
 };
+Object.assign(PLATEN, MEER);
+/** Zo staan ze bij elkaar als je er een kiest. */
+export const GROEPEN = {
+  Feest: ["tafel", "boom", "taart", "vuurwerk", "sneeuwpop"],
+  "Op pad": ["koffer", "kofferbak", "paspoort", "tent", "zandkasteel"],
+  "Eten en boodschappen": ["wagen", "mand", "pizza", "ijsje"],
+  "In huis": ["dozen", "bord", "waslijn", "boeken", "plant", "katten"],
+  Zomaar: ["slinger", "straatje", "raket", "schilderij", "puzzel", "blokken", "kuikens"],
+};
+
 export const KLEUREN = { rood: "#c9503a", oranje: "#e39246", geel: "#f1cd62", groen: "#6c9d6b", mint: "#a8d1bf", blauw: "#5c8fba", lila: "#ab98cc", roze: "#ecb9b2" };
 const STANDAARD = "geel";
 export const kleurVan = (kleur) => KLEUREN[kleur] || (/^#[0-9a-f]{6}$/i.test(kleur) ? kleur : KLEUREN[STANDAARD]);
@@ -304,20 +285,40 @@ export function magneet(soort, naam = "", { maat = 1 } = {}) {
 /** Hoeveel stukjes er al staan bij `klaar` van de `totaal`: na het eerste vinkje altijd iets, en pas bij het laatste alles. */
 export const stukjes = (klaar, totaal, n = 10) => (!klaar || !totaal ? 0 : klaar >= totaal ? n : Math.min(n - 1, Math.max(1, Math.round((klaar / totaal) * n))));
 
-/** Het tafereel, op een doek van 216 bij 146. `breed` is hoe breed het straks op het scherm staat. */
-export function tafereel(soort, aantal, breed = 216) {
+/**
+ * Het tafereel, in een vak van 216 bij 146. `breed` is hoe breed het straks op het scherm staat. Geef je mee hoeveel stukjes
+ * er de vorige keer stonden (`van`), dan komen de nieuwe er met een beweging bij (platen.css). Daarvoor krijgt elk nieuw
+ * stukje een eigen doek, op zijn plek tussen wat ervoor en erachter staat.
+ */
+export function tafereel(soort, aantal, breed = 216, van = aantal) {
   const plaat = PLATEN[plaatVan(soort)];
   const res = (breed / 216) * scherp();
-  const vel = maakVel(200, 134, (p) => {
-    plaat.altijd(p);
-    if (plaat.schaduw) { p.c.save(); const echt = p.vorm; p.vorm = (kleur, teken) => { p.c.beginPath(); teken(p.c); p.c.fillStyle = "#c9ae7e"; p.c.fill(); }; const lijn = p.lijn; p.lijn = () => {}; for (const [wanneer, teken] of plaat.delen) if (wanneer >= aantal && wanneer < 9) teken(p); p.vorm = echt; p.lijn = lijn; p.c.restore(); }
-    for (const [wanneer, teken] of plaat.delen) if (wanneer < aantal) teken(p);
-    plaat.voor?.(p);
-    if (plaat.toe && plaat.toe[0] < aantal) plaat.toe[1](p);
-  }, { onder: 5, res, korrel: 0.8 });
-  const [doek, c] = doekVan(216, 146, res);
-  zetVel(c, vel, vel.basis, 8, 141);
-  doek.className = "tafereel";
-  doek.setAttribute("aria-hidden", "true");
-  return doek;
+  if (aantal - van > 3) van = aantal;
+  const lagen = [{ doe: [plaat.altijd] }];
+  const erbij = (teken, nieuw) => { const boven = lagen.at(-1); if (nieuw || boven.nieuw) lagen.push({ nieuw, doe: [teken] }); else boven.doe.push(teken); };
+  if (plaat.schaduw) erbij((p) => { for (const [wanneer, teken] of plaat.delen) if (wanneer >= aantal && wanneer < 9) alsSchaduw(p, teken); });
+  for (const [wanneer, teken] of plaat.delen) if (wanneer < aantal) erbij(teken, wanneer >= van);
+  if (plaat.voor) erbij(plaat.voor);
+  if (plaat.toe && plaat.toe[0] < aantal) erbij(plaat.toe[1], plaat.toe[0] >= van);
+
+  const vak = document.createElement("div");
+  vak.className = "tafereel";
+  vak.dataset.hoe = plaat.hoe || "val";
+  vak.setAttribute("aria-hidden", "true");
+  vak.append(...lagen.map(({ nieuw, doe }) => {
+    const vel = maakVel(200, 134, (p) => { for (const teken of doe) teken(p); }, { onder: 5, res, korrel: 0.8 });
+    const [doek, c] = doekVan(216, 146, res);
+    zetVel(c, vel, vel.basis, 8, 141);
+    if (nieuw) doek.className = "nieuw-stukje";
+    return doek;
+  }));
+  return vak;
+}
+/** Alleen de omtrek, voor gereedschap dat nog niet op het bord hangt. */
+function alsSchaduw(p, teken) {
+  const { vorm, lijn } = p;
+  p.vorm = (_, omtrek) => { p.c.beginPath(); omtrek(p.c); p.c.fillStyle = "#c9ae7e"; p.c.fill(); };
+  p.lijn = () => {};
+  teken(p);
+  Object.assign(p, { vorm, lijn });
 }

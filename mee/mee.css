@@ -1,0 +1,97 @@
+/* De pagina voor gasten. De rest van de opmaak komt van lijstjes.css */
+
+.groot .naam {
+  margin: 0;
+  color: var(--letter);
+  font: 700 34px/1.08 var(--serif);
+}
+
+.dichtbij .naam {
+  display: block;
+}
+
+.wie-ben-je {
+  margin-top: 18px;
+  padding: 14px 16px 16px;
+  border-radius: 8px;
+  background: color-mix(in srgb, var(--kleur) 26%, var(--papier));
+}
+
+.wie-ben-je label {
+  font-weight: 600;
+}
+
+.groot .wie-ben-je input {
+  margin-top: 8px;
+  padding: 0 14px;
+  border: 1.5px solid var(--streep);
+  border-radius: 6px;
+  background: var(--papier);
+  font-size: 17px;
+}
+
+.wie-ben-je .fout {
+  margin-top: 8px;
+  color: var(--rood);
+}
+
+#mee li {
+  min-height: 56px;
+  gap: 12px;
+}
+
+#mee li .tekst {
+  flex: 1;
+  padding: 8px 0;
+}
+
+.neem,
+.iemand,
+.geregeld {
+  flex: none;
+  max-width: 45%;
+  font-weight: 600;
+}
+
+.neem {
+  min-height: 40px;
+  padding: 0 16px;
+  border: 1.5px solid var(--letter);
+  border-radius: 20px;
+  background: none;
+  color: var(--letter);
+}
+
+.neem.mijn {
+  background: var(--letter);
+  color: #fffdf6;
+}
+
+.iemand {
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.geregeld {
+  color: var(--zacht);
+  font-weight: 400;
+}
+
+.erbij .neem {
+  margin-left: auto;
+}
+
+.leeg-bericht {
+  margin: 0;
+  padding: 10px 0 30px;
+  font-size: 16px;
+}
+
+#mee > .naam:first-child {
+  padding-top: 40px;
+}
+
+#mee > .leeg-bericht:first-child {
+  padding-top: 40px;
+}

@@ -1,0 +1,100 @@
+// Wat een gast ziet: één lijstje van iemand anders, zonder inloggen. De code staat achter het # in de link, dus die komt
+// niet bij de server terecht. Je vult één keer je naam in en tikt op wat je op je neemt.
+
+import { LANGSTE_EXTRA, LANGSTE_NAAM, extrasVan, isCode, laat, neem, neemExtra, volgKopie, volgNeemt } from "../gedeeld/gasten.js?v=1";
+import { kleurVan, magneet, stukjes, tafereel } from "../lijstjes/platen.js?v=1";
+
+const $ = (id) => document.getElementById(id);
+const el = (tag, klas = "", ...inhoud) => { const e = document.createElement(tag); if (klas) e.className = klas; e.append(...inhoud.flat().filter((i) => i != null && i !== false && i !== "")); return e; };
+const knop = (klas, tekst, doe, label) => { const k = el("button", klas, tekst); k.type = "button"; if (label) k.setAttribute("aria-label", label); k.addEventListener("click", doe); return k; };
+
+const NAAM = "mee-naam";
+let code = "";
+let kopie;
+let neemt = {};
+let stoppen = [];
+let stuks = -1;
+let ik = "";
+try { ik = localStorage.getItem(NAAM) || ""; } catch {}
+
+// ---------- Je naam ----------
+const naam = Object.assign(el("input"), { type: "text", id: "naam", maxLength: LANGSTE_NAAM, autocomplete: "given-name", value: ik, placeholder: "Je naam", enterKeyHint: "done" });
+const fout = el("p", "fout");
+fout.setAttribute("role", "alert");
+naam.addEventListener("input", () => { ik = naam.value.trim(); fout.textContent = ""; try { localStorage.setItem(NAAM, ik); } catch {} teken(); });
+naam.addEventListener("keydown", (e) => e.key === "Enter" && naam.blur());
+const wieBenJe = el("div", "wie-ben-je", Object.assign(el("label", "", "Hoe heet je?"), { htmlFor: "naam" }), naam, fout);
+/** Heb je je naam al ingevuld? Zo niet, dan eerst dat. */
+function metNaam(doe) {
+  if (ik) return doe();
+  fout.textContent = "Vul eerst je naam in, dan weten ze wie het meeneemt.";
+  naam.scrollIntoView({ block: "center", behavior: matchMedia("(prefers-reduced-motion: reduce)").matches ? "auto" : "smooth" });
+  naam.focus({ preventScroll: true });
+}
+const probeer = (belofte) => Promise.resolve(belofte).catch((e) => { console.warn(e); meld("Dat lukte niet. Misschien is de uitnodiging net gestopt."); });
+
+let klok = 0;
+function meld(tekst) { const m = $("melding"); m.textContent = tekst; m.hidden = false; clearTimeout(klok); klok = setTimeout(() => { m.hidden = true; }, 4500); }
+
+// ---------- Iets extra's ----------
+const extra = Object.assign(el("input"), { type: "text", maxLength: LANGSTE_EXTRA, autocomplete: "off", placeholder: "Bijvoorbeeld een spelletje", enterKeyHint: "enter" });
+extra.setAttribute("aria-label", "Neem je nog iets anders mee?");
+const extraVorm = el("form", "erbij", el("i", "plus", "+"), extra, Object.assign(el("button", "neem", "Zet erbij"), { type: "submit" }));
+extraVorm.addEventListener("submit", (e) => {
+  e.preventDefault();
+  const tekst = extra.value.trim();
+  if (!tekst) return extra.focus();
+  metNaam(() => { const uit = neemExtra(code, neemt, ik, tekst); if (!uit) return meld("Er staan al twintig extra dingen op, dat is het maximum."); extra.value = ""; probeer(uit); });
+});
+
+// ---------- Het blaadje ----------
+const magneetplek = el("div", "magneetplek");
+const beeld = el("div", "beeld");
+const kop = el("h1", "naam");
+const zin = el("p", "stand");
+const lijst = el("div", "secties");
+const extras = el("ul");
+const extraVak = el("section", "", el("div", "kop", el("h3", "", "Neem je iets anders mee?")), extras, extraVorm);
+
+function regel(id, tekst, klaar, wie) {
+  const vanMij = wie && wie === ik;
+  const rechts = klaar ? el("span", "geregeld", "Geregeld")
+    : vanMij ? knop("neem mijn", "Jij", () => probeer(laat(code, id)), `${tekst}: toch niet meenemen`)
+      : wie ? el("span", "iemand", wie)
+        : knop("neem", "Neem ik", () => metNaam(() => probeer(neem(code, id, ik))), `${tekst}: dit neem ik`);
+  return el("li", klaar ? "klaar" : "", el("span", "tekst", tekst), rechts);
+}
+function teken() {
+  const vak = $("mee");
+  if (!kopie) {
+    vak.style.setProperty("--kleur", "#f1cd62");
+    vak.replaceChildren(...(kopie === undefined ? [el("p", "leeg-bericht", "Even kijken…")] : [el("h1", "naam", "Dit lijstje is er niet meer"), el("p", "leeg-bericht", "De uitnodiging is gestopt, of de link klopt niet helemaal. Vraag om een nieuwe.")]));
+    return;
+  }
+  document.title = kopie.naam;
+  vak.style.setProperty("--kleur", kleurVan(kopie.kleur));
+  const dingen = Object.entries(kopie.dingen || {}).map(([id, d]) => ({ ...d, id })).sort((a, b) => a.volg - b.volg);
+  const kopjes = [{ id: "", naam: "" }, ...Object.entries(kopie.kopjes || {}).map(([id, k]) => ({ ...k, id })).sort((a, b) => a.volg - b.volg)];
+  // Het plaatje wordt voller van alles wat geregeld is of waar een naam bij staat
+  const nu = stukjes(dingen.filter((d) => d.klaar || neemt[d.id]).length, dingen.length);
+  if (nu !== stuks) { beeld.replaceChildren(tafereel(kopie.plaat, nu, 320, stuks >= 0 && stuks < nu ? stuks : nu)); magneetplek.replaceChildren(magneet(kopie.plaat, kopie.naam, { maat: 1.3 })); stuks = nu; }
+  kop.textContent = kopie.naam;
+  const over = dingen.filter((d) => !d.klaar && !neemt[d.id]).length;
+  zin.textContent = `${kopie.van} vraagt of je wilt helpen. ${over ? `Er ${over === 1 ? "is nog 1 ding" : `zijn nog ${over} dingen`} over.` : "Alles is al verdeeld."}`;
+  lijst.replaceChildren(...kopjes.map((k) => { const van = dingen.filter((d) => d.kop === k.id); return van.length && el("section", "", k.naam && el("div", "kop", el("h3", "", k.naam)), el("ul", "", van.map((d) => regel(d.id, d.tekst, d.klaar, neemt[d.id]?.wie)))); }).filter(Boolean));
+  extras.replaceChildren(...extrasVan(neemt).map((x) => regel(x.id, x.tekst, false, x.wie)));
+  if (!vak.contains(naam)) vak.replaceChildren(magneetplek, beeld, kop, zin, wieBenJe, lijst, extraVak);
+}
+
+function begin() {
+  stoppen.forEach((stop) => stop());
+  code = decodeURIComponent(location.hash.slice(1));
+  [kopie, neemt, stuks, stoppen] = [undefined, {}, -1, []];
+  $("mee").replaceChildren();
+  teken();
+  if (!isCode(code)) { kopie = null; return teken(); }
+  const mis = (e) => { console.warn(e); if (!kopie) { kopie = null; teken(); } };
+  stoppen = [volgKopie(code, (k) => { kopie = k; teken(); }, mis), volgNeemt(code, (n) => { neemt = n; teken(); }, mis)];
+}
+addEventListener("hashchange", begin);
+begin();

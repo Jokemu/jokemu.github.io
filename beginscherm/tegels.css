@@ -642,7 +642,7 @@
   }
 
   .tegel-lijst {
-    min-height: 210px;
+    min-height: 236px;
     background:
       linear-gradient(rgba(255, 255, 255, 0.16), rgba(0, 0, 0, 0.06)),
       var(--kleur);
@@ -677,7 +677,6 @@
     right: 50%;
     bottom: 0;
     width: 200px;
-    height: auto;
     transform: translateX(50%);
   }
 
