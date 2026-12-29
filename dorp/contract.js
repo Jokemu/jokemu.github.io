@@ -213,9 +213,10 @@ function blad1(c, l, naamVan, res) {
   y += 7.4;
   // De handtekeningen staan vast, dus bij veel tekst worden de letters iets kleiner
   const lijst = afspraken(l, naamVan);
-  const hoogte = (m) => { c.font = `400 ${m}px ${TEKST}`; return lijst.reduce((som, t) => som + regels(c, t, 154).length * m * 1.36 + m * 0.35, 0); };
-  const m = [4.25, 4.05, 3.85, 3.65, 3.45, 3.25, 3.05].find((q) => hoogte(q) < 61) || 2.85;
-  lijst.forEach((t, i) => { schrijf(`${i + 1}`, 24.6, y, m, { dik: 700, kleur: GOUD }); y = alinea(t, 31, y, 154, m, { regel: 1.36 }) + m * 0.35; });
+  const hoogte = ([m, regel]) => { c.font = `400 ${m}px ${TEKST}`; return lijst.reduce((som, t) => som + regels(c, t, 154).length * m * regel + m * 0.3, 0); };
+  const maten = [[4.25, 1.36], [4.05, 1.36], [3.85, 1.36], [3.65, 1.34], [3.45, 1.32], [3.25, 1.3], [3.05, 1.28], [2.85, 1.26], [2.7, 1.22]];
+  const [m, regel] = maten.find((q) => hoogte(q) < 60) || maten.at(-1);
+  lijst.forEach((t, i) => { schrijf(`${i + 1}`, 24.6, y, m, { dik: 700, kleur: GOUD }); y = alinea(t, 31, y, 154, m, { regel }) + m * 0.3; });
 
   // Met de hand
   y = 184.6;
