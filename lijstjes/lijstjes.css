@@ -273,7 +273,7 @@ a.blaadje:active {
   position: absolute;
   top: -26px;
   left: 50%;
-  z-index: 2;
+  z-index: 4;
   margin-left: -34px;
 }
 
@@ -294,6 +294,17 @@ a.blaadje:active {
 .beeld .tafereel {
   width: min(68%, 320px);
   margin: 0 auto;
+}
+
+/* Bij het verslepen staat het plaatje niet in de weg */
+.wijzigt .beeld {
+  position: relative;
+  top: 0;
+}
+
+/* Wat je met het toetsenbord aanwijst komt niet onder het plaatje terecht */
+html:has(.dichtbij) {
+  scroll-padding-top: calc(env(safe-area-inset-top) + 100px);
 }
 
 .groot h2 {
@@ -433,20 +444,18 @@ a.blaadje:active {
   background-size: 17px 17px;
 }
 
-/* De streep loopt mee over alle regels van een lange tekst */
 .tekst {
   flex: 0 1 auto;
   overflow-wrap: anywhere;
-  background: linear-gradient(currentColor, currentColor) 0 56% / 0 1.6px no-repeat;
-  box-decoration-break: clone;
-  -webkit-box-decoration-break: clone;
-  transition: color 0.2s;
+  text-decoration: line-through 1.6px transparent;
+  transition:
+    color 0.25s,
+    text-decoration-color 0.25s;
 }
 
 .klaar .tekst {
   color: var(--zacht);
-  text-decoration: line-through;
-  text-decoration-thickness: 1.6px;
+  text-decoration-color: currentColor;
 }
 
 .groot small {

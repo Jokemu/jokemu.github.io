@@ -6,7 +6,9 @@ import { extrasVan, laat, volgNeemt } from "../gedeeld/gasten.js?v=1";
 import { bijInlogWijziging } from "../gedeeld/inloggen.js";
 import { WEG, volgLijstjes } from "../gedeeld/lijstjes.js?v=1";
 import { markeerBezocht } from "../gedeeld/nieuw.js?v=202612202330";
-import { GROEPEN, KLEUREN, PLATEN, kleurVan, magneet, plaatVan, stukjes, tafereel } from "./platen.js?v=1";
+import { GROEPEN, KLEUREN, PLATEN, isDonker, kleurVan, magneet, plaatVan, stukjes } from "./platen.js?v=1";
+import { laatMeelopen } from "./meelopen.js?v=1";
+import { tafereel } from "./tafereel.js?v=1";
 import { SJABLONEN } from "./sjablonen.js?v=1";
 
 // Voor de "Nieuw"-bolletjes op de startpagina
@@ -84,9 +86,11 @@ let g = null; // de onderdelen van het open blaadje, zodat alleen verandert wat 
 
 function maakGroot(l) {
   const vak = $("groot");
-  g = { id: l.id, stuks: -1, plaatje: "", secties: new Map(), regels: new Map() };
+  g = { id: l.id, klaar: 0, plaatje: "", secties: new Map(), regels: new Map() };
   g.magneet = el("div", "magneetplek");
-  g.beeld = el("div", "beeld");
+  g.teller = el("span", "teller");
+  g.teller.setAttribute("aria-hidden", "true");
+  g.beeld = el("div", "beeld", g.teller);
   g.naam = el("h2");
   g.stand = el("p", "stand");
   g.lijst = el("div", "secties");
@@ -96,7 +100,8 @@ function maakGroot(l) {
   g.kopje = erbijVeld("Nieuw kopje", "Kopje", (teksten) => { const kop = kast.kopje(l.id, teksten[0]); g.secties.get(kop)?.erbij.querySelector("input").focus(); });
   g.kopje.classList.add("nieuw-kopje");
   g.wijzig = knop("gewoon", "", () => { wijzigt = !wijzigt; werkGroot(); if (!wijzigt) document.activeElement?.blur?.(); });
-  g.onder = el("div", "onder", g.wijzig, knop("gewoon", "Lijstje aanpassen", () => openKaart(lijst(l.id))));
+  g.tegel = knop("gewoon", "", () => { const nu = lijst(l.id); kast.pasAan(l.id, { eigen: nu.eigen, tegel: !nu.tegel }); meld(nu.tegel ? "De tegel is weg van je beginscherm." : `${nu.naam} staat nu als tegel op je beginscherm.`); });
+  g.onder = el("div", "onder", g.wijzig, g.tegel, knop("gewoon", "Lijstje aanpassen", () => openKaart(lijst(l.id))));
   vak.replaceChildren(g.magneet, g.beeld, g.naam, el("div", "stand-rij", g.stand, g.nodig), g.lijst, g.extraVak, g.kopje, g.onder);
 }
 
@@ -111,13 +116,24 @@ function werkGroot() {
   document.title = l.naam;
   g.naam.textContent = l.naam;
   g.stand.textContent = [l.totaal ? (l.af ? "Alles af" : `${l.klaar} van ${l.totaal} klaar`) : "Zet er maar iets op", l.eigen && "alleen voor jou"].filter(Boolean).join(", ");
+  g.beeld.classList.toggle("donker", isDonker(kleur));
+  g.teller.textContent = !l.totaal ? "" : l.af ? "Alles af" : `${l.klaar} van ${l.totaal}`;
   const stuks = stukjes(l.klaar, l.totaal);
-  const plaatje = `${plaatVan(l.plaat)}|${stuks}|${l.naam}`;
+  const plaatje = `${plaatVan(l.plaat)}|${l.naam}`;
   if (g.plaatje !== plaatje) {
-    g.beeld.replaceChildren(tafereel(l.plaat, stuks, 320, g.stuks >= 0 && g.stuks < stuks ? g.stuks : stuks));
+    const vak = tafereel(l.plaat, stuks, Math.min(320, innerWidth * 0.68));
+    g.beeld.replaceChildren(vak, g.teller);
+    laatMeelopen(g.beeld, vak);
+    vak.klaarleggen();
     g.magneet.replaceChildren(magneet(l.plaat, l.naam, { maat: 1.3 }));
-    Object.assign(g, { plaatje, stuks });
-  }
+    Object.assign(g, { plaatje, vak, stuks });
+  } else if (g.stuks !== stuks) {
+    g.stuks = stuks;
+    g.vak.zet(stuks);
+  } else if (l.klaar > g.klaar) g.vak.hup(); // bij een lange lijst hoort niet bij elk vinkje een nieuw stukje
+  g.klaar = l.klaar;
+  g.tegel.textContent = l.tegel ? "Haal van beginscherm" : "Zet op beginscherm";
+  g.tegel.hidden = wijzigt;
   g.wijzig.textContent = wijzigt ? "Klaar met aanpassen" : "Regels aanpassen";
 
   volgGasten(l);
@@ -178,7 +194,7 @@ function werkSectie(s, l, k) {
 function maakRegel(id, ding) {
   const r = {};
   r.vink = Object.assign(el("input"), { type: "checkbox" });
-  r.vink.addEventListener("change", () => { navigator.vibrate?.(r.vink.checked ? 14 : 6); r.li.classList.toggle("net", r.vink.checked); kast.vink(id, ding, r.vink.checked); });
+  r.vink.addEventListener("change", () => { navigator.vibrate?.(r.vink.checked ? 14 : 6); kast.vink(id, ding, r.vink.checked); });
   r.tekst = el("span", "tekst");
   r.neemt = el("em");
   r.wie = el("small");

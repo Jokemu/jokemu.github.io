@@ -1,7 +1,7 @@
 // Het kastje dat in het dorp voor het raam van het Zwengelwerk staat. Draait op de wind.
 
 import { draai, heel, maakLoop } from "./kast.js?v=1";
-import { tekenKast } from "./teken.js?v=1";
+import { tekenKast } from "./teken.js?v=2";
 import { KASTJES } from "./kastjes.js?v=1";
 
 /** Welk kastje er staat: dat van jullie als er een gekozen is, anders elke dag een ander van de vaste. */

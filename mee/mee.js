@@ -2,7 +2,9 @@
 // niet bij de server terecht. Je vult één keer je naam in en tikt op wat je op je neemt.
 
 import { LANGSTE_EXTRA, LANGSTE_NAAM, extrasVan, isCode, laat, neem, neemExtra, volgKopie, volgNeemt } from "../gedeeld/gasten.js?v=1";
-import { kleurVan, magneet, stukjes, tafereel } from "../lijstjes/platen.js?v=1";
+import { laatMeelopen } from "../lijstjes/meelopen.js?v=1";
+import { kleurVan, magneet, stukjes } from "../lijstjes/platen.js?v=1";
+import { tafereel } from "../lijstjes/tafereel.js?v=1";
 
 const $ = (id) => document.getElementById(id);
 const el = (tag, klas = "", ...inhoud) => { const e = document.createElement(tag); if (klas) e.className = klas; e.append(...inhoud.flat().filter((i) => i != null && i !== false && i !== "")); return e; };
@@ -13,7 +15,8 @@ let code = "";
 let kopie;
 let neemt = {};
 let stoppen = [];
-let stuks = -1;
+let plaat = null;
+let getekend = "";
 let ik = "";
 try { ik = localStorage.getItem(NAAM) || ""; } catch {}
 
@@ -77,7 +80,15 @@ function teken() {
   const kopjes = [{ id: "", naam: "" }, ...Object.entries(kopie.kopjes || {}).map(([id, k]) => ({ ...k, id })).sort((a, b) => a.volg - b.volg)];
   // Het plaatje wordt voller van alles wat geregeld is of waar een naam bij staat
   const nu = stukjes(dingen.filter((d) => d.klaar || neemt[d.id]).length, dingen.length);
-  if (nu !== stuks) { beeld.replaceChildren(tafereel(kopie.plaat, nu, 320, stuks >= 0 && stuks < nu ? stuks : nu)); magneetplek.replaceChildren(magneet(kopie.plaat, kopie.naam, { maat: 1.3 })); stuks = nu; }
+  const plaatje = `${code}|${kopie.plaat}|${kopie.naam}`;
+  if (plaatje !== getekend) {
+    getekend = plaatje;
+    plaat = tafereel(kopie.plaat, nu, Math.min(320, innerWidth * 0.68));
+    beeld.replaceChildren(plaat);
+    laatMeelopen(beeld, plaat);
+    plaat.klaarleggen();
+    magneetplek.replaceChildren(magneet(kopie.plaat, kopie.naam, { maat: 1.3 }));
+  } else plaat.zet(nu);
   kop.textContent = kopie.naam;
   const over = dingen.filter((d) => !d.klaar && !neemt[d.id]).length;
   zin.textContent = `${kopie.van} vraagt of je wilt helpen. ${over ? `Er ${over === 1 ? "is nog 1 ding" : `zijn nog ${over} dingen`} over.` : "Alles is al verdeeld."}`;
@@ -89,7 +100,7 @@ function teken() {
 function begin() {
   stoppen.forEach((stop) => stop());
   code = decodeURIComponent(location.hash.slice(1));
-  [kopie, neemt, stuks, stoppen] = [undefined, {}, -1, []];
+  [kopie, neemt, getekend, stoppen] = [undefined, {}, "", []];
   $("mee").replaceChildren();
   teken();
   if (!isCode(code)) { kopie = null; return teken(); }

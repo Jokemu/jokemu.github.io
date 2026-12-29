@@ -5,16 +5,16 @@ import { GEBRUIKERS, db, naamVan } from "../gedeeld/firebase.js";
 import { bijInlogWijziging } from "../gedeeld/inloggen.js";
 import { laatstBezocht, markeerBezocht } from "../gedeeld/nieuw.js?v=202612202330";
 import { opgeslagen } from "../gedeeld/opslaan.js?v=1";
-import { maakBeeld } from "./beeld.js?v=26";
-import { bouwWereld, datumTekst } from "./wereld.js?v=25";
+import { maakBeeld } from "./beeld.js?v=27";
+import { bouwWereld, datumTekst } from "./wereld.js?v=26";
 import { PLEKKEN, WEERKEUZES, gekozenWeer, haalWeer, kiesPlek, plekNu, uurVoor, weerZin, zoekPlek, zonNu } from "./lucht.js?v=3";
 import { haalNoorderlicht, hemelVan, kalender, klokTijd, laadSterren } from "./sterren.js?v=4";
 import { effectVanVandaag } from "./knop.js?v=4";
 import { klem, maakVel } from "./papier.js?v=3";
 import { dakVan, feestVan, komende } from "./feestdagen.js?v=7";
-import { PLEKGEBOUWEN } from "./reserve.js?v=11";
-import * as G from "./gebouwen.js?v=8";
-import { PAKKEN } from "./verkleed.js?v=5";
+import { PLEKGEBOUWEN } from "./reserve.js?v=12";
+import * as G from "./gebouwen.js?v=9";
+import { PAKKEN } from "./verkleed.js?v=6";
 import { VISSER, gevangen } from "./kade.js?v=2";
 import { SPULLEN, maakSneeuwveld } from "./sneeuwpop.js?v=2";
 import { weekSleutel } from "./verloren.js?v=4";
@@ -441,7 +441,7 @@ async function pakKrant() {
   sluitBladen();
   if (!krantblad) {
     try {
-      [krantblad] = await Promise.all([import("./krantblad.js?v=5"), laadOpmaak("krant.css?v=1"), laadLetters()]);
+      [krantblad] = await Promise.all([import("./krantblad.js?v=6"), laadOpmaak("krant.css?v=1"), laadLetters()]);
     } catch {
       return meld("De krant is er nog niet. Check je internet.");
     }
@@ -501,7 +501,7 @@ let etalageNu = "";
 /** Zet het gekozen kastje voor het raam. Dat tekenwerk komt pas als het dorp er al staat. */
 async function werkEtalageBij() {
   try {
-    const { etalageKast, maakEtalage } = await import("./zwengel/etalage.js?v=1");
+    const { etalageKast, maakEtalage } = await import("./zwengel/etalage.js?v=2");
     const kast = etalageKast(kastjesStand);
     const sleutel = JSON.stringify(kast);
     if (sleutel === etalageNu) return;
@@ -516,8 +516,8 @@ async function pakZwengel() {
   sluitKaartje();
   sluitBladen();
   try {
-    if (!zwengelblad) [zwengelblad] = await Promise.all([import("./zwengel/werkplaats.js?v=2"), laadOpmaak("zwengel/zwengel.css?v=1")]);
-    const { etalageId } = await import("./zwengel/etalage.js?v=1");
+    if (!zwengelblad) [zwengelblad] = await Promise.all([import("./zwengel/werkplaats.js?v=3"), laadOpmaak("zwengel/zwengel.css?v=1")]);
+    const { etalageId } = await import("./zwengel/etalage.js?v=2");
     zwengelblad.openWerkplaats({ opslag: kastjes, stand: () => kastjesStand, begin: etalageId(kastjesStand), rustig: rustig.matches, dicht: () => $("doek").focus({ preventScroll: true }) });
   } catch (fout) {
     console.warn(fout);

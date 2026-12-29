@@ -5,7 +5,7 @@
 // Maten: de grond ligt op y = 0, omhoog is negatief. Zie reserve.js voor hoe een plan zijn gebouw krijgt.
 
 import { klem, meng, toeval, tussen } from "./papier.js?v=3";
-import { PLEK_TEKENING, deur } from "./gebouwen.js?v=8";
+import { PLEK_TEKENING, deur } from "./gebouwen.js?v=9";
 
 const WIT = "#f5f0e4";
 const ROND = Math.PI * 2;

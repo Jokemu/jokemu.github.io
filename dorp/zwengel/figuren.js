@@ -3,7 +3,7 @@
 // Een nieuw figuur erbij? Regel erbij in FIGUREN is genoeg, dan staat hij ook in de la.
 
 import { katMetBles, kattenkop } from "../katten.js?v=2";
-import { auto } from "../gebouwen.js?v=8";
+import { auto } from "../gebouwen.js?v=9";
 
 const ROND = Math.PI * 2;
 const oog = (p, x, y, r = 1.3) => { p.bol("#1f1b22", x, y, r, { diep: 0, rand: 0 }); p.bol("#ffffff", x + r * 0.35, y - r * 0.4, r * 0.34, { diep: 0, rand: 0 }); };

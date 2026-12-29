@@ -2,11 +2,13 @@
 // hangt, en als tafereel dat bij elk vinkje een stukje voller wordt.
 //
 // Een tafereel is 200 breed en 130 hoog, met de grond op y = 0. `altijd` staat er vanaf het begin. In `delen` staat wat erbij
-// komt, van achter naar voren: [wanneer, teken], waarbij `wanneer` de volgorde is waarin het verschijnt.
+// komt, van achter naar voren: [wanneer, teken, meer], waarbij `wanneer` de volgorde is waarin het verschijnt. In `meer` kan
+// staan wanneer het weer weg is (`tot`), hoe het erbij komt (`hoe`) en hoe het verdwijnt (`weg`), zie tafereel.js.
 
 import { maakVel, toeval, zetVel } from "../dorp/papier.js?v=3";
 import { ROND, PLAT, el, draai, vlam, glans, strik, takje, kerstster, BORDEN, boompje, cadeau, doos, blad, FEL } from "./knipsels.js?v=1";
 import { MEER } from "./meerplaten.js?v=1";
+import { wrak } from "./wrak.js?v=1";
 
 export const PLATEN = {
   // ------------------------------------------------------------------------- een kersttafel die gedekt wordt
@@ -249,14 +251,14 @@ export const PLATEN = {
     ],
   },
 };
-Object.assign(PLATEN, MEER);
+Object.assign(PLATEN, MEER, { wrak });
 /** Zo staan ze bij elkaar als je er een kiest. */
 export const GROEPEN = {
   Feest: ["tafel", "boom", "taart", "vuurwerk", "sneeuwpop"],
   "Op pad": ["koffer", "kofferbak", "paspoort", "tent", "zandkasteel"],
   "Eten en boodschappen": ["wagen", "mand", "pizza", "ijsje"],
   "In huis": ["dozen", "bord", "waslijn", "boeken", "plant", "katten"],
-  Zomaar: ["slinger", "straatje", "raket", "schilderij", "puzzel", "blokken", "kuikens"],
+  Zomaar: ["wrak", "slinger", "straatje", "raket", "schilderij", "puzzel", "blokken", "kuikens"],
 };
 
 export const KLEUREN = { rood: "#c9503a", oranje: "#e39246", geel: "#f1cd62", groen: "#6c9d6b", mint: "#a8d1bf", blauw: "#5c8fba", lila: "#ab98cc", roze: "#ecb9b2" };
@@ -284,41 +286,3 @@ export function magneet(soort, naam = "", { maat = 1 } = {}) {
 
 /** Hoeveel stukjes er al staan bij `klaar` van de `totaal`: na het eerste vinkje altijd iets, en pas bij het laatste alles. */
 export const stukjes = (klaar, totaal, n = 10) => (!klaar || !totaal ? 0 : klaar >= totaal ? n : Math.min(n - 1, Math.max(1, Math.round((klaar / totaal) * n))));
-
-/**
- * Het tafereel, in een vak van 216 bij 146. `breed` is hoe breed het straks op het scherm staat. Geef je mee hoeveel stukjes
- * er de vorige keer stonden (`van`), dan komen de nieuwe er met een beweging bij (platen.css). Daarvoor krijgt elk nieuw
- * stukje een eigen doek, op zijn plek tussen wat ervoor en erachter staat.
- */
-export function tafereel(soort, aantal, breed = 216, van = aantal) {
-  const plaat = PLATEN[plaatVan(soort)];
-  const res = (breed / 216) * scherp();
-  if (aantal - van > 3) van = aantal;
-  const lagen = [{ doe: [plaat.altijd] }];
-  const erbij = (teken, nieuw) => { const boven = lagen.at(-1); if (nieuw || boven.nieuw) lagen.push({ nieuw, doe: [teken] }); else boven.doe.push(teken); };
-  if (plaat.schaduw) erbij((p) => { for (const [wanneer, teken] of plaat.delen) if (wanneer >= aantal && wanneer < 9) alsSchaduw(p, teken); });
-  for (const [wanneer, teken] of plaat.delen) if (wanneer < aantal) erbij(teken, wanneer >= van);
-  if (plaat.voor) erbij(plaat.voor);
-  if (plaat.toe && plaat.toe[0] < aantal) erbij(plaat.toe[1], plaat.toe[0] >= van);
-
-  const vak = document.createElement("div");
-  vak.className = "tafereel";
-  vak.dataset.hoe = plaat.hoe || "val";
-  vak.setAttribute("aria-hidden", "true");
-  vak.append(...lagen.map(({ nieuw, doe }) => {
-    const vel = maakVel(200, 134, (p) => { for (const teken of doe) teken(p); }, { onder: 5, res, korrel: 0.8 });
-    const [doek, c] = doekVan(216, 146, res);
-    zetVel(c, vel, vel.basis, 8, 141);
-    if (nieuw) doek.className = "nieuw-stukje";
-    return doek;
-  }));
-  return vak;
-}
-/** Alleen de omtrek, voor gereedschap dat nog niet op het bord hangt. */
-function alsSchaduw(p, teken) {
-  const { vorm, lijn } = p;
-  p.vorm = (_, omtrek) => { p.c.beginPath(); omtrek(p.c); p.c.fillStyle = "#c9ae7e"; p.c.fill(); };
-  p.lijn = () => {};
-  teken(p);
-  Object.assign(p, { vorm, lijn });
-}

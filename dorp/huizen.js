@@ -2,7 +2,7 @@
 // Zie plekken.js voor de grote reizen, en reserve.js voor hoe een plan zijn gebouw krijgt.
 
 import { meng, toeval, tussen } from "./papier.js?v=3";
-import { deur } from "./gebouwen.js?v=8";
+import { deur } from "./gebouwen.js?v=9";
 
 const WIT = "#f5f0e4";
 const ROND = Math.PI * 2;

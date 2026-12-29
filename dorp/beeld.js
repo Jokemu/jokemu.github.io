@@ -3,10 +3,10 @@
 import { doorzichtig, klem, kleurVel, maakVel, meng, raamInhoud, toeval, tussen, zetVel } from "./papier.js?v=3";
 import { maakWeer, maanfase, plekNu, stemming, zonNu } from "./lucht.js?v=3";
 import { tekenMaan, tekenNoorderlicht, tekenPlaneten, tekenRegenboog, tekenVallend, tekenZon } from "./hemel.js?v=4";
-import * as G from "./gebouwen.js?v=8";
+import * as G from "./gebouwen.js?v=9";
 import { telVan, veerstand } from "./veren.js?v=1";
 import { DAKMAAT, klaplampen, rodeNeus } from "./kerstauto.js?v=4";
-import { PAKKEN } from "./verkleed.js?v=5";
+import { PAKKEN } from "./verkleed.js?v=6";
 import { popOpMaat, tekenPop } from "./sneeuwpop.js?v=2";
 import { VISSER, isOpen, kringen, leefBiefstuk, leefTosti, leefVisser } from "./kade.js?v=2";
 import { momentVan } from "./feestdagen.js?v=7";

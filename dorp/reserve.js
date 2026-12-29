@@ -7,10 +7,10 @@
 // gedaan hebben in gedaan.js (met een tankstation dat groeit).
 
 import { toeval } from "./papier.js?v=3";
-import { PLEK_MAAT, PLEK_TEKENING, deur } from "./gebouwen.js?v=8";
-import { PLEKKEN_ERBIJ } from "./plekken.js?v=2";
-import { HUIZEN_ERBIJ } from "./huizen.js?v=2";
-import { GEDAAN_ERBIJ } from "./gedaan.js?v=2";
+import { PLEK_MAAT, PLEK_TEKENING, deur } from "./gebouwen.js?v=9";
+import { PLEKKEN_ERBIJ } from "./plekken.js?v=3";
+import { HUIZEN_ERBIJ } from "./huizen.js?v=3";
+import { GEDAAN_ERBIJ } from "./gedaan.js?v=3";
 
 const WIT = "#f5f0e4";
 

@@ -9,8 +9,8 @@
 
 import { klem, toeval } from "./papier.js?v=3";
 import { komende } from "./feestdagen.js?v=7";
-import { gebouwVoor, PLEKGEBOUWEN } from "./reserve.js?v=11";
-import { trapVan } from "./gedaan.js?v=2";
+import { gebouwVoor, PLEKGEBOUWEN } from "./reserve.js?v=12";
+import { trapVan } from "./gedaan.js?v=3";
 import { berekenVerbruik, euro, getal } from "../gedeeld/verbruik.js?v=202612211200";
 import { kuikenVoor } from "../kip/tekeningen.js?v=202612230900";
 import { kwijtIn, middenin, nummerVan, weekSleutel } from "./verloren.js?v=4";

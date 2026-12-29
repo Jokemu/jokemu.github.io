@@ -9,7 +9,8 @@ import { GEBRUIKERS } from "../gedeeld/firebase.js";
 import { kipSvg } from "../kip/tekeningen.js?v=202612230900";
 import { tegelStijl, tegelSvg } from "../quotes/tegel.js?v=10";
 import { opBeginscherm } from "../gedeeld/lijstjes.js?v=1";
-import { isDonker, kleurVan, magneet, stukjes, tafereel } from "../lijstjes/platen.js?v=1";
+import { isDonker, kleurVan, magneet, stukjes } from "../lijstjes/platen.js?v=1";
+import { tafereel } from "../lijstjes/tafereel.js?v=1";
 import { ONDERDELEN } from "./onderdelen.js?v=2";
 import { wijzerSvg, zetWijzer } from "./wijzer.js?v=1";
 
@@ -319,46 +320,84 @@ function werkBordBij(briefjes) {
 /** Een stukje tekst in een eigen element, zodat niemand html in zijn lijstje kan zetten. */
 const stukje = (tag, klas, tekst) => Object.assign(document.createElement(tag), { className: klas, textContent: tekst });
 
-/** De tegels die er al staan. Verandert er niks aan een lijstje, dan blijft zijn tegel gewoon staan. */
+/** De tegels die er al staan. Die blijven staan, zodat in het plaatje alleen beweegt wat erbij komt. */
 const eigen = new Map();
 
+// Hoe vol elk plaatje was toen je het hier voor het laatst zag. Heb je (of heeft de ander) sindsdien iets afgevinkt, dan
+// zie je dat er alsnog bij komen zodra de tegel in beeld is.
+const GEZIEN = "lijstjes-gezien";
+const gezien = (() => { try { return JSON.parse(localStorage.getItem(GEZIEN)) || {}; } catch { return {}; } })();
+const kijker = new IntersectionObserver((vakken) => vakken.forEach(({ target, isIntersecting }) => {
+  const t = [...eigen.values()].find((q) => q.beeld === target);
+  if (!t) return;
+  t.inBeeld = isIntersecting;
+  if (isIntersecting) setTimeout(() => t.inBeeld && laatZien(t), 300);
+}), { threshold: 0.6 });
+function laatZien(t) {
+  t.beeld.zet(t.stuks);
+  if (gezien[t.id] === t.stuks) return;
+  gezien[t.id] = t.stuks;
+  try { localStorage.setItem(GEZIEN, JSON.stringify(gezien)); } catch { /* dan zonder geheugen */ }
+}
+
+function maakTegel(l) {
+  const t = { id: l.id, tegel: document.createElement("a"), naam: stukje("h2", "naam", ""), stand: stukje("span", "stand", ""), nu: stukje("span", "nu", ""), inBeeld: false };
+  const inhoud = stukje("div", "tegel-inhoud", "");
+  inhoud.append(t.naam, t.stand);
+  t.tegel.href = `lijstjes/#${l.id}`;
+  t.tegel.append(inhoud);
+  eigen.set(l.id, t);
+  return t;
+}
+function werkTegel(l) {
+  const t = eigen.get(l.id) || maakTegel(l);
+  const kleur = kleurVan(l.kleur);
+  t.tegel.className = isDonker(kleur) ? "tegel tegel-lijst donker" : "tegel tegel-lijst";
+  t.tegel.style.setProperty("--kleur", kleur);
+  t.tegel.classList.toggle("lang", /\S{12}/.test(l.naam));
+  const volgende = l.dingen.find((d) => !d.klaarOp);
+  t.naam.textContent = l.naam;
+  t.stand.textContent = l.af ? "Alles af" : l.totaal ? `${l.klaar} van ${l.totaal} klaar` : "Nog leeg";
+  t.nu.textContent = volgende?.tekst || "";
+  if (volgende) t.stand.after(t.nu);
+  else t.nu.remove();
+  t.stuks = stukjes(l.klaar, l.totaal);
+  if (t.plaat !== l.plaat) {
+    t.plaat = l.plaat;
+    if (t.beeld) kijker.unobserve(t.beeld);
+    t.beeld?.remove();
+    t.beeld = tafereel(l.plaat, Math.min(t.stuks, gezien[l.id] ?? t.stuks), 236);
+    t.tegel.prepend(t.beeld);
+    kijker.observe(t.beeld);
+  } else if (t.inBeeld) laatZien(t);
+  return t.tegel;
+}
+
+let blaadjes = ""; // wat er nu op de koelkast hangt
 function werkLijstjesBij(lijsten) {
   const open = lijsten.filter((l) => !l.af);
   $("lijstjes-samenvatting").textContent = !lijsten.length ? "Maak er een" : !open.length ? "Alles af" : `${open.length} ${open.length === 1 ? "lijstje" : "lijstjes"} open`;
-  $("lijstjes-blaadjes").replaceChildren(
-    ...(lijsten.length ? lijsten.slice(0, 4) : [{ naam: "Nog leeg", kleur: "geel", plaat: "slinger", dingen: [] }]).map((l) => {
-      const vel = document.createElement("span");
-      vel.className = "mini-blaadje";
-      vel.style.setProperty("--kleur", kleurVan(l.kleur));
-      vel.append(magneet(l.plaat, l.naam), stukje("b", "", l.naam), ...l.dingen.filter((d) => !d.klaarOp).slice(0, 4).map((d) => stukje("i", "", d.tekst)));
-      return vel;
-    }),
-  );
+  const boven = (lijsten.length ? lijsten.slice(0, 4) : [{ naam: "Nog leeg", kleur: "geel", plaat: "slinger", dingen: [] }]).map((l) => ({ ...l, dingen: l.dingen.filter((d) => !d.klaarOp).slice(0, 4).map((d) => d.tekst) }));
+  const sleutel = JSON.stringify(boven.map((l) => [l.naam, l.kleur, l.plaat, l.dingen]));
+  if (blaadjes !== sleutel) {
+    blaadjes = sleutel;
+    $("lijstjes-blaadjes").replaceChildren(
+      ...boven.map((l) => {
+        const vel = document.createElement("span");
+        vel.className = "mini-blaadje";
+        vel.style.setProperty("--kleur", kleurVan(l.kleur));
+        vel.append(magneet(l.plaat, l.naam), stukje("b", "", l.naam), ...l.dingen.map((tekst) => stukje("i", "", tekst)));
+        return vel;
+      }),
+    );
+  }
 
   const tegels = lijsten.filter((l) => opBeginscherm(l));
-  $("eigen-tegels").parentElement.classList.toggle("met-eigen", tegels.length > 0);
-  $("eigen-tegels").replaceChildren(
-    ...tegels.map((l) => {
-      const stuks = stukjes(l.klaar, l.totaal);
-      const volgende = l.dingen.find((d) => !d.klaarOp);
-      const sleutel = [l.naam, l.kleur, l.plaat, l.klaar, l.totaal, volgende?.tekst].join("|");
-      const was = eigen.get(l.id);
-      if (was?.sleutel === sleutel) return was.tegel;
-      const tegel = document.createElement("a");
-      eigen.set(l.id, { sleutel, tegel, stuks });
-      const kleur = kleurVan(l.kleur);
-      tegel.href = `lijstjes/#${l.id}`;
-      tegel.className = isDonker(kleur) ? "tegel tegel-lijst donker" : "tegel tegel-lijst";
-      tegel.style.setProperty("--kleur", kleur);
-      tegel.classList.toggle("lang", /\S{12}/.test(l.naam));
-      const inhoud = document.createElement("div");
-      inhoud.className = "tegel-inhoud";
-      inhoud.append(stukje("h2", "naam", l.naam), stukje("span", "stand", l.af ? "Alles af" : l.totaal ? `${l.klaar} van ${l.totaal} klaar` : "Nog leeg"));
-      if (volgende) inhoud.append(stukje("span", "nu", volgende.tekst));
-      tegel.append(tafereel(l.plaat, stuks, 280, was?.stuks < stuks ? was.stuks : stuks), inhoud);
-      return tegel;
-    }),
-  );
+  const vak = $("eigen-tegels");
+  vak.parentElement.classList.toggle("met-eigen", tegels.length > 0);
+  for (const [id, t] of eigen) if (!tegels.some((l) => l.id === id)) { kijker.unobserve(t.beeld); t.tegel.remove(); eigen.delete(id); }
+  // Alleen verzetten wat niet goed staat: van een tegel die verplaatst wordt stopt de beweging
+  tegels.map(werkTegel).forEach((tegel, i) => { if (vak.children[i] !== tegel) vak.insertBefore(tegel, vak.children[i] || null); });
 }
 
 /** Eerstvolgende plek met een datum; anders de eerste met een jaar of seizoen. */

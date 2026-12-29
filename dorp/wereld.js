@@ -10,11 +10,11 @@
 
 import { klem, toeval } from "./papier.js?v=3";
 import { seizoenVan } from "./lucht.js?v=3";
-import * as G from "./gebouwen.js?v=8";
-import { PLEKGEBOUWEN, gebouwVoor } from "./reserve.js?v=11";
-import { trapVan } from "./gedaan.js?v=2";
+import * as G from "./gebouwen.js?v=9";
+import { PLEKGEBOUWEN, gebouwVoor } from "./reserve.js?v=12";
+import { trapVan } from "./gedaan.js?v=3";
 import { feestVan, sfeerVan } from "./feestdagen.js?v=7";
-import { PAKKEN } from "./verkleed.js?v=5";
+import { PAKKEN } from "./verkleed.js?v=6";
 import { BIEFSTUK, TOSTI, VISSER, isOpen, tekenTosti, tekenVisser } from "./kade.js?v=2";
 import { kuikenVoor } from "../kip/tekeningen.js?v=202612230900";
 import { maakBewoners } from "./bewoners.js?v=3";
@@ -22,7 +22,7 @@ import { LOKET, loket } from "./loketgebouw.js?v=2";
 import { NOTENBANK, notenbank } from "./notenbankgebouw.js?v=1";
 import { ZWENGELHUIS, ZWENGELWERK_OPEN, zwengelhuis } from "./zwengelhuis.js?v=2";
 import { kwijtIn, middenin, nummerVan, weekSleutel } from "./verloren.js?v=4";
-import { maakKrant, zondagVan } from "./krant.js?v=5";
+import { maakKrant, zondagVan } from "./krant.js?v=6";
 import { LEZER, tekenLezer } from "./krantenlezer.js?v=2";
 import { maakKatten } from "./zwerfkatten.js?v=2";
 import { getal } from "../gedeeld/verbruik.js?v=202612211200";

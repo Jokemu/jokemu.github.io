@@ -13,7 +13,7 @@
 // Goede Vrijdag en Keti Koti staan er bewust niet bij. Op 4 mei hangt er alleen een vlag halfstok.
 
 import { meng, toeval } from "./papier.js?v=3";
-import { WIELEN, koets } from "./gebouwen.js?v=8";
+import { WIELEN, koets } from "./gebouwen.js?v=9";
 import { katMetBles, katMetSokjes } from "./katten.js?v=2";
 import { DAKEN, band, dakdragers, ster, strik } from "./kerstauto.js?v=4";
 
