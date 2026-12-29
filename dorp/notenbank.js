@@ -6,7 +6,7 @@
 //   openNotenbank({ bank, stand: () => ({ leningen, slot }), lukt: () => true, wie: [{ email }], naamVan, rustig, dicht })
 
 import { NOTEN, eekhoorn, eekhoornogen, eikel } from "./notenbankgebouw.js?v=1";
-import { afspraakZin, contractPdf, contractPlaten, datum, euro } from "./contract.js?v=2";
+import { LANGSTE_REGEL, MEESTE_REGELS, afspraakZin, contractPdf, contractPlaten, datum, euro, vasteRegels } from "./contract.js?v=2";
 import { kast as tekenKast, kluisdeur, kluisjes, zaal } from "./notenbankbinnen.js?v=1";
 import { klem, maakVel, toeval, zetVel } from "./papier.js?v=3";
 
@@ -361,8 +361,8 @@ function tweeKeer(naam, zeker, doe) {
 function nieuwBlad() {
   const [a, b] = o.wie.map((w) => w.email);
   const keuze = { lener: null, soort: "vrij" };
-  const groep = (naam, opties, kies) => {
-    const g = el("div", "noten-keuzes", ...opties.map(([waarde, tekst]) => { const k = knop("", tekst, () => { for (const x of g.children) x.setAttribute("aria-pressed", String(x === k)); kies(waarde); }); k.setAttribute("aria-pressed", "false"); return k; }));
+  const groep = (naam, opties, gekozen, kies) => {
+    const g = el("div", "noten-keuzes", ...opties.map(([waarde, tekst]) => { const k = knop("", tekst, () => { for (const x of g.children) x.setAttribute("aria-pressed", String(x === k)); kies(waarde); }); k.setAttribute("aria-pressed", String(waarde === gekozen)); return k; }));
     g.setAttribute("role", "group");
     g.setAttribute("aria-label", naam);
     return g;
@@ -374,12 +374,10 @@ function nieuwBlad() {
   const perMaand = geld();
   const dag = Object.assign(el("input"), { type: "date" });
   const extra = el("div");
-  const wie = groep("Wie leent van wie?", [[b, `${o.naamVan(b)} leent van ${o.naamVan(a)}`], [a, `${o.naamVan(a)} leent van ${o.naamVan(b)}`]], (w) => { keuze.lener = w; });
-  const hoe = groep("Hoe wordt het terugbetaald?", [["vrij", "Zoals het uitkomt"], ["maand", "Elke maand"], ["datum", "Voor een datum"]], (s) => {
-    keuze.soort = s;
-    extra.replaceChildren(...(s === "maand" ? [veld("noten-maand", "Hoeveel eikels per maand?", perMaand)] : s === "datum" ? [veld("noten-dag", "Voor welke dag?", dag)] : []));
-  });
-  hoe.firstChild.setAttribute("aria-pressed", "true");
+  const wie = groep("Wie leent van wie?", [[b, `${o.naamVan(b)} leent van ${o.naamVan(a)}`], [a, `${o.naamVan(a)} leent van ${o.naamVan(b)}`]], keuze.lener, (w) => { keuze.lener = w; regels.werk(); });
+  const toonExtra = () => extra.replaceChildren(...(keuze.soort === "maand" ? [veld("noten-maand", "Hoeveel eikels per maand?", perMaand)] : keuze.soort === "datum" ? [veld("noten-dag", "Voor welke dag?", dag)] : []));
+  const hoe = groep("Hoe wordt het terugbetaald?", [["vrij", "Zoals het uitkomt"], ["maand", "Elke maand"], ["datum", "Voor een datum"]], keuze.soort, (s) => { keuze.soort = s; toonExtra(); regels.werk(); });
+  const regels = regelVeld(() => ({ lener: keuze.lener || b, afspraak: { soort: keuze.soort } }));
   const fout = el("p", "noten-fout");
   fout.setAttribute("role", "alert");
   const vorm = el("form", "noten-vorm",
@@ -388,6 +386,8 @@ function nieuwBlad() {
     veld("noten-hoeveel", "Hoeveel eikels? Eén eikel is één euro.", bedrag),
     veld("noten-waarvoor", "Waarvoor? Mag ook leeg.", waarvoor),
     el("div", "noten-veld", el("span", "noten-kopje", "Hoe wordt het terugbetaald?"), hoe, extra),
+    regels.blok,
+    el("p", "noten-uitleg", "Kijk het nog even na, want hierna staat het vast."),
     fout,
     el("div", "noten-rij", Object.assign(el("button", "noten-hoofd", "Maak de overeenkomst"), { type: "submit" }), knop("noten-stil", "Toch niet", () => naar("open"))));
   vorm.addEventListener("submit", (e) => {
@@ -399,11 +399,43 @@ function nieuwBlad() {
     const afspraak = { soort: keuze.soort };
     if (keuze.soort === "maand" && !(afspraak.bedrag = centen(perMaand.value))) return mis("Vul in hoeveel er per maand terugkomen.", perMaand);
     if (keuze.soort === "datum" && !(afspraak.datum = dag.value)) return mis("Kies een dag.", dag);
-    const id = o.bank.leen({ lener: keuze.lener, gever: keuze.lener === a ? b : a, bedrag: c, waarvoor: waarvoor.value.trim(), afspraak });
+    const wat = { lener: keuze.lener, gever: keuze.lener === a ? b : a, bedrag: c, waarvoor: waarvoor.value.trim(), afspraak, regels: regels.waarde() };
     zeg("De overeenkomst ligt klaar. Twee keer printen en allebei tekenen.");
-    naar("contract", id);
+    naar("contract", o.bank.leen(wat));
   });
   return [vorm];
+}
+
+/**
+ * De afspraken die op het contract komen, elk in een eigen vakje. Zolang je er niks aan verandert staan de vaste er, en die
+ * lopen mee met wie er leent en hoe het terugkomt. `waarde()` is dan null.
+ */
+function regelVeld(nu) {
+  let eigen = null;
+  const lijst = el("ol", "noten-regels");
+  const vaste = () => vasteRegels(nu(), o.naamVan);
+  const mijn = () => (eigen ||= vaste());
+  const erbij = knop("noten-gewoon", "Afspraak erbij", () => { mijn().push(""); werk(); lijst.querySelector("li:last-child textarea").focus(); });
+  const terug = knop("noten-stil", "Zoals het was", () => { eigen = null; werk(); });
+  const groei = (t) => { t.style.height = "auto"; t.style.height = `${t.scrollHeight + 3}px`; };
+  function werk() {
+    const teksten = eigen || vaste();
+    lijst.replaceChildren(...teksten.map((tekst, i) => {
+      const t = Object.assign(el("textarea"), { rows: 1, maxLength: LANGSTE_REGEL, value: tekst, placeholder: "Wat spreken jullie af?" });
+      t.setAttribute("aria-label", `Afspraak ${i + 3}`);
+      t.addEventListener("input", () => { t.value = t.value.replace(/\n/g, " "); mijn()[i] = t.value; terug.hidden = false; groei(t); });
+      requestAnimationFrame(() => groei(t));
+      return el("li", "", el("span", "", String(i + 3)), t, knop("noten-kruis", "×", () => { mijn().splice(i, 1); werk(); }, `Afspraak ${i + 3} weghalen`));
+    }));
+    erbij.hidden = teksten.length >= MEESTE_REGELS;
+    terug.hidden = !eigen;
+  }
+  werk();
+  return {
+    werk: () => { if (!eigen) werk(); },
+    waarde: () => (eigen ? eigen.map((r) => r.trim()).filter(Boolean) : null),
+    blok: el("div", "noten-veld", el("span", "noten-kopje", "Wat spreken jullie nog meer af?"), el("p", "noten-uitleg", "Nummer 1 en 2 komen vanzelf uit wat je hierboven invult. Deze mag je veranderen, weghalen of aanvullen."), lijst, el("div", "noten-rij", erbij, terug)),
+  };
 }
 
 // ---------------------------------------------------------------------------
@@ -430,14 +462,17 @@ function contractBlad() {
     rij.replaceChildren(open, deel);
   }).catch((fout) => { console.warn(fout); rij.replaceChildren(el("p", "noten-fout", "De drukker wil niet. Probeer het nog een keer.")); });
   if (klaar) papieren[0].append(el("span", "noten-stempel", "Klaar"));
+  // Weggooien kan alleen zolang er nog niet getekend is, of als alles terug is
+  const weg = el("div", "noten-rij noten-weg", tweeKeer("Weggooien", "Echt? Dan is hij voor allebei weg", () => { o.bank.gooiWeg(l.id); zeg("Weg is weg."); naar("open"); }));
+  weg.hidden = Boolean(l.getekend) && !klaar;
   const hokje = Object.assign(el("input"), { type: "checkbox", checked: Boolean(l.getekend), id: "noten-getekend" });
-  hokje.addEventListener("change", () => { o.bank.teken(l.id, hokje.checked); zeg(hokje.checked ? "Mooi. Dan is het officieel." : "Dan wacht ik nog even."); });
+  hokje.addEventListener("change", () => { o.bank.teken(l.id, hokje.checked); weg.hidden = hokje.checked; zeg(hokje.checked ? "Mooi. Dan is het officieel." : "Dan wacht ik nog even."); });
   return [el("section", "noten-contract",
     el("div", "noten-kop", el("h2", "", `Overeenkomst ${String(l.nr).padStart(3, "0")}`), knop("noten-gewoon", "Terug", () => { begroet(); naar("open"); })),
     el("p", "noten-wie", wieVan(l)), papieren[0], rij,
     !klaar && Object.assign(el("label", "noten-vink", hokje, el("span", "", "Allebei getekend op papier")), { htmlFor: "noten-getekend" }),
     papieren[1],
-    el("div", "noten-rij noten-weg", tweeKeer("Weggooien", "Echt? Dan is hij voor allebei weg", () => { o.bank.gooiWeg(l.id); zeg("Weg is weg."); naar("open"); })))];
+    weg)];
 }
 
 // ---------------------------------------------------------------------------

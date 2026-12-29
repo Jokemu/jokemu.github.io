@@ -65,17 +65,23 @@ export function afspraakZin(lening, naamVan, geld = euro) {
   return `${lener} betaalt alles terug aan ${gever}, in delen en wanneer het uitkomt. Er is geen einddatum.`;
 }
 
-function afspraken(l, naamVan) {
-  const [lener, gever] = [naamVan(l.lener), naamVan(l.gever)];
-  return [
-    `${lener} krijgt ${vol(l.bedrag)} te leen van ${gever}${l.waarvoor ? `, voor ${l.waarvoor}` : ""}.`,
-    afspraakZin(l, naamVan),
-    "Eerder of meer terugbetalen mag altijd. Er komt geen rente bij.",
-    l.afspraak?.soort !== "vrij" && `Lukt het een keer niet op tijd? Dan zegt ${lener} dat, en spreken ze samen een nieuwe dag af.`,
-    "Elke betaling komt op het tweede blad te staan, met een paraaf van allebei.",
-    "Er zijn twee exemplaren, voor allebei één. Iets veranderen kan alleen als ze allebei opnieuw tekenen.",
-  ].filter(Boolean);
-}
+/** De afspraken die er staan zolang je er zelf niks aan verandert. */
+export const vasteRegels = (l, naamVan) => [
+  "Eerder of meer terugbetalen mag altijd. Er komt geen rente bij.",
+  l.afspraak?.soort !== "vrij" && `Lukt het een keer niet op tijd? Dan zegt ${naamVan(l.lener)} dat, en spreken ze samen een nieuwe dag af.`,
+  "Elke betaling komt op het tweede blad te staan, met een paraaf van allebei.",
+  "Er zijn twee exemplaren, voor allebei één. Achteraf verandert er niks meer aan.",
+].filter(Boolean);
+/** Zoveel eigen afspraken passen er leesbaar op het blad, en zo lang mogen ze zijn. */
+export const MEESTE_REGELS = 7;
+export const LANGSTE_REGEL = 160;
+
+/** De eerste twee volgen uit wat er is ingevuld, de rest is vrij te kiezen (`regels`). */
+const afspraken = (l, naamVan) => [
+  `${naamVan(l.lener)} krijgt ${vol(l.bedrag)} te leen van ${naamVan(l.gever)}${l.waarvoor ? `, voor ${l.waarvoor}` : ""}.`,
+  afspraakZin(l, naamVan),
+  ...(l.regels || vasteRegels(l, naamVan)),
+];
 
 // ---------------------------------------------------------------------------
 // Tekenen
@@ -207,9 +213,9 @@ function blad1(c, l, naamVan, res) {
   y += 7.4;
   // De handtekeningen staan vast, dus bij veel tekst worden de letters iets kleiner
   const lijst = afspraken(l, naamVan);
-  const hoogte = (m) => { c.font = `400 ${m}px ${TEKST}`; return lijst.reduce((som, t) => som + regels(c, t, 154).length * m * 1.36 + 1.5, 0); };
-  const m = [4.25, 4.05, 3.85, 3.65].find((q) => hoogte(q) < 60) || 3.45;
-  lijst.forEach((t, i) => { schrijf(`${i + 1}`, 24.6, y, m, { dik: 700, kleur: GOUD }); y = alinea(t, 31, y, 154, m, { regel: 1.36 }) + 1.5; });
+  const hoogte = (m) => { c.font = `400 ${m}px ${TEKST}`; return lijst.reduce((som, t) => som + regels(c, t, 154).length * m * 1.36 + m * 0.35, 0); };
+  const m = [4.25, 4.05, 3.85, 3.65, 3.45, 3.25, 3.05].find((q) => hoogte(q) < 61) || 2.85;
+  lijst.forEach((t, i) => { schrijf(`${i + 1}`, 24.6, y, m, { dik: 700, kleur: GOUD }); y = alinea(t, 31, y, 154, m, { regel: 1.36 }) + m * 0.35; });
 
   // Met de hand
   y = 184.6;

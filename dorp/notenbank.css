@@ -462,6 +462,57 @@
   margin-top: 8px;
 }
 
+.noten-uitleg {
+  color: var(--zacht);
+  font-size: 15px;
+}
+
+.noten-regels {
+  margin: 4px 0;
+  padding: 0;
+  list-style: none;
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+
+.noten-regels li {
+  display: grid;
+  grid-template-columns: 18px 1fr 44px;
+  align-items: start;
+}
+
+.noten-regels span {
+  padding-top: 13px;
+  color: var(--groen);
+  font-weight: 700;
+}
+
+.noten-regels textarea {
+  width: 100%;
+  padding: 11px 12px 8px;
+  overflow: hidden;
+  resize: none;
+  border: 1.5px solid var(--streep);
+  border-radius: 10px;
+  background: var(--vel);
+  color: inherit;
+  font: inherit;
+  font-size: 16px;
+  line-height: 1.35;
+}
+
+.noten-kruis {
+  width: 44px;
+  height: 44px;
+  padding: 0;
+  border: 0;
+  background: none;
+  color: var(--zacht);
+  font-size: 24px;
+  line-height: 1;
+}
+
 .noten-keuzes {
   display: flex;
   flex-wrap: wrap;
@@ -622,6 +673,10 @@
   justify-content: space-between;
   gap: 12px;
   padding-right: 46px; /* daar staat het kruisje */
+}
+
+.noten-kop h2 {
+  font-size: 24px;
 }
 
 .noten-papier {

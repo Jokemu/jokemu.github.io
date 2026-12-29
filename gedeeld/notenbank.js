@@ -3,7 +3,7 @@
 // `slot` is de geheime volgorde van de potten; die staat dus niet in de code.
 //
 //   { slot: ["walnoot", …], leningen: { id: { nr, lener, gever, bedrag, waarvoor, afspraak: { soort: "vrij" | "maand" | "datum", bedrag, datum },
-//                       op, door, getekend, betalingen: { id: { bedrag, op, door } } } } }
+//                       regels: ["…"] of null, op, door, getekend, betalingen: { id: { bedrag, op, door } } } } }
 
 import { deleteField, doc, onSnapshot, setDoc } from "https://www.gstatic.com/firebasejs/12.11.0/firebase-firestore.js";
 import { db } from "./firebase.js";
@@ -42,10 +42,10 @@ export function volgNotenbank(ik, bijWijziging) {
   return {
     stop,
     /** Nieuwe lening. Geeft het id terug. */
-    leen({ lener, gever, bedrag, waarvoor, afspraak }) {
+    leen({ lener, gever, bedrag, waarvoor, afspraak, regels }) {
       const sleutel = id();
       const nr = Math.max(0, ...Object.values(stand.leningen || {}).map((l) => l?.nr || 0)) + 1;
-      const lening = { nr, lener, gever, bedrag, waarvoor: waarvoor || "", afspraak, op: Date.now(), door: ik, getekend: null, betalingen: {} };
+      const lening = { nr, lener, gever, bedrag, waarvoor: waarvoor || "", afspraak, regels: regels || null, op: Date.now(), door: ik, getekend: null, betalingen: {} };
       zet({ leningen: { [sleutel]: lening } });
       pas(sleutel, lening);
       return sleutel;
