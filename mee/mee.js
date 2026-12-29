@@ -1,7 +1,8 @@
 // Wat een gast ziet: één lijstje van iemand anders, zonder inloggen. De code staat achter het # in de link, dus die komt
 // niet bij de server terecht. Je vult één keer je naam in en tikt op wat je op je neemt.
 
-import { LANGSTE_EXTRA, LANGSTE_NAAM, extrasVan, isCode, laat, neem, neemExtra, volgKopie, volgNeemt, zonderInlog } from "../gedeeld/gasten.js?v=2";
+import { LANGSTE_EXTRA, LANGSTE_NAAM, extrasVan, isCode, laat, neem, neemExtra, volgKopie, volgNeemt, zonderInlog } from "../gedeeld/gasten.js?v=3";
+import { euro, notitieInhoud } from "../gedeeld/prijs.js?v=1";
 import { laatMeelopen } from "../lijstjes/meelopen.js?v=1";
 import { kleurVan, magneet, stukjes } from "../lijstjes/platen.js?v=1";
 import { tafereel } from "../lijstjes/tafereel.js?v=1";
@@ -19,6 +20,7 @@ let neemt = {};
 let stoppen = [];
 let plaat = null;
 let getekend = "";
+let van = ""; // van wie het lijstje is, zodra we dat weten
 let ik = "";
 try { ik = localStorage.getItem(NAAM) || ""; } catch {}
 
@@ -59,24 +61,41 @@ const kop = el("h1", "naam");
 const zin = el("p", "stand");
 const lijst = el("div", "secties");
 const extras = el("ul");
-const extraVak = el("section", "", el("div", "kop", el("h3", "", "Neem je iets anders mee?")), extras, extraVorm);
+const extraVak = el("section", "extra-vak", el("div", "kop", el("h3", "", "Neem je iets anders mee?")), extras, extraVorm);
 
-function regel(id, tekst, klaar, wie) {
+/** De lijst is weggegooid of de uitnodiging is gestopt. Wie de pagina open had staan ziet dit ook meteen. */
+function verlopen() {
+  const stempel = el("span", "stempel", "Verlopen");
+  stempel.setAttribute("aria-hidden", "true");
+  document.title = "Deze link is verlopen";
+  return [stempel, el("h1", "naam", "Deze link is verlopen"), el("p", "leeg-bericht", van ? `${van} heeft het lijstje weggehaald of de uitnodiging gestopt. Je hoeft niks meer te doen.` : "Het lijstje is weggehaald of de uitnodiging is gestopt. Wil je nog meehelpen? Vraag dan om een nieuwe link.")];
+}
+
+/** Neemt iets. Was iemand anders net iets sneller, dan zeggen we wie. */
+function pak(id) {
+  neem(code, id, ik).catch((e) => {
+    console.warn(e);
+    setTimeout(() => { const wie = neemt[id]?.wie; meld(wie && wie !== ik ? `${wie} was je net voor.` : "Dat lukte niet. Misschien is de uitnodiging net gestopt."); }, 500);
+  });
+}
+function regel(id, tekst, klaar, wie, { notitie, prijs } = {}) {
   const vanMij = wie && wie === ik;
   const rechts = klaar ? el("span", "geregeld", "Geregeld")
     : vanMij ? knop("neem mijn", "Jij", () => probeer(laat(code, id)), `${tekst}: toch niet meenemen`)
       : wie ? el("span", "iemand", wie)
-        : knop("neem", "Neem ik", () => metNaam(() => probeer(neem(code, id, ik))), `${tekst}: dit neem ik`);
-  return el("li", klaar ? "klaar" : "", el("span", "tekst", tekst), rechts);
+        : knop("neem", "Neem ik", () => metNaam(() => pak(id)), `${tekst}: dit neem ik`);
+  const erbij = [prijs && el("b", "prijs", euro(prijs)), notitie && el("span", "notitie", notitieInhoud(notitie))];
+  return el("li", klaar ? "klaar" : "", el("span", "tekst-vak", el("span", "tekst", tekst), erbij.some(Boolean) && el("span", "erbij-info", erbij)), rechts);
 }
 function teken() {
   const vak = $("mee");
   if (!kopie) {
     vak.style.setProperty("--kleur", "#f1cd62");
-    vak.replaceChildren(...(kopie === undefined ? [el("p", "leeg-bericht", "Even kijken…")] : [el("h1", "naam", "Dit lijstje is er niet meer"), el("p", "leeg-bericht", "De uitnodiging is gestopt, of de link klopt niet helemaal. Vraag om een nieuwe.")]));
+    vak.replaceChildren(...(kopie === undefined ? [el("p", "leeg-bericht", "Even kijken…")] : verlopen()));
     return;
   }
   document.title = kopie.naam;
+  van = kopie.van || "";
   vak.style.setProperty("--kleur", kleurVan(kopie.kleur));
   const dingen = Object.entries(kopie.dingen || {}).map(([id, d]) => ({ ...d, id })).sort((a, b) => a.volg - b.volg);
   const kopjes = [{ id: "", naam: "" }, ...Object.entries(kopie.kopjes || {}).map(([id, k]) => ({ ...k, id })).sort((a, b) => a.volg - b.volg)];
@@ -94,7 +113,7 @@ function teken() {
   kop.textContent = kopie.naam;
   const over = dingen.filter((d) => !d.klaar && !neemt[d.id]).length;
   zin.textContent = `${kopie.van} vraagt of je wilt helpen. ${over ? `Er ${over === 1 ? "is nog 1 ding" : `zijn nog ${over} dingen`} over.` : "Alles is al verdeeld."}`;
-  lijst.replaceChildren(...kopjes.map((k) => { const van = dingen.filter((d) => d.kop === k.id); return van.length && el("section", "", k.naam && el("div", "kop", el("h3", "", k.naam)), el("ul", "", van.map((d) => regel(d.id, d.tekst, d.klaar, neemt[d.id]?.wie)))); }).filter(Boolean));
+  lijst.replaceChildren(...kopjes.map((k) => { const van = dingen.filter((d) => d.kop === k.id); return van.length && el("section", "", k.naam && el("div", "kop", el("h3", "", k.naam)), el("ul", "", van.map((d) => regel(d.id, d.tekst, d.klaar, neemt[d.id]?.wie, d)))); }).filter(Boolean));
   extras.replaceChildren(...extrasVan(neemt).map((x) => regel(x.id, x.tekst, false, x.wie)));
   if (!vak.contains(naam)) vak.replaceChildren(magneetplek, beeld, kop, zin, wieBenJe, lijst, extraVak);
 }
@@ -102,7 +121,7 @@ function teken() {
 function begin() {
   stoppen.forEach((stop) => stop());
   code = decodeURIComponent(location.hash.slice(1));
-  [kopie, neemt, getekend, stoppen] = [undefined, {}, "", []];
+  [kopie, neemt, getekend, van, stoppen] = [undefined, {}, "", "", []];
   $("mee").replaceChildren();
   teken();
   if (!isCode(code)) { kopie = null; return teken(); }

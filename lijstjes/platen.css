@@ -68,6 +68,6 @@
 }
 
 /* Boven een open lijstje heeft de terugknop zijn eigen plek op de balk, dus daar blijft hij staan */
-.leest:has(.dichtbij) .terug-glas {
+.leest:has(.dichtbij .groot:not(.wijzigt)) .terug-glas {
   translate: none;
 }

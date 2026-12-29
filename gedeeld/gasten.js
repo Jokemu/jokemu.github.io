@@ -25,8 +25,8 @@ export const isCode = (code) => /^[\w-]{22}$/.test(code);
 /** Zet de kopie neer, of werkt hem bij. Er gaat alleen in wat een gast mag zien. */
 export const bewaarKopie = (code, kopie) => setDoc(doc(db, "gastlijsten", code), kopie);
 export async function trekIn(code, dingen = []) {
+  await deleteDoc(doc(db, "gastlijsten", code)); // eerst dit, dan is de link voor iedereen meteen verlopen
   await Promise.all(dingen.map((ding) => deleteDoc(doc(db, "gastlijsten", code, "neemt", ding))));
-  await deleteDoc(doc(db, "gastlijsten", code));
 }
 
 // ---------- Voor iedereen met de code ----------

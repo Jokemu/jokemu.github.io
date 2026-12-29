@@ -2,10 +2,11 @@
 // klaar is. Het adres van een lijstje is lijstjes/#<id>, dus een tegel op het beginscherm kan er recht naartoe.
 
 import { GEBRUIKERS, naamVan } from "../gedeeld/firebase.js";
-import { extrasVan, laat, volgNeemt } from "../gedeeld/gasten.js?v=2";
+import { extrasVan, laat, volgNeemt } from "../gedeeld/gasten.js?v=3";
 import { bijInlogWijziging } from "../gedeeld/inloggen.js";
-import { WEG, volgLijstjes } from "../gedeeld/lijstjes.js?v=2";
+import { WEG, volgLijstjes } from "../gedeeld/lijstjes.js?v=3";
 import { markeerBezocht } from "../gedeeld/nieuw.js?v=202612202330";
+import { centen, euro, kaleEuro, notitieInhoud } from "../gedeeld/prijs.js?v=1";
 import { magZien } from "../gedeeld/proef.js?v=1";
 import { GROEPEN, KLEUREN, PLATEN, isDonker, kleurVan, magneet, plaatVan, stukjes } from "./platen.js?v=1";
 import { laatMeelopen } from "./meelopen.js?v=1";
@@ -87,7 +88,7 @@ let g = null; // de onderdelen van het open blaadje, zodat alleen verandert wat 
 
 function maakGroot(l) {
   const vak = $("groot");
-  g = { id: l.id, klaar: 0, plaatje: "", secties: new Map(), regels: new Map() };
+  g = { id: l.id, klaar: 0, open: "", plaatje: "", secties: new Map(), regels: new Map() };
   g.magneet = el("div", "magneetplek");
   g.teller = el("span", "teller");
   g.teller.setAttribute("aria-hidden", "true");
@@ -98,12 +99,13 @@ function maakGroot(l) {
   g.nodig = knop("nodig-uit", "", () => openGasten(lijst(l.id)));
   g.extras = el("ul");
   g.extraVak = el("section", "extra-vak", el("div", "kop", el("h3", "", "Nemen gasten nog mee")), g.extras);
+  g.totaal = el("dl", "totaal");
   g.kopje = erbijVeld("Nieuw kopje", "Kopje", (teksten) => { const kop = kast.kopje(l.id, teksten[0]); g.secties.get(kop)?.erbij.querySelector("input").focus(); });
   g.kopje.classList.add("nieuw-kopje");
   g.wijzig = knop("gewoon", "", () => { wijzigt = !wijzigt; werkGroot(); if (!wijzigt) document.activeElement?.blur?.(); });
   g.tegel = knop("gewoon", "", () => { const nu = lijst(l.id); kast.pasAan(l.id, { eigen: nu.eigen, tegel: !nu.tegel }); meld(nu.tegel ? "De tegel is weg van je beginscherm." : `${nu.naam} staat nu als tegel op je beginscherm.`); });
-  g.onder = el("div", "onder", g.wijzig, g.tegel, knop("gewoon", "Lijstje aanpassen", () => openKaart(lijst(l.id))));
-  vak.replaceChildren(g.magneet, g.beeld, g.naam, el("div", "stand-rij", g.stand, g.nodig), g.lijst, g.extraVak, g.kopje, g.onder);
+  g.onder = el("div", "onder", g.wijzig, g.tegel, knop("gewoon", "Lijstje aanpassen", () => openKaart(lijst(l.id))), knop("gewoon rood", "Weggooien", () => vraagWeg(lijst(l.id))));
+  vak.replaceChildren(g.magneet, g.beeld, g.naam, el("div", "stand-rij", g.stand, g.nodig), g.lijst, g.totaal, g.extraVak, g.kopje, g.onder);
 }
 
 function werkGroot() {
@@ -116,7 +118,7 @@ function werkGroot() {
   vak.classList.toggle("wijzigt", wijzigt);
   document.title = l.naam;
   g.naam.textContent = l.naam;
-  g.stand.textContent = [l.totaal ? (l.af ? "Alles af" : `${l.klaar} van ${l.totaal} klaar`) : "Zet er maar iets op", l.eigen && "alleen voor jou"].filter(Boolean).join(", ");
+  g.stand.textContent = [l.totaal ? (l.af ? "Alles af" : `${l.klaar} van ${l.totaal} klaar`) : "Zet er maar iets op", l.prijs && `samen ${euro(l.prijs)}`, l.eigen && "alleen voor jou"].filter(Boolean).join(", ");
   g.beeld.classList.toggle("donker", isDonker(kleur));
   g.teller.textContent = !l.totaal ? "" : l.af ? "Alles af" : `${l.klaar} van ${l.totaal}`;
   const stuks = stukjes(l.klaar, l.totaal);
@@ -133,6 +135,9 @@ function werkGroot() {
     g.vak.zet(stuks);
   } else if (l.klaar > g.klaar) g.vak.hup(); // bij een lange lijst hoort niet bij elk vinkje een nieuw stukje
   g.klaar = l.klaar;
+  const over = l.prijs - l.prijsKlaar;
+  g.totaal.hidden = !l.prijs;
+  g.totaal.replaceChildren(el("dt", "", "Samen"), el("dd", "", euro(l.prijs)), ...(l.prijsKlaar && over ? [el("dt", "nog", "Nog te gaan"), el("dd", "nog", euro(over))] : []));
   g.tegel.textContent = l.tegel ? "Haal van beginscherm" : "Zet op beginscherm";
   g.tegel.hidden = wijzigt;
   g.wijzig.textContent = wijzigt ? "Klaar met aanpassen" : "Regels aanpassen";
@@ -199,7 +204,27 @@ function maakRegel(id, ding) {
   r.tekst = el("span", "tekst");
   r.neemt = el("em");
   r.wie = el("small");
-  r.label = el("label", "", r.vink, el("i", "vakje"), el("span", "tekst-vak", r.tekst, r.neemt), r.wie);
+  r.notitie = el("span", "notitie");
+  r.prijs = el("b", "prijs");
+  r.label = el("label", "", r.vink, el("i", "vakje"), el("span", "tekst-vak", r.tekst, r.notitie, r.neemt), el("span", "rechts", r.prijs, r.wie));
+  r.meer = knop("puntjes", "", () => { g.open = g.open === ding ? "" : ding; werkGroot(); if (g.open) (r.notitieVeld.value ? r.prijsVeld : r.notitieVeld).focus({ preventScroll: true }); });
+  r.meer.innerHTML = `<svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="6" cy="12" r="1.7" /><circle cx="12" cy="12" r="1.7" /><circle cx="18" cy="12" r="1.7" /></svg>`;
+  // Notitie en prijs, uitklapbaar onder de regel
+  const invul = (naam, voorbeeld, doe, meer) => {
+    const veld = Object.assign(el("input"), { type: "text", autocomplete: "off", placeholder: voorbeeld, enterKeyHint: "done", ...meer });
+    veld.addEventListener("change", () => doe(veld.value.trim()));
+    veld.addEventListener("keydown", (e) => { if (e.key === "Enter") { veld.blur(); if (!r.fout.textContent) { g.open = ""; werkGroot(); } } });
+    return veld;
+  };
+  r.fout = el("p", "fout");
+  r.fout.setAttribute("role", "alert");
+  r.notitieVeld = invul("Notitie", "Waar, welke maat, een link…", (tekst) => kast.ding(id, ding, { notitie: tekst || WEG }), { maxLength: 300 });
+  r.prijsVeld = invul("Prijs", "0,00", (tekst) => {
+    const prijs = centen(tekst);
+    r.fout.textContent = tekst && !prijs ? "Vul een bedrag in, zoals 12,50." : "";
+    if (!r.fout.textContent) kast.ding(id, ding, { prijs: prijs || WEG });
+  }, { inputMode: "decimal", maxLength: 12 });
+  r.paneel = el("div", "paneel", el("label", "", el("span", "", "Notitie"), r.notitieVeld), el("label", "bedrag", el("span", "", "Prijs"), el("i", "", "€"), r.prijsVeld), r.fout);
   r.sleep = knop("sleep", "", () => {}, "Verslepen");
   r.sleep.innerHTML = `<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 8h14M5 12h14M5 16h14" /></svg>`;
   r.veld = Object.assign(el("input"), { type: "text", maxLength: 200, autocomplete: "off" });
@@ -212,7 +237,7 @@ function maakRegel(id, ding) {
     meld("Weggehaald.", () => kast.ding(id, ding, oud));
   };
   r.weg = knop("kruis", "×", weg, "Weghalen");
-  r.li = el("li", "", r.label, r.sleep, r.veld, r.weg);
+  r.li = el("li", "", r.label, r.meer, r.sleep, r.veld, r.weg, r.paneel);
   r.li.dataset.ding = ding;
   koppelSlepen(r.sleep, r.li, id);
   g.regels.set(ding, r);
@@ -226,6 +251,15 @@ function werkRegel(r, l, d) {
   r.neemt.textContent = wie ? `${wie} neemt dit` : "";
   r.wie.textContent = d.klaarOp && !l.eigen && d.klaarDoor ? naamVan(d.klaarDoor) : "";
   if (document.activeElement !== r.veld) r.veld.value = d.tekst;
+  if (r.notitieNu !== (d.notitie || "")) { r.notitieNu = d.notitie || ""; r.notitie.replaceChildren(...notitieInhoud(r.notitieNu)); }
+  r.prijs.textContent = d.prijs ? euro(d.prijs) : "";
+  const open = g.open === d.id && !wijzigt;
+  r.paneel.hidden = !open;
+  r.meer.hidden = wijzigt;
+  r.meer.setAttribute("aria-expanded", String(open));
+  r.meer.setAttribute("aria-label", `Notitie en prijs bij ${d.tekst}`);
+  if (document.activeElement !== r.notitieVeld) r.notitieVeld.value = d.notitie || "";
+  if (document.activeElement !== r.prijsVeld && !r.fout.textContent) r.prijsVeld.value = kaleEuro(d.prijs);
   r.label.hidden = wijzigt;
   r.sleep.hidden = r.veld.hidden = r.weg.hidden = !wijzigt;
 }
@@ -363,8 +397,7 @@ function openKaart(l = null) {
     Object.assign(el("button", "hoofd", l ? "Bewaar" : "Hang op"), { type: "submit" }),
     l && el("div", "meer",
       l.klaar > 0 && knop("gewoon", "Alle vinkjes weg", () => { const oud = kast.rauw(l.id); kast.opnieuw(l.id); $("kaart").close(); meld("Alle vinkjes zijn weg.", () => kast.zetTerug(l.id, lijst(l.id)?.eigen, oud)); }),
-      l.totaal + l.kopjes.length > 0 && knop("gewoon", "Bewaar als sjabloon", () => { kast.maakSjabloon(l.id); $("kaart").close(); meld(`${l.naam} staat nu bij de sjablonen.`); }),
-      knop("gewoon rood", "Weggooien", () => { const oud = kast.rauw(l.id); $("kaart").close(); kast.gooiWeg(l.id, Object.keys(gasten.neemt)); naarDeur(); meld(`${l.naam} is weg.`, () => kast.zetTerug(l.id, l.eigen, oud)); })),
+      l.totaal + l.kopjes.length > 0 && knop("gewoon", "Bewaar als sjabloon", () => { kast.maakSjabloon(l.id); $("kaart").close(); meld(`${l.naam} staat nu bij de sjablonen.`); })),
   ].filter(Boolean));
   vorm.onsubmit = (e) => {
     e.preventDefault();
@@ -382,6 +415,27 @@ function openKaart(l = null) {
   titel.focus({ preventScroll: true });
 }
 /** Mensen van buiten uitnodigen: een geheime link, en kiezen wat ze zien. */
+/** Weggooien kan niet terug, en voor gasten vervalt de link. Daarom eerst vragen. */
+function vraagWeg(l) {
+  const vorm = $("kaart-vorm");
+  const titel = el("h2", "", `${l.naam} weggooien?`);
+  titel.id = "kaart-titel";
+  const namen = [...new Set(Object.values(gasten.neemt).map((n) => n.wie))];
+  const helpers = namen.length > 1 ? `${namen.slice(0, -1).join(", ")} en ${namen.at(-1)} helpen` : `${namen[0]} helpt`;
+  const uitleg = [
+    l.totaal ? `Alles wat erop staat is dan weg${l.eigen ? "" : `, ook voor ${ander}`}. Dit kun je niet terugdraaien.` : "Dit kun je niet terugdraaien.",
+    l.gast && `${namen.length ? `${helpers} hier nu mee. ` : ""}De link van de uitnodiging verloopt meteen.`,
+  ].filter(Boolean);
+  vorm.onsubmit = (e) => e.preventDefault();
+  vorm.oninput = vorm.onclick = null;
+  const niet = knop("gewoon", "Toch niet", () => $("kaart").close());
+  vorm.replaceChildren(titel, ...uitleg.map((zin) => el("p", "uitleg", zin)), el("div", "zeker",
+    knop("hoofd gevaar", "Ja, weggooien", () => { $("kaart").close(); kast.gooiWeg(l.id, Object.keys(gasten.neemt)); naarDeur(); meld(`${l.naam} is weg.`); }), niet));
+  $("kaart").showModal();
+  $("kaart").scrollTop = 0;
+  niet.focus({ preventScroll: true });
+}
+
 function openGasten(l) {
   const vorm = $("kaart-vorm");
   const adres = (code) => new URL(`../mee/#${code}`, location.href.split("#")[0]).href;

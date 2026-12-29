@@ -355,8 +355,169 @@ html:has(.dichtbij) {
   display: none;
 }
 
+/* Notitie en prijs */
+.notitie {
+  display: block;
+  color: var(--zacht);
+  font-size: 14.5px;
+  line-height: 1.4;
+}
+
+.notitie:empty {
+  display: none;
+}
+
+.notitie a {
+  color: inherit;
+  text-underline-offset: 2px;
+}
+
+.prijs {
+  font-size: 15px;
+  font-weight: 500;
+  line-height: 1.55;
+  font-variant-numeric: tabular-nums;
+  white-space: nowrap;
+}
+
+.klaar .prijs {
+  color: var(--zacht);
+}
+
+.rechts {
+  flex: none;
+  padding-left: 8px;
+  display: grid;
+  justify-items: end;
+}
+
+.rechts > :empty {
+  display: none;
+}
+
+.groot .rechts small {
+  padding: 2px 0 0;
+}
+
+.puntjes {
+  flex: none;
+  align-self: flex-start;
+  width: 44px;
+  height: 48px;
+  margin-right: -12px;
+  padding: 0;
+  border: 0;
+  background: none;
+  color: var(--zacht);
+  -webkit-tap-highlight-color: transparent;
+}
+
+.puntjes svg {
+  display: block;
+  width: 24px;
+  height: 24px;
+  margin: 0 auto;
+  fill: currentColor;
+}
+
+.onder .rood {
+  border-color: transparent;
+  color: var(--rood);
+}
+
+.paneel {
+  flex: 0 0 100%;
+  margin: 0 0 14px;
+  padding: 4px 14px 14px;
+  border-radius: 8px;
+  background: color-mix(in srgb, var(--kleur) 20%, var(--papier));
+  animation: uitklappen 0.2s ease-out;
+}
+
+@keyframes uitklappen {
+  from {
+    opacity: 0;
+    transform: translateY(-6px);
+  }
+}
+
+.groot .paneel label {
+  min-height: 48px;
+  padding: 0;
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  border-bottom: 1px solid color-mix(in srgb, var(--letter) 18%, transparent);
+  cursor: text;
+}
+
+.groot .paneel label span {
+  flex: none;
+  width: 58px;
+  color: var(--zacht);
+  font-size: 15px;
+}
+
+.groot .paneel label input {
+  position: static;
+  flex: 1;
+  width: auto;
+  height: 48px;
+  opacity: 1;
+}
+
+.groot .paneel input:focus-visible {
+  box-shadow: none;
+}
+
+.groot .paneel label:focus-within {
+  border-bottom-color: var(--letter);
+}
+
+.paneel i {
+  font-style: normal;
+}
+
+.blaadje .paneel .fout {
+  margin: 8px 0 0;
+  color: var(--rood);
+  font-size: 14.5px;
+}
+
+.blaadje .paneel .fout:empty {
+  display: none;
+}
+
+/* Onderaan, zoals op een bonnetje */
+.totaal {
+  margin: 26px 0 0;
+  padding-top: 12px;
+  border-top: 2px solid var(--letter);
+  display: grid;
+  grid-template-columns: 1fr auto;
+  gap: 4px 16px;
+  font-variant-numeric: tabular-nums;
+}
+
+.totaal dt,
+.totaal dd {
+  margin: 0;
+  font-size: 18px;
+  font-weight: 600;
+}
+
+.totaal dd {
+  text-align: right;
+}
+
+.totaal .nog {
+  color: var(--zacht);
+  font-size: 16px;
+  font-weight: 400;
+}
+
 .extra-vak {
-  margin-top: 22px;
+  margin-top: 26px;
 }
 
 .extra-vak li {
@@ -397,6 +558,7 @@ html:has(.dichtbij) {
 
 .groot li {
   display: flex;
+  flex-wrap: wrap;
   align-items: center;
   border-bottom: 1px solid var(--streep);
 }
@@ -527,6 +689,7 @@ html:has(.dichtbij) {
 
 /* Regels aanpassen */
 .wijzigt li {
+  flex-wrap: nowrap;
   background: var(--papier);
 }
 
@@ -991,6 +1154,17 @@ body:has(.knop-nieuw:not([hidden])) .melding {
 
 .kaart .gewoon {
   border-color: var(--blad-streep);
+}
+
+.zeker {
+  display: grid;
+  gap: 10px;
+  margin-top: 6px;
+}
+
+.hoofd.gevaar {
+  background: light-dark(#a8321f, #c9503a);
+  color: #fff;
 }
 
 .kaart .rood {

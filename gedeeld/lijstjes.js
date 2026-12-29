@@ -3,12 +3,15 @@
 // haalt de site alleen de gezamenlijke op. Alles staat ook op het apparaat zelf.
 //
 //   { lijsten: { id: { naam, kleur, plaat, tegel, op, door, gast: { code, kopjes: ["id"] of null }, kopjes: { id: { naam, volg } },
-//                      dingen: { id: { tekst, kop, volg, op, door, klaarOp, klaarDoor } } } },
-//     sjablonen: { id: { naam, kleur, plaat, kopjes: [{ naam, dingen: ["…"] }] } } }
+//                      dingen: { id: { tekst, notitie, prijs, kop, volg, op, door, klaarOp, klaarDoor } } } },
+//     sjablonen: { id: { naam, kleur, plaat, kopjes: [{ naam, dingen: ["…" of { tekst, notitie, prijs }] }] } } }
+//
+// Een prijs is in hele centen (prijs.js).
 
 import { deleteField, doc, onSnapshot, setDoc } from "https://www.gstatic.com/firebasejs/12.11.0/firebase-firestore.js";
 import { db, naamVan } from "./firebase.js";
-import { bewaarKopie, nieuweCode, trekIn } from "./gasten.js?v=2";
+import { metPrijs } from "./prijs.js?v=1";
+import { bewaarKopie, nieuweCode, trekIn } from "./gasten.js?v=3";
 
 export const nieuwId = () => Date.now().toString(36) + Math.random().toString(36).slice(2, 7);
 /** Hiermee haal je iets weg: `zet(id, { dingen: { abc: WEG } })`. */
@@ -31,13 +34,16 @@ function netjes(id, l, eigen) {
   const bekend = new Set(kopjes.map((k) => k.id));
   const dingen = opVolgorde(l.dingen).filter((d) => d.tekst).map((d) => ({ ...d, kop: bekend.has(d.kop) ? d.kop : "" }));
   const klaar = dingen.filter((d) => d.klaarOp).length;
-  return { ...l, id, eigen, naam: l.naam || "Lijstje", kopjes, dingen, klaar, totaal: dingen.length, af: dingen.length > 0 && klaar === dingen.length, laatst: Math.max(l.op || 0, ...dingen.map((d) => Math.max(d.op || 0, d.klaarOp || 0))) };
+  const samenVan = (lijst) => lijst.reduce((som, d) => som + (d.prijs || 0), 0);
+  return { ...l, id, eigen, prijs: samenVan(dingen), prijsKlaar: samenVan(dingen.filter((d) => d.klaarOp)), naam: l.naam || "Lijstje", kopjes, dingen, klaar, totaal: dingen.length, af: dingen.length > 0 && klaar === dingen.length, laatst: Math.max(l.op || 0, ...dingen.map((d) => Math.max(d.op || 0, d.klaarOp || 0))) };
 }
-/** Wat een gast te zien krijgt: de tekst en of het al geregeld is, zonder e-mailadressen. */
+/** Alleen wat er is: een notitie, een prijs. */
+const meer = (d) => ({ ...(d.notitie && { notitie: d.notitie }), ...(d.prijs && { prijs: d.prijs }) });
+/** Wat een gast te zien krijgt: de tekst, notitie en prijs, en of het al geregeld is, zonder e-mailadressen. */
 export function kopieVoorGasten(l, van) {
   const mag = (kop) => !l.gast.kopjes || l.gast.kopjes.includes(kop || "");
   const kopjes = Object.fromEntries(Object.entries(l.kopjes || {}).filter(([id, k]) => k && mag(id)).map(([id, k]) => [id, { naam: k.naam, volg: k.volg || 0 }]));
-  const dingen = Object.fromEntries(Object.entries(l.dingen || {}).filter(([, d]) => d?.tekst && mag(l.kopjes?.[d.kop] ? d.kop : "")).map(([id, d]) => [id, { tekst: d.tekst, kop: kopjes[d.kop] ? d.kop : "", volg: d.volg || 0, klaar: Boolean(d.klaarOp) }]));
+  const dingen = Object.fromEntries(Object.entries(l.dingen || {}).filter(([, d]) => d?.tekst && mag(l.kopjes?.[d.kop] ? d.kop : "")).map(([id, d]) => [id, { tekst: d.tekst, kop: kopjes[d.kop] ? d.kop : "", volg: d.volg || 0, klaar: Boolean(d.klaarOp), ...meer(d) }]));
   return { naam: l.naam, kleur: l.kleur, plaat: l.plaat, van, kopjes, dingen };
 }
 
@@ -89,7 +95,7 @@ export function volgLijstjes(ik, bijWijziging) {
       for (const [i, k] of kopjes.entries()) {
         const kop = k.naam ? nieuwId() : "";
         if (kop) nieuw.kopjes[kop] = { naam: k.naam, volg: i };
-        for (const tekst of k.dingen || []) nieuw.dingen[nieuwId()] = { tekst, kop, volg: volg++, op: nu, door: ik };
+        for (const d of k.dingen || []) nieuw.dingen[nieuwId()] = { tekst: d.tekst || d, ...meer(d), kop, volg: volg++, op: nu, door: ik };
       }
       schrijf(eigen ? "eigen" : "samen", { lijsten: { [id]: nieuw } });
       return id;
@@ -127,7 +133,7 @@ export function volgLijstjes(ik, bijWijziging) {
     vink: (id, ding, ja) => zet(id, { dingen: { [ding]: ja ? { klaarOp: Date.now(), klaarDoor: ik } : { klaarOp: WEG, klaarDoor: WEG } } }),
     erbij(id, kop, teksten) {
       const eind = Math.max(0, ...Object.values(lijst(id)?.dingen || {}).map((d) => d?.volg || 0));
-      zet(id, { dingen: Object.fromEntries(teksten.map((tekst, i) => [nieuwId(), { tekst, kop, volg: eind + 1 + i, op: Date.now(), door: ik }])) });
+      zet(id, { dingen: Object.fromEntries(teksten.map((tekst, i) => [nieuwId(), { ...metPrijs(tekst), kop, volg: eind + 1 + i, op: Date.now(), door: ik }])) });
     },
     ding: (id, ding, wat) => zet(id, { dingen: { [ding]: wat } }),
     kopje(id, naam) {
@@ -142,7 +148,7 @@ export function volgLijstjes(ik, bijWijziging) {
     maakSjabloon(id) {
       const blad = bladVan(id);
       const l = netjes(id, lijst(id), blad === "eigen");
-      const kopjes = [{ id: "", naam: "" }, ...l.kopjes].map((k) => ({ naam: k.naam, dingen: l.dingen.filter((d) => d.kop === k.id).map((d) => d.tekst) })).filter((k) => k.naam || k.dingen.length);
+      const kopjes = [{ id: "", naam: "" }, ...l.kopjes].map((k) => ({ naam: k.naam, dingen: l.dingen.filter((d) => d.kop === k.id).map((d) => (d.notitie || d.prijs ? { tekst: d.tekst, ...meer(d) } : d.tekst)) })).filter((k) => k.naam || k.dingen.length);
       const oud = Object.entries(stand[blad].sjablonen || {}).find(([, s]) => s?.naam === l.naam)?.[0];
       schrijf(blad, { sjablonen: { [oud || nieuwId()]: { naam: l.naam, kleur: l.kleur, plaat: l.plaat, kopjes } } });
     },

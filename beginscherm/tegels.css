@@ -602,9 +602,30 @@
     transform: rotate(1.2deg);
   }
 
-  /* De vierde past er alleen op een computer bij */
-  .mini-blaadje:nth-child(4) {
+  .mini-blaadje:nth-child(n + 3) {
     display: none;
+  }
+
+  /* Op de telefoon is het een strook, net zo laag als het logboek: alleen de deur met zijn greep */
+  @media (max-width: 999px) {
+    .koelkast-boven {
+      height: 100%;
+      min-height: 80px;
+      padding-block: 0;
+      border: 0;
+      flex-direction: column;
+      align-items: flex-start;
+      justify-content: center;
+      gap: 5px;
+    }
+
+    .koelkast-boven::after {
+      bottom: calc(50% - 7px);
+    }
+
+    .koelkast-deur {
+      display: none;
+    }
   }
 
   .mini-blaadje .magneet {
@@ -788,8 +809,8 @@
       grid-template-rows: 286px 286px 270px;
       grid-template-areas:
         "porsche porsche porsche porsche kaart kaart kip kip"
-        "logboek logboek bord bord kaart kaart quotes quotes"
-        "lijstjes lijstjes lijstjes dorp dorp dorp dorp dorp";
+        "logboek logboek bord bord lijstjes lijstjes quotes quotes"
+        "dorp dorp dorp dorp dorp dorp dorp dorp";
       gap: 14px;
     }
 
@@ -804,9 +825,9 @@
       grid-template-rows: 286px 286px auto 270px;
       grid-template-areas:
         "porsche porsche porsche porsche kaart kaart kip kip"
-        "logboek logboek bord bord kaart kaart quotes quotes"
+        "logboek logboek bord bord lijstjes lijstjes quotes quotes"
         "eigen eigen eigen eigen eigen eigen eigen eigen"
-        "lijstjes lijstjes lijstjes dorp dorp dorp dorp dorp";
+        "dorp dorp dorp dorp dorp dorp dorp dorp";
     }
 
     .eigen {
@@ -847,7 +868,9 @@
     }
 
     .koelkast-boven {
-      padding: 20px;
+      padding: 20px 20px 16px;
+      flex-direction: column;
+      gap: 6px;
     }
 
     .koelkast-deur {
