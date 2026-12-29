@@ -1,7 +1,7 @@
 // Wat er aan de hemel staat: maan, zon, verduisteringen, vallende sterren, regenboog en noorderlicht.
 // Alles in schermpixels: (0, 0) linksboven, de horizon ligt op `grond`.
 
-import { doorzichtig, klem, meng, toeval, tussen } from "./papier.js?v=3";
+import { doorzichtig, klem, meng, toeval, tussen } from "./papier.js?v=4";
 
 /** Vallende sterren: `perMinuut` zoveel, allemaal ongeveer dezelfde kant op. */
 export function tekenVallend(c, { B, grond, t, sterk, perMinuut }) {

@@ -7,7 +7,7 @@
 //   tekenKat(...)     tekent ze (gebruikt door beeld.js)
 //   aaiKat(...)       als je er een aantikt (gebruikt door dorp.js)
 
-import { klem, tussen } from "./papier.js?v=3";
+import { klem, tussen } from "./papier.js?v=4";
 import { STREEP, VACHT, kattenkop, strepen } from "./katten.js?v=2";
 
 export const NAMEN = { bles: "Max", sokjes: "Mila" };

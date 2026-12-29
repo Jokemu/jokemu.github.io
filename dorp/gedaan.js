@@ -2,8 +2,8 @@
 // Een gebouw met `trappen` is herhaalbaar: elke keer telt mee, en vanaf een bepaald aantal wordt het groter.
 // Zie reserve.js voor hoe een plan zijn gebouw krijgt.
 
-import { klem, toeval, tussen } from "./papier.js?v=3";
-import { auto, deur } from "./gebouwen.js?v=9";
+import { klem, toeval, tussen } from "./papier.js?v=4";
+import { auto, deur } from "./gebouwen.js?v=10";
 
 const WIT = "#f5f0e4";
 const ROND = Math.PI * 2;

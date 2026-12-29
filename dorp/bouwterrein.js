@@ -1,7 +1,7 @@
 // Het bouwterrein: alle plannen zonder datum bij elkaar, met hun namen op één groot bord. Krijgt een plan een datum of een
 // seizoen, dan verhuist het naar een eigen bouwplaats (bouwplaats in gebouwen.js). Zo wordt het dorp niet eindeloos lang.
 
-import { toeval } from "./papier.js?v=3";
+import { toeval } from "./papier.js?v=4";
 
 const REGELS = 7; // zoveel past er op het bord
 const BORD = { x: 62, breed: 116, onder: 24, regel: 9.8 };

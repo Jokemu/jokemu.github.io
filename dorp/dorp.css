@@ -630,15 +630,26 @@ button {
   border-color: light-dark(#1f5aa6, #9cc1f5);
 }
 
-#terrein-raster {
-  margin: 20px 0 14px;
-}
-
 @media (min-width: 620px) {
   .plattegrond-raster {
     grid-template-columns: repeat(auto-fill, minmax(98px, 1fr));
     gap: 24px 14px;
   }
+}
+
+/* Op het bouwterrein zijn de plaatjes groter, en wat breed is krijgt twee vakken */
+#terrein-raster {
+  margin: 20px 0 14px;
+  grid-template-columns: repeat(auto-fill, minmax(104px, 1fr));
+  grid-auto-flow: dense;
+}
+
+#terrein-raster canvas {
+  height: 100px;
+}
+
+#terrein-raster .wijd {
+  grid-column: span 2;
 }
 
 .blad .bron {

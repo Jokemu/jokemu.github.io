@@ -3,7 +3,7 @@
 // Is het deze week op een andere pagina, dan doet dit bestand niets.
 
 import { kwijtIn, weekSleutel } from "../dorp/verloren.js?v=4";
-import { maakVel } from "../dorp/papier.js?v=3";
+import { maakVel } from "../dorp/papier.js?v=4";
 
 const hier = location.pathname.split("/").filter((d) => d && d !== "index.html").at(-1) || "";
 

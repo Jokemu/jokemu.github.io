@@ -1,8 +1,8 @@
 // Nog meer gebouwen voor plannen, allemaal op gewoon formaat: het gebouw is zelf waar je heen gaat.
 // Zie plekken.js voor de grote reizen, en reserve.js voor hoe een plan zijn gebouw krijgt.
 
-import { meng, toeval, tussen } from "./papier.js?v=3";
-import { deur } from "./gebouwen.js?v=9";
+import { meng, toeval, tussen } from "./papier.js?v=4";
+import { deur } from "./gebouwen.js?v=10";
 
 const WIT = "#f5f0e4";
 const ROND = Math.PI * 2;
@@ -326,35 +326,6 @@ function hangSteen(c, hoek, licht) {
   c.restore();
 }
 
-const pool = {
-  naam: "Poolcafé", breed: 134, hoog: 108,
-  zoek: /\bpool(en|avond|tafel)?\b|poolcaf|snooker|biljart|\bdart/,
-  teken(p) {
-    // De acht is het café, en hij ligt op het laken
-    p.bol("#1c1d23", 60, -60, 45, { diep: 1.7 });
-    p.vorm("rgba(255,255,255,0.2)", (c) => c.ellipse(40, -86, 13, 7, -0.7, 0, 7), { diep: 0, rand: 0 });
-    p.bol("#fbf8ef", 60, -68, 20, { diep: 0.7 });
-    p.tekst("8", 60, -56, { maat: 34, kleur: "#1c1d23", dik: 800 });
-    p.sneeuw([[34, -96], [60, -105], [86, -96]], 4);
-    p.raam(24, -44, 12, 13, { kolommen: 2, rijen: 2, boog: 5 });
-    p.raam(84, -44, 12, 13, { kolommen: 2, rijen: 2, boog: 5 });
-    // De tafel
-    p.blok("#7a4527", 0, -20, 128, 13, { rond: 2, diep: 1.3 });
-    p.blok("#2f8a5a", 6, -24, 116, 6, { diep: 0.7 });
-    for (const x of [18, 46, 74, 104]) p.veel("#f1e6cc", [[x, -16], [x + 2.4, -13.4], [x, -10.8], [x - 2.4, -13.4]], { diep: 0.2 });
-    for (const x of [8, 108]) p.veel("#5d321a", [[x, -8], [x + 12, -8], [x + 10, 0], [x + 2, 0]], { diep: 0.8 });
-    deur(p, 51, 23, "#a82a34", { stoep: false, w: 18 });
-    for (const [x, y, k, streep] of [[106, -30, "#efbd2f"], [117.6, -30, "#c8372c", 1], [111.6, -40, "#2f6fb8"], [14, -30, "#fbf8ef"]]) {
-      p.bol(streep ? "#fbf8ef" : k, x, y, 6, { diep: 0.8 });
-      if (streep) p.vorm(k, (c) => { c.moveTo(x - 5.6, y - 2.4); c.quadraticCurveTo(x, y - 4.6, x + 5.6, y - 2.4); c.lineTo(x + 5.6, y + 2.4); c.quadraticCurveTo(x, y + 4.6, x - 5.6, y + 2.4); c.closePath(); }, { diep: 0, rand: 0 });
-      p.bol("rgba(255,255,255,0.55)", x - 2, y - 2.4, 1.4, { diep: 0, rand: 0 });
-    }
-    p.lijn("#c98f4c", 3, [[132, 0], [104, -100]], { diep: 1 });
-    p.lijn("#3a2620", 3.4, [[132, 0], [126, -22]]);
-    p.lijn("#4f86b8", 3, [[104.6, -98], [104, -101]]);
-  },
-};
-
 const boeken = {
   naam: "Boekenhuis", breed: 124, hoog: 122,
   zoek: /boekenwinkel|boekhandel|boekenmarkt|boekenhuis|bieb|bibliotheek|voorlezen/,
@@ -613,4 +584,4 @@ const bowling = {
   leef: (c, o) => rondLicht(c, BALGATEN, o, "#ffcf7a"),
 };
 
-export const HUIZEN_ERBIJ = { sushi, pizza, pannenkoek, ijs, katten, steentjes, pool, bowling, karaoke, boeken, sterrenwacht, hotel };
+export const HUIZEN_ERBIJ = { sushi, pizza, pannenkoek, ijs, katten, steentjes, bowling, karaoke, boeken, sterrenwacht, hotel };

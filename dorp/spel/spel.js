@@ -6,12 +6,12 @@
 //
 // Een spelletje krijgt een `scherm` mee en geeft terug: { teken(c, w, h, t, dt), raak(soort, x, y, e), toets(e) }.
 
-import { klem } from "../papier.js?v=3";
+import { klem } from "../papier.js?v=4";
 
 const SPELLEN = {
-  tosti: { titel: "Tosti om 3 uur 's nachts", laad: () => import("./tosti.js?v=3") },
-  kofferbak: { titel: "Past het in de 924?", laad: () => import("./kofferbak.js?v=3") },
-  slagveld: { titel: "Het slagveld", laad: () => import("./slagveld.js?v=3") },
+  tosti: { titel: "Tosti om 3 uur 's nachts", laad: () => import("./tosti.js?v=4") },
+  kofferbak: { titel: "Past het in de 924?", laad: () => import("./kofferbak.js?v=4") },
+  slagveld: { titel: "Het slagveld", laad: () => import("./slagveld.js?v=4") },
 };
 
 export const ROND = Math.PI * 2;

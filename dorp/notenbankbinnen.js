@@ -1,8 +1,8 @@
 // De Notenbank van binnen: de zaal achter de balie, de kast die voor de kluis staat, de kluisdeur, en de muur met kluisjes.
 // Alles van papier en één keer getekend, in gewone pixels met (0, 0) linksboven. notenbank.js zegt hoe groot.
 
-import { doorzichtig, maakVel, toeval, zetVel } from "./papier.js?v=3";
-import { NOTEN, eekhoorn, eekhoornogen, eikel } from "./notenbankgebouw.js?v=1";
+import { doorzichtig, maakVel, toeval, zetVel } from "./papier.js?v=4";
+import { NOTEN, eekhoorn, eekhoornogen, eikel } from "./notenbankgebouw.js?v=2";
 
 const GOUD = "#d9a53a";
 const GOUD_DIEP = "#a8761f";

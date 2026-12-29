@@ -3,9 +3,9 @@
 // Bij het openen is het één plaatje. Daarna wordt op rustige momenten elk stukje op zijn eigen doek klaargelegd, zodat een
 // vinkje alleen nog iets in beweging hoeft te zetten. Zo loopt het ook soepel op een oude telefoon en als je snel doorvinkt.
 
-import { maakVel, zetVel } from "../dorp/papier.js?v=3";
+import { maakVel, zetVel } from "../dorp/papier.js?v=4";
 import { FEL } from "./knipsels.js?v=1";
-import { PLATEN, plaatVan } from "./platen.js?v=1";
+import { PLATEN, plaatVan } from "./platen.js?v=2";
 
 const [BREED, HOOG] = [216, 146];
 const [LINKS, BODEM] = [8, 141]; // waar (0, 0) van een plaat ligt

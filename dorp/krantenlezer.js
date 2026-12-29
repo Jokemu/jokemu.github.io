@@ -4,7 +4,7 @@
 //   tekenLezer(p, stand, kort)   de papieren tekening, met de grote kop van deze week op de voorkant
 //   leefLezer(c, ...)            wat beweegt: ogen, een blad omslaan, druppels, ademhalen
 
-import { klem } from "./papier.js?v=3";
+import { klem } from "./papier.js?v=4";
 
 export const LEZER = { breed: 56, hoog: 46 };
 const ROND = Math.PI * 2;

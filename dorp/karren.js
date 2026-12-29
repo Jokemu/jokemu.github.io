@@ -1,6 +1,6 @@
 // Een losgeslagen rij winkelwagentjes. De laatste haalt de bocht niet.
 
-import { klem } from "./papier.js?v=3";
+import { klem } from "./papier.js?v=4";
 
 export const KAR = { breed: 34, hoog: 32 };
 const AANTAL = 9;

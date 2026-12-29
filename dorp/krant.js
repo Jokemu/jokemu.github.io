@@ -7,10 +7,10 @@
 //   stukken[0] is het hoofdartikel. `kort` zijn de grote letters op de krant van de man op het bankje.
 //   krantblad.js zet het op papier, krantenlezer.js tekent de man.
 
-import { klem, toeval } from "./papier.js?v=3";
+import { klem, toeval } from "./papier.js?v=4";
 import { komende } from "./feestdagen.js?v=7";
-import { gebouwVoor, PLEKGEBOUWEN } from "./reserve.js?v=12";
-import { trapVan } from "./gedaan.js?v=3";
+import { gebouwVoor, PLEKGEBOUWEN } from "./reserve.js?v=13";
+import { trapVan } from "./gedaan.js?v=4";
 import { berekenVerbruik, euro, getal } from "../gedeeld/verbruik.js?v=202612211200";
 import { kuikenVoor } from "../kip/tekeningen.js?v=202612230900";
 import { kwijtIn, middenin, nummerVan, weekSleutel } from "./verloren.js?v=4";

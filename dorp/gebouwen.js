@@ -1,10 +1,10 @@
 // Alles wat er in het dorp staat, getekend in papier. Elke functie krijgt een Papier (zie papier.js)
 // en tekent met de voet op y = 0. Breedtes staan in de layout (wereld.js).
 
-import { kies, toeval } from "./papier.js?v=3";
+import { kies, toeval } from "./papier.js?v=4";
 
 // De 924 heeft een eigen bestand, want hij staat ook op andere pagina's
-export { AUTO, WIELEN, auto, koets } from "./auto.js?v=1";
+export { AUTO, WIELEN, auto, koets } from "./auto.js?v=2";
 
 const WIT = "#f5f0e4";
 const STEEN = ["#a9533f", "#8c4038", "#c2744f", "#d6a069", "#74403c", "#b8644a"];

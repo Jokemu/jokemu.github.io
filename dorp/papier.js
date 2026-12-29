@@ -362,6 +362,23 @@ function watErvoorStaat(vel, c) {
   return doek;
 }
 
+/**
+ * 's Avonds het licht aan in een kamer waar je zo in kijkt. Anders dan bij een raam blijven de kleuren binnen goed.
+ * `uur` telt na middernacht door (zie beeld.js): na half twee gaat het licht uit, om zeven uur weer aan.
+ */
+export function kamerlicht(c, punten, nacht, uur, kleur = "#94803c") {
+  if (nacht < 0.08 || (uur > 25.5 && uur < 31)) return;
+  c.save();
+  c.beginPath();
+  punten.forEach(([x, y], i) => (i ? c.lineTo(x, y) : c.moveTo(x, y)));
+  c.closePath();
+  c.globalCompositeOperation = "color-dodge";
+  c.globalAlpha = klem(nacht * 1.3) * 0.62;
+  c.fillStyle = kleur;
+  c.fill();
+  c.restore();
+}
+
 const MARGE = 9;
 
 /** Maak een vel van `w` breed en `h` hoog (plus `onder` onder de grond) en teken erop. */

@@ -1,6 +1,6 @@
 // De Elfstedentocht: het water vriest dicht en er komt een sliert schaatsers langs.
 
-import { klem, toeval } from "./papier.js?v=3";
+import { klem, toeval } from "./papier.js?v=4";
 
 const zacht = (t) => t * t * (3 - 2 * t);
 const JASSEN = ["#2f5f9e", "#c23a2d", "#3f7a55", "#e08a2c", "#5d4a86", "#2d3340", "#b83f6c"];

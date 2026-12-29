@@ -6,9 +6,9 @@
 //     stand    () => { kasten, etalage, opgelost, lukt }  wat er nu bewaard is
 //     begin    id van het kastje dat als eerste op tafel staat
 
-import { klem, toeval, tussen } from "../papier.js?v=3";
-import { DOEKEN, KAST, KLEUREN, RANDEN, VERF, ZWENGEL, figuurVel, tekenKast, tekenSchijfGroot, vergeetVellen } from "./teken.js?v=2";
-import { FIGUREN, figuur as figuurBij } from "./figuren.js?v=2";
+import { klem, toeval, tussen } from "../papier.js?v=4";
+import { DOEKEN, KAST, KLEUREN, RANDEN, VERF, ZWENGEL, figuurVel, tekenKast, tekenSchijfGroot, vergeetVellen } from "./teken.js?v=3";
+import { FIGUREN, figuur as figuurBij } from "./figuren.js?v=3";
 import { AS, BAK, BEWEGERS, PLEKKEN, TONEEL, bezet, draai, heel, heleRonde, maakLoop, rol, vernieuw } from "./kast.js?v=1";
 import { MAX, MIN, VORMEN, WIEL, glad, herhaal, hoogte, hout, klemt, mod, rand, rolbaar, ronde, teSmal, verzet, vijl } from "./nok.js?v=1";
 import { KASTJES } from "./kastjes.js?v=1";
@@ -964,7 +964,7 @@ function namaakBlad(kast, delen, maakPdf, reken) {
 
 async function drukAf() {
   try {
-    const { maakPdf, reken, teMaken } = await import("./afdruk.js?v=3");
+    const { maakPdf, reken, teMaken } = await import("./afdruk.js?v=4");
     v.motor = false;
     const kast = diep(v.kast);
     v.kiezer = () => namaakBlad(kast, teMaken(kast), maakPdf, reken);

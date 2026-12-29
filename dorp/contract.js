@@ -2,8 +2,8 @@
 // en een blad om bij te houden wat er terug is. `BLADEN` tekenen in millimeters op een canvas. Hetzelfde plaatje staat op
 // het scherm en in de pdf.
 
-import { maakVel, zetVel } from "./papier.js?v=3";
-import { eekhoorn, eekhoornogen, eikel } from "./notenbankgebouw.js?v=1";
+import { maakVel, zetVel } from "./papier.js?v=4";
+import { eekhoorn, eekhoornogen, eikel } from "./notenbankgebouw.js?v=2";
 import { Pdf } from "./pdf.js?v=1";
 
 const INKT = "#1f2a38";

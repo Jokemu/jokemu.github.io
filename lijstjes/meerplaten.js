@@ -2,7 +2,7 @@
 // het valt erin (niks opgegeven), het groeit, het gaat aan of het wordt erop gestempeld.
 
 import { katMetBles, katMetSokjes, kattenkop } from "../dorp/katten.js?v=2";
-import { toeval } from "../dorp/papier.js?v=3";
+import { toeval } from "../dorp/papier.js?v=4";
 import { FEL, PLAT, ROND, blad, draai, el, glans, glas, pad, vlam } from "./knipsels.js?v=1";
 
 const STAAL = "#8b979c";

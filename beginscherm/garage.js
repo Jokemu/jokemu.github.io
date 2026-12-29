@@ -8,11 +8,11 @@ import { EILAND, kleineRoute, vloeiendeLijn, veiligeTekst } from "../gedeeld/kaa
 import { berekenVerbruik, eenOp, euro } from "../gedeeld/verbruik.js?v=202612211200";
 import { kipSvg } from "../kip/tekeningen.js?v=202612230900";
 import { tegelStijl, tegelSvg } from "../quotes/tegel.js?v=11";
-import { zonNu } from "../dorp/lucht.js?v=3";
+import { zonNu } from "../dorp/lucht.js?v=4";
 import { maakGlas } from "../gedeeld/glas.js?v=1";
 import { opBeginscherm } from "../gedeeld/lijstjes.js?v=3";
-import { isDonker, kleurVan, magneet } from "../lijstjes/platen.js?v=1";
-import { haalBriefjeWeg, openBriefje, werkBriefjeBij } from "./briefje.js?v=1";
+import { isDonker, kleurVan, magneet } from "../lijstjes/platen.js?v=2";
+import { haalBriefjeWeg, openBriefje, werkBriefjeBij } from "./briefje.js?v=2";
 
 const $ = (id) => document.getElementById(id);
 const METERS = ["Comfort", "Nodig", "Esthetisch"]; // van links naar rechts

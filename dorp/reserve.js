@@ -6,11 +6,12 @@
 // raam? Geef dat raam dan `ervoor: true`. De grote reizen staan in plekken.js, nog meer gewone in huizen.js, en wat jullie al
 // gedaan hebben in gedaan.js (met een tankstation dat groeit).
 
-import { toeval } from "./papier.js?v=3";
-import { PLEK_MAAT, PLEK_TEKENING, deur } from "./gebouwen.js?v=9";
-import { PLEKKEN_ERBIJ } from "./plekken.js?v=3";
-import { HUIZEN_ERBIJ } from "./huizen.js?v=3";
-import { GEDAAN_ERBIJ } from "./gedaan.js?v=3";
+import { toeval } from "./papier.js?v=4";
+import { PLEK_MAAT, PLEK_TEKENING, deur } from "./gebouwen.js?v=10";
+import { PLEKKEN_ERBIJ } from "./plekken.js?v=4";
+import { HUIZEN_ERBIJ } from "./huizen.js?v=4";
+import { PLANNEN_ERBIJ } from "./plannen.js?v=1";
+import { GEDAAN_ERBIJ } from "./gedaan.js?v=4";
 
 const WIT = "#f5f0e4";
 
@@ -440,6 +441,7 @@ export const PLEKGEBOUWEN = {
   ...PLEKKEN_ERBIJ,
   ...GEDAAN_ERBIJ,
   ...HUIZEN_ERBIJ,
+  ...PLANNEN_ERBIJ,
   ...NIEUW,
   ...Object.fromEntries(Object.entries(BESTAAND).map(([k, [naam, zoek]]) => [k, { naam, zoek, ...PLEK_MAAT[k], teken: PLEK_TEKENING[k] }])),
 };

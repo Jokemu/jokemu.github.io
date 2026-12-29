@@ -12,10 +12,10 @@
 // Maten zijn die van de auto: x van 0 (achterlicht) tot 124 (neus), het dak ligt op y = -38, de grond op y = 0.
 // Goede Vrijdag en Keti Koti staan er bewust niet bij. Op 4 mei hangt er alleen een vlag halfstok.
 
-import { meng, toeval } from "./papier.js?v=3";
-import { WIELEN, koets } from "./gebouwen.js?v=9";
+import { meng, toeval } from "./papier.js?v=4";
+import { WIELEN, koets } from "./gebouwen.js?v=10";
 import { katMetBles, katMetSokjes } from "./katten.js?v=2";
-import { DAKEN, band, dakdragers, ster, strik } from "./kerstauto.js?v=4";
+import { DAKEN, band, dakdragers, ster, strik } from "./kerstauto.js?v=5";
 
 const ROND = Math.PI * 2;
 const ROOD = "#b8303a";

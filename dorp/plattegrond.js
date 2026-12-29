@@ -1,17 +1,19 @@
 // De plattegrond: alles wat er in het dorp staat, met een plaatje, zodat je er meteen heen kunt. Het dorp wordt steeds
 // langer, dus lopen alleen is niet genoeg.
 
-import { huis, huisHoogte, huisVoor } from "./gebouwen.js?v=9";
-import { NAMEN } from "./zwerfkatten.js?v=2";
+import { huis, huisHoogte, huisVoor } from "./gebouwen.js?v=10";
+import { NAMEN } from "./zwerfkatten.js?v=3";
 import { kattenkop } from "./katten.js?v=2";
-import { maakVel } from "./papier.js?v=3";
-import { PLEKGEBOUWEN } from "./reserve.js?v=12";
-import { popOpMaat, tekenPop } from "./sneeuwpop.js?v=2";
+import { maakVel } from "./papier.js?v=4";
+import { PLEKGEBOUWEN } from "./reserve.js?v=13";
+import { popOpMaat, tekenPop } from "./sneeuwpop.js?v=3";
 
 const ZOEKEN_VANAF = 24; // bij minder dingen heb je geen zoekveld nodig
 const DOEN = /^(hok|super|tosti|krantenlezer|tegelhuis|loket|notenbank|zwengelwerk|garage|auto|telescoop)$/;
 const VERDER = /^(huis-bakker|kerk|visser|sneeuwpop|molen-1|kat-.*|ballon-.*)$/;
-const [BREED, HOOG] = [84, 72]; // van een plaatje op het scherm
+const KLEIN = [84, 72]; // van een plaatje op het scherm
+const RUIM = [122, 100]; // op het bouwterrein, daar wil je zien wat het wordt
+const WIJD = [250, 100]; // hetzelfde, voor wat breed is
 
 const el = (tag, klas, ...inhoud) => {
   const e = document.createElement(tag);
@@ -45,14 +47,13 @@ const kijker = new IntersectionObserver((vakken) => {
   if (!bezig && rij.length) { bezig = true; setTimeout(volgende); }
 }, { rootMargin: "200px" });
 
-function plaatje(item, wordt) {
+function plaatje(item, wordt, tekening, [BREED, HOOG]) {
   const doek = el("canvas");
-  const tekening = tekeningVan(item, wordt);
   const dpr = Math.min(2, window.devicePixelRatio || 1);
   [doek.width, doek.height] = [BREED * dpr, HOOG * dpr];
   if (!tekening) return doek;
   const { breed, hoog, teken } = tekening;
-  const sleutel = `${wordt ? `wordt-${item.info.gebouw}-${item.info.plek}` : item.vel || item.id}|${breed}x${hoog}`;
+  const sleutel = `${wordt ? `wordt-${item.info.gebouw}-${item.info.plek}` : item.vel || item.id}|${breed}x${hoog}|${BREED}`;
   doek.teken = () => {
     const maat = Math.min((BREED - 4) / breed, (HOOG - 4) / hoog, 1.9) * dpr;
     if (!bewaard.has(sleutel)) bewaard.set(sleutel, maakVel(breed, hoog, teken, { onder: 3, res: maat }).basis);
@@ -65,8 +66,10 @@ function plaatje(item, wordt) {
 }
 
 /** Eén ding om op te tikken. */
-function tegel({ item, naam, wordt = false, hier = false }, naar) {
-  const knop = el("button", hier ? "hier" : "", plaatje(item, wordt), el("span", "", naam));
+function tegel({ item, naam, wordt = false, hier = false, ruim = false }, naar) {
+  const tekening = tekeningVan(item, wordt);
+  const wijd = ruim && tekening?.breed > 200;
+  const knop = el("button", hier ? "hier" : wijd ? "wijd" : "", plaatje(item, wordt, tekening, wijd ? WIJD : ruim ? RUIM : KLEIN), el("span", "", naam));
   knop.type = "button";
   if (hier) knop.append(el("small", "", "Je bent hier"));
   knop.dataset.naam = naam.toLowerCase();
@@ -74,8 +77,8 @@ function tegel({ item, naam, wordt = false, hier = false }, naar) {
   return knop;
 }
 
-/** De plannen op het bouwterrein, met wat ze gaan worden. */
-export const terreinTegels = (plannen, naar) => plannen.map((item) => tegel({ item, naam: item.info.naam, wordt: true }, naar));
+/** De plannen op het bouwterrein, met wat ze gaan worden. Met `ruim` zijn de plaatjes groter. */
+export const terreinTegels = (plannen, naar, ruim = false) => plannen.map((item) => tegel({ item, naam: item.info.naam, wordt: true, ruim }, naar));
 
 /** Zet alles in `vak`, in groepen. `camX` is waar je nu staat. */
 export function vulPlattegrond(vak, { items, camX, naar }) {

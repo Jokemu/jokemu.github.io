@@ -8,11 +8,11 @@
 // Rekenen gaat met pijltjes van lengte 1. Aan de hemel: x naar rechte klimming 0, z naar de Poolster.
 // Vanaf de grond: x naar het oosten, y naar het noorden, z recht omhoog.
 
-import { klem, meng, toeval, tussen } from "./papier.js?v=3";
-import { plekNu, zonNu } from "./lucht.js?v=3";
-import { gloedje, ster } from "./nachtlucht.js?v=2";
-import { tekenMaan } from "./hemel.js?v=4";
-import { dwaallichten, klokTijd, laadRekenen } from "./sterren.js?v=4";
+import { klem, meng, toeval, tussen } from "./papier.js?v=4";
+import { plekNu, zonNu } from "./lucht.js?v=4";
+import { gloedje, ster } from "./nachtlucht.js?v=3";
+import { tekenMaan } from "./hemel.js?v=5";
+import { dwaallichten, klokTijd, laadRekenen } from "./sterren.js?v=5";
 import { BEELDEN, NAMEN, STERREN, VLEKKEN } from "./sterrenkaart.js?v=1";
 
 const RAD = Math.PI / 180;

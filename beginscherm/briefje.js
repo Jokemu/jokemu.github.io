@@ -2,7 +2,7 @@
 // zonder de garage uit te gaan. Wat er al af was staat er niet op, dat zie je op de pagina van het lijstje zelf.
 
 import { euro, notitieInhoud } from "../gedeeld/prijs.js?v=1";
-import { kleurVan } from "../lijstjes/platen.js?v=1";
+import { kleurVan } from "../lijstjes/platen.js?v=2";
 
 const el = (tag, klas = "", ...inhoud) => {
   const e = document.createElement(tag);

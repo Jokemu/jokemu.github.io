@@ -1,25 +1,25 @@
 // De tekenmotor: lucht, verte, dorp, water en weer. Gebruikt door de dorpspagina én de tegel op de startpagina.
 
-import { doorzichtig, klem, kleurVel, maakVel, meng, raamInhoud, toeval, tussen, zetVel } from "./papier.js?v=3";
-import { maakWeer, maanfase, plekNu, stemming, zonNu } from "./lucht.js?v=3";
-import { tekenMaan, tekenNoorderlicht, tekenPlaneten, tekenRegenboog, tekenVallend, tekenZon } from "./hemel.js?v=4";
-import * as G from "./gebouwen.js?v=9";
+import { doorzichtig, klem, kleurVel, maakVel, meng, raamInhoud, toeval, tussen, zetVel } from "./papier.js?v=4";
+import { maakWeer, maanfase, plekNu, stemming, zonNu } from "./lucht.js?v=4";
+import { tekenMaan, tekenNoorderlicht, tekenPlaneten, tekenRegenboog, tekenVallend, tekenZon } from "./hemel.js?v=5";
+import * as G from "./gebouwen.js?v=10";
 import { telVan, veerstand } from "./veren.js?v=1";
-import { DAKMAAT, klaplampen, rodeNeus } from "./kerstauto.js?v=4";
-import { PAKKEN } from "./verkleed.js?v=6";
-import { popOpMaat, tekenPop } from "./sneeuwpop.js?v=2";
-import { VISSER, isOpen, kringen, leefBiefstuk, leefTosti, leefVisser } from "./kade.js?v=2";
+import { DAKMAAT, klaplampen, rodeNeus } from "./kerstauto.js?v=5";
+import { PAKKEN } from "./verkleed.js?v=7";
+import { popOpMaat, tekenPop } from "./sneeuwpop.js?v=3";
+import { VISSER, isOpen, kringen, leefBiefstuk, leefTosti, leefVisser } from "./kade.js?v=3";
 import { momentVan } from "./feestdagen.js?v=7";
-import { discokleur, vuurpijl } from "./knop.js?v=4";
-import { loopRond, tekenBewoner } from "./bewoners.js?v=3";
-import { loopKatten, tekenKat } from "./zwerfkatten.js?v=2";
-import { leefLoket } from "./loketgebouw.js?v=2";
-import { leefNotenbank } from "./notenbankgebouw.js?v=1";
-import { leefZwengelhuis } from "./zwengelhuis.js?v=2";
-import { leefLezer, standVan } from "./krantenlezer.js?v=2";
-import { maakWolken } from "./wolken.js?v=4";
-import { tekenNachtlucht } from "./nachtlucht.js?v=2";
-import { schemerLicht, schemerVan, tekenSchemerlucht, tekenStrijklicht, tekenZonnepad } from "./schemer.js?v=2";
+import { discokleur, vuurpijl } from "./knop.js?v=5";
+import { loopRond, tekenBewoner } from "./bewoners.js?v=4";
+import { loopKatten, tekenKat } from "./zwerfkatten.js?v=3";
+import { leefLoket } from "./loketgebouw.js?v=3";
+import { leefNotenbank } from "./notenbankgebouw.js?v=2";
+import { leefZwengelhuis } from "./zwengelhuis.js?v=3";
+import { leefLezer, standVan } from "./krantenlezer.js?v=3";
+import { maakWolken } from "./wolken.js?v=5";
+import { tekenNachtlucht } from "./nachtlucht.js?v=3";
+import { schemerLicht, schemerVan, tekenSchemerlucht, tekenStrijklicht, tekenZonnepad } from "./schemer.js?v=3";
 import { kipSvg, kuikenSvg } from "../kip/tekeningen.js?v=202612230900";
 
 /** Hoe hoog de zon vandaag om 12 uur 's middags komt (in graden), voor de boog van de zon. */

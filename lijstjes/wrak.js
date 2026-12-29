@@ -1,9 +1,9 @@
 // Een total loss Porsche in een schuur, die bij elk vinkje een beetje verder wordt opgeknapt. De maten zijn die van de 924
 // zelf (dorp/auto.js): 124 breed, neus naar rechts, de grond op y = 0.
 
-import { WIELEN, auto, koets, wiel } from "../dorp/auto.js?v=1";
-import { klaplampen } from "../dorp/kerstauto.js?v=4";
-import { toeval } from "../dorp/papier.js?v=3";
+import { WIELEN, auto, koets, wiel } from "../dorp/auto.js?v=2";
+import { klaplampen } from "../dorp/kerstauto.js?v=5";
+import { toeval } from "../dorp/papier.js?v=4";
 import { PLAT, ROND, blad, draai, el, glans } from "./knipsels.js?v=1";
 
 const MAAT = 1.42;

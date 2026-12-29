@@ -125,7 +125,7 @@ export function speelSlot({ wie, ik, bijKlaar, bijSluiten }) {
     regel.textContent = "";
     const naam = wie === "emma" ? "tuin" : "huis";
     const [module] = await Promise.all([
-      naam === "tuin" ? import("./tuin.js?v=2") : import("./huis.js?v=2"),
+      naam === "tuin" ? import("./tuin.js?v=3") : import("./huis.js?v=3"),
       document.fonts?.load?.('800 40px "Overpass"').catch(() => {}),
       wacht(1500),
     ]);

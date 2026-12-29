@@ -1,8 +1,8 @@
 // Zet een zwengelkastje op het scherm: de houten kast, het papieren toneel, de as met schijven en de figuren.
 // Wat stilstaat wordt één keer getekend en bewaard. Alles in millimeters; wie tekent zorgt zelf voor de schaal.
 
-import { doorzichtig, klem, maakVel, meng, toeval } from "../papier.js?v=3";
-import { figuur } from "./figuren.js?v=2";
+import { doorzichtig, klem, maakVel, meng, toeval } from "../papier.js?v=4";
+import { figuur } from "./figuren.js?v=3";
 import { WIEL, mod, rand } from "./nok.js?v=1";
 import { AS, BAK, PLEKKEN, TONEEL, TUSSEN, houding } from "./kast.js?v=1";
 

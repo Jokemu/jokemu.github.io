@@ -8,9 +8,9 @@ import { WEG, volgLijstjes } from "../gedeeld/lijstjes.js?v=3";
 import { markeerBezocht } from "../gedeeld/nieuw.js?v=202612202330";
 import { centen, euro, kaleEuro, notitieInhoud } from "../gedeeld/prijs.js?v=1";
 import { magZien } from "../gedeeld/proef.js?v=4";
-import { GROEPEN, KLEUREN, PLATEN, isDonker, kleurVan, magneet, plaatVan, stukjes } from "./platen.js?v=1";
+import { GROEPEN, KLEUREN, PLATEN, isDonker, kleurVan, magneet, plaatVan, stukjes } from "./platen.js?v=2";
 import { laatMeelopen } from "./meelopen.js?v=1";
-import { tafereel } from "./tafereel.js?v=1";
+import { tafereel } from "./tafereel.js?v=2";
 import { SJABLONEN } from "./sjablonen.js?v=1";
 
 // Voor de "Nieuw"-bolletjes op de startpagina

@@ -1,7 +1,7 @@
 // De Notenbank: een deftig bankje waar noten bewaard worden, en de directeur. Dat is een eekhoorn: goed in bewaren,
 // slecht in onthouden.
 
-import { maakVel, zetVel } from "./papier.js?v=3";
+import { maakVel, zetVel } from "./papier.js?v=4";
 
 const ROND = Math.PI * 2;
 

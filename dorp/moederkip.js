@@ -1,6 +1,6 @@
 // De moederkip achter de rode knop: van papier, met poten, en ze kijkt over de daken.
 
-import { klem, toeval, tussen } from "./papier.js?v=3";
+import { klem, toeval, tussen } from "./papier.js?v=4";
 
 const VEER = "#f7efdc";
 const VEER2 = "#eadfc4";

@@ -1,7 +1,7 @@
 // De sterrenhemel: de melkweg schuin over het dorp. Alles wat stilstaat wordt één keer getekend en bewaard,
 // daarna twinkelen alleen de helderste sterren nog. Schermpixels: (0, 0) linksboven, de horizon ligt op `boven`.
 
-import { doorzichtig, klem, meng, toeval, tussen } from "./papier.js?v=3";
+import { doorzichtig, klem, meng, toeval, tussen } from "./papier.js?v=4";
 
 const ROND = Math.PI * 2;
 

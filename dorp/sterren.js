@@ -4,8 +4,8 @@
 // minuut nauwkeurig. De pieken van de vallende sterren komen uit de kalender van de International
 // Meteor Organization; die horen elk jaar bij dezelfde plek van de aarde in haar baan om de zon.
 
-import { klem, tussen } from "./papier.js?v=3";
-import { maanfase, plekNu, zonNu } from "./lucht.js?v=3";
+import { klem, tussen } from "./papier.js?v=4";
+import { maanfase, plekNu, zonNu } from "./lucht.js?v=4";
 
 const MIN = 60000;
 const UUR = 60 * MIN;

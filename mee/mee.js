@@ -4,8 +4,8 @@
 import { LANGSTE_EXTRA, LANGSTE_NAAM, extrasVan, isCode, laat, neem, neemExtra, volgKopie, volgNeemt, zonderInlog } from "../gedeeld/gasten.js?v=3";
 import { euro, notitieInhoud } from "../gedeeld/prijs.js?v=1";
 import { laatMeelopen } from "../lijstjes/meelopen.js?v=1";
-import { kleurVan, magneet, stukjes } from "../lijstjes/platen.js?v=1";
-import { tafereel } from "../lijstjes/tafereel.js?v=1";
+import { kleurVan, magneet, stukjes } from "../lijstjes/platen.js?v=2";
+import { tafereel } from "../lijstjes/tafereel.js?v=2";
 
 const $ = (id) => document.getElementById(id);
 const el = (tag, klas = "", ...inhoud) => { const e = document.createElement(tag); if (klas) e.className = klas; e.append(...inhoud.flat().filter((i) => i != null && i !== false && i !== "")); return e; };

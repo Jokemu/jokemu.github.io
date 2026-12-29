@@ -1,6 +1,6 @@
 // Het loket voor gevonden voorwerpen: het gebouwtje in het dorp, en de dame achter de balie.
 
-import { toeval } from "./papier.js?v=3";
+import { toeval } from "./papier.js?v=4";
 
 const ROND = Math.PI * 2;
 

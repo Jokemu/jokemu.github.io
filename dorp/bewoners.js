@@ -1,7 +1,7 @@
 // Een handvol dorpsbewoners op de kade. Klein en rustig: ze lopen, fietsen, laten de hond uit,
 // steken een paraplu op als het regent en liggen 's nachts in bed.
 
-import { klem, toeval } from "./papier.js?v=3";
+import { klem, toeval } from "./papier.js?v=4";
 
 const HUID = ["#f0c9a8", "#e3b18a", "#b98058", "#8a5a3c"];
 const HAAR = ["#3b2a20", "#6b4a2e", "#b98d52", "#8d8d90", "#24201f", "#9a4f2c"];

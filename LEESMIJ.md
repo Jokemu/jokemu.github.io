@@ -176,7 +176,8 @@ dorp/                             Bebouwde kom (het dorp dat groeit uit alle and
   moederkip.js, karren.js,        de grotere grappen achter die knop
   ijspret.js
   reserve.js                      de voorraad gebouwen voor plannen (toevoegen mag)
-  plekken.js                      meer gebouwen voor plannen: de grote reizen (met iets ver achter het dorp) en de gekke kleine
+  plekken.js                      meer gebouwen voor plannen: de grote reizen (met iets ver achter het dorp)
+  plannen.js                      gebouwen voor plannen met een verhaal (onder de tafel, sportpub, fotoshoot, rageroom…)
   huizen.js                       nog meer gewone gebouwen voor plannen (sushi, pizza, bowlen, hotel…)
   gedaan.js                       gebouwen voor wat jullie al deden, en het tankstation dat bij elke keer groeit (`trappen`)
   feestdagen.js                   Nederlandse feestdagen en de versiering die erbij hoort

@@ -4,10 +4,10 @@
 // Alle hoogtes in MAAT gelden vanaf de bovenkant van de vloer, omlaag is plus. `reken` zet ze om naar de lengte van de stok
 // en kijkt of alles vrij loopt; de test loopt daar alle figuren mee langs.
 
-import { FIGUREN } from "./figuren.js?v=2";
+import { FIGUREN } from "./figuren.js?v=3";
 import { MAX, MIN, WIEL, baan, druk, hoogte, rand } from "./nok.js?v=1";
 import { TONEEL } from "./kast.js?v=1";
-import { GROOT, KLEUREN, doekVel, figuurVel, randVel } from "./teken.js?v=2";
+import { GROOT, KLEUREN, doekVel, figuurVel, randVel } from "./teken.js?v=3";
 import { Pdf } from "../pdf.js?v=1";
 
 const RAD = Math.PI / 180;

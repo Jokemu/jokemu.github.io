@@ -1,7 +1,7 @@
 // Het Zwengelwerk van buiten: een houten werkplaats met een etalage waar altijd een kastje draait.
 // Het molentje op het dak drijft hem aan, dus hoe harder het echt waait, hoe sneller het gaat.
 
-import { toeval } from "./papier.js?v=3";
+import { toeval } from "./papier.js?v=4";
 
 const ROND = Math.PI * 2;
 /** Staat het Zwengelwerk in het dorp? Op false is het gebouw weg; alles eromheen en wat er bewaard is blijft bestaan. */

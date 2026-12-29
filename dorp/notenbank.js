@@ -5,10 +5,10 @@
 //
 //   openNotenbank({ bank, stand: () => ({ leningen, slot }), lukt: () => true, wie: [{ email }], naamVan, rustig, dicht })
 
-import { NOTEN, eekhoorn, eekhoornogen, eikel } from "./notenbankgebouw.js?v=1";
-import { LANGSTE_REGEL, MEESTE_REGELS, afspraakZin, contractPdf, contractPlaten, datum, euro, vasteRegels } from "./contract.js?v=2";
-import { kast as tekenKast, kluisdeur, kluisjes, zaal } from "./notenbankbinnen.js?v=1";
-import { klem, maakVel, toeval, zetVel } from "./papier.js?v=3";
+import { NOTEN, eekhoorn, eekhoornogen, eikel } from "./notenbankgebouw.js?v=2";
+import { LANGSTE_REGEL, MEESTE_REGELS, afspraakZin, contractPdf, contractPlaten, datum, euro, vasteRegels } from "./contract.js?v=3";
+import { kast as tekenKast, kluisdeur, kluisjes, zaal } from "./notenbankbinnen.js?v=2";
+import { klem, maakVel, toeval, zetVel } from "./papier.js?v=4";
 
 const el = (tag, klas = "", ...inhoud) => {
   const e = document.createElement(tag);

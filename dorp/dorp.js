@@ -5,26 +5,26 @@ import { GEBRUIKERS, db, naamVan } from "../gedeeld/firebase.js";
 import { bijInlogWijziging } from "../gedeeld/inloggen.js";
 import { laatstBezocht, markeerBezocht } from "../gedeeld/nieuw.js?v=202612202330";
 import { opgeslagen } from "../gedeeld/opslaan.js?v=1";
-import { maakBeeld } from "./beeld.js?v=28";
-import { bouwWereld, datumTekst } from "./wereld.js?v=27";
-import { PLEKKEN, WEERKEUZES, gekozenWeer, haalWeer, kiesPlek, plekNu, uurVoor, weerZin, zoekPlek, zonNu } from "./lucht.js?v=3";
-import { haalNoorderlicht, hemelVan, kalender, klokTijd, laadSterren } from "./sterren.js?v=4";
-import { effectVanVandaag } from "./knop.js?v=4";
-import { klem, maakVel } from "./papier.js?v=3";
+import { maakBeeld } from "./beeld.js?v=29";
+import { bouwWereld, datumTekst } from "./wereld.js?v=28";
+import { PLEKKEN, WEERKEUZES, gekozenWeer, haalWeer, kiesPlek, plekNu, uurVoor, weerZin, zoekPlek, zonNu } from "./lucht.js?v=4";
+import { haalNoorderlicht, hemelVan, kalender, klokTijd, laadSterren } from "./sterren.js?v=5";
+import { effectVanVandaag } from "./knop.js?v=5";
+import { klem, maakVel } from "./papier.js?v=4";
 import { dakVan, feestVan, komende } from "./feestdagen.js?v=7";
-import { terreinTegels, vulPlattegrond } from "./plattegrond.js?v=2";
-import { PLEKGEBOUWEN } from "./reserve.js?v=12";
-import * as G from "./gebouwen.js?v=9";
-import { PAKKEN } from "./verkleed.js?v=6";
-import { VISSER, gevangen } from "./kade.js?v=2";
-import { SPULLEN, maakSneeuwveld } from "./sneeuwpop.js?v=2";
+import { terreinTegels, vulPlattegrond } from "./plattegrond.js?v=3";
+import { PLEKGEBOUWEN } from "./reserve.js?v=13";
+import * as G from "./gebouwen.js?v=10";
+import { PAKKEN } from "./verkleed.js?v=7";
+import { VISSER, gevangen } from "./kade.js?v=3";
+import { SPULLEN, maakSneeuwveld } from "./sneeuwpop.js?v=3";
 import { weekSleutel } from "./verloren.js?v=4";
 import { leverIn, volgVondsten } from "../gedeeld/vondsten.js?v=1";
 import { volgKastjes } from "../gedeeld/zwengelkastjes.js?v=1";
 import { volgNotenbank } from "../gedeeld/notenbank.js?v=2";
-import { ZWENGELWERK_OPEN } from "./zwengelhuis.js?v=2";
-import { aaiKat } from "./zwerfkatten.js?v=2";
-import { openSpel } from "./spel/spel.js?v=3";
+import { ZWENGELWERK_OPEN } from "./zwengelhuis.js?v=3";
+import { aaiKat } from "./zwerfkatten.js?v=3";
+import { openSpel } from "./spel/spel.js?v=4";
 
 const vorigBezoek = laatstBezocht("dorp");
 markeerBezocht("dorp");
@@ -430,7 +430,7 @@ function openTerrein() {
   sluitBladen();
   sluitKaartje();
   $("terrein-tekst").textContent = `${los.length === 1 ? "Eén plan" : `${los.length} plannen`} zonder datum, en dit gaat het worden. Zet je er op de kaart een datum bij, dan krijgt het een eigen bouwplaats.`;
-  $("terrein-raster").replaceChildren(...terreinTegels(los, naarPlek));
+  $("terrein-raster").replaceChildren(...terreinTegels(los, naarPlek, true));
   openBlad("terrein");
 }
 
@@ -457,7 +457,7 @@ async function pakKrant() {
   sluitBladen();
   if (!krantblad) {
     try {
-      [krantblad] = await Promise.all([import("./krantblad.js?v=6"), laadOpmaak("krant.css?v=1"), laadLetters()]);
+      [krantblad] = await Promise.all([import("./krantblad.js?v=7"), laadOpmaak("krant.css?v=1"), laadLetters()]);
     } catch {
       return meld("De krant is er nog niet. Check je internet.");
     }
@@ -476,7 +476,7 @@ async function pakKijker() {
   sluitKaartje();
   sluitBladen();
   try {
-    if (!kijkerblad) [kijkerblad] = await Promise.all([import("./kijker.js?v=1"), laadOpmaak("kijker.css?v=1")]);
+    if (!kijkerblad) [kijkerblad] = await Promise.all([import("./kijker.js?v=2"), laadOpmaak("kijker.css?v=1")]);
     await kijkerblad.openKijker({ klok: () => beeld.klok(), rustig: rustig.matches, kalender: () => openSterren(), dicht: () => $("doek").focus({ preventScroll: true }) });
   } catch (fout) {
     console.warn(fout);
@@ -497,7 +497,7 @@ async function pakNoten() {
   sluitKaartje();
   sluitBladen();
   try {
-    if (!notenblad) [notenblad] = await Promise.all([import("./notenbank.js?v=3"), laadOpmaak("notenbank.css?v=4"), laadLetters()]);
+    if (!notenblad) [notenblad] = await Promise.all([import("./notenbank.js?v=4"), laadOpmaak("notenbank.css?v=4"), laadLetters()]);
     notenblad.openNotenbank({ bank: noten, stand: () => notenStand, lukt: () => notenLukt, wie: GEBRUIKERS, naamVan, rustig: rustig.matches, dicht: () => $("doek").focus({ preventScroll: true }) });
   } catch (fout) {
     console.warn(fout);
@@ -517,7 +517,7 @@ let etalageNu = "";
 /** Zet het gekozen kastje voor het raam. Dat tekenwerk komt pas als het dorp er al staat. */
 async function werkEtalageBij() {
   try {
-    const { etalageKast, maakEtalage } = await import("./zwengel/etalage.js?v=2");
+    const { etalageKast, maakEtalage } = await import("./zwengel/etalage.js?v=3");
     const kast = etalageKast(kastjesStand);
     const sleutel = JSON.stringify(kast);
     if (sleutel === etalageNu) return;
@@ -532,8 +532,8 @@ async function pakZwengel() {
   sluitKaartje();
   sluitBladen();
   try {
-    if (!zwengelblad) [zwengelblad] = await Promise.all([import("./zwengel/werkplaats.js?v=3"), laadOpmaak("zwengel/zwengel.css?v=1")]);
-    const { etalageId } = await import("./zwengel/etalage.js?v=2");
+    if (!zwengelblad) [zwengelblad] = await Promise.all([import("./zwengel/werkplaats.js?v=4"), laadOpmaak("zwengel/zwengel.css?v=1")]);
+    const { etalageId } = await import("./zwengel/etalage.js?v=3");
     zwengelblad.openWerkplaats({ opslag: kastjes, stand: () => kastjesStand, begin: etalageId(kastjesStand), rustig: rustig.matches, dicht: () => $("doek").focus({ preventScroll: true }) });
   } catch (fout) {
     console.warn(fout);
@@ -553,7 +553,7 @@ async function pakLoket(nieuw = false) {
   sluitBladen();
   if (!loketblad) {
     try {
-      [loketblad] = await Promise.all([import("./loket.js?v=4"), laadOpmaak("loket.css?v=1"), laadLetters()]);
+      [loketblad] = await Promise.all([import("./loket.js?v=5"), laadOpmaak("loket.css?v=1"), laadLetters()]);
     } catch {
       return meld("Het loket is even dicht. Check je internet.");
     }
@@ -564,7 +564,7 @@ async function pakLoket(nieuw = false) {
 /** Het verloren ding van deze week lag in het dorp. */
 async function pakVondst({ ding, plek }) {
   sluitKaartje();
-  const { toonVondst } = await import("../gedeeld/gevonden.js?v=4");
+  const { toonVondst } = await import("../gedeeld/gevonden.js?v=5");
   toonVondst({
     ding,
     inleveren: () => {

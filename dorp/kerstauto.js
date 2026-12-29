@@ -7,7 +7,7 @@
 // Wanneer wat op het dak ligt staat in feestdagen.js (dakVan). De lampen doen het het hele jaar.
 // Maten zijn die van de auto: x loopt van 0 (achterlicht) tot 124 (neus), de grond is y = 0.
 
-import { meng, toeval } from "./papier.js?v=3";
+import { meng, toeval } from "./papier.js?v=4";
 
 const ROND = Math.PI * 2;
 const GROEN = ["#1d4432", "#25523b", "#2f6246", "#3b7352"];

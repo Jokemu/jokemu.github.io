@@ -5,10 +5,10 @@
 // komt, van achter naar voren: [wanneer, teken, meer], waarbij `wanneer` de volgorde is waarin het verschijnt. In `meer` kan
 // staan wanneer het weer weg is (`tot`), hoe het erbij komt (`hoe`) en hoe het verdwijnt (`weg`), zie tafereel.js.
 
-import { maakVel, toeval, zetVel } from "../dorp/papier.js?v=3";
+import { maakVel, toeval, zetVel } from "../dorp/papier.js?v=4";
 import { ROND, PLAT, el, draai, vlam, glans, strik, takje, kerstster, BORDEN, boompje, cadeau, doos, blad, FEL } from "./knipsels.js?v=1";
-import { MEER } from "./meerplaten.js?v=1";
-import { wrak } from "./wrak.js?v=1";
+import { MEER } from "./meerplaten.js?v=2";
+import { wrak } from "./wrak.js?v=2";
 
 export const PLATEN = {
   // ------------------------------------------------------------------------- een kersttafel die gedekt wordt

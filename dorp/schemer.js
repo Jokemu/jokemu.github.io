@@ -3,7 +3,7 @@
 // Er zijn twee soorten: "goud" (zacht en rustig) en "vuur" (paars en rood, met slierten wolk). Elke dag
 // komen ze allebei langs: de ene 's ochtends, de andere 's avonds, en de dag erna andersom.
 
-import { doorzichtig, klem, meng, toeval, tussen } from "./papier.js?v=3";
+import { doorzichtig, klem, meng, toeval, tussen } from "./papier.js?v=4";
 
 const NACHT = "#131b45";
 

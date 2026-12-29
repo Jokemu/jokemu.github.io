@@ -6,7 +6,7 @@
 //
 // Wat stilstaat komt op een vel (teken...), wat beweegt wordt elk beeldje getekend (leef...).
 
-import { klem, meng, toeval, tussen } from "./papier.js?v=3";
+import { klem, meng, toeval, tussen } from "./papier.js?v=4";
 
 const ROND = Math.PI * 2;
 

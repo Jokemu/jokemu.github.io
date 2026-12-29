@@ -4,7 +4,7 @@
 
 // Ballonnen om te prikken en snippers papier, over de hele pagina heen.
 
-import { maakVel, meng } from "../dorp/papier.js?v=3";
+import { maakVel, meng } from "../dorp/papier.js?v=4";
 
 const RUSTIG = matchMedia("(prefers-reduced-motion: reduce)").matches;
 

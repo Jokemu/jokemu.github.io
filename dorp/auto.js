@@ -1,5 +1,5 @@
-import { kapnaad } from "./kerstauto.js?v=4";
-import { meng } from "./papier.js?v=3";
+import { kapnaad } from "./kerstauto.js?v=5";
+import { meng } from "./papier.js?v=4";
 
 // ---------------------------------------------------------------------------
 // De 924, overgetrokken van een foto recht van opzij. Neus naar rechts, dus je ziet de kant van de tankdop.
