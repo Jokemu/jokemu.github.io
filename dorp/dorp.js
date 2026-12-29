@@ -5,8 +5,8 @@ import { GEBRUIKERS, db, naamVan } from "../gedeeld/firebase.js";
 import { bijInlogWijziging } from "../gedeeld/inloggen.js";
 import { laatstBezocht, markeerBezocht } from "../gedeeld/nieuw.js?v=202612202330";
 import { opgeslagen } from "../gedeeld/opslaan.js?v=1";
-import { maakBeeld } from "./beeld.js?v=24";
-import { bouwWereld, datumTekst } from "./wereld.js?v=23";
+import { maakBeeld } from "./beeld.js?v=25";
+import { bouwWereld, datumTekst } from "./wereld.js?v=24";
 import { PLEKKEN, WEERKEUZES, gekozenWeer, haalWeer, kiesPlek, plekNu, uurVoor, weerZin, zoekPlek, zonNu } from "./lucht.js?v=3";
 import { haalNoorderlicht, hemelVan, kalender, klokTijd, laadSterren } from "./sterren.js?v=4";
 import { effectVanVandaag } from "./knop.js?v=4";
@@ -20,6 +20,7 @@ import { SPULLEN, maakSneeuwveld } from "./sneeuwpop.js?v=2";
 import { weekSleutel } from "./verloren.js?v=4";
 import { leverIn, volgVondsten } from "../gedeeld/vondsten.js?v=1";
 import { volgKastjes } from "../gedeeld/zwengelkastjes.js?v=1";
+import { ZWENGELWERK_OPEN } from "./zwengelhuis.js?v=2";
 import { aaiKat } from "./zwerfkatten.js?v=2";
 import { openSpel } from "./spel/spel.js?v=3";
 
@@ -1334,13 +1335,13 @@ bijInlogWijziging((gebruiker) => {
   ik = gebruiker.email;
   werkWeerBij();
   volgSpelstand();
-  kastjes = volgKastjes(ik, (stand) => {
+  if (ZWENGELWERK_OPEN) kastjes = volgKastjes(ik, (stand) => {
     kastjesStand = stand;
     zwengelblad?.werkStandBij();
     setTimeout(werkEtalageBij, begonnen ? 0 : 1200);
   });
+  if (kastjes) stopLuisteren.push(kastjes.stop);
   stopLuisteren.push(
-    kastjes.stop,
     volgVondsten(ik, (nieuw, lukt) => {
       const anders = JSON.stringify(nieuw) !== JSON.stringify(vondsten);
       [vondsten, loketLukt, loketBinnen] = [nieuw, lukt, true];

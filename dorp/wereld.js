@@ -19,7 +19,7 @@ import { BIEFSTUK, TOSTI, VISSER, isOpen, tekenTosti, tekenVisser } from "./kade
 import { kuikenVoor } from "../kip/tekeningen.js?v=202612230900";
 import { maakBewoners } from "./bewoners.js?v=3";
 import { LOKET, loket } from "./loketgebouw.js?v=2";
-import { ZWENGELHUIS, zwengelhuis } from "./zwengelhuis.js?v=1";
+import { ZWENGELHUIS, ZWENGELWERK_OPEN, zwengelhuis } from "./zwengelhuis.js?v=2";
 import { kwijtIn, middenin, nummerVan, weekSleutel } from "./verloren.js?v=4";
 import { maakKrant, zondagVan } from "./krant.js?v=5";
 import { LEZER, tekenLezer } from "./krantenlezer.js?v=2";
@@ -255,9 +255,12 @@ export function bouwWereld(gegevens, { nu = new Date(), naamVan = String, vuil =
   x += 9;
   zet({ id: "loket", soort: "loket", x, ...LOKET, teken: (p) => loket(p, plank.map((k) => k.ding)), vel: `loket-${plank.map((k) => k.nummer).join()}`, tot: 23, info: { titel: "Gevonden voorwerpen", loket: true } });
   for (const [w, v] of Object.entries(vondsten)) if (nummerVan(w) >= 0) meld(v.op, `${naamVan(v.door)} bracht ${middenin(kwijtIn(w).ding.naam)} naar het loket`, "loket");
-  x += LOKET.breed + 14;
-  zet({ id: "zwengelwerk", soort: "zwengelwerk", x, ...ZWENGELHUIS, teken: zwengelhuis, vel: "zwengelhuis", tot: 24, info: { titel: "Het Zwengelwerk", zwengel: true } });
-  x += ZWENGELHUIS.breed + 18;
+  x += LOKET.breed + 12;
+  if (ZWENGELWERK_OPEN) {
+    x += 2;
+    zet({ id: "zwengelwerk", soort: "zwengelwerk", x, ...ZWENGELHUIS, teken: zwengelhuis, vel: "zwengelhuis", tot: 24, info: { titel: "Het Zwengelwerk", zwengel: true } });
+    x += ZWENGELHUIS.breed + 18;
+  }
   // Op dinsdag staan alle bakken aan de weg
   for (const [i, h] of (nu.getDay() === 2 ? huizen : huizen.slice(-1)).entries()) zet({ id: `kliko-${i}`, x: h.x + h.breed - 30, y: 7, laag: "voor", breed: 29, hoog: 24, teken: G.klikos, vel: "kliko" });
 

@@ -4,6 +4,8 @@
 import { toeval } from "./papier.js?v=3";
 
 const ROND = Math.PI * 2;
+/** Staat het Zwengelwerk in het dorp? Op false is het gebouw weg; alles eromheen en wat er bewaard is blijft bestaan. */
+export const ZWENGELWERK_OPEN = false;
 export const ZWENGELHUIS = { breed: 112, hoog: 152 };
 /** Het glas van de etalage, en de as van het molentje. */
 const RUIT = { x: 9, y: -66, w: 58, h: 60 };

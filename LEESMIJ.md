@@ -138,6 +138,7 @@ dorp/                             Bebouwde kom (het dorp dat groeit uit alle and
   loketgebouw.js                  het loket voor gevonden voorwerpen en de dame achter de balie
   loket.js, loket.css             het loket van dichtbij: de balie en de kast met alles wat gevonden is
   zwengelhuis.js                  het Zwengelwerk van buiten: de werkplaats met het molentje en de etalage
+                                  (staat nu uit: zet ZWENGELWERK_OPEN op true en het gebouw staat er weer)
   zwengel/                        het Zwengelwerk van binnen: houten kastjes waarin papieren figuren bewegen
     nok.js                        het rekenwerk van een schijf: vijlen, wat het wieltje doet, waar het klemt
     kast.js                       het rekenwerk van een kastje: stokken, wippen, draaien, vallen
