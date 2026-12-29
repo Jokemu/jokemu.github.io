@@ -1127,7 +1127,7 @@
     gap: 12px;
   }
 
-  /* De naam: een plaatje van emaille, hetzelfde als op de koelkast zelf */
+  /* De naam: een plaatje van emaille, net als op de koelkast zelf. Groen in het licht, crème in het donker */
   .koelkast-boven .naam {
     flex: none;
     line-height: 0;
@@ -1137,6 +1137,21 @@
     width: auto;
     height: 46px;
     filter: drop-shadow(0 1px 0.5px rgba(10, 30, 24, 0.5)) drop-shadow(0 4px 4px rgba(10, 30, 24, 0.28));
+  }
+
+  :root[data-theme="dark"] & .bij-licht,
+  :root:not([data-theme="dark"]) & .bij-donker {
+    display: none;
+  }
+
+  @media (prefers-color-scheme: dark) {
+    :root:not([data-theme]) & .bij-licht {
+      display: none;
+    }
+
+    :root:not([data-theme]) & .bij-donker {
+      display: inline;
+    }
   }
 
   /* De greep */

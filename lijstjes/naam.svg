@@ -1,5 +1,5 @@
 <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 183 76" width="183" height="76">
-  <!-- Het naamplaatje van de koelkast: groen emaille in een rand van chroom. De letters (Cormorant) zijn paden. -->
+  <!-- Het naamplaatje van de koelkast: groen emaille, voor de lichte koelkast in een rand van chroom. De letters (Cormorant) zijn paden. -->
   <defs>
     <linearGradient id="chroom" x2="0" y2="1">
       <stop stop-color="#fdfefe" /><stop offset=".38" stop-color="#b3c0c2" /><stop offset=".52" stop-color="#7e8d91" /><stop offset=".74" stop-color="#e3eaeb" /><stop offset="1" stop-color="#95a3a6" />

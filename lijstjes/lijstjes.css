@@ -113,7 +113,7 @@ button {
   margin: 0;
 }
 
-/* De naam zit als een plaatje van emaille op de deur (naam.svg) */
+/* De naam zit als een plaatje van emaille op de deur: groen in het licht, crème in het donker */
 h1 {
   margin: 0;
   font: italic 600 38px/1.1 var(--serif);
@@ -124,6 +124,21 @@ h1 img {
   width: auto;
   height: 56px;
   filter: drop-shadow(0 1px 0.5px rgba(10, 30, 24, 0.5)) drop-shadow(0 5px 5px rgba(10, 30, 24, 0.3));
+}
+
+:root[data-theme="dark"] .bij-licht,
+:root:not([data-theme="dark"]) .bij-donker {
+  display: none;
+}
+
+@media (prefers-color-scheme: dark) {
+  :root:not([data-theme]) .bij-licht {
+    display: none;
+  }
+
+  :root:not([data-theme]) .bij-donker {
+    display: block;
+  }
 }
 
 /* ---------- Blaadjes ---------- */

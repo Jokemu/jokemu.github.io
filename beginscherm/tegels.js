@@ -96,7 +96,7 @@ const TEGELS = {
   lijstjes: (onderdeel) => `
     <div class="tegel-inhoud">
       <div class="koelkast-boven">
-        ${naam(`<img src="lijstjes/naam.svg?v=1" alt="${veiligeTekst(onderdeel.titel)}" width="183" height="76">`)}
+        ${naam(["naam.svg", "naam-donker.svg"].map((plaatje, i) => `<img class="bij-${i ? "donker" : "licht"}" src="lijstjes/${plaatje}?v=1" alt="${veiligeTekst(onderdeel.titel)}" width="183" height="76">`).join(""))}
         <span class="stand" id="lijstjes-samenvatting">Laden…</span>
       </div>
       <div class="koelkast-deur" id="lijstjes-blaadjes" aria-hidden="true"></div>
