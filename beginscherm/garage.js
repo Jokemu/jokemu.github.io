@@ -12,6 +12,7 @@ import { zonNu } from "../dorp/lucht.js?v=3";
 import { maakGlas } from "../gedeeld/glas.js?v=1";
 import { opBeginscherm } from "../gedeeld/lijstjes.js?v=3";
 import { isDonker, kleurVan, magneet } from "../lijstjes/platen.js?v=1";
+import { haalBriefjeWeg, openBriefje, werkBriefjeBij } from "./briefje.js?v=1";
 
 const $ = (id) => document.getElementById(id);
 const METERS = ["Comfort", "Nodig", "Esthetisch"]; // van links naar rechts
@@ -197,6 +198,7 @@ export function teken(vak, { groet, nieuws, doek, weer, onderdelen }) {
 
     <button class="vraagteken" id="vraagteken" type="button" aria-label="Uitleg en instellingen">?</button>`;
 
+  haalBriefjeWeg();
   vak.querySelector(".spiegel").append(groet);
   $("raam").prepend(doek);
   $("d-dorp").append(weer);
@@ -402,24 +404,42 @@ function tekenTank() {
     `<circle cx="${lx.toFixed(1)}" cy="${ly.toFixed(1)}" r="4" />`;
 }
 
-/** Lijstjes met een eigen tegel steken hier als strookje papier uit het dashboard. */
-function werkLijstjesBij(lijsten) {
-  $("lijst-briefjes").replaceChildren(
-    ...lijsten.filter((l) => opBeginscherm(l)).slice(0, 3).map((l) => {
-      const strook = document.createElement("a");
-      const kleur = kleurVan(l.kleur);
-      strook.href = `lijstjes/#${l.id}`;
-      strook.className = isDonker(kleur) ? "donker" : "";
-      strook.style.setProperty("--kleur", kleur);
-      const naam = document.createElement("b");
-      naam.textContent = l.naam;
-      const stand = document.createElement("span");
-      stand.textContent = l.af ? "Af" : l.totaal ? `${l.klaar}/${l.totaal}` : "";
-      stand.setAttribute("aria-label", l.af ? "Alles af" : `${l.klaar} van ${l.totaal} klaar`);
-      strook.append(magneet(l.plaat, l.naam), naam, stand);
-      return strook;
-    }),
-  );
+/**
+ * Lijstjes die op het beginscherm staan steken hier als strookje papier uit het dashboard. Tik erop en het briefje schuift
+ * omhoog (briefje.js). Op een telefoon passen er twee, op een computer drie; de rest zit achter een strookje met "+1".
+ */
+function werkLijstjesBij(lijsten, vink) {
+  const erop = lijsten.filter((l) => opBeginscherm(l));
+  const stroken = erop.slice(0, 3).map((l) => {
+    const strook = document.createElement("a");
+    const kleur = kleurVan(l.kleur);
+    strook.href = `lijstjes/#${l.id}`;
+    strook.dataset.lijst = l.id;
+    strook.className = isDonker(kleur) ? "donker" : "";
+    strook.style.setProperty("--kleur", kleur);
+    const naam = document.createElement("b");
+    naam.textContent = l.naam;
+    const stand = document.createElement("span");
+    stand.textContent = l.af ? "Af" : l.totaal ? `${l.klaar}/${l.totaal}` : "";
+    stand.setAttribute("aria-label", l.af ? "Alles af" : `${l.klaar} van ${l.totaal} klaar`);
+    strook.append(magneet(l.plaat, l.naam), naam, stand);
+    strook.addEventListener("click", (e) => {
+      if (e.ctrlKey || e.metaKey || e.shiftKey) return; // in een nieuw tabblad mag ook
+      if (openBriefje(strook, l, (ding, ja) => vink(l.id, ding, ja))) e.preventDefault();
+    });
+    return strook;
+  });
+  for (const [klas, over] of [["telefoon", erop.length - 2], ["computer", erop.length - 3]]) {
+    if (over < 1) continue;
+    const rest = document.createElement("a");
+    rest.className = `rest ${klas}`;
+    rest.href = "lijstjes/";
+    rest.textContent = `+${over}`;
+    rest.setAttribute("aria-label", `Nog ${over} ${over === 1 ? "lijstje" : "lijstjes"}`);
+    stroken.push(rest);
+  }
+  $("lijst-briefjes").replaceChildren(...stroken);
+  werkBriefjeBij(erop);
 }
 
 export const zet = {

@@ -1107,7 +1107,7 @@ html.in-garage {
   top: 0.7rem;
 }
 
-/* Lijstjes met een eigen tegel: strookjes papier achter het glas */
+/* Lijstjes die op het beginscherm staan: strookjes papier achter het glas */
 .briefjes-dash {
   position: absolute;
   left: 2.6rem;
@@ -1134,10 +1134,16 @@ html.in-garage {
   text-decoration: none;
   box-shadow: 0 0 0.9rem rgba(0, 0, 0, 0.5);
   transform: rotate(-0.8deg);
+  transition: translate 0.15s;
 }
 
 .briefjes-dash a:nth-child(2n) {
   transform: rotate(0.9deg);
+}
+
+/* Hij komt je vast een stukje tegemoet */
+.briefjes-dash a:active {
+  translate: 0 -0.4rem;
 }
 
 .briefjes-dash a.donker {
@@ -1145,7 +1151,19 @@ html.in-garage {
 }
 
 /* Op de telefoon passen er twee */
-.briefjes-dash a:nth-child(3) {
+.briefjes-dash a[data-lijst]:nth-child(3) {
+  display: none;
+}
+
+.briefjes-dash .rest {
+  --kleur: #efe6cf;
+
+  flex: 0 0 4.8rem;
+  padding: 0 0 1rem;
+  justify-content: center;
+}
+
+.briefjes-dash .computer {
   display: none;
 }
 
@@ -1509,8 +1527,17 @@ html.in-garage {
     font-size: 1.6rem;
   }
 
-  .briefjes-dash a:nth-child(3) {
+  .briefjes-dash a[data-lijst]:nth-child(3),
+  .briefjes-dash .computer {
     display: flex;
+  }
+
+  .briefjes-dash .telefoon {
+    display: none;
+  }
+
+  .briefjes-dash a:hover {
+    translate: 0 -0.5rem;
   }
 
   .berichten {

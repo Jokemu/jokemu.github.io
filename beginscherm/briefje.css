@@ -1,0 +1,241 @@
+/* Een lijstje dat uit het dashboard omhoogschuift (briefje.js). Heet hier lijstblad, want .briefje hangt al op het prikbord. */
+
+.lijstblad {
+  --papier: #fbf4e2;
+  --inkt: #26251f;
+  --zacht: #6d6655;
+  --streep: rgba(70, 55, 25, 0.17);
+
+  position: fixed;
+  inset: 0;
+  width: 100%;
+  max-width: none;
+  height: 100%;
+  max-height: none;
+  margin: 0;
+  padding: 0;
+  border: 0;
+  overflow: hidden;
+  background: none;
+  color: var(--inkt);
+  font: 500 max(16px, 1.6rem) / 1.3 Archivo, system-ui, sans-serif;
+}
+
+.lijstblad::backdrop {
+  background: linear-gradient(rgba(12, 7, 3, 0.2), rgba(12, 7, 3, 0.62) 55%);
+  animation: lijstblad-licht 0.3s;
+}
+
+.lijstblad.gaat::backdrop {
+  opacity: 0;
+  transition: opacity 0.22s;
+}
+
+@keyframes lijstblad-licht {
+  from {
+    opacity: 0;
+  }
+}
+
+/* Het stuk boven de rand van het dashboard. Wat eronder zit steekt er nog in. */
+.lijstblad-gleuf {
+  position: absolute;
+  inset: 0 0 auto;
+  height: var(--gleuf);
+  overflow: hidden;
+}
+
+.lijstblad-papier {
+  position: absolute;
+  bottom: 0;
+  width: min(100vw - 40px, 400px);
+  max-height: calc(100% - env(safe-area-inset-top) - 16px);
+  display: flex;
+  flex-direction: column;
+  border-radius: 5px 5px 0 0;
+  background:
+    linear-gradient(var(--kleur), var(--kleur)) 0 0 / 100% 16px no-repeat,
+    linear-gradient(var(--papier), #f5ebd3);
+  box-shadow: 0 -4px 30px rgba(0, 0, 0, 0.55);
+  outline: none;
+}
+
+.lijstblad header {
+  flex: none;
+  padding: 27px 8px 8px 20px;
+  display: flex;
+  align-items: flex-start;
+  gap: 8px;
+  cursor: grab;
+  touch-action: none;
+  -webkit-user-select: none;
+  user-select: none;
+}
+
+.lijstblad header > div {
+  flex: 1;
+  min-width: 0;
+}
+
+.lijstblad h2 {
+  margin: 0;
+  font: 600 max(27px, 2.7rem) / 1.05 "Cormorant Garamond", Georgia, serif;
+  overflow-wrap: anywhere;
+}
+
+.lijstblad-stand {
+  margin: 4px 0 0;
+  color: var(--zacht);
+  font-size: 0.92em;
+}
+
+.lijstblad-kruis {
+  flex: none;
+  width: 44px;
+  height: 44px;
+  margin-top: -7px;
+  padding: 0;
+  border: 0;
+  background: none;
+  color: inherit;
+  cursor: pointer;
+  touch-action: manipulation;
+}
+
+.lijstblad-kruis svg {
+  display: block;
+  width: 22px;
+  height: 22px;
+  margin: auto;
+  fill: none;
+  stroke: currentcolor;
+  stroke-width: 2;
+  stroke-linecap: round;
+}
+
+.lijstblad-lijst {
+  flex: 0 1 auto;
+  min-height: 0;
+  padding: 0 20px;
+  overflow: hidden auto;
+  overscroll-behavior: contain;
+}
+
+.lijstblad h3 {
+  margin: 14px 0 0;
+  color: var(--zacht);
+  font: 650 0.86em/1.3 Archivo, sans-serif;
+}
+
+.lijstblad ul {
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.lijstblad li {
+  border-bottom: 1px solid var(--streep);
+}
+
+.lijstblad label {
+  position: relative;
+  min-height: 48px;
+  padding: 12px 0;
+  display: flex;
+  align-items: flex-start;
+  gap: 12px;
+  cursor: pointer;
+  touch-action: manipulation;
+  -webkit-tap-highlight-color: transparent;
+}
+
+.lijstblad label input {
+  position: absolute;
+  width: 24px;
+  height: 24px;
+  opacity: 0;
+}
+
+.lijstblad label i {
+  flex: none;
+  width: 24px;
+  height: 24px;
+  margin-top: -1.5px;
+  border: 2px solid var(--inkt);
+  border-radius: 5px;
+  background:
+    url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24'%3E%3Cpath d='M4 13l5.500 6L21 4' fill='none' stroke='%23fbf4e2' stroke-width='4' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E")
+    50% / 0 0 no-repeat;
+  transition:
+    background-size 0.2s cubic-bezier(0.3, 1.8, 0.5, 1),
+    background-color 0.15s;
+}
+
+.lijstblad .klaar i {
+  background-color: var(--inkt);
+  background-size: 17px 17px;
+}
+
+.lijstblad label > span {
+  flex: 1;
+  min-width: 0;
+}
+
+.lijstblad-tekst {
+  display: block;
+  overflow-wrap: anywhere;
+  text-decoration: line-through 1.6px transparent;
+  transition:
+    color 0.25s,
+    text-decoration-color 0.25s;
+}
+
+.lijstblad .klaar .lijstblad-tekst {
+  color: var(--zacht);
+  text-decoration-color: currentcolor;
+}
+
+.lijstblad small {
+  display: block;
+  color: var(--zacht);
+  font-size: 0.88em;
+  overflow-wrap: anywhere;
+}
+
+.lijstblad small:empty,
+.lijstblad b:empty {
+  display: none;
+}
+
+.lijstblad small a {
+  color: inherit;
+}
+
+.lijstblad b {
+  flex: none;
+  font-weight: 600;
+  font-variant-numeric: tabular-nums;
+}
+
+.lijstblad-heel {
+  flex: none;
+  align-self: flex-start;
+  margin: 4px 8px 6px;
+  padding: 13px 12px;
+  color: inherit;
+  font-weight: 600;
+  text-underline-offset: 3px;
+}
+
+.lijstblad :focus-visible:not(.lijstblad-papier),
+.lijstblad input:focus-visible + i {
+  outline: 3px solid #b4691a;
+  outline-offset: 2px;
+  border-radius: 5px;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .lijstblad::backdrop {
+    animation: none;
+  }
+}

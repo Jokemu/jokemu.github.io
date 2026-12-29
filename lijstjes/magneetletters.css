@@ -1,0 +1,27 @@
+/* Een woord in magneetletters (magneetletters.js). De maat komt van font-size. */
+
+.magneetwoord {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  overflow: hidden;
+  clip-path: inset(50%);
+  white-space: nowrap;
+}
+
+.magneetletters {
+  display: flex;
+  align-items: flex-start;
+}
+
+.magneetletters svg {
+  flex: none;
+  height: 1.36em;
+  width: calc(1.36em * var(--b));
+  margin-right: 0.005em;
+  overflow: visible;
+  fill: none;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+  filter: drop-shadow(0 0.05em 0.045em rgba(15, 30, 25, 0.5));
+}

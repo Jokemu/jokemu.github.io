@@ -16,8 +16,8 @@ import { laatstBezocht, tijdVan, laatsteReactieVan } from "./gedeeld/nieuw.js?v=
 import { volgLijstjes } from "./gedeeld/lijstjes.js?v=3";
 import { magZien } from "./gedeeld/proef.js?v=4";
 import { maakDorpTegel } from "./dorp/tegel.js?v=33";
-import * as garage from "./beginscherm/garage.js?v=7";
-import * as tegels from "./beginscherm/tegels.js?v=8";
+import * as garage from "./beginscherm/garage.js?v=8";
+import * as tegels from "./beginscherm/tegels.js?v=9";
 import { ONDERDELEN } from "./beginscherm/onderdelen.js?v=2";
 import { bewaarTegels, openKiezen, volgKeuze } from "./beginscherm/kiezen.js?v=4";
 import { wijzerSvg, zetWijzer } from "./beginscherm/wijzer.js?v=1";
@@ -266,16 +266,18 @@ bijInlogWijziging((gebruiker) => {
     for (const regel of document.querySelectorAll("[data-proef]")) regel.hidden = !magZien(regel.dataset.proef, ikEmail);
   }
 
+  const lijstjes = [];
+  if (magZien("lijstjes", ikEmail)) {
+    const kast = volgLijstjes(ikEmail, ({ lijsten }) => {
+      zet("lijstjes", lijsten, (id, ding, ja) => kast.vink(id, ding, ja)); // in de garage vink je meteen af
+      werkNieuwBij("lijstjes", ACTIES_VAN_ANDER.lijstjes(lijsten));
+    });
+    lijstjes.push(kast.stop);
+  }
+
   stopLuisteren.push(
     volgKeuze(ik, toonScherm),
-    ...(magZien("lijstjes", ikEmail)
-      ? [
-          volgLijstjes(ikEmail, ({ lijsten }) => {
-            zet("lijstjes", lijsten);
-            werkNieuwBij("lijstjes", ACTIES_VAN_ANDER.lijstjes(lijsten));
-          }).stop,
-        ]
-      : []),
+    ...lijstjes,
     onSnapshot(
       collection(db, "klussen"),
       (snapshot) => {

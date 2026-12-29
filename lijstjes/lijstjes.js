@@ -9,12 +9,14 @@ import { markeerBezocht } from "../gedeeld/nieuw.js?v=202612202330";
 import { centen, euro, kaleEuro, notitieInhoud } from "../gedeeld/prijs.js?v=1";
 import { magZien } from "../gedeeld/proef.js?v=4";
 import { GROEPEN, KLEUREN, PLATEN, isDonker, kleurVan, magneet, plaatVan, stukjes } from "./platen.js?v=1";
+import { magneetLetters } from "./magneetletters.js?v=1";
 import { laatMeelopen } from "./meelopen.js?v=1";
 import { tafereel } from "./tafereel.js?v=1";
 import { SJABLONEN } from "./sjablonen.js?v=1";
 
 // Voor de "Nieuw"-bolletjes op de startpagina
 markeerBezocht("lijstjes");
+document.getElementById("kop").innerHTML = magneetLetters("Lijstjes");
 
 const $ = (id) => document.getElementById(id);
 const el = (tag, klas = "", ...inhoud) => {
@@ -103,7 +105,7 @@ function maakGroot(l) {
   g.kopje = erbijVeld("Nieuw kopje", "Kopje", (teksten) => { const kop = kast.kopje(l.id, teksten[0]); g.secties.get(kop)?.erbij.querySelector("input").focus(); });
   g.kopje.classList.add("nieuw-kopje");
   g.wijzig = knop("gewoon", "", () => { wijzigt = !wijzigt; werkGroot(); if (!wijzigt) document.activeElement?.blur?.(); });
-  g.tegel = knop("gewoon", "", () => { const nu = lijst(l.id); kast.pasAan(l.id, { eigen: nu.eigen, tegel: !nu.tegel }); meld(nu.tegel ? "De tegel is weg van je beginscherm." : `${nu.naam} staat nu als tegel op je beginscherm.`); });
+  g.tegel = knop("gewoon", "", () => { const nu = lijst(l.id); kast.pasAan(l.id, { eigen: nu.eigen, tegel: !nu.tegel }); meld(nu.tegel ? `${nu.naam} is weg van je beginscherm.` : `${nu.naam} staat nu op je beginscherm.`); });
   g.onder = el("div", "onder", g.wijzig, g.tegel, knop("gewoon", "Lijstje aanpassen", () => openKaart(lijst(l.id))), knop("gewoon rood", "Weggooien", () => vraagWeg(lijst(l.id))));
   vak.replaceChildren(g.magneet, g.beeld, g.naam, el("div", "stand-rij", g.stand, g.nodig), g.lijst, g.totaal, g.extraVak, g.kopje, g.onder);
 }
@@ -393,7 +395,7 @@ function openKaart(l = null) {
     el("div", "veld", Object.assign(el("label", "veldnaam", "Naam"), { htmlFor: "lijst-naam" }), naam, fout),
     uiterlijk,
     veld("Voor wie?", wie),
-    el("label", "schuif", tegel, el("i"), el("span", "", el("b", "", "Eigen tegel op het beginscherm"), "Je ziet hem voller worden, en als alles af is gaat hij weer weg.")),
+    el("label", "schuif", tegel, el("i"), el("span", "", el("b", "", "Op het beginscherm"), "Als tegel, of als strookje in het dashboard van de garage. Is alles af, dan gaat hij vanzelf weer weg.")),
     Object.assign(el("button", "hoofd", l ? "Bewaar" : "Hang op"), { type: "submit" }),
     l && el("div", "meer",
       l.klaar > 0 && knop("gewoon", "Alle vinkjes weg", () => { const oud = kast.rauw(l.id); kast.opnieuw(l.id); $("kaart").close(); meld("Alle vinkjes zijn weg.", () => kast.zetTerug(l.id, lijst(l.id)?.eigen, oud)); }),

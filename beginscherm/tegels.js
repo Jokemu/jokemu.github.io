@@ -9,6 +9,7 @@ import { GEBRUIKERS } from "../gedeeld/firebase.js";
 import { kipSvg } from "../kip/tekeningen.js?v=202612230900";
 import { tegelStijl, tegelSvg } from "../quotes/tegel.js?v=11";
 import { opBeginscherm } from "../gedeeld/lijstjes.js?v=3";
+import { magneetLetters } from "../lijstjes/magneetletters.js?v=1";
 import { isDonker, kleurVan, magneet, stukjes } from "../lijstjes/platen.js?v=1";
 import { tafereel } from "../lijstjes/tafereel.js?v=1";
 import { indelen, stopIndelen } from "./indelen.js?v=2";
@@ -93,7 +94,7 @@ const TEGELS = {
   lijstjes: (onderdeel) => `
     <div class="tegel-inhoud">
       <div class="koelkast-boven">
-        ${naam(veiligeTekst(onderdeel.titel))}
+        ${naam(magneetLetters("Lijstjes"))}
         <span class="stand" id="lijstjes-samenvatting">Laden…</span>
       </div>
       <div class="koelkast-deur" id="lijstjes-blaadjes" aria-hidden="true"></div>
