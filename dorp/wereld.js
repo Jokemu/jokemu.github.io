@@ -4,7 +4,8 @@
 //   klussen      → een vlaggetje per afgevinkte klus, en een garage die meegroeit
 //   tankbeurten  → een boom langs de polderweg, die elke maand wat groter is
 //   orakel       → de kuikens van Ei van de week lopen rond bij het hok
-//   plannen      → een bouwplaats per plan, en een gebouw als jullie er geweest zijn
+//   plannen      → een bouwplaats per plan met een datum, de rest samen op het bouwterrein, en een gebouw als jullie er
+//                  geweest zijn
 //   briefjes     → de was aan de lijn, en tijdcapsules als luchtballon
 //   quotes       → tegeltjes in de gevel van het tegelhuis
 
@@ -20,6 +21,7 @@ import { kuikenVoor } from "../kip/tekeningen.js?v=202612230900";
 import { maakBewoners } from "./bewoners.js?v=3";
 import { LOKET, loket } from "./loketgebouw.js?v=2";
 import { NOTENBANK, notenbank } from "./notenbankgebouw.js?v=1";
+import { bouwterrein, terreinMaat } from "./bouwterrein.js?v=1";
 import { ZWENGELHUIS, ZWENGELWERK_OPEN, zwengelhuis } from "./zwengelhuis.js?v=2";
 import { kwijtIn, middenin, nummerVan, weekSleutel } from "./verloren.js?v=4";
 import { maakKrant, zondagVan } from "./krant.js?v=5";
@@ -66,6 +68,7 @@ const maandagVan = (id) => {
  *   lengte     hoe lang het dorp is
  *   start      waar je binnenkomt
  *   nieuws     wat er wanneer bij kwam, nieuwste eerst
+ *   los        plannen zonder datum: die staan samen op het bouwterrein, niet los in het dorp
  */
 export function bouwWereld(gegevens, { nu = new Date(), naamVan = String, vuil = 0, sneeuwpop = null } = {}) {
   const { klussen = [], tankbeurten = [], weken = {}, plekken = [], briefjes = [], quotes = [] } = gegevens;
@@ -272,25 +275,35 @@ export function bouwWereld(gegevens, { nu = new Date(), naamVan = String, vuil =
   const komt = plekken.filter((p) => !p.bezocht);
   const stapVan = (p) => (tijd(p.datum) && !p.datumOnbekend ? 2 : p.wanneer ? 1 : 0);
   komt.sort((a, b) => stapVan(b) - stapVan(a) || (tijd(a.datum) || Infinity) - (tijd(b.datum) || Infinity) || (a.volgorde || 0) - (b.volgorde || 0));
+  const los = [];
   komt.forEach((plek) => {
     const stap = stapVan(plek);
     const over = Math.ceil((tijd(plek.datum) - t) / DAG);
     const gebouw = gebouwVoor(plek);
     const wanneer = stap === 2 ? `oplevering ${datumTekst(tijd(plek.datum))}` : stap === 1 ? plek.wanneer : "";
-    x += 9;
-    zet({
-      id: `bouw-${plek.id}`, x, breed: G.BOUW.breed, hoog: G.BOUW.hoog, sinds: 0,
+    const plaats = {
+      id: `bouw-${plek.id}`, breed: G.BOUW.breed, hoog: G.BOUW.hoog, sinds: 0,
       teken: (p) => G.bouwplaats(p, { naam: plek.naam || "Iets", stap, wanneer }), vel: `bouw-${plek.naam}-${stap}-${wanneer}`,
       info: {
-        titel: `Hier komt: ${plek.naam || "iets"}`,
+        titel: `Hier komt: ${plek.naam || "iets"}`, naam: plek.naam || "Iets",
         tekst: stap === 2
           ? over > 0 ? `De steigers staan. Nog ${over} ${over === 1 ? "dag" : "dagen"}.` : "De datum is geweest. Zet hem op bezocht, dan wordt het gebouwd."
-          : stap === 1 ? `Gepland voor: ${plek.wanneer}. De stenen liggen klaar.` : "Nog geen datum. Er staat alleen een bord.",
+          : stap === 1 ? `Gepland voor: ${plek.wanneer}. De stenen liggen klaar.` : "Nog geen datum. Tot die tijd staat het op het bord van het bouwterrein.",
         link: "../kaart/", linkTekst: "Naar de kaart", plek: plek.id, gebouw,
       },
-    });
+    };
+    if (!stap) return los.push(plaats);
+    x += 9;
+    zet({ ...plaats, x });
     x += G.BOUW.breed + 6;
   });
+  if (los.length) {
+    const namen = los.map((l) => l.info.naam);
+    const maat = terreinMaat(namen);
+    x += 12;
+    zet({ id: "bouwterrein", x, ...maat, teken: (p) => bouwterrein(p, namen), vel: `bouwterrein-${namen.join()}`, info: { titel: "Het bouwterrein", terrein: los } });
+    x += maat.breed + 10;
+  }
 
   // ---------- De garage ----------
   x += 26;
@@ -472,6 +485,7 @@ export function bouwWereld(gegevens, { nu = new Date(), naamVan = String, vuil =
   nieuws.sort((a, b) => b.sinds - a.sinds);
   return {
     items,
+    los,
     delen: [[-400, kadeBegin, "wal"], [kadeBegin, kadeEinde, "kade"], [kadeEinde, lengte + 400, "wal"]],
     lengte,
     start: plein + 60,

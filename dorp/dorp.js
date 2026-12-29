@@ -12,6 +12,7 @@ import { haalNoorderlicht, hemelVan, kalender, klokTijd, laadSterren } from "./s
 import { effectVanVandaag } from "./knop.js?v=4";
 import { klem, maakVel } from "./papier.js?v=3";
 import { dakVan, feestVan, komende } from "./feestdagen.js?v=7";
+import { terreinTegels, vulPlattegrond } from "./plattegrond.js?v=1";
 import { PLEKGEBOUWEN } from "./reserve.js?v=11";
 import * as G from "./gebouwen.js?v=8";
 import { PAKKEN } from "./verkleed.js?v=5";
@@ -244,6 +245,7 @@ function tik(item, x) {
   if (item.info.loket) return pakLoket();
   if (item.info.zwengel) return pakZwengel();
   if (item.info.noten) return pakNoten();
+  if (item.info.terrein) return openTerrein();
   if (item.info.verloren) return pakVondst(item.info.verloren);
   if (item.soort === "kat") aaiKat(item);
   toonKaartje(item);
@@ -258,7 +260,9 @@ function klapLampen() {
 
 /** Loop naar iets toe en vertel erover. */
 function gaNaar(id, { nieuw = false } = {}) {
-  const item = beeld.wereld.items.find((i) => i.id === id);
+  // Een plan zonder datum staat op het bouwterrein: daarheen, en dan het kaartje van het plan zelf
+  const los = beeld.wereld.los.find((i) => i.id === id);
+  const item = beeld.wereld.items.find((i) => i.id === (los ? "bouwterrein" : id));
   if (!item) return;
   const [laag, hoog] = grenzen();
   let x = item.x + item.breed / 2;
@@ -267,7 +271,9 @@ function gaNaar(id, { nieuw = false } = {}) {
   if (deel) x = (x - (1 - deel) * 500) / deel;
   snelheid = 0;
   doel = klem(x, laag, hoog);
-  if (item.info.hemel) pakKijker();
+  if (los) toonKaartje(los);
+  else if (item.info.terrein) openTerrein();
+  else if (item.info.hemel) pakKijker();
   else if (item.info.krant) pakKrant();
   else if (item.info.loket) pakLoket(nieuw);
   else if (item.info.zwengel) pakZwengel();
@@ -378,17 +384,13 @@ function wanneer(ms) {
 }
 
 function tekenNieuws() {
-  const { nieuws, items } = beeld.wereld;
+  const { nieuws } = beeld.wereld;
   const vers = vorigBezoek ? nieuws.filter((n) => n.sinds > vorigBezoek) : [];
   $("nieuws-aantal").hidden = !vers.length;
   $("nieuws-aantal").textContent = vers.length;
   $("nieuws-leeg").hidden = nieuws.length > 0;
   $("terugspelen").hidden = nieuws.length < 3;
 
-  const naarPlek = (id) => () => {
-    sluitBladen();
-    gaNaar(id);
-  };
   $("nieuws-lijst").replaceChildren(
     ...nieuws.slice(0, 14).map((n) => {
       const rij = document.createElement("li");
@@ -400,22 +402,36 @@ function tekenNieuws() {
       const tijd = document.createElement("time");
       tijd.textContent = wanneer(n.sinds);
       knop.append(tekst, tijd);
-      knop.addEventListener("click", naarPlek(n.id));
+      knop.addEventListener("click", () => naarPlek(n.id));
       rij.append(knop);
       return rij;
     }),
   );
+}
 
-  const opvallend = items.filter((i) => i.info && !i.info.knop && /^(hok|super|huis-bakker|tosti|krantenlezer|loket|notenbank|zwengelwerk|visser|sneeuwpop|telescoop|plek-|kerk|tegelhuis|bouw-|garage|auto|ballon-|kat-|molen-1$)/.test(i.id));
-  $("register").replaceChildren(
-    ...opvallend.map((i) => {
-      const knop = document.createElement("button");
-      knop.type = "button";
-      knop.textContent = i.info.titel;
-      knop.addEventListener("click", naarPlek(i.id));
-      return knop;
-    }),
-  );
+// ---------------------------------------------------------------------------
+// De plattegrond en het bouwterrein
+// ---------------------------------------------------------------------------
+
+const naarPlek = (id) => {
+  sluitBladen();
+  gaNaar(id);
+};
+
+function openPlattegrond() {
+  sluitBladen();
+  sluitKaartje();
+  vulPlattegrond($("plattegrond-vak"), { items: beeld.wereld.items, camX: beeld.camX, naar: naarPlek });
+  openBlad("plattegrond");
+}
+
+function openTerrein() {
+  const { los } = beeld.wereld;
+  sluitBladen();
+  sluitKaartje();
+  $("terrein-tekst").textContent = `${los.length === 1 ? "Eén plan" : `${los.length} plannen`} zonder datum, en dit gaat het worden. Zet je er op de kaart een datum bij, dan krijgt het een eigen bouwplaats.`;
+  $("terrein-raster").replaceChildren(...terreinTegels(los, naarPlek));
+  openBlad("terrein");
 }
 
 // ---------------------------------------------------------------------------
@@ -447,7 +463,7 @@ async function pakKrant() {
     }
   }
   const spelers = [{ naam: naamVan(ik), ...spelstand.jij }, { naam: spelstand.naamAnder, ...spelstand.ander }];
-  krantblad.openKrant({ gegevens: { ...alles(), spelers }, naarLoket: () => pakLoket(), items: beeld.wereld.items, naamVan, fotosVan, weerPlek: plekNu(), rustig: rustig.matches, dicht: () => $("doek").focus({ preventScroll: true }) });
+  krantblad.openKrant({ gegevens: { ...alles(), spelers }, naarLoket: () => pakLoket(), items: [...beeld.wereld.items, ...beeld.wereld.los], naamVan, fotosVan, weerPlek: plekNu(), rustig: rustig.matches, dicht: () => $("doek").focus({ preventScroll: true }) });
 }
 
 // ---------------------------------------------------------------------------
@@ -1252,7 +1268,7 @@ function openBlad(naam) {
 }
 
 function sluitBladen() {
-  for (const naam of ["nieuws", "poets", "verzet", "gebouwen", "keren", "sterren"]) {
+  for (const naam of ["plattegrond", "terrein", "nieuws", "poets", "verzet", "gebouwen", "keren", "sterren"]) {
     $(naam).hidden = true;
     if ($(`${naam}-achtergrond`)) $(`${naam}-achtergrond`).hidden = true;
   }
@@ -1306,7 +1322,9 @@ $("sneeuw-opnieuw").addEventListener("click", () => veld?.opnieuw());
 $("sneeuw-stop").addEventListener("click", sluitSneeuw);
 $("kaartje-lampen").addEventListener("click", klapLampen);
 $("kaartje-ander").addEventListener("click", () => gekozen && toonKaartje(gekozen));
+$("knop-kaart").addEventListener("click", openPlattegrond);
 $("knop-nieuws").addEventListener("click", () => {
+  sluitBladen();
   sluitKaartje();
   openBlad("nieuws");
 });
