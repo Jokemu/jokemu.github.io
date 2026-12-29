@@ -338,6 +338,52 @@
     display: none;
   }
 
+  .venster-meer {
+    display: none;
+    margin: 0;
+    font-size: 14px;
+    line-height: 1.3;
+  }
+
+  .venster-meer > div {
+    display: flex;
+    justify-content: space-between;
+    gap: 12px;
+    padding: 5px 0;
+    border-top: 1px solid rgba(255, 255, 255, 0.16);
+  }
+
+  .venster-meer dt {
+    color: #b9b4b0;
+  }
+
+  .venster-meer dd {
+    margin: 0;
+    font-weight: 600;
+    font-variant-numeric: tabular-nums;
+    white-space: nowrap;
+  }
+
+  /* Breed: ernaast wat er de laatste keer op de pomp stond */
+  @container tegel (min-width: 290px) and (min-height: 131px) {
+    .venster {
+      grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
+      column-gap: 22px;
+    }
+
+    .venster-meer:not(:empty) {
+      display: block;
+      grid-area: 1 / 2 / span 2 / span 1;
+      align-self: center;
+      overflow: hidden;
+      max-height: 100%;
+    }
+
+    .venster-meer > div:first-child {
+      border-top: 0;
+    }
+  }
+
   @container tegel (min-height: 400px) {
     .venster-getal {
       font-size: clamp(34px, 20cqw, 72px);
@@ -345,6 +391,34 @@
 
     .logboek-lijn {
       height: 120px;
+    }
+
+    .venster:has(.venster-meer:not(:empty)) {
+      grid-template-columns: minmax(0, 1fr);
+    }
+
+    .venster-meer:not(:empty) {
+      display: block;
+      grid-area: auto;
+      align-self: end;
+    }
+  }
+
+  /* Hoog en smal: onder elkaar */
+  @container tegel (min-height: 400px) and (max-width: 289px) {
+    .venster-meer > div {
+      display: block;
+      padding: 7px 0;
+    }
+  }
+
+  @container tegel (min-height: 400px) and (min-width: 290px) {
+    .venster-meer {
+      font-size: 16px;
+    }
+
+    .venster-meer > div {
+      padding: 10px 0;
     }
   }
 
@@ -430,42 +504,81 @@
     height: 100%;
   }
 
+  /* Wat er nog komt: zoveel als er past. De rest gaat naar een kolom ernaast, buiten beeld. */
   .volgende {
     display: none;
-    margin-top: auto;
+    flex: 1;
+    min-height: 0;
+    padding-top: 12px;
+    flex-direction: column;
     font-size: 14px;
+    line-height: 1.25;
+  }
+
+  .volgende em {
+    flex: none;
+    margin-bottom: 2px;
+    color: var(--m-route);
+    font: 600 14px/1.3 Inter, sans-serif;
+  }
+
+  .volgende div {
+    flex: 1;
+    min-height: 0;
+    display: flex;
+    flex-flow: column wrap;
+    align-content: flex-start;
+    gap: 0 16px;
+    overflow: hidden;
+  }
+
+  .volgende p {
+    width: 100%;
+    margin: 0;
+    padding: 5px 0;
   }
 
   .volgende b {
-    margin-right: 7px;
-    font: 600 20px/1.1 var(--serif);
+    display: block;
+    font: 600 19px/1.05 var(--serif);
   }
 
-  /* Hoog: het hele eiland, met eronder waar jullie als eerste heen gaan */
+  .volgende:empty {
+    display: none;
+  }
+
+  /* Hoog: het hele eiland, en eronder wat er nog komt */
   @container tegel (min-height: 400px) {
     .minikaart {
-      inset: 78px 10px 62px;
+      inset: 98px 8px 36%;
     }
 
-    .volgende {
-      display: block;
+    .volgende:not(:empty) {
+      display: flex;
+      flex: none;
+      height: 34cqh;
+      margin-top: auto;
     }
   }
 
   /* Breed: het eiland ernaast */
-  @container tegel (min-width: 290px) and (min-height: 131px) and (max-height: 400px) {
+  @container tegel (min-width: 290px) and (min-height: 131px) {
     .minikaart {
-      inset: 6px 3% 6px 46%;
+      inset: 8px 3% 8px 47%;
     }
 
-    .volgende {
-      display: block;
-      max-width: 46%;
+    .volgende:not(:empty) {
+      display: flex;
+      flex: 1;
+      width: 48%;
+      height: auto;
+      margin: 0;
     }
+  }
 
-    .volgende b {
-      display: block;
-      margin: 0 0 3px;
+  @container tegel (min-width: 641px) and (min-height: 131px) {
+    .volgende p {
+      width: calc(50% - 8px);
     }
   }
 
@@ -504,22 +617,21 @@
 
   .bord-briefjes {
     flex: 1;
-    display: flex;
-    align-items: center;
-    justify-content: center;
-    gap: 14px;
     min-height: 0;
+    padding: 12px 2px 4px;
+    display: grid;
+    grid-template-columns: repeat(var(--kolommen, 1), var(--maat, 118px));
+    place-content: center;
+    gap: 16px;
   }
 
   .mini-briefje,
   .mini-envelop {
     position: relative;
-    flex: 0 1 118px;
-    width: 118px;
-    min-height: 82px;
+    aspect-ratio: 1.32;
     padding: 15px 11px 9px;
     color: #2b2925;
-    font: 700 18px/1.02 Caveat, cursive;
+    font: 700 var(--letter, 18px) / 1.02 Caveat, cursive;
     transform: rotate(-2.5deg);
     box-shadow: 0 9px 12px -9px rgba(50, 30, 10, 0.9);
   }
@@ -527,9 +639,13 @@
   .mini-briefje span {
     display: -webkit-box;
     -webkit-box-orient: vertical;
-    -webkit-line-clamp: 3;
+    -webkit-line-clamp: var(--regels, 3);
     overflow: hidden;
     overflow-wrap: anywhere;
+  }
+
+  .bord-briefjes > [hidden] {
+    display: none;
   }
 
   .mini-envelop {
@@ -578,61 +694,6 @@
 
   .bord-briefjes > :nth-child(5n) {
     transform: rotate(2.2deg) translateY(-4px);
-  }
-
-  /* Zoveel briefjes als erop passen: eerst per breedte, daaronder nog een keer voor een hoge tegel */
-  @container tegel (max-width: 199px) {
-    .bord-briefjes > :nth-child(n + 2) {
-      display: none;
-    }
-  }
-
-  @container tegel (min-width: 200px) and (max-width: 430px) {
-    .bord-briefjes > :nth-child(n + 3) {
-      display: none;
-    }
-  }
-
-  @container tegel (min-width: 431px) and (max-width: 640px) {
-    .bord-briefjes > :nth-child(n + 5) {
-      display: none;
-    }
-  }
-
-  @container tegel (min-width: 641px) and (max-width: 1080px) {
-    .bord-briefjes > :nth-child(n + 6) {
-      display: none;
-    }
-  }
-
-  @container tegel (min-height: 400px) {
-    .tegel-bord .bord-briefjes {
-      flex-wrap: wrap;
-      align-content: space-evenly;
-      padding-block: 10px;
-    }
-
-    .tegel-bord .bord-briefjes > * {
-      display: block;
-    }
-  }
-
-  @container tegel (min-height: 400px) and (max-width: 199px) {
-    .tegel-bord .bord-briefjes > :nth-child(n + 4) {
-      display: none;
-    }
-  }
-
-  @container tegel (min-height: 400px) and (min-width: 200px) and (max-width: 430px) {
-    .tegel-bord .bord-briefjes > * {
-      flex-basis: 92px;
-      flex-grow: 1;
-      max-width: 118px;
-    }
-
-    .tegel-bord .bord-briefjes > :nth-child(n + 7) {
-      display: none;
-    }
   }
 
   @container tegel (max-height: 130px) {
@@ -707,7 +768,74 @@
     display: none;
   }
 
-  /* Breed: de kip ernaast */
+  .nieuw-ei {
+    position: absolute;
+    left: 6px;
+    bottom: 12px;
+    width: clamp(26px, 15cqw, 52px);
+  }
+
+  .nieuw-ei svg,
+  .erf svg {
+    display: block;
+    width: 100%;
+    height: auto;
+  }
+
+  /* Het ei is nog heel */
+  .nieuw-ei :is(.scheur, .ei-onder, .ei-boven) {
+    display: none;
+  }
+
+  /* De kuikens. Op een gewone tegel is er alleen plek voor de kip */
+  .erf {
+    display: none;
+    flex-wrap: wrap;
+    align-content: flex-start;
+    overflow: hidden;
+  }
+
+  .erf .kuiken-svg {
+    flex: none;
+    width: var(--kuiken);
+    height: var(--kuiken);
+  }
+
+  /* Hoog: een extra balk voor de kuikens */
+  @container tegel (min-height: 400px) {
+    .erf:not(:empty) {
+      --kuiken: 56px;
+
+      position: relative;
+      flex: none;
+      display: flex;
+      justify-content: center;
+      height: calc(var(--kuiken) + 16px);
+      margin: auto calc(-1 * var(--ruim)) 0;
+      padding: 0 8px;
+    }
+
+    .erf::before {
+      content: "";
+      position: absolute;
+      z-index: -1;
+      inset: auto 0 0;
+      height: 20px;
+      background: linear-gradient(light-dark(#c08a4c, #6a4724) 4px, light-dark(#9a6430, #4a3018) 4px);
+    }
+
+    .erf:not(:empty) + .kip-op-balk {
+      flex: 0 1 62cqh;
+    }
+  }
+
+  @container tegel (min-height: 400px) and (min-width: 290px) {
+    .erf:not(:empty) {
+      --kuiken: 76px;
+    }
+  }
+
+  /* Breed: de kip ernaast, en de kuikens op dezelfde balk */
   @container tegel (min-width: 290px) and (max-height: 400px) {
     .kip-op-balk {
       position: absolute;
@@ -725,6 +853,22 @@
     .tegel-kip .naam,
     .tegel-kip .stand {
       max-width: 48%;
+    }
+
+    .erf:not(:empty) {
+      --kuiken: calc(var(--naam-kip) * 2.05);
+
+      position: absolute;
+      left: calc(var(--ruim) - 6px);
+      bottom: 13px;
+      display: flex;
+      width: 44%;
+      height: var(--kuiken);
+    }
+
+    .nieuw-ei {
+      left: 45%;
+      width: clamp(26px, 9cqw, 46px);
     }
   }
 
@@ -750,6 +894,11 @@
       width: 124px;
       max-height: none;
       transform: none;
+    }
+
+    .erf:not(:empty),
+    .nieuw-ei {
+      display: none;
     }
 
     .tegel-kip .tegel-inhoud {
@@ -790,13 +939,22 @@
     line-height: 0.95;
   }
 
+  /* Zoveel tegeltjes als er passen (tekenWand in tegels.js) */
+  .wand {
+    flex: 1;
+    min-height: 0;
+    margin: 9px 0 7px;
+    display: grid;
+    grid-template-columns: repeat(var(--kolommen, 1), var(--maat, 122px));
+    place-content: center;
+    gap: 10px;
+    overflow: hidden;
+  }
+
   .delfts {
     position: relative;
     container-type: inline-size;
-    flex: none;
-    width: min(100%, var(--tegeltje));
     aspect-ratio: 1;
-    margin: auto;
     border-radius: 1px;
     overflow: hidden;
     display: grid;
@@ -830,44 +988,34 @@
     font-size: 9cqw;
   }
 
-  @container tegel (min-height: 400px) {
-    .delfts {
-      width: min(100%, 420px, 100cqh - 150px);
-    }
-  }
-
-  /* Breed: het tegeltje ernaast */
-  @container tegel (min-width: 290px) and (max-height: 400px) {
-    .tegel-quotes .tegel-inhoud {
-      justify-content: space-between;
-    }
-
-    .tegel-quotes .naam {
-      max-width: calc(100% - 100cqh + 20px);
-    }
-
-    .delfts {
-      position: absolute;
-      right: var(--ruim);
-      top: var(--ruim);
-      width: auto;
-      height: calc(100% - 2 * var(--ruim));
-      margin: 0;
-    }
-  }
-
+  /* Laag: een rijtje ernaast, te klein om te lezen maar leuk om te zien */
   @container tegel (max-height: 130px) {
     .tegel-quotes .tegel-inhoud {
-      justify-content: center;
+      display: grid;
+      grid-template: "naam wand" auto "stand wand" auto / auto minmax(0, 1fr);
+      align-content: center;
+      column-gap: 18px;
     }
 
     .tegel-quotes .naam {
-      max-width: none;
+      grid-area: naam;
+      align-self: end;
+      line-height: 1.05;
     }
 
-    .delfts {
-      top: 10px;
-      height: calc(100% - 20px);
+    .tegel-quotes .stand {
+      grid-area: stand;
+    }
+
+    .wand {
+      grid-area: wand;
+      height: 52px;
+      margin: 0;
+      justify-content: end;
+      grid-template-columns: none;
+      grid-auto-flow: column;
+      grid-auto-columns: var(--maat, 52px);
+      gap: 8px;
     }
 
     .delfts p {
@@ -876,9 +1024,13 @@
   }
 
   @container tegel (max-height: 130px) and (max-width: 289px) {
-    .delfts,
+    .wand,
     .tegel-quotes .stand {
       display: none;
+    }
+
+    .tegel-quotes .tegel-inhoud {
+      display: flex;
     }
   }
 
@@ -1041,9 +1193,51 @@
     }
   }
 
-  @container tegel (max-height: 400px) {
-    .mini-blaadje i:nth-of-type(n + 5) {
+  .mini-blaadje i:nth-of-type(n + 5) {
+    display: none;
+  }
+
+  /* Hoog: twee rijen met blaadjes */
+  @container tegel (min-height: 400px) {
+    .koelkast-deur {
+      --naast: 1;
+
+      display: grid;
+      grid-template: repeat(2, minmax(0, 1fr)) / repeat(var(--naast), minmax(0, 1fr));
+      gap: 32px 14px;
+    }
+
+    .koelkast-deur .mini-blaadje {
+      display: block;
+      height: 100%;
+    }
+
+    .koelkast-deur .mini-blaadje:nth-child(n + 3) {
       display: none;
+    }
+  }
+
+  @container tegel (min-height: 400px) and (min-width: 240px) {
+    .koelkast-deur {
+      --naast: 2;
+    }
+
+    .koelkast-deur .mini-blaadje:nth-child(-n + 4) {
+      display: block;
+    }
+  }
+
+  @container tegel (min-height: 400px) and (min-width: 431px) {
+    .koelkast-deur {
+      --naast: 3;
+    }
+
+    .koelkast-deur .mini-blaadje:nth-child(-n + 6) {
+      display: block;
+    }
+
+    .mini-blaadje i:nth-of-type(5) {
+      display: block;
     }
   }
 
@@ -1157,7 +1351,7 @@
     font-style: normal;
   }
 
-  /* Breed: het plaatje ernaast, en eronder het eerste dat nog moet */
+  /* Breed: het plaatje ernaast, en links wat er nog moet */
   @container tegel (min-width: 290px) {
     .tegel-lijst .tafereel {
       right: 6px;
@@ -1168,33 +1362,29 @@
 
   @container tegel (min-width: 290px) and (min-height: 131px) and (max-height: 400px) {
     .tegel-lijst .tegel-inhoud {
-      width: 48%;
-    }
-
-    .tegel-lijst .nu {
-      display: block;
-      max-width: 180px;
-      margin-top: auto;
-      padding-top: 14px;
-    }
-
-    .tegel-lijst .nu i {
-      display: -webkit-box;
-      -webkit-box-orient: vertical;
-      -webkit-line-clamp: 3;
-    }
-
-    .tegel-lijst .nu i:nth-child(n + 2) {
-      display: none;
+      width: 50%;
+      padding-right: 6px;
     }
   }
 
-  /* Hoog: zoveel regels als er boven het plaatje passen. Wat niet past gaat naar een kolom ernaast, buiten beeld. */
+  /* Zoveel regels als er passen. Wat niet past gaat naar een kolom ernaast, buiten beeld. */
+  @container tegel (min-height: 400px) and (min-width: 290px) {
+    .tegel-lijst .tafereel {
+      width: min(76%, 280px);
+    }
+  }
+
   @container tegel (min-height: 400px) {
+    .tegel-lijst .nu {
+      margin: 12px 0 calc(min(236px, 200px + 8cqw) * 0.68 + 2px);
+    }
+  }
+
+  @container tegel ((min-height: 400px) or ((min-width: 290px) and (min-height: 131px))) {
     .tegel-lijst .nu {
       flex: 1;
       min-height: 0;
-      margin: 12px 0 calc(min(236px, 200px + 8cqw) * 0.68 + 2px);
+      padding-top: 6px;
       display: flex;
       flex-flow: column wrap;
       overflow: hidden;

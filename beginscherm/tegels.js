@@ -4,16 +4,17 @@
 // start.js haalt de gegevens op.
 
 import { EILAND, kleineRoute, langsDeWeg, vloeiendeLijn, veiligeTekst } from "../gedeeld/kaart.js?v=202612262210";
-import { berekenVerbruik, eenOp, getal, korteDatum } from "../gedeeld/verbruik.js?v=202612211200";
+import { euro, berekenVerbruik, eenOp, getal, korteDatum } from "../gedeeld/verbruik.js?v=202612211200";
 import { GEBRUIKERS } from "../gedeeld/firebase.js";
-import { kipSvg } from "../kip/tekeningen.js?v=202612230900";
+import { eiSvg, kipSvg, kuikenSvg, kuikenVoor } from "../kip/tekeningen.js?v=202612230900";
 import { tegelStijl, tegelSvg } from "../quotes/tegel.js?v=11";
 import { opBeginscherm } from "../gedeeld/lijstjes.js?v=3";
-import { magneetLetters } from "../lijstjes/magneetletters.js?v=1";
+import { dingLetters } from "../lijstjes/dingletters.js?v=1";
 import { isDonker, kleurVan, magneet, stukjes } from "../lijstjes/platen.js?v=1";
 import { tafereel } from "../lijstjes/tafereel.js?v=1";
 import { indelen, stopIndelen } from "./indelen.js?v=2";
 import { bijVorm, indelingVan, vormNu, zetNeer } from "./indeling.js?v=2";
+import { passend, ruimte, volgMaat } from "./vullen.js?v=1";
 import { wijzerSvg, zetWijzer } from "./wijzer.js?v=1";
 
 const SOORTEN_KLUSSEN = ["Nodig", "Comfort", "Esthetisch"];
@@ -49,6 +50,7 @@ const TEGELS = {
       <div class="venster">
         <span class="venster-getal" id="logboek-getal">–</span>
         <svg class="logboek-lijn" id="logboek-lijn" viewBox="0 0 120 34" aria-hidden="true"></svg>
+        <dl class="venster-meer" id="logboek-meer"></dl>
       </div>
     </div>`,
 
@@ -73,13 +75,14 @@ const TEGELS = {
     <div class="tegel-inhoud">
       ${naam(veiligeTekst(onderdeel.titel))}
       <span class="stand" id="kip-samenvatting">Laden…</span>
-      <div class="kip-op-balk" aria-hidden="true">${kipSvg()}</div>
+      <div class="erf" id="kip-erf" aria-hidden="true"></div>
+      <div class="kip-op-balk" aria-hidden="true">${kipSvg()}<span class="nieuw-ei" id="kip-ei" hidden>${eiSvg()}</span></div>
     </div>`,
 
   quotes: (onderdeel) => `
     <div class="tegel-inhoud">
       ${naam(veiligeTekst(onderdeel.titel))}
-      <div class="delfts" id="quotes-voorbeeld"></div>
+      <div class="wand" id="quotes-wand"></div>
       <span class="stand" id="quotes-samenvatting">Laden…</span>
     </div>`,
 
@@ -94,7 +97,7 @@ const TEGELS = {
   lijstjes: (onderdeel) => `
     <div class="tegel-inhoud">
       <div class="koelkast-boven">
-        ${naam(magneetLetters("Lijstjes"))}
+        ${naam("Lijstjes")}
         <span class="stand" id="lijstjes-samenvatting">Laden…</span>
       </div>
       <div class="koelkast-deur" id="lijstjes-blaadjes" aria-hidden="true"></div>
@@ -126,6 +129,9 @@ export function teken(vak, { groet, nieuws, doek, weer, onderdelen }) {
       return tegel;
     }),
   );
+  vak.querySelector(".tegel-lijstjes .naam")?.replaceChildren(...dingLetters());
+  volgMaat($("quotes-wand"), tekenWand);
+  volgMaat($("bord-briefjes"), tekenBriefjes);
   vak.querySelector('[data-plek="doek"]').append(doek);
   vak.querySelector('[data-plek="weer"]').append(weer);
   legNeer();
@@ -264,20 +270,23 @@ function werkKaartBij(allePlekken) {
   }
 
   const volgende = $("kaart-volgende");
-  if (volgende) volgende.innerHTML = volgendeStopHtml(plekken);
+  if (volgende) volgende.innerHTML = komtNogHtml(plekken);
 }
 
 function werkKipBij(weken, ikSleutel, deze) {
   const samenvatting = $("kip-samenvatting");
   if (!samenvatting) return;
-  const kuikens = Object.values(weken).filter(
-    (w) => Object.keys(w.antwoorden || {}).length >= 2,
-  ).length;
-  if (!deze.geopend?.[ikSleutel]) samenvatting.textContent = "Er ligt een nieuw ei!";
+  const uit = Object.keys(weken).filter((id) => Object.keys(weken[id].antwoorden || {}).length >= 2);
+  const kuikens = uit.length;
+  const nieuw = !deze.geopend?.[ikSleutel];
+  $("kip-ei").hidden = !nieuw;
+  if (nieuw) samenvatting.textContent = "Er ligt een nieuw ei!";
   else if (!deze.antwoorden?.[ikSleutel]) samenvatting.textContent = "Jij moet nog antwoorden";
   else
     samenvatting.textContent =
       kuikens === 1 ? "1 kuiken op het erf" : `${kuikens} kuikens op het erf`;
+  // Op een grotere tegel lopen ze er ook echt bij, de jongste vooraan. Wat niet past valt buiten beeld.
+  $("kip-erf").innerHTML = uit.sort().reverse().slice(0, 16).map((id) => kuikenSvg(kuikenVoor(id))).join("");
 }
 
 function werkLogboekBij(tankbeurten) {
@@ -285,6 +294,20 @@ function werkLogboekBij(tankbeurten) {
   if (!getalVak) return;
   const v = berekenVerbruik(tankbeurten);
   getalVak.textContent = v.gemiddeld ? eenOp(v.gemiddeld) : tankbeurten.length ? `${tankbeurten.length}×` : "–";
+  // Op een grotere tegel: wat er op de pomp stond
+  const laatste = [...tankbeurten].sort((a, b) => (a.km || 0) - (b.km || 0) || String(a.datum).localeCompare(b.datum)).at(-1);
+  const regels = [
+    ["Laatste keer", laatste?.bedrag > 0 && euro(Number(laatste.bedrag))],
+    ["Getankt", laatste?.liters > 0 && `${getal(Number(laatste.liters), 1)} liter`],
+    ["Per liter", v.laatstePrijs && euro(v.laatstePrijs)],
+    ["Gereden", v.gereden && `${getal(v.gereden)} km`],
+    ["Bij elkaar", tankbeurten.length > 1 && v.totaalBedrag && euro(v.totaalBedrag)],
+  ].filter(([, w]) => w);
+  $("logboek-meer").replaceChildren(...regels.map(([naam, waarde]) => {
+    const vak = document.createElement("div");
+    vak.append(stukje("dt", "", naam), stukje("dd", "", waarde));
+    return vak;
+  }));
   $("logboek-regel").textContent =
     v.kmStand != null ? `${getal(v.kmStand)} km op ${korteDatum(v.laatsteDatum)}` : "Nog niks getankt";
 
@@ -303,19 +326,43 @@ function werkLogboekBij(tankbeurten) {
     `<circle cx="${x(punten.length - 1)}" cy="${y(punten.at(-1))}" r="3" fill="#ff4b5c" />`;
 }
 
+// Steeds andere tegeltjes, maar niet verspringen als er alleen iets wijzigt: elk tegeltje loot één keer
+const lot = new Map();
+const plekVan = (id) => lot.get(id) ?? lot.set(id, Math.random()).get(id);
+let quotesNu = [];
+
 function werkQuotesBij(quotes) {
   const samenvatting = $("quotes-samenvatting");
-  const voorbeeld = $("quotes-voorbeeld");
   if (samenvatting)
     samenvatting.textContent = quotes.length === 1 ? "1 tegeltje" : `${quotes.length} tegeltjes`;
-  if (!voorbeeld) return;
-  // Steeds een ander tegeltje, maar niet verspringen als er alleen iets wijzigt
-  const quote = quotes.find((q) => q.id === voorbeeld.dataset.id) || quotes[Math.floor(Math.random() * quotes.length)];
-  voorbeeld.dataset.id = quote?.id || "";
-  const tekst = quote ? `“${quote.tekst}”` : "Nog leeg";
-  voorbeeld.dataset.lengte = tekst.length > 80 ? "lang" : tekst.length > 34 ? "middel" : "kort";
-  voorbeeld.innerHTML = `${tegelSvg(tegelStijl(quote?.id || "leeg"))}<p></p>`;
-  voorbeeld.querySelector("p").textContent = tekst;
+  quotesNu = [...quotes].sort((a, b) => plekVan(a.id) - plekVan(b.id));
+  tekenWand();
+}
+
+/** De tegelwand: zoveel tegeltjes als er passen. */
+function tekenWand() {
+  const wand = $("quotes-wand");
+  if (!wand?.clientWidth) return;
+  const vak = ruimte(wand);
+  const maat = parseFloat(getComputedStyle(wand).getPropertyValue("--tegeltje"));
+  const laag = vak.h < 90;
+  const past = laag
+    ? { aantal: Math.min(8, quotesNu.length, Math.floor((vak.b + 8) / (vak.h + 8))), kolommen: 8, maat: vak.h }
+    : passend(vak, { n: Math.max(1, quotesNu.length), maat, max: maat * 1.25, kier: 10 });
+  wand.style.setProperty("--maat", `${past.maat}px`);
+  wand.style.setProperty("--kolommen", past.kolommen);
+  const tonen = quotesNu.length ? quotesNu.slice(0, past.aantal) : [{ id: "", tekst: "" }];
+  tonen.forEach((quote, i) => {
+    const tekst = quote.tekst ? `“${quote.tekst}”` : "Nog leeg";
+    let tegel = wand.children[i];
+    if (!tegel) wand.append((tegel = stukje("div", "delfts", "")));
+    if (tegel.dataset.staat === quote.id + tekst) return;
+    tegel.dataset.staat = quote.id + tekst;
+    tegel.dataset.lengte = tekst.length > 80 ? "lang" : tekst.length > 34 ? "middel" : "kort";
+    tegel.innerHTML = tegelSvg(tegelStijl(quote.id || "leeg"));
+    tegel.append(stukje("p", "", tekst));
+  });
+  while (wand.children.length > tonen.length) wand.lastElementChild.remove();
 }
 
 function werkBordBij(briefjes) {
@@ -329,11 +376,11 @@ function werkBordBij(briefjes) {
     `${open} ${open === 1 ? "briefje" : "briefjes"}` +
     (dicht ? `, ${dicht} ${dicht === 1 ? "envelop" : "enveloppen"}` : "");
 
-  // De nieuwste briefjes hangen echt op het bord. Hoeveel je er ziet hangt af van de maat van de tegel (tegels.css)
+  // De nieuwste briefjes hangen echt op het bord. Hoeveel je er ziet hangt af van de maat van de tegel (tekenBriefjes)
   const kleuren = { geel: "#f6e7a8", blauw: "#cfe0ee", groen: "#cfe0c3", roze: "#f3d0c8" };
   const opVolgordeVanNieuw = [...actief].sort((a, b) => (b.gemaakt || 0) - (a.gemaakt || 0));
   const leesbaar = opVolgordeVanNieuw.find((b) => !(b.opentOp > nu));
-  const nieuwste = [leesbaar, ...opVolgordeVanNieuw.filter((b) => b !== leesbaar)].filter(Boolean).slice(0, 8);
+  const nieuwste = [leesbaar, ...opVolgordeVanNieuw.filter((b) => b !== leesbaar)].filter(Boolean).slice(0, 12);
   $("bord-briefjes").replaceChildren(
     ...nieuwste.map((b) => {
       const vak = document.createElement("span");
@@ -352,6 +399,20 @@ function werkBordBij(briefjes) {
       return vak;
     }),
   );
+  tekenBriefjes();
+}
+
+/** Zoveel briefjes als er op het bord passen. Zijn het er weinig, dan worden ze groter en lees je er meer van. */
+function tekenBriefjes() {
+  const bord = $("bord-briefjes");
+  if (!bord?.clientWidth || !bord.children.length) return;
+  const { aantal, kolommen, maat } = passend(ruimte(bord), { n: bord.children.length, maat: 100, max: 230, kier: 16, vorm: 1.32 });
+  const letter = Math.min(27, Math.max(17, maat * 0.135));
+  bord.style.setProperty("--maat", `${maat}px`);
+  bord.style.setProperty("--kolommen", kolommen);
+  bord.style.setProperty("--letter", `${letter.toFixed(1)}px`);
+  bord.style.setProperty("--regels", Math.max(2, Math.floor((maat / 1.32 - 26) / (letter * 1.02))));
+  [...bord.children].forEach((briefje, i) => { briefje.hidden = i >= aantal; });
 }
 
 /** Een stukje tekst in een eigen element, zodat niemand html in zijn lijstje kan zetten. */
@@ -438,28 +499,17 @@ function werkLijstjesBij(lijsten) {
   legNeer();
 }
 
-/** Eerstvolgende plek met een datum; anders de eerste met een jaar of seizoen. */
-function volgendeStopHtml(plekken) {
+/** Wat er nog komt: eerst wat een datum heeft, dan de rest op jullie eigen volgorde. Hoeveel je ziet hangt af van de maat. */
+function komtNogHtml(plekken) {
   const nu = new Date();
   const vandaag = `${nu.getFullYear()}-${String(nu.getMonth() + 1).padStart(2, "0")}-${String(nu.getDate()).padStart(2, "0")}`;
+  const straks = (plek) => Boolean(plek.datum && plek.datum >= vandaag);
   const nogTeGaan = plekken.filter((plek) => !plek.bezocht);
-  const metDatum = nogTeGaan
-    .filter((plek) => plek.datum && plek.datum >= vandaag)
-    .sort((a, b) => a.datum.localeCompare(b.datum));
-  const plek = metDatum[0] || nogTeGaan.find((p) => p.wanneer);
-
-  if (!plek) return "";
-
-  const wanneer =
-    plek.datum && plek.datum >= vandaag
-      ? new Date(`${plek.datum}T12:00`).toLocaleDateString("nl-NL", {
-          weekday: "short",
-          day: "numeric",
-          month: "long",
-        })
-      : plek.wanneer;
-
-  return `<b>${veiligeTekst(plek.naam || "Nieuwe plek")}</b>${veiligeTekst(wanneer)}`;
+  const metDatum = nogTeGaan.filter(straks).sort((a, b) => a.datum.localeCompare(b.datum));
+  const rij = [...metDatum, ...nogTeGaan.filter((p) => !straks(p))].slice(0, 14);
+  if (!rij.length) return "";
+  const wanneer = (plek) => (straks(plek) ? new Date(`${plek.datum}T12:00`).toLocaleDateString("nl-NL", { weekday: "short", day: "numeric", month: "long" }) : plek.wanneer || "");
+  return `<em>Komt nog</em><div>${rij.map((plek) => `<p><b>${veiligeTekst(plek.naam || "Nieuwe plek")}</b>${veiligeTekst(wanneer(plek))}</p>`).join("")}</div>`;
 }
 
 export const zet = {

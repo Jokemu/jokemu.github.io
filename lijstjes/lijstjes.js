@@ -9,14 +9,14 @@ import { markeerBezocht } from "../gedeeld/nieuw.js?v=202612202330";
 import { centen, euro, kaleEuro, notitieInhoud } from "../gedeeld/prijs.js?v=1";
 import { magZien } from "../gedeeld/proef.js?v=4";
 import { GROEPEN, KLEUREN, PLATEN, isDonker, kleurVan, magneet, plaatVan, stukjes } from "./platen.js?v=1";
-import { magneetLetters } from "./magneetletters.js?v=1";
+import { dingLetters } from "./dingletters.js?v=1";
 import { laatMeelopen } from "./meelopen.js?v=1";
 import { tafereel } from "./tafereel.js?v=1";
 import { SJABLONEN } from "./sjablonen.js?v=1";
 
 // Voor de "Nieuw"-bolletjes op de startpagina
 markeerBezocht("lijstjes");
-document.getElementById("kop").innerHTML = magneetLetters("Lijstjes");
+document.getElementById("kop").replaceChildren(...dingLetters());
 
 const $ = (id) => document.getElementById(id);
 const el = (tag, klas = "", ...inhoud) => {

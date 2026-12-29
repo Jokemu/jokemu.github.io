@@ -73,6 +73,7 @@ beginscherm/                      Wat je ziet na het inloggen (iedereen kiest ze
   diepte.css                      hoe elk onderdeel van de garage eruitziet als het plat of echt 3D is
   briefje.js, briefje.css         een lijstje dat in de garage uit het dashboard omhoogschuift
   tegels.js, tegels.css           de oude versie: een tegel per onderdeel
+  vullen.js                       hoeveel tegeltjes en briefjes er op een grote tegel passen
   indeling.js                     waar elke tegel ligt en hoe groot hij is
   indelen.js, indelen.css         tegels verslepen en groter of kleiner maken
   kiezen.js, kiezen.css           "Zelf kiezen" (achter het vraagteken) en het bewaren daarvan
@@ -111,7 +112,7 @@ lijstjes/                         Lijstjes: een koelkast met zelfgemaakte lijstj
   index.html, lijstjes.css        opbouw en opmaak
   lijstjes.js                     werking (afvinken, regels slepen, maken en aanpassen)
   platen.js, platen.css           de magneten, en de taferelen die voller worden bij elk vinkje (ook voor het beginscherm)
-  magneetletters.js, .css         het woord Lijstjes in magneetletters
+  dingletters.js, .css            het woord Lijstjes, geschreven met dingen (een duimstok, een kaars, …)
   meerplaten.js                   nog zeventien plaatjes (toevoegen mag, zet ze ook bij GROEPEN in platen.js)
   knipsels.js                     kleine papieren dingen waar de plaatjes uit bestaan
   sjablonen.js                    de sjablonen waarmee je kunt beginnen (toevoegen mag)
