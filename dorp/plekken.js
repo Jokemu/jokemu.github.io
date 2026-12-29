@@ -275,6 +275,10 @@ const japan = {
     p.vorm(LAK, (q) => { q.moveTo(-2, -86); q.quadraticCurveTo(40, -77, 82, -86); q.lineTo(79, -77); q.quadraticCurveTo(40, -70, 1, -77); q.closePath(); }, { diep: 1.2 });
     p.vorm("#26222a", (q) => { q.moveTo(-5, -91); q.quadraticCurveTo(40, -81, 85, -91); q.lineTo(82, -85); q.quadraticCurveTo(40, -76, -2, -85); q.closePath(); }, { diep: 0.8 });
     p.sneeuw([[-2, -90], [18, -87], [40, -85.6], [62, -87], [82, -90]], 4);
+    const touw = (t) => [tussen(21, 59, t), -57 + Math.sin(t * Math.PI) * 6];
+    p.lijn("#d9c08a", 3, Array.from({ length: 13 }, (_, i) => touw(i / 12)), { diep: 0.6 });
+    for (let i = 1; i < 16; i++) { const [x, y] = touw(i / 16); p.lijn("rgba(120,86,40,0.5)", 0.7, [[x - 1, y + 1.3], [x + 1, y - 1.3]]); }
+    for (const t of [0.22, 0.5, 0.78]) { const [x, y] = touw(t); p.veel("#fdfbf5", [[x - 1.4, y + 1], [x + 1.6, y + 1], [x + 1.6, y + 4], [x + 3.4, y + 4], [x + 3.4, y + 8], [x + 5, y + 8], [x + 5, y + 12], [x + 2, y + 12], [x + 2, y + 8.6], [x + 0.2, y + 8.6], [x + 0.2, y + 4.6], [x - 1.4, y + 4.6]], { diep: 0.5 }); }
     stenenLamp(p, 4);
     stenenLamp(p, 100);
 
@@ -454,6 +458,23 @@ const italiereis = {
     cipres(p, 182, 84);
     cipres(p, 191, 62);
     neem(p, "italie", 196, 0);
+    // Onderaan de toren: blinde bogen en een deur. Hij staat scheef, dus dit ook.
+    p.c.save();
+    p.c.translate(196, 0);
+    p.c.rotate(0.055);
+    for (let k = 0; k < 3; k++) {
+      const x = 8 + k * 10.4;
+      p.vorm("#fbf5e6", (q) => { q.moveTo(x, -3); q.lineTo(x, -17); q.arc(x + 4.8, -17, 4.8, Math.PI, 0); q.lineTo(x + 9.6, -3); q.closePath(); }, { diep: 0.4 });
+      p.vorm(k === 1 ? "#7a4a2c" : "#dccbaa", (q) => { q.moveTo(x + 1.4, -3); q.lineTo(x + 1.4, -16.6); q.arc(x + 4.8, -16.6, 3.4, Math.PI, 0); q.lineTo(x + 8.2, -3); q.closePath(); }, { diep: 0, rand: 0 });
+    }
+    p.lijn("rgba(40,20,8,0.5)", 0.6, [[23.2, -19], [23.2, -3]]);
+    p.blok("#d9ccb0", 4, -3.4, 38, 4.4, { diep: 0.5 });
+    p.c.restore();
+    // Bloembakken en een menubord bij de trattoria
+    for (const x of [252, 301]) {
+      p.blok("#b9603f", x - 1.4, -38.6, 13.8, 2.6, { rond: 0.6, diep: 0.4 });
+      for (let i = 0; i < 5; i++) { p.bol("#4f8a55", x + 0.4 + i * 2.6, -39, 1.6, { diep: 0.2 }); p.bol(["#d8433a", "#f5f0e4", "#d8659a"][i % 3], x + 0.4 + i * 2.6, -40.2, 1.1, { diep: 0.2 }); }
+    }
     // De nieuwe auto: welke het wordt weet nog niemand, dus er zit een hoes over
     p.c.save();
     p.c.translate(10, 0);
@@ -559,7 +580,9 @@ const rotterdam = {
     const beton = "#c9ccd0";
     // Euromast
     p.veel(beton, [[17, 0], [19, -136], [31, -136], [33, 0]], { diep: 1.5 });
-    for (let i = 1; i < 12; i++) p.lijn("rgba(70,76,90,0.18)", 0.8, [[18, -i * 11], [32, -i * 11]]);
+    for (let i = 1; i < 12; i++) p.lijn("rgba(70,76,90,0.2)", 0.8, [[17.8 + i * 0.16, -i * 11], [32.2 - i * 0.16, -i * 11]]);
+    p.vorm("rgba(60,66,84,0.16)", (k) => { k.moveTo(27, -12); k.lineTo(27, -136); k.lineTo(31, -136); k.lineTo(33, -12); k.closePath(); }, { diep: 0, rand: 0 });
+    p.raam(15, -9.6, 20, 6, { kolommen: 4, rijen: 1, kozijn: "#dfe2e5", glas: "#54697c" });
     p.blok("#aeb3ba", 8, -12, 34, 12, { diep: 0.8 });
     p.veel("#dfe2e5", [[15, -132], [2, -141], [2, -146], [48, -146], [48, -141], [35, -132]], { diep: 1.3 });
     p.raam(3, -154, 44, 7, { kolommen: 11, rijen: 1, kozijn: "#dfe2e5", glas: "#54697c" });
@@ -582,9 +605,16 @@ const rotterdam = {
       p.blok(streep, -b / 2, -h * 0.62, b * 0.8, h * 0.2, { diep: 0, rand: 0 });
       p.c.restore();
     };
+    // De stad erachter, in de verte
+    for (const [x, b, h, kleur] of [[60, 17, 62, "#b4bfcb"], [79, 12, 80, "#a7b4c2"], [146, 20, 66, "#a7b4c2"], [164, 15, 94, "#b4bfcb"], [181, 22, 78, "#9dabba"], [205, 14, 58, "#b4bfcb"], [221, 13, 74, "#a7b4c2"]]) {
+      p.blok(kleur, x, -h, b, h - 10, { diep: 0.3, rand: 0.2 });
+      for (let y = -h + 5; y < -38; y += 5) for (let k = 0; k < Math.floor(b / 4); k++) p.blok("rgba(255,255,255,0.3)", x + 2 + k * 4, y, 2, 2.6, { diep: 0, rand: 0 });
+    }
     // Erasmusbrug
     const wit = "#e6eef3";
     p.blok("#3f7f9c", 56, -11, 176, 11, { diep: 0.3, rand: 0 });
+    p.blok("rgba(255,255,255,0.18)", 56, -11, 176, 1.6, { diep: 0, rand: 0 });
+    for (const x of [48, 230]) { p.blok("#8d9198", x, -14, 10, 14, { diep: 0.7 }); p.blok("#aeb3ba", x - 1, -15.4, 12, 2.6, { diep: 0.4 }); }
     const r = toeval("maas");
     for (let i = 0; i < 22; i++) { const [x, y] = [60 + r() * 158, -2 - r() * 7]; p.lijn("rgba(230,244,250,0.5)", 0.9, [[x, y], [x + 5 + r() * 8, y]]); }
     p.veel("#b9c4cc", [[104, 0], [109, -26], [129, -26], [134, 0]], { diep: 0.9 });
@@ -605,6 +635,7 @@ const rotterdam = {
       c.closePath();
     }, { diep: 1.6 });
     p.blok("#d3dde4", 48, -31, 190, 6, { diep: 1.2 });
+    p.blok("rgba(60,80,100,0.22)", 48, -26.6, 190, 1.6, { diep: 0, rand: 0 });
     p.lijn("#8fa0ac", 1, [[48, -35], [238, -35]]);
     for (let x = 50; x < 238; x += 7) p.lijn("#8fa0ac", 0.7, [[x, -35], [x, -31]]);
     p.sneeuw([[49, -36], [106, -36]], 3);
@@ -614,6 +645,8 @@ const rotterdam = {
     p.blok("#f1f3f4", 168, -47, 50, 14, { rond: 3, diep: 0.9 });
     p.blok("#2f8a4f", 168, -37, 50, 4, { rond: 1.4, diep: 0, rand: 0 });
     p.raam(171, -44.6, 44, 5.4, { kolommen: 7, rijen: 1, kozijn: "#f1f3f4", glas: "#4d5f6e" });
+    for (const x of [174, 183, 201, 210]) p.bol("#2b2e36", x, -32.4, 1.5, { diep: 0.2 });
+    p.lijn("#5b626c", 0.8, [[188, -47], [192, -51], [197, -51], [193, -47]]);
 
     // De watertaxi, vol met tassen
     tas(146, -9, 9, 11, "#e8a5b4", "#fbf3e2", -0.08);
@@ -623,7 +656,10 @@ const rotterdam = {
     p.blok("#f1c232", 136, -8.6, 74, 3, { diep: 0, rand: 0 });
     p.veel("#f1c232", [[180, -10], [183, -19], [200, -19], [205, -10]], { diep: 0.6 });
     p.raam(184.6, -17, 13, 5.4, { kolommen: 2, rijen: 1, kozijn: "#f1c232", glas: "#54697c" });
-    p.tekst("TAXI", 158, -0.8, { maat: 4.8, kleur: "#f7f3e6", dik: 800 });
+    p.tekst("WATERTAXI", 163, -1, { maat: 4.4, kleur: "#f7f3e6", dik: 800 });
+    for (const x of [140, 206]) p.bol("#23262d", x, -4, 2, { diep: 0.3 }), p.bol("#8d9198", x, -4, 0.8, { diep: 0, rand: 0 });
+    p.lijn("rgba(230,244,250,0.7)", 1, [[126, -1], [134, -0.4]]);
+    p.lijn("rgba(230,244,250,0.7)", 1, [[213, -1.4], [221, -0.6]]);
 
     // Kubuswoningen
     const kubus = (x, y, s) => {
@@ -646,9 +682,13 @@ const rotterdam = {
     p.sneeuw([[246, -31], [262, -38], [278, -31]], 2.6);
     p.blok("#8a5f3c", 246, -14, 32, 2.6, { rond: 1, diep: 0.6 });
     for (const [a, b] of [[250, 248], [274, 276]]) p.lijn("#5d4632", 1.6, [[a, -12], [b, 0]]);
+    p.blok("#8d9198", 257.6, -1.4, 8.8, 1.8, { rond: 0.8, diep: 0.3 });
+    p.vorm("#e8c48c", (k) => { k.moveTo(258.6, -16.4); k.lineTo(265.4, -16.4); k.lineTo(264.4, -14); k.lineTo(259.6, -14); k.closePath(); }, { diep: 0.3 });
+    for (const [x, y] of [[260, -17], [262.4, -17.8], [264.4, -17]]) p.bol("#b9703a", x, y, 1.3, { diep: 0.2 });
     for (const x of [253, 270]) {
       p.veel("#e6a52c", [[x - 3, -22], [x + 3, -22], [x + 2.2, -14], [x - 2.2, -14]], { diep: 0.4 });
       p.blok("#fffaf0", x - 3.4, -24.4, 6.8, 3.4, { rond: 1.4, diep: 0.2 });
+      p.lijn("rgba(255,255,255,0.55)", 0.8, [[x - 1.7, -20], [x - 1.4, -16]]);
     }
     tas(290, 0, 14, 18, "#d98aa0", "#fbf3e2", -0.04);
     tas(301, 0, 12, 14, "#2f7f8f", "#e9c25a", 0.06);
@@ -706,7 +746,9 @@ function huisjeMetBad(p) {
   KAMER.forEach(([x, y], i) => (i ? c.lineTo(x, y) : c.moveTo(x, y)));
   c.clip();
   for (let y = -76; y < -6; y += 7) p.lijn("rgba(130,80,30,0.2)", 0.8, [[8, y], [102, y]]);
+  p.lijn("rgba(70,40,20,0.2)", 6, [[8, -47], [55, -79], [102, -47]]);
   p.blok("#a87646", 10, -9, 90, 5, { diep: 0.3 });
+  for (let x = 18; x < 100; x += 12) p.lijn("rgba(60,30,10,0.3)", 0.5, [[x, -9], [x - 1, -4]]);
   c.restore();
   // Openhaard van natuursteen
   p.blok("#a39a90", 14, -56, 26, 47, { diep: 0.8 });
@@ -719,22 +761,37 @@ function huisjeMetBad(p) {
   p.lijn("#7a4a2c", 3, [[21, -11], [33, -13]]);
   p.lijn("#8f5a36", 3, [[21, -13], [33, -11]]);
   for (const [x, b, h, k] of [[27, 6, 15, "#e8622c"], [24.4, 3.6, 10, "#f28a34"], [30, 3.6, 10.6, "#f28a34"], [27, 3.4, 9, "#ffd25e"]]) p.vorm(k, (q) => { q.moveTo(x, -13 - h); q.quadraticCurveTo(x + b, -13 - h * 0.4, x + b * 0.7, -13); q.lineTo(x - b * 0.7, -13); q.quadraticCurveTo(x - b, -13 - h * 0.4, x, -13 - h); }, { diep: 0, rand: 0 });
-  // Een vloerkleed, een raampje en het bad op pootjes
-  p.vorm("#c8402c", (k) => k.ellipse(48, -6.4, 9, 1.8, 0, 0, 7), { diep: 0.2 });
-  p.raam(62, -56, 15, 12, { kolommen: 2, rijen: 1 });
+  // Een vloerkleed, een raampje, een handdoek die klaarhangt en het bad op pootjes
+  p.vorm("#c8402c", (k) => k.ellipse(43, -6.2, 7, 1.5, 0, 0, 7), { diep: 0.2 });
+  p.raam(62, -57, 15, 12, { kolommen: 2, rijen: 1, inhoud: "gordijn" });
+  p.lijn("#d9b45a", 1.2, [[84, -50], [97, -50]], { diep: 0.3 });
+  p.blok("#7fb3bd", 86, -50, 8.6, 13, { rond: 0.8, diep: 0.5 });
+  for (const y of [-41.6, -39.6]) p.lijn("#f5f0e4", 0.8, [[86.4, y], [94.2, y]]);
+  // Lamp aan de nok
+  p.lijn("#4b372c", 0.7, [[50, -75], [50, -66]]);
+  p.vorm("#e9c25a", (k) => { k.moveTo(48.4, -66); k.lineTo(51.6, -66); k.lineTo(55, -61); k.lineTo(45, -61); k.closePath(); }, { diep: 0.5 });
+  p.vel.ramen.push({ x: 46.4, y: -61.4, w: 7.2, h: 1.8, kolommen: 1, rijen: 1, boog: 0, kleur: "#ffe9ae", zaad: 0, altijd: true });
+  p.c.fillStyle = "rgba(60,30,10,0.22)";
+  p.c.beginPath();
+  p.c.ellipse(73, -5.8, 26, 1.8, 0, 0, 7);
+  p.c.fill();
   for (const x of [58, 88]) p.lijn("#d9b45a", 2.4, [[x, -10], [x - (x > 70 ? -2 : 2), -5.6]], { diep: 0.3 });
   p.vorm("#fbf9f2", (k) => { k.moveTo(48, -28); k.quadraticCurveTo(50, -9, 62, -8.6); k.lineTo(84, -8.6); k.quadraticCurveTo(96, -9, 98, -30); k.quadraticCurveTo(97, -32, 94, -28); k.closePath(); }, { diep: 1 });
-  p.lijn("#dcd8cc", 1.2, [[51, -22], [94, -22]]);
+  p.vorm("rgba(150,146,130,0.2)", (k) => { k.moveTo(52, -20); k.quadraticCurveTo(54, -9, 62, -8.6); k.lineTo(84, -8.6); k.quadraticCurveTo(93, -9, 96, -20); k.quadraticCurveTo(90, -13, 73, -13); k.quadraticCurveTo(58, -13, 52, -20); }, { diep: 0, rand: 0 });
+  p.lijn("#ffffff", 1.6, [[49.4, -28], [96, -28.4]], { diep: 0.3 });
   p.lijn("#d9b45a", 1.8, [[52, -26], [52, -38], [58, -38], [58, -34]], { diep: 0.4 });
   for (const [x, y, r] of [[60, -29, 5], [67, -31, 6], [75, -30, 5.6], [82, -31.4, 6], [89, -29.6, 4.6], [71, -35, 4], [79, -36, 4.4], [86, -35, 3]]) p.bol("#fffefb", x, y, r, { diep: 0.4, rand: 0.6 });
-  for (const [x, y, r] of [[64, -41, 1.6], [90, -42, 2], [76, -46, 1.3]]) { c.strokeStyle = "rgba(255,255,255,0.9)"; c.lineWidth = 0.7; c.beginPath(); c.arc(x, y, r, 0, 7); c.stroke(); }
+  for (const [x, y, r] of [[70, -41.4, 1.6], [81, -43, 2], [58, -46, 1.2]]) { c.strokeStyle = "rgba(255,255,255,0.9)"; c.lineWidth = 0.7; c.beginPath(); c.arc(x, y, r, 0, 7); c.stroke(); }
   p.vorm("#f4c430", (k) => k.ellipse(64, -37, 4, 2.7, 0, 0, 7), { diep: 0.4 });
   p.bol("#f4c430", 61.4, -40.2, 2.2, { diep: 0.3 });
   p.veel("#e8772e", [[59.6, -40.6], [57, -39.8], [59.6, -39]], { diep: 0, rand: 0 });
   p.bol("#2a2018", 61, -40.8, 0.5, { diep: 0, rand: 0 });
   // Dak, en hout voor de haard
-  p.lijn("#4a5a4e", 6, [[0, -47], [55, -86], [110, -47]], { diep: 1.4 });
-  p.sneeuw([[2, -50], [55, -89], [108, -50]], 4.6);
+  const dak = (k) => { k.moveTo(-3, -45); k.lineTo(55, -90.4); k.lineTo(113, -45); k.lineTo(109, -41.6); k.lineTo(55, -81.6); k.lineTo(1, -41.6); k.closePath(); };
+  p.vorm("#4a5a4e", dak, { diep: 1.4 });
+  for (let i = 1; i < 14; i++) for (const k of [-1, 1]) { const [x, y] = [55 + k * i * 4.1, -90.4 + i * 3.2]; p.lijn("rgba(10,24,18,0.3)", 0.8, [[x, y + 0.6], [x - k * 0.4, y + 7.6]]); }
+  p.blok("#8d8279", 2, -3, 108, 3, { diep: 0.4 });
+  p.sneeuw([[-1, -47], [55, -91], [111, -47]], 4.6);
   for (const [x, y] of [[111, -3.4], [118, -3.4], [125, -3.4], [114.5, -9.4], [121.5, -9.4], [118, -15.4]]) p.bol("#8f5f3a", x, y, 3.5, { diep: 0.6 }), p.bol("#dcae74", x, y, 2.3, { diep: 0, rand: 0 });
 }
 
@@ -797,7 +854,11 @@ const vakantiepark = {
     huisjeAanHetMeer(p, 26, "#b98a5c");
     huisjeAanHetMeer(p, 196, "#a9784c");
     // Kano op het gras
-    p.vorm("#c8402c", (k) => { k.moveTo(100, -6); k.quadraticCurveTo(122, 1, 146, -6); k.quadraticCurveTo(140, 2, 123, 2); k.quadraticCurveTo(106, 2, 100, -6); }, { diep: 0.7 });
+    for (let x = 72; x < 194; x += 11) p.lijn("rgba(50,28,10,0.3)", 0.7, [[x, -7.4], [x, -0.6]]);
+    p.vorm("#c8402c", (k) => { k.moveTo(97, -10); k.quadraticCurveTo(122, -3, 149, -10); k.quadraticCurveTo(147, 1.4, 136, 1.6); k.lineTo(110, 1.6); k.quadraticCurveTo(99, 1.4, 97, -10); }, { diep: 0.8 });
+    p.lijn("#f5f0e4", 1, [[101, -4.4], [122, -0.6], [145, -4.4]]);
+    p.lijn("#caa27c", 1.5, [[106, -12], [142, -2]], { diep: 0.5 });
+    for (const [x, y] of [[103.6, -12.8], [144.4, -1.2]]) p.vorm("#caa27c", (k) => k.ellipse(x, y, 4, 1.9, 0.27, 0, 7), { diep: 0.4 });
     c.restore();
     huisjeMetBad(p);
   },
