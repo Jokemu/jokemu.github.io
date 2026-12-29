@@ -139,6 +139,7 @@ dorp/                             Bebouwde kom (het dorp dat groeit uit alle and
   loket.js, loket.css             het loket van dichtbij: de balie en de kast met alles wat gevonden is
   notenbankgebouw.js              de Notenbank van buiten, de eekhoorn en de noten
   notenbank.js, notenbank.css     de Notenbank van binnen: potten noten, en een kluis achter de kast
+  notenbankbinnen.js              de zaal, de kast, de kluisdeur en de kluisjes: alleen de tekeningen
   contract.js                     de overeenkomst uit de kluis, om te printen
   pdf.js                          klein pdf-schrijvertje
   zwengelhuis.js                  het Zwengelwerk van buiten: de werkplaats met het molentje en de etalage

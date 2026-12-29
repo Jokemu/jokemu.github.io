@@ -6,7 +6,8 @@
 //   openNotenbank({ bank, stand: () => ({ leningen, slot }), lukt: () => true, wie: [{ email }], naamVan, rustig, dicht })
 
 import { NOTEN, eekhoorn, eekhoornogen, eikel } from "./notenbankgebouw.js?v=1";
-import { afspraakZin, contractPdf, contractPlaat, datum, euro } from "./contract.js?v=1";
+import { afspraakZin, contractPdf, contractPlaten, datum, euro } from "./contract.js?v=2";
+import { kast as tekenKast, kluisdeur, kluisjes, zaal } from "./notenbankbinnen.js?v=1";
 import { klem, maakVel, toeval, zetVel } from "./papier.js?v=3";
 
 const el = (tag, klas = "", ...inhoud) => {
@@ -63,7 +64,7 @@ export function sluitNotenbank() {
   cancelAnimationFrame(v.beeldje);
   v.maten.disconnect();
   document.removeEventListener("visibilitychange", opzij);
-  if (v.pdf) URL.revokeObjectURL(v.pdf);
+  for (const adres of [v.pdf, v.muur]) if (adres) URL.revokeObjectURL(adres);
   blad = v = null;
   weg.classList.add("weg");
   setTimeout(() => weg.remove(), o.rustig ? 0 : 240);
@@ -80,8 +81,8 @@ export function openNotenbank(opties) {
   blad.setAttribute("aria-modal", "true");
   blad.setAttribute("aria-label", "De Notenbank");
   blad.tabIndex = -1;
-  const doek = el("canvas", "noten-doek");
-  doek.setAttribute("aria-hidden", "true");
+  const [achtergrond, doek] = [el("canvas", "noten-doek"), el("canvas", "noten-doek")];
+  for (const d of [achtergrond, doek]) d.setAttribute("aria-hidden", "true");
   const praat = el("p", "noten-praat");
   praat.setAttribute("role", "status");
   const directeur = knop("noten-directeur", "", () => (v.kast ? (zeg(PRAAT[v.praatje++ % PRAAT.length]), (v.blijTot = performance.now() + 900)) : opSlot()), "De directeur");
@@ -89,13 +90,14 @@ export function openNotenbank(opties) {
   dicht.innerHTML = `<svg width="16" height="16" viewBox="0 0 16 16" aria-hidden="true"><path d="M3 3l10 10M13 3L3 13" stroke="currentColor" stroke-width="1.6" stroke-linecap="round"/></svg>`;
   const inhoud = el("div", "noten-inhoud");
   const achter = el("div", "noten-achter", inhoud);
-  const rol = el("div", "noten-in", el("header", "noten-balie", doek, directeur, praat), achter);
+  const rol = el("div", "noten-in", el("header", "noten-balie", achtergrond, doek, directeur, praat), achter);
   blad.append(rol, dicht);
-  v = { doek, praat, directeur, inhoud, achter, rol, scherm: "open", id: null, betaalt: null, net: null, praatje: 0, blijTot: 0, potten: new Map(), stuks: new Map(), beeldje: 0, pdf: null, kast: null, getikt: [], keer: {}, wegOm: 0 };
+  v = { achtergrond, doek, praat, directeur, inhoud, achter, rol, scherm: "open", id: null, betaalt: null, net: null, praatje: 0, blijTot: 0, potten: new Map(), stuks: new Map(), beeldje: 0, pdf: null, kast: null, getikt: [], keer: {}, wegOm: 0 };
   document.body.append(blad);
-  v.maten = new ResizeObserver(() => v && meetBalie());
+  v.maten = new ResizeObserver(() => { if (v) { meetBalie(); schilderKast(); } });
   v.maten.observe(doek);
   meetBalie();
+  schilderKluis();
   zetKast();
   zeg("Welkom bij de Notenbank. Kijken mag, opeten niet.");
   document.addEventListener("visibilitychange", opzij);
@@ -115,7 +117,8 @@ export function werkNotenbankBij() {
 
 const zeg = (tekst) => { v.praat.textContent = tekst; };
 const lening = (id) => o.stand().leningen.find((l) => l.id === id);
-const wieVan = (l) => `Van ${o.naamVan(l.gever)}, nu bij ${o.naamVan(l.lener)}`;
+/** "Emma leent van Jochem", en als alles terug is "Emma leende van Jochem". */
+const wieVan = (l) => `${o.naamVan(l.lener)} ${l.open ? "leent" : "leende"} van ${o.naamVan(l.gever)}`;
 
 // ---------------------------------------------------------------------------
 // De kast met noten, en wat erachter zit
@@ -143,13 +146,41 @@ function notenKnop(soort, doe) {
 }
 
 function zetKast() {
-  v.kast = el("div", "noten-kast", el("div", "noten-planken", ...Object.keys(POTTEN).map((soort) => notenKnop(soort, () => tikPot(soort)))), el("p", "noten-bordje", "De noten zijn niet te koop."));
+  const hout = el("canvas", "noten-hout");
+  hout.setAttribute("aria-hidden", "true");
+  v.kast = el("div", "noten-kast", hout, el("div", "noten-planken", ...Object.keys(POTTEN).map((soort) => notenKnop(soort, () => tikPot(soort)))), el("p", "noten-bordje", "De noten zijn niet te koop."));
   v.getikt = [];
   v.potten.clear();
   v.inhoud.replaceChildren();
   v.achter.append(v.kast);
+  v.kastMaat = "";
+  schilderKast();
+  v.maten.observe(v.kast);
   v.rol.scrollTop = 0;
   return v.kast;
+}
+
+const scherp = () => Math.min(3, devicePixelRatio || 1);
+/** Staat de pagina in het donker? De inkt is dan licht. */
+const isDonker = () => Number(getComputedStyle(blad).color.match(/\d+/)?.[0]) > 128;
+/** Tekent het hout achter de potten, precies op hun maat. */
+function schilderKast() {
+  const { kast } = v;
+  const [B, H] = [kast?.clientWidth, kast?.clientHeight];
+  if (!B || v.kastMaat === `${B}|${H}`) return;
+  v.kastMaat = `${B}|${H}`;
+  const nul = kast.getBoundingClientRect();
+  const plek = (e) => { const r = e.getBoundingClientRect(); return { x: r.left - nul.left, y: r.top - nul.top, b: r.width, h: r.height }; };
+  const beeld = tekenKast(B, H, { dpr: Math.min(2, scherp()), donker: isDonker(), vakken: [...kast.querySelectorAll(".noten-pot")].map(plek), planken: plek(kast.querySelector(".noten-planken")) });
+  const doek = kast.querySelector(".noten-hout");
+  doek.width = beeld.width;
+  doek.height = beeld.height;
+  doek.getContext("2d").drawImage(beeld, 0, 0);
+}
+/** De muur met kluisjes, als achtergrond die zich herhaalt. */
+function schilderKluis() {
+  const dit = v;
+  kluisjes(Math.min(2, scherp()), isDonker()).toBlob((blob) => { if (v !== dit || !blob) return; v.muur = URL.createObjectURL(blob); v.achter.style.backgroundImage = `url("${v.muur}")`; });
 }
 
 function tikPot(soort) {
@@ -166,8 +197,7 @@ function openKluis() {
   navigator.vibrate?.([20, 60, 20]);
   zeg("Ah. U bent het.");
   Object.assign(v, { scherm: "open", id: null, betaalt: null, net: null });
-  const deur = el("div", "noten-deur");
-  deur.innerHTML = DEUR;
+  const deur = maakDeur();
   const klaar = () => {
     if (!v || v.kast !== kast) return;
     kast.remove();
@@ -181,7 +211,7 @@ function openKluis() {
   v.achter.prepend(deur);
   kast.classList.add("open");
   setTimeout(() => deur.classList.add("open"), 650);
-  setTimeout(klaar, 1900);
+  setTimeout(klaar, 2250);
 }
 
 /** Alles meteen weer uit beeld. */
@@ -198,7 +228,12 @@ function opzij() {
   else if (v.wegOm && Date.now() - v.wegOm > 60_000) opSlot();
 }
 
-const DEUR = `<svg viewBox="0 0 240 240" aria-hidden="true"><circle cx="120" cy="124" r="108" fill="rgba(0,0,0,0.28)"/><circle cx="120" cy="120" r="108" fill="#8b979c"/><circle cx="120" cy="120" r="98" fill="#aab5b8"/><circle cx="120" cy="120" r="76" fill="#97a3a7"/>${Array.from({ length: 12 }, (_, i) => `<circle cx="${120 + Math.cos((i * Math.PI) / 6) * 87}" cy="${120 + Math.sin((i * Math.PI) / 6) * 87}" r="5.5" fill="#6f7c81"/>`).join("")}<g class="wiel"><circle cx="120" cy="120" r="44" fill="none" stroke="#d9a53a" stroke-width="9"/>${[0, 60, 120].map((g) => `<path d="M120 62V178" stroke="#d9a53a" stroke-width="8" stroke-linecap="round" transform="rotate(${g} 120 120)"/>`).join("")}<circle cx="120" cy="120" r="15" fill="#b07d22"/></g></svg>`;
+/** De kluisdeur: een stalen muur met een rond gat, en de deur daarin. */
+function maakDeur() {
+  const { deur, wiel } = kluisdeur(Math.min(2, scherp()));
+  wiel.className = "wiel";
+  return el("div", "noten-deur", el("div", "noten-gat"), el("div", "noten-plaat", deur, wiel));
+}
 
 function begroet() {
   const open = o.stand().leningen.filter((l) => l.open);
@@ -250,9 +285,9 @@ function openBlad() {
   const klaar = alles.filter((l) => !l.open && l.id !== v.net);
   return [
     ...open.map(kaart),
-    !open.length && el("div", "noten-leeg", pot({ id: "leeg", bedrag: 1, terug: 0 }), el("p", "", "De pot is leeg en dat hoort zo. Gaan er eikels van de een naar de ander, dan schrijf je het hier op.")),
+    !open.length && el("div", "noten-leeg", pot({ id: "leeg", bedrag: 1, terug: 0 }), el("p", "", "De pot is leeg en dat hoort zo. Leent de een iets van de ander, dan schrijf je het hier op.")),
     knop(open.length ? "noten-gewoon noten-nieuw" : "noten-hoofd noten-nieuw", "Nieuwe afspraak", () => naar("nieuw")),
-    klaar.length > 0 && el("section", "noten-klaar", el("h2", "", "Klaar"), el("ul", "", ...klaar.map((l) => el("li", "", knop("", [el("b", "", eikels(l.bedrag)), el("span", "", `Van ${o.naamVan(l.gever)}, voor ${o.naamVan(l.lener)}${l.waarvoor ? `. ${hoofd(l.waarvoor)}` : ""}`), el("em", "", `klaar op ${datum(l.betalingen.at(-1)?.op || l.op, true)}`)], () => naar("contract", l.id)))))),
+    klaar.length > 0 && el("section", "noten-klaar", el("h2", "", "Klaar"), el("ul", "", ...klaar.map((l) => el("li", "", knop("", [el("b", "", eikels(l.bedrag)), el("span", "", `${wieVan(l)}${l.waarvoor ? `, voor ${l.waarvoor}` : ""}`), el("em", "", `klaar op ${datum(l.betalingen.at(-1)?.op || l.op, true)}`)], () => naar("contract", l.id)))))),
     el("div", "noten-voet", !o.stand().slot && el("p", "", "Dit is nog de volgorde van de fabriek. Kies er samen een."), knop("noten-stil", "Volgorde van de potten veranderen", () => naar("slot"))),
     o.lukt() === false && el("p", "noten-let-op", "De database doet even niet mee. Wat je invult staat nu alleen op dit apparaat."),
   ];
@@ -263,15 +298,15 @@ function kaart(l) {
   const klaar = !l.open;
   const wat = [l.waarvoor && hoofd(l.waarvoor), `${l.waarvoor ? "sinds" : "Sinds"} ${datum(l.op, true)}`].filter(Boolean).join(", ");
   const stand = el("div", "noten-stand",
-    el("span", "noten-label", klaar ? "Alles is terug" : "Nog terug"),
+    el("span", "noten-label", klaar ? `Alles is terug bij ${o.naamVan(l.gever)}` : `Nog terug naar ${o.naamVan(l.gever)}`),
     el("strong", "", eikels(klaar ? l.bedrag : l.open).split(" ")[0]), el("b", "", eikels(klaar ? l.bedrag : l.open).split(" ")[1]),
-    el("span", "", klaar ? "" : l.terug ? `${eikels(l.terug).split(" ")[0]} van de ${eikels(l.bedrag).split(" ")[0]} liggen er al.` : `De pot is nog leeg.`));
+    el("span", "", klaar ? "" : l.terug ? `${eikels(l.terug).split(" ")[0]} van de ${eikels(l.bedrag).split(" ")[0]} liggen er al.` : "De pot is nog leeg."));
   const lijst = l.betalingen.length > 0 && afschrift(l);
   return el("article", klaar ? "noten-kaart af" : "noten-kaart",
     el("h2", "", wieVan(l)), el("p", "noten-wat", wat),
     el("div", "noten-midden", pot(l), stand, klaar && el("span", "noten-stempel", "Klaar")),
-    !klaar && el("p", "noten-afspraak", afspraakZin(l.afspraak, eikels)),
-    v.betaalt === l.id && !klaar ? betaalVeld(l) : el("div", "noten-rij", !klaar && knop("noten-hoofd", "Er zijn eikels terug", () => { v.betaalt = l.id; vul(); v.inhoud.querySelector(".noten-betaal input")?.focus(); }), knop("noten-gewoon", "Overeenkomst", () => naar("contract", l.id))),
+    !klaar && el("p", "noten-afspraak", afspraakZin(l, o.naamVan, eikels)),
+    v.betaalt === l.id && !klaar ? betaalVeld(l) : el("div", "noten-rij", !klaar && knop("noten-hoofd", "Terugbetaling opschrijven", () => { v.betaalt = l.id; vul(); v.inhoud.querySelector(".noten-betaal input")?.focus(); }), knop("noten-gewoon", "Overeenkomst", () => naar("contract", l.id))),
     lijst);
 }
 
@@ -295,7 +330,7 @@ function betaalVeld(l) {
   };
   const vast = [l.afspraak?.soort === "maand" && l.afspraak.bedrag, 1000, 2500, 5000].filter((b, i, a) => b && b < l.open && a.indexOf(b) === i).slice(0, 3).sort((x, y) => x - y);
   const vorm = el("form", "noten-betaal",
-    Object.assign(el("label", "", "Hoeveel eikels zijn er terug?"), { htmlFor: "noten-bedrag" }),
+    Object.assign(el("label", "", `Hoeveel eikels gaf ${o.naamVan(l.lener)} terug aan ${o.naamVan(l.gever)}?`), { htmlFor: "noten-bedrag" }),
     el("div", "noten-geld", invoer, Object.assign(el("button", "noten-hoofd", "In de pot"), { type: "submit" })),
     fout,
     el("div", "noten-rij", ...vast.map((b) => knop("noten-gewoon", (b / 100).toLocaleString("nl-NL"), () => zet(b), eikels(b))), knop("noten-gewoon", "Alles", () => zet(l.open), `Alles, ${eikels(l.open)}`), knop("noten-stil", "Toch niet", () => { v.betaalt = null; vul(); })));
@@ -304,9 +339,9 @@ function betaalVeld(l) {
 }
 
 function afschrift(l) {
-  const blok = el("details", "noten-afschrift", el("summary", "", l.betalingen.length === 1 ? "Eén keer iets teruggekomen" : `${l.betalingen.length} keer iets teruggekomen`),
+  const blok = el("details", "noten-afschrift", el("summary", "", l.betalingen.length === 1 ? "Eén keer terugbetaald" : `${l.betalingen.length} keer terugbetaald`),
     el("ul", "", ...l.betalingen.toReversed().map((b) => el("li", "",
-      el("b", "", eikels(b.bedrag)), el("span", "", `${datum(b.op, true)}, door ${o.naamVan(b.door)}`),
+      el("span", "", el("b", "", eikels(b.bedrag)), ` op ${datum(b.op, true)}`, el("small", "", `Opgeschreven door ${o.naamVan(b.door)}`)),
       tweeKeer("Weghalen", "Echt weghalen?", () => { if (v.net === l.id) v.net = null; zeg("Doorgestreept."); o.bank.haalWeg(l.id, b.id); vul(); })))));
   blok.open = v.afschrift === l.id;
   blok.addEventListener("toggle", () => { if (blok.isConnected) v.afschrift = blok.open ? l.id : v.afschrift === l.id ? null : v.afschrift; });
@@ -339,8 +374,8 @@ function nieuwBlad() {
   const perMaand = geld();
   const dag = Object.assign(el("input"), { type: "date" });
   const extra = el("div");
-  const wie = groep("Van wie naar wie?", [[b, `Van ${o.naamVan(a)} naar ${o.naamVan(b)}`], [a, `Van ${o.naamVan(b)} naar ${o.naamVan(a)}`]], (w) => { keuze.lener = w; });
-  const hoe = groep("Hoe komt het terug?", [["vrij", "Zoals het uitkomt"], ["maand", "Elke maand"], ["datum", "Voor een datum"]], (s) => {
+  const wie = groep("Wie leent van wie?", [[b, `${o.naamVan(b)} leent van ${o.naamVan(a)}`], [a, `${o.naamVan(a)} leent van ${o.naamVan(b)}`]], (w) => { keuze.lener = w; });
+  const hoe = groep("Hoe wordt het terugbetaald?", [["vrij", "Zoals het uitkomt"], ["maand", "Elke maand"], ["datum", "Voor een datum"]], (s) => {
     keuze.soort = s;
     extra.replaceChildren(...(s === "maand" ? [veld("noten-maand", "Hoeveel eikels per maand?", perMaand)] : s === "datum" ? [veld("noten-dag", "Voor welke dag?", dag)] : []));
   });
@@ -349,17 +384,17 @@ function nieuwBlad() {
   fout.setAttribute("role", "alert");
   const vorm = el("form", "noten-vorm",
     el("h2", "", "Nieuwe afspraak"),
-    el("div", "noten-veld", el("span", "noten-kopje", "Van wie naar wie?"), wie),
+    el("div", "noten-veld", el("span", "noten-kopje", "Wie leent van wie?"), wie),
     veld("noten-hoeveel", "Hoeveel eikels? Eén eikel is één euro.", bedrag),
     veld("noten-waarvoor", "Waarvoor? Mag ook leeg.", waarvoor),
-    el("div", "noten-veld", el("span", "noten-kopje", "Hoe komt het terug?"), hoe, extra),
+    el("div", "noten-veld", el("span", "noten-kopje", "Hoe wordt het terugbetaald?"), hoe, extra),
     fout,
     el("div", "noten-rij", Object.assign(el("button", "noten-hoofd", "Maak de overeenkomst"), { type: "submit" }), knop("noten-stil", "Toch niet", () => naar("open"))));
   vorm.addEventListener("submit", (e) => {
     e.preventDefault();
     const mis = (tekst, waar) => { fout.textContent = tekst; waar?.focus(); };
     const c = centen(bedrag.value);
-    if (!keuze.lener) return mis("Kies eerst van wie ze komen.", wie.firstChild);
+    if (!keuze.lener) return mis("Kies eerst wie er van wie leent.", wie.firstChild);
     if (!c) return mis("Vul een aantal in, bijvoorbeeld 50 of 12,50.", bedrag);
     const afspraak = { soort: keuze.soort };
     if (keuze.soort === "maand" && !(afspraak.bedrag = centen(perMaand.value))) return mis("Vul in hoeveel er per maand terugkomen.", perMaand);
@@ -379,13 +414,11 @@ function contractBlad() {
   const l = lening(v.id);
   if (!l) { v.scherm = "open"; return openBlad(); }
   const klaar = !l.open;
-  const papier = el("div", "noten-papier");
-  papier.setAttribute("role", "img");
-  papier.setAttribute("aria-label", `Overeenkomst nummer ${l.nr}. ${wieVan(l)}, ${euro(l.bedrag)}. ${afspraakZin(l.afspraak)}`);
+  const papieren = [1, 2].map((blad) => { const vel = el("div", "noten-papier"); vel.setAttribute("role", "img"); vel.setAttribute("aria-label", blad === 1 ? `Overeenkomst nummer ${l.nr}. ${wieVan(l)}, ${euro(l.bedrag)}. ${afspraakZin(l, o.naamVan)}` : "Tweede blad, om bij te houden wat er terug is"); return vel; });
   const rij = el("div", "noten-rij", el("span", "noten-wacht", "Even schrijven…"));
   const id = l.id;
-  contractPlaat(l, o.naamVan, Math.min(1100, 520 * Math.min(2, devicePixelRatio || 1))).then((doek) => {
-    papier.prepend(doek);
+  contractPlaten(l, o.naamVan, Math.min(1100, 520 * Math.min(2, devicePixelRatio || 1))).then((doeken) => {
+    doeken.forEach((doek, i) => papieren[i].prepend(doek));
     return contractPdf(l, o.naamVan);
   }).then((blob) => {
     if (!v || v.id !== id || v.scherm !== "contract") return;
@@ -396,13 +429,14 @@ function contractBlad() {
     const deel = navigator.canShare?.({ files: [bestand] }) ? knop("noten-gewoon", "Delen", () => navigator.share({ files: [bestand], title: naam }).catch(() => {})) : Object.assign(el("a", "noten-gewoon", "Bewaar"), { href: v.pdf, download: naam });
     rij.replaceChildren(open, deel);
   }).catch((fout) => { console.warn(fout); rij.replaceChildren(el("p", "noten-fout", "De drukker wil niet. Probeer het nog een keer.")); });
-  if (klaar) papier.append(el("span", "noten-stempel", "Klaar"));
+  if (klaar) papieren[0].append(el("span", "noten-stempel", "Klaar"));
   const hokje = Object.assign(el("input"), { type: "checkbox", checked: Boolean(l.getekend), id: "noten-getekend" });
   hokje.addEventListener("change", () => { o.bank.teken(l.id, hokje.checked); zeg(hokje.checked ? "Mooi. Dan is het officieel." : "Dan wacht ik nog even."); });
   return [el("section", "noten-contract",
     el("div", "noten-kop", el("h2", "", `Overeenkomst ${String(l.nr).padStart(3, "0")}`), knop("noten-gewoon", "Terug", () => { begroet(); naar("open"); })),
-    papier, rij,
+    el("p", "noten-wie", wieVan(l)), papieren[0], rij,
     !klaar && Object.assign(el("label", "noten-vink", hokje, el("span", "", "Allebei getekend op papier")), { htmlFor: "noten-getekend" }),
+    papieren[1],
     el("div", "noten-rij noten-weg", tweeKeer("Weggooien", "Echt? Dan is hij voor allebei weg", () => { o.bank.gooiWeg(l.id); zeg("Weg is weg."); naar("open"); })))];
 }
 
@@ -425,7 +459,7 @@ function pot(l) {
   v.stuks.set(l.id, aantal);
   const r = toeval(`pot-${l.id}`);
   const plekken = Array.from({ length: VOL }, (_, i) => { const laag = Math.floor(i / 5); const k = i % 5; return { x: 66 + (k - 2) * 20.5 + (laag % 2 ? 4 : -4) + (r() - 0.5) * 5, y: 149 - laag * 11.6 - (k % 2) * 4.6 - r() * 2.4, scheef: (r() - 0.5) * 2.6 }; });
-  v.potten.set(l.id, { c: doek.getContext("2d"), dpr, aantal, van: was == null || o.rustig ? aantal : Math.min(was, aantal), t0: performance.now(), plekken, dicht: l.terug >= l.bedrag, af: false, naam: l.gever ? o.naamVan(l.gever) : "" });
+  v.potten.set(l.id, { c: doek.getContext("2d"), dpr, aantal, van: was == null || o.rustig ? aantal : Math.min(was, aantal), t0: performance.now(), plekken, dicht: l.terug >= l.bedrag, af: false, naam: l.gever ? `Voor ${o.naamVan(l.gever)}` : "" });
   return doek;
 }
 let eikelVel = null;
@@ -460,7 +494,7 @@ function tekenPot(q, t) {
   c.strokeStyle = "rgba(255, 255, 255, 0.75)"; c.lineWidth = 4; c.lineCap = "round"; c.beginPath(); c.moveTo(17, 66); c.lineTo(17, 128); c.stroke();
   c.lineWidth = 2.4; c.beginPath(); c.moveTo(116, 60); c.lineTo(116, 82); c.stroke();
   c.fillStyle = "rgba(215, 235, 230, 0.95)"; c.strokeStyle = "rgba(70, 105, 96, 0.75)"; c.lineWidth = 1.6; c.beginPath(); c.roundRect(25, 17, 82, 9, 4.5); c.fill(); c.stroke();
-  // Etiket: van wie de eikels zijn
+  // Etiket: voor wie de eikels zijn
   if (q.naam) {
     c.fillStyle = "#fbf6e8"; c.beginPath(); c.roundRect(29, 92, 74, 27, 4); c.fill();
     c.strokeStyle = "rgba(47, 93, 80, 0.6)"; c.lineWidth = 1; c.beginPath(); c.roundRect(32, 95, 68, 21, 2.5); c.stroke();
@@ -474,18 +508,23 @@ function tekenPot(q, t) {
 // De directeur achter de balie
 // ---------------------------------------------------------------------------
 
-const BALIE = 30; // zo hoog is het marmer onder hem
+const BALIE = 46; // zo hoog is de balie voor hem
 function meetBalie() {
   const { doek } = v;
   const [B, H] = [doek.clientWidth, doek.clientHeight];
   if (!B) return;
   const dpr = Math.min(3, devicePixelRatio || 1);
   if (v.B === B && v.H === H) return;
+  const vulling = getComputedStyle(blad.querySelector(".noten-balie"));
   doek.width = B * dpr;
   doek.height = H * dpr;
   const maat = klem((H - BALIE - 16) / 42, 2.4, 4.3);
   const x = klem(B * 0.24, 15 * maat, 220);
   Object.assign(v, { B, H, dpr, maat, x, vel: maakVel(66, 44, (p) => eekhoorn(p, 24, 0), { onder: 2, res: maat * dpr, korrel: 0.7 }) });
+  const beeld = zaal(B, H, { dpr, donker: isDonker(), x, maat, balie: BALIE, veilig: Math.max(0, parseFloat(vulling.paddingTop) - 74), vrij: [Math.max(parseFloat(vulling.paddingLeft) + 8, x + 33 * maat + 14), B - 74] });
+  v.achtergrond.width = beeld.width;
+  v.achtergrond.height = beeld.height;
+  v.achtergrond.getContext("2d").drawImage(beeld, 0, 0);
   Object.assign(v.directeur.style, { left: `${x - 13 * maat}px`, width: `${44 * maat}px`, top: `${H - BALIE - 40 * maat}px`, height: `${40 * maat}px` });
 }
 function lus(t) {

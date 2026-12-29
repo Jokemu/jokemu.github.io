@@ -36,6 +36,7 @@
   overscroll-behavior: contain;
   display: flex;
   flex-direction: column;
+  isolation: isolate;
   background: var(--vloer);
 }
 
@@ -44,14 +45,11 @@
 .noten-balie {
   position: relative;
   flex: none;
-  min-height: calc(env(safe-area-inset-top) + 226px);
-  padding: calc(env(safe-area-inset-top) + 70px) 14px 48px clamp(196px, 52%, 400px);
-  background:
-    linear-gradient(105deg, transparent 30%, rgba(120, 130, 130, 0.22) 31%, transparent 33% 62%, rgba(120, 130, 130, 0.18) 63%, transparent 66%) 0 100% / 100% 30px no-repeat,
-    linear-gradient(#f4f1ea, #d9d5cb) 0 100% / 100% 30px no-repeat,
-    repeating-linear-gradient(90deg, transparent 0 74px, var(--muur-diep) 74px 77px),
-    var(--muur);
-  box-shadow: 0 10px 16px -10px rgba(0, 0, 0, 0.5);
+  z-index: 3;
+  min-height: calc(env(safe-area-inset-top) + clamp(238px, 31dvh, 262px));
+  padding: calc(env(safe-area-inset-top) + 74px) 14px 84px clamp(196px, 52%, 400px);
+  background: #3f6d5e;
+  box-shadow: 0 8px 18px -6px rgba(0, 0, 0, 0.6);
 }
 
 .noten-doek {
@@ -104,43 +102,53 @@
 .noten-achter {
   position: relative;
   flex: 1 0 auto;
-  min-height: 470px;
+  min-height: 500px;
   overflow: hidden;
+  background: light-dark(#33493f, #16241f) 50% 0 / 480px 384px;
 }
 
 .noten-kast {
   position: absolute;
   inset: 0;
-  padding: 16px 14px calc(env(safe-area-inset-bottom) + 16px);
+  padding: 22px 16px calc(env(safe-area-inset-bottom) + 22px);
   display: flex;
   flex-direction: column;
   background: var(--hout);
-  box-shadow: inset 0 0 0 6px var(--hout-diep);
+}
+
+.noten-hout {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
 }
 
 .noten-kast.open {
   transform: translateX(-103%);
   transition: transform 0.95s cubic-bezier(0.6, 0, 0.3, 1);
+  box-shadow: 0 0 40px rgba(0, 0, 0, 0.7);
 }
 
 .noten-planken {
+  position: relative;
   flex: 1;
   width: 100%;
   max-width: 640px;
   max-height: 620px;
   margin: 0 auto;
   display: grid;
+  min-height: 0;
   grid-template-columns: repeat(2, minmax(0, 1fr));
-  grid-auto-rows: 1fr;
+  grid-auto-rows: minmax(0, 1fr);
 }
 
 .noten-pot {
   position: relative;
   padding: 10px 2px 0;
   border: 0;
-  border-bottom: 12px solid var(--hout-diep);
+  border-bottom: 12px solid transparent;
   border-radius: 0;
-  background: light-dark(#6a4a32, #33241a);
+  background: none;
   color: #fff8e8;
   display: flex;
   flex-direction: column;
@@ -150,21 +158,26 @@
 }
 
 .noten-pot canvas {
-  width: auto;
-  max-width: 100%;
-  height: clamp(104px, 17dvh, 168px);
+  flex: 0 1 172px;
+  width: 100%;
+  min-height: 0;
+  object-fit: contain;
+  object-position: 50% 100%;
 }
 
 .noten-pot span {
   position: absolute;
   bottom: 14px;
   max-width: calc(100% - 12px);
-  padding: 4px 9px 2px;
+  padding: 4px 10px 2px;
   border-radius: 3px;
   background: #fbf6e8;
   color: #2f3d36;
   font: 700 16px/1.15 var(--kop);
-  box-shadow: 0 2px 4px -1px rgba(0, 0, 0, 0.5);
+  box-shadow:
+    inset 0 0 0 1.5px #fbf6e8,
+    inset 0 0 0 2.5px rgba(168, 118, 31, 0.7),
+    0 2px 4px -1px rgba(0, 0, 0, 0.5);
 }
 
 .noten-pot:active canvas {
@@ -173,13 +186,18 @@
 
 .noten-bordje {
   width: fit-content;
-  margin: 16px auto 0;
-  padding: 8px 16px 6px;
+  position: relative;
+  margin: 26px auto 10px;
+  padding: 9px 24px 7px;
   border-radius: 4px;
-  background: #d9a53a;
+  background:
+    radial-gradient(circle at 10px 50%, #7a5313 2.4px, transparent 3px),
+    radial-gradient(circle at calc(100% - 10px) 50%, #7a5313 2.4px, transparent 3px),
+    linear-gradient(#ecc566, #cf9730);
   color: #3a2a10;
   font-size: 15px;
   font-weight: 600;
+  box-shadow: 0 2px 4px rgba(0, 0, 0, 0.45);
 }
 
 .noten-deur {
@@ -188,25 +206,53 @@
   z-index: 1;
   display: grid;
   place-items: center;
-  background: light-dark(#5f6c70, #2b3437);
+  perspective: 900px;
 }
 
-.noten-deur svg {
-  width: min(76%, 300px);
+.noten-deur > * {
+  grid-area: 1 / 1;
+  width: min(84vw, 340px);
+  aspect-ratio: 1;
 }
 
-.noten-deur .wiel {
-  transform-origin: 120px 120px;
+/* Het donker achter de deur, met staal eromheen tot de randen van de muur */
+.noten-gat {
+  border-radius: 50%;
+  background: radial-gradient(circle, rgba(255, 206, 120, 0.16), rgba(0, 0, 0, 0.4));
+  box-shadow:
+    inset 0 0 40px 10px rgba(0, 0, 0, 0.75),
+    0 0 0 10px #56656a,
+    0 0 0 1200px light-dark(#6e7f80, #344043);
+}
+
+.noten-plaat {
+  position: relative;
+  transform-origin: 2% 50%;
+}
+
+.noten-plaat canvas {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
 }
 
 .noten-deur.open .wiel {
-  transform: rotate(300deg);
-  transition: transform 0.8s cubic-bezier(0.5, 0, 0.3, 1);
+  transform: rotate(288deg);
+  transition: transform 0.7s cubic-bezier(0.5, 0, 0.3, 1);
+}
+
+.noten-deur.open .noten-plaat {
+  transform: rotateY(-112deg);
+  transition: transform 0.75s 0.65s cubic-bezier(0.5, 0, 0.3, 1);
 }
 
 .noten-deur.open {
   opacity: 0;
-  transition: opacity 0.35s 0.9s;
+  transform: scale(2.4);
+  transition:
+    opacity 0.3s 1.3s,
+    transform 0.6s 1.05s cubic-bezier(0.6, 0, 0.8, 0.5);
 }
 
 .noten-kast {
@@ -231,19 +277,25 @@
 .noten-inhoud h2 {
   margin: 0;
   font: 700 27px/1.1 var(--kop);
+  font-variant-numeric: lining-nums;
   outline: none;
 }
 
 .noten-kaart,
 .noten-vorm,
-.noten-contract {
+.noten-contract,
+.noten-leeg,
+.noten-klaar {
   display: flex;
   flex-direction: column;
   gap: 14px;
   padding: 18px 16px 16px;
   border-radius: 12px;
   background: var(--vel);
-  box-shadow: 0 10px 24px -18px rgba(20, 30, 25, 0.8);
+  box-shadow:
+    inset 0 0 0 5px var(--vel),
+    inset 0 0 0 6px var(--streep),
+    0 12px 22px -8px rgba(0, 0, 0, 0.6);
 }
 
 .noten-wat {
@@ -456,14 +508,15 @@
   font-size: 15.5px;
 }
 
-.noten-afschrift li span {
+.noten-afschrift li > span {
   flex: 1;
-  color: var(--zacht);
-  line-height: 1.3;
+  line-height: 1.35;
 }
 
-.noten-afschrift li b {
-  flex: none;
+.noten-afschrift li small {
+  display: block;
+  color: var(--zacht);
+  font-size: 14.5px;
 }
 
 .noten-stempel {
@@ -482,23 +535,35 @@
 .noten-midden .noten-stempel {
   top: auto;
   right: 0;
-  bottom: -4px;
+  bottom: -24px;
   transform: rotate(-9deg);
   animation: noten-stempel 0.35s 2.2s cubic-bezier(0.4, 0, 0.9, 0.6) backwards;
 }
 
 .noten-leeg {
-  display: flex;
+  flex-direction: row;
   align-items: center;
   gap: 18px;
-  padding: 4px;
 }
 
 .noten-klaar {
-  display: flex;
-  flex-direction: column;
   gap: 8px;
-  margin-top: 8px;
+}
+
+/* Van koper, want hij hangt los op de muur */
+.noten-inhoud > .noten-nieuw {
+  flex: none;
+  min-height: 52px;
+  background: linear-gradient(#ecc566, #cf9730);
+  color: #33240c;
+  box-shadow:
+    inset 0 1px 0 rgba(255, 255, 255, 0.5),
+    0 8px 16px -8px rgba(0, 0, 0, 0.7);
+}
+
+.noten-wie {
+  margin-top: -8px !important;
+  font-weight: 600;
 }
 
 .noten-klaar li button {
@@ -530,10 +595,17 @@
   display: flex;
   flex-direction: column;
   align-items: center;
-  margin-top: 6px;
-  color: var(--zacht);
+  padding: 14px 16px 6px;
+  border-radius: 12px;
+  background: rgba(14, 28, 23, 0.86);
+  color: #e6efe8;
   font-size: 15px;
   text-align: center;
+  text-wrap: balance;
+}
+
+.noten-voet .noten-stil {
+  color: inherit;
 }
 
 .noten-let-op {
@@ -549,6 +621,7 @@
   align-items: center;
   justify-content: space-between;
   gap: 12px;
+  padding-right: 46px; /* daar staat het kruisje */
 }
 
 .noten-papier {
@@ -626,7 +699,13 @@
   grid-template-columns: repeat(3, minmax(0, 1fr));
 }
 
+.klein .noten-pot {
+  border-bottom-color: var(--hout);
+  background: light-dark(#6a4a32, #33241a);
+}
+
 .klein .noten-pot canvas {
+  flex: none;
   height: 96px;
 }
 
@@ -668,6 +747,10 @@
 
   .noten-balie {
     padding-left: 380px;
+  }
+
+  .noten-kop {
+    padding-right: 0;
   }
 }
 
