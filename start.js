@@ -14,7 +14,7 @@ import { db, naamVan, GEBRUIKERS } from "./gedeeld/firebase.js";
 import { koppelInlogformulier, bijInlogWijziging, uitloggen } from "./gedeeld/inloggen.js";
 import { laatstBezocht, tijdVan, laatsteReactieVan } from "./gedeeld/nieuw.js?v=202612202330";
 import { volgLijstjes } from "./gedeeld/lijstjes.js?v=3";
-import { magZien } from "./gedeeld/proef.js?v=2";
+import { magZien } from "./gedeeld/proef.js?v=3";
 import { maakDorpTegel } from "./dorp/tegel.js?v=33";
 import * as garage from "./beginscherm/garage.js?v=7";
 import * as tegels from "./beginscherm/tegels.js?v=7";

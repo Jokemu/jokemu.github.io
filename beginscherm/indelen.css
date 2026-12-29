@@ -1,8 +1,10 @@
 /* Tegels indelen (indelen.js): slepen, hoekjes en de balk onderin. */
 
-/* Een tegel die je over de rand sleept maakt de pagina niet groter */
+/* Een tegel die je over de rand sleept maakt de pagina niet groter. En de browser mag niet zelf meescrollen als er tegels
+   verschuiven, want dan springt de tegel die je aanpast uit beeld. */
 .deelt-in {
   overflow-x: clip;
+  overflow-anchor: none;
 }
 
 .deelt-in .oud {
