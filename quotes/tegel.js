@@ -96,7 +96,7 @@ export function tegelSvg({ hoek, plaatje }) {
     <g transform="translate(191 9) scale(-1 1)">${versiering}</g>
     <g transform="translate(9 191) scale(1 -1)">${versiering}</g>
     <g transform="translate(191 191) scale(-1 -1)">${versiering}</g>
-    <g transform="translate(100 38)">${PLAATJES[plaatje]}</g>
+    <g class="tegel-plaatje" transform="translate(100 38)">${PLAATJES[plaatje]}</g>
     <ellipse cx="62" cy="40" rx="44" ry="16" fill="#fff" opacity=".35" transform="rotate(-24 62 40)" />
   </svg>`;
 }

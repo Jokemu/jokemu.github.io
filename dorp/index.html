@@ -22,13 +22,13 @@
       href="https://fonts.googleapis.com/css2?family=Caveat:wght@700&family=Inter:wght@500&family=Overpass:wght@400;600;700;800&display=swap"
     />
     <link rel="stylesheet" href="../gedeeld/glas.css?v=1" />
-    <link rel="stylesheet" href="../gedeeld/terug.css?v=2" />
-    <script type="module" src="../gedeeld/terug.js?v=1"></script>
-    <link rel="stylesheet" href="dorp.css?v=11" />
+    <link rel="stylesheet" href="../gedeeld/terug.css?v=3" />
+    <script type="module" src="../gedeeld/terug.js?v=2"></script>
+    <link rel="stylesheet" href="dorp.css?v=12" />
     <link rel="stylesheet" href="spel/spel.css?v=1" />
     <link rel="stylesheet" href="../gedeeld/offline.css?v=1" />
     <script type="module" src="../gedeeld/offline.js?v=1"></script>
-    <script type="module" src="dorp.js?v=36"></script>
+    <script type="module" src="dorp.js?v=37"></script>
   </head>
 
   <body>
@@ -39,15 +39,18 @@
         id="doek"
         tabindex="0"
         role="img"
-        aria-label="Het dorp. Pijltjestoetsen om te lopen; alles wat er staat vind je ook onder Dorpsnieuws."
+        aria-label="Het dorp. Pijltjestoetsen om te lopen; alles wat er staat vind je ook op de plattegrond."
       ></canvas>
 
       <header class="kop">
         <div class="kop-rij">
           <a class="terug papier" href="../">← Terug</a>
-          <button class="knop-nieuws papier" id="knop-nieuws" type="button">
-            Dorpsnieuws <b id="nieuws-aantal" hidden></b>
-          </button>
+          <div class="kop-knoppen">
+            <button class="knop-nieuws papier" id="knop-kaart" type="button">Plattegrond</button>
+            <button class="knop-nieuws papier" id="knop-nieuws" type="button">
+              Nieuws <b id="nieuws-aantal" hidden></b>
+            </button>
+          </div>
         </div>
         <div class="plaatsnaam">
           <div>
@@ -104,7 +107,43 @@
       </section>
     </div>
 
-    <!-- Dorpsnieuws: wat er bij kwam, en alles wat er staat -->
+    <!-- De plattegrond: alles wat er staat, en je bent er met één tik (plattegrond.js) -->
+    <div class="achtergrond" id="plattegrond-achtergrond" hidden></div>
+    <section class="blad papier" id="plattegrond" hidden aria-labelledby="plattegrond-titel">
+      <button class="sluiten" type="button" data-sluit aria-label="Sluiten">
+        <svg width="16" height="16" viewBox="0 0 16 16" aria-hidden="true">
+          <path
+            d="M3 3l10 10M13 3L3 13"
+            stroke="currentColor"
+            stroke-width="1.6"
+            stroke-linecap="round"
+          />
+        </svg>
+      </button>
+      <h2 id="plattegrond-titel">Plattegrond</h2>
+      <div id="plattegrond-vak"></div>
+    </section>
+
+    <!-- Het bouwterrein: alle plannen zonder datum -->
+    <div class="achtergrond" id="terrein-achtergrond" hidden></div>
+    <section class="blad papier" id="terrein" hidden aria-labelledby="terrein-titel">
+      <button class="sluiten" type="button" data-sluit aria-label="Sluiten">
+        <svg width="16" height="16" viewBox="0 0 16 16" aria-hidden="true">
+          <path
+            d="M3 3l10 10M13 3L3 13"
+            stroke="currentColor"
+            stroke-width="1.6"
+            stroke-linecap="round"
+          />
+        </svg>
+      </button>
+      <h2 id="terrein-titel">Het bouwterrein</h2>
+      <p id="terrein-tekst"></p>
+      <div class="plattegrond-raster" id="terrein-raster"></div>
+      <a class="link" href="../kaart/">Naar de kaart</a>
+    </section>
+
+    <!-- Dorpsnieuws: wat er bij kwam -->
     <div class="achtergrond" id="nieuws-achtergrond" hidden></div>
     <section class="blad papier" id="nieuws" hidden aria-labelledby="nieuws-titel">
       <button class="sluiten" type="button" data-sluit aria-label="Sluiten">
@@ -123,8 +162,6 @@
       <p class="leeg" id="nieuws-leeg" hidden>
         Nog niks gebeurd. Vink een klus af, hang een briefje op of beantwoord de kip.
       </p>
-      <h3>Wat er staat</h3>
-      <div class="register" id="register"></div>
       <p class="bron">
         Het weer is van <span id="weer-plek"></span>, via
         <a href="https://open-meteo.com/" rel="noopener">Open-Meteo</a>.

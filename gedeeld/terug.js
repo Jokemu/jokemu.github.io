@@ -4,6 +4,7 @@
 // glazen knop overheen. Zonder dit bestand werkt de gewone knop nog steeds.
 
 import { maakGlas } from "./glas.js?v=1";
+import "./zweven.js?v=1";
 
 const gewoon = document.querySelector("a.terug");
 if (gewoon) begin();

@@ -37,6 +37,7 @@
   transition:
     color 0.25s,
     background-color 0.25s,
+    translate 0.3s cubic-bezier(0.3, 0, 0.2, 1),
     transform 0.5s linear(0, 0.42 10%, 1.12 26%, 1.16 32%, 0.97 52%, 0.98 58%, 1.005 78%, 1);
   -webkit-tap-highlight-color: transparent;
   touch-action: manipulation;
@@ -61,6 +62,22 @@
   stroke-linejoin: round;
 }
 
+/* Zolang je naar beneden leest gaan de zwevende knoppen opzij (zweven.js) */
+.leest .terug-glas {
+  translate: 0 calc(-80px - env(safe-area-inset-top));
+}
+
+/* Op een breed scherm staat de knop onderin naast de tekst, dan mag hij blijven */
+@media (max-width: 999px) {
+  :root :is(.fab, .knop-nieuw) {
+    transition: translate 0.3s cubic-bezier(0.3, 0, 0.2, 1);
+  }
+
+  .leest:not(.onderaan) :is(.fab, .knop-nieuw) {
+    translate: 0 calc(110px + env(safe-area-inset-bottom));
+  }
+}
+
 @media print {
   .terug-glas {
     display: none;
@@ -68,7 +85,7 @@
 }
 
 @media (prefers-reduced-motion: reduce) {
-  .terug-glas {
+  :root :is(.terug-glas, .fab, .knop-nieuw) {
     transition: none;
   }
 }

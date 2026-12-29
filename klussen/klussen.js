@@ -111,6 +111,7 @@ const LAMP = {
   4: '<circle cx="12" cy="12" r="6"/><path d="M10.5 15V9h2a1.8 1.8 0 0 1 0 3.6h-2M4.5 6.5a9.5 9.5 0 0 0 0 11M19.5 6.5a9.5 9.5 0 0 1 0 11"/>',
 };
 const lamp = (p) => `<svg viewBox="0 0 24 24" aria-hidden="true">${LAMP[p] || LAMP[4]}</svg>`;
+const VINK = '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="m6 12.5 4 4L18 8"/></svg>';
 const WIE = ["Zelf", "Garage", "Zelf of garage"];
 const VIEWS = ["uitleg", "nodig", "comfort", "esthetisch"];
 const $ = (id) => document.getElementById(id);
@@ -146,7 +147,9 @@ let openId = null,
   confirmId = null,
   editId = null,
   popId = null,
-  lastDel = null,
+  netKlaar = new Set(), // net afgevinkt, staat nog even op zijn oude plek
+  klaarOpen = new Set(), // bij welke soort het lijstje met klaar openstaat
+  herstel = null,
   swept = false,
   toastT,
   uxShown = false;
@@ -311,23 +314,38 @@ breed.addEventListener("change", () => render());
 
 function lijstHtml(soort) {
   const k = stats(soort);
-  const list = items
-    .filter((i) => i.soort === soort)
+  const alle = items.filter((i) => i.soort === soort);
+  // Net afgevinkt blijft nog even staan, daarna gaat het naar het lijstje onderaan
+  const af = (i) => i.klaar && !netKlaar.has(i.id);
+  const list = alle
+    .filter((i) => !af(i))
     .sort(
       (a, b) =>
-        a.prio - b.prio ||
-        (a.klaar ? 1 : 0) - (b.klaar ? 1 : 0) ||
-        (a.volgorde || 0) - (b.volgorde || 0),
+        a.prio - b.prio || (a.volgorde || 0) - (b.volgorde || 0),
     );
   let h = `<div class="lh"><h2>${soort}</h2><span>${k.n - k.d ? `${k.n - k.d} te gaan · ` : ""}${k.d} klaar</span></div>`;
-  if (!list.length) h += `<p class="msg">Nog niks bij ${soort}. Tik op <b>+ Nieuwe klus</b>.</p>`;
+  if (!alle.length) h += `<p class="msg">Nog niks bij ${soort}. Tik op <b>+ Nieuwe klus</b>.</p>`;
+  else if (!list.length) h += `<p class="msg">Alles van ${soort} is klaar.</p>`;
   let cur = 0;
   for (const i of list) {
     if (i.prio !== cur) {
       cur = i.prio;
       const g = list.filter((x) => x.prio === cur);
-      h += `<h3 class="grp" style="--c:${PC[cur] || "#999"}"><span class="lamp">${lamp(cur)}</span>${PRIO[cur] || "Overig"}<em>${g.filter((x) => x.klaar).length} van ${g.length}</em></h3>`;
+      h += `<h3 class="grp" style="--c:${PC[cur] || "#999"}"><span class="lamp">${lamp(cur)}</span>${PRIO[cur] || "Overig"}<em>${g.length}</em></h3>`;
     }
+    h += klusHtml(i);
+  }
+  const klaar = alle.filter(af).sort((a, b) => (b.klaarOp || 0) - (a.klaarOp || 0));
+  if (klaar.length) {
+    const open = klaarOpen.has(soort);
+    h += `<button class="klaarkop" data-klaar="${soort}" aria-expanded="${open}"><span class="lamp">${VINK}</span>Klaar<em>${klaar.length}</em><svg class="pijl" viewBox="0 0 24 24" aria-hidden="true"><path d="m6 9 6 6 6-6" /></svg></button>`;
+    if (open) h += klaar.map(klusHtml).join("");
+  }
+  return h;
+}
+
+/** Eén klus, met zijn details als hij openstaat. */
+function klusHtml(i) {
     const open = openId === i.id,
       id = esc(i.id);
     const by =
@@ -335,7 +353,7 @@ function lijstHtml(soort) {
         ? `Afgevinkt door ${esc(nm(i.klaarDoor))}${i.klaarOp ? " · " + when(i.klaarOp) : ""}`
         : "";
     const m = [i.kosten, i.wie, veilig(i.link) ? "link" : ""].filter(Boolean).map(esc).join(" · ");
-    h += `<div class="it${i.klaar ? " done" : ""}${popId === i.id ? " pop" : ""}">
+    return `<div class="it${i.klaar ? " done" : ""}${popId === i.id ? " pop" : ""}" data-klus="${id}">
    <button class="chk" data-chk="${id}" aria-label="${i.klaar ? "Weer openzetten" : "Afvinken"}: ${esc(i.titel)}"><span></span></button>
    <button class="bd" data-open="${id}" aria-expanded="${open}"><span class="t">${esc(i.titel)}</span>${m ? `<span class="m">${m}</span>` : ""}${by ? `<span class="by">${by}</span>` : ""}</button>
    ${
@@ -345,8 +363,22 @@ function lijstHtml(soort) {
        : ""
    }
   </div>`;
-  }
-  return h;
+}
+
+/** Laat een klus die je net afvinkte na een tel inklappen, en zet hem dan bij Klaar. */
+function ruimOp(id) {
+  setTimeout(() => {
+    if (!netKlaar.has(id)) return;
+    const rij = document.querySelector(`[data-klus="${CSS.escape(id)}"]`);
+    const klaar = () => {
+      netKlaar.delete(id);
+      if (!netKlaar.size) render();
+    };
+    if (!rij || reduce) return klaar();
+    rij.style.overflow = "hidden";
+    rij.animate([{ height: `${rij.offsetHeight}px`, opacity: 1 }, { height: 0, opacity: 0 }], { duration: 320, easing: "ease-in-out", fill: "forwards" });
+    setTimeout(klaar, 330);
+  }, 1400);
 }
 function go(v) {
   if (v !== "uitleg") markeer();
@@ -459,11 +491,23 @@ $("main").addEventListener("click", (e) => {
       now = Date.now();
     Object.assign(i, { klaar: k, klaarDoor: k && me ? me.id : null, klaarOp: k ? now : null });
     popId = k ? i.id : null;
-    const n = { ...i };
-    delete n.id;
+    if (k) netKlaar.add(i.id), ruimOp(i.id);
+    else netKlaar.delete(i.id);
+    const { id, ...n } = i;
     render();
-    save(d.chk, n);
-    if (k) toast("Klaar! Er hangt een vlaggetje bij in het dorp.");
+    save(id, n);
+    if (k) {
+      herstel = () => {
+        netKlaar.delete(id);
+        save(id, { ...n, klaar: false, klaarDoor: null, klaarOp: null });
+      };
+      toast("Klaar! Er hangt een vlaggetje bij in het dorp.", true);
+    }
+    return;
+  }
+  if (d.klaar) {
+    if (!klaarOpen.delete(d.klaar)) klaarOpen.add(d.klaar);
+    render();
     return;
   }
   if (d.open) {
@@ -489,7 +533,8 @@ $("main").addEventListener("click", (e) => {
   if (d.delok) {
     const i = items.find((x) => x.id === d.delok);
     if (!i) return;
-    lastDel = { ...i };
+    const { id, ...oud } = i;
+    herstel = () => save(id, oud);
     confirmId = openId = null;
     B.remove(i.id)
       .then(() => toast("Klus weggehaald", true))
@@ -497,12 +542,8 @@ $("main").addEventListener("click", (e) => {
   }
 });
 $("undo").addEventListener("click", () => {
-  if (!lastDel) return;
-  const d = { ...lastDel },
-    id = d.id;
-  delete d.id;
-  save(id, d);
-  lastDel = null;
+  herstel?.();
+  herstel = null;
   $("toast").hidden = true;
 });
 async function seed() {

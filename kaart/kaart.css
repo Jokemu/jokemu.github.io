@@ -156,11 +156,14 @@ body:not(.breed):has(#blad:not([hidden])) .land {
   position: absolute;
   z-index: 2;
   inset: 0 0 auto;
-  padding: calc(env(safe-area-inset-top) + 14px) 14px 22px;
+  padding: calc(env(safe-area-inset-top) + 12px) 14px 11px;
   display: flex;
   align-items: center;
   gap: 12px;
-  background: linear-gradient(var(--k-zee) 78%, transparent);
+  /* Dicht, met een rand: de namen op de kaart schuiven er netjes achter weg */
+  background: var(--k-zee);
+  border-bottom: 1px solid var(--rand);
+  box-shadow: 0 6px 14px -10px rgba(59, 51, 38, 0.55);
   pointer-events: none;
 }
 
@@ -1087,6 +1090,8 @@ textarea.veld {
   flex-wrap: wrap;
   row-gap: 14px;
   background: none;
+  border: 0;
+  box-shadow: none;
 }
 
 .breed .kop-titel {
