@@ -15,13 +15,18 @@ const draai = (p, x, y, hoek, teken, maat = 1) => { p.c.save(); p.c.translate(x,
 const vlam = (p, x, y, m = 1) => { p.vorm("#f3a63b", (c) => { c.moveTo(x, y - 8 * m); c.quadraticCurveTo(x + 3.6 * m, y - 2.6 * m, x, y); c.quadraticCurveTo(x - 3.6 * m, y - 2.6 * m, x, y - 8 * m); }, { diep: 0.2, rand: 0 }); p.vorm("#fff0b8", (c) => { c.moveTo(x, y - 5 * m); c.quadraticCurveTo(x + 1.7 * m, y - 1.8 * m, x, y - 0.6 * m); c.quadraticCurveTo(x - 1.7 * m, y - 1.8 * m, x, y - 5 * m); }, PLAT); };
 const glans = (p, x, y, r, kleur = "255, 214, 130") => { const g = p.c.createRadialGradient(x, y, 0, x, y, r); g.addColorStop(0, `rgba(${kleur}, 0.6)`); g.addColorStop(1, `rgba(${kleur}, 0)`); p.c.fillStyle = g; p.c.fillRect(x - r, y - r, r * 2, r * 2); };
 
-/** Een wijnglas met de voet op (x, y). */
-const glas = (p, x, y, m = 0.72) => draai(p, x, y, 0, (q) => {
-  q.vorm("rgba(222, 234, 236, 0.92)", (c) => { c.moveTo(-5, -22); c.quadraticCurveTo(-5, -10, 0, -9); c.quadraticCurveTo(5, -10, 5, -22); c.closePath(); }, { diep: 0.5 });
-  q.vorm("#a5303a", (c) => { c.moveTo(-4.4, -17); c.quadraticCurveTo(-4, -10.6, 0, -10); c.quadraticCurveTo(4, -10.6, 4.4, -17); c.closePath(); }, PLAT);
-  q.blok("#dbe6e8", -0.7, -9, 1.4, 9, PLAT);
-  el(q, "#dbe6e8", 0, 0.4, 4.4, 1.3, { diep: 0.4 });
+/** Een strik van rood lint. */
+const strik = (p, x, y, m) => { for (const d of [-1, 1]) { p.veel("#a62722", [[x, y], [x + d * 2.6 * m, y + 3.4 * m], [x + d * 1.2 * m, y + 3.8 * m]], { diep: 0.2, rand: 0 }); p.vorm("#d23b33", (c) => { c.moveTo(x, y); c.bezierCurveTo(x + d * 1.6 * m, y - 3.4 * m, x + d * 4.8 * m, y - 2.8 * m, x + d * 4.4 * m, y - 0.4 * m); c.bezierCurveTo(x + d * 4 * m, y + 1.4 * m, x + d * 1.6 * m, y + 1 * m, x, y); }, { diep: 0.35, rand: 0.3 }); } p.bol("#a62722", x, y, 0.9 * m, { diep: 0.2 }); };
+/** Bessen aan een takje, en een kerstster, plat op stof gedrukt. */
+const takje = (p, x, y, hoek) => draai(p, x, y, hoek, (q) => { q.lijn("#6f8168", 0.6, [[-8, 0], [8, -1]]); for (const [a, b, h] of [[-5, 0, -0.9], [-1, -0.4, 2.2], [3, -0.6, -0.8]]) draai(q, a, b, h, (r) => r.vorm("#7d9075", (c) => c.ellipse(0, -3, 1.3, 3, 0, 0, ROND), PLAT)); for (const [a, b] of [[7, -3.4], [9.4, -1.4], [6.4, 1.6], [9, 1.6]]) q.bol("#c23a34", a, b, 1.15, PLAT); });
+const kerstster = (p, x, y, m, hoek) => draai(p, x, y, hoek, (q) => {
+  for (const h of [0.5, 2.7, 4.6]) draai(q, 0, 0, h, (r) => r.vorm("#4f6350", (c) => { c.moveTo(0, -2); c.quadraticCurveTo(-4, -7, 0, -12); c.quadraticCurveTo(4, -7, 0, -2); }, PLAT));
+  for (const [n, lang, kleur, start] of [[6, 8.6, "#b52f2f", 0], [5, 5.6, "#d2483f", 0.5]]) for (let k = 0; k < n; k++) draai(q, 0, 0, start + (k / n) * ROND, (r) => r.vorm(kleur, (c) => { c.moveTo(0, 0); c.quadraticCurveTo(-lang * 0.42, -lang * 0.5, 0, -lang); c.quadraticCurveTo(lang * 0.42, -lang * 0.5, 0, 0); }, PLAT));
+  for (const [a, b] of [[-0.9, 0], [0.9, 0.3], [0, -0.9]]) q.bol("#e9c25c", a, b, 0.7, PLAT);
 }, m);
+/** Waar de borden staan. */
+const BORDEN = [36, 68, 137, 169];
+
 const boompje = (p, x, y, m, kleur = "#3f7550") => { for (const [h, b] of [[0, 17], [-13, 14], [-25, 10.6]]) p.veel(kleur, [[x - b * m, y + h * m], [x, y + (h - 21) * m], [x + b * m, y + h * m]], { diep: 0.7 }); };
 const cadeau = (p, x, y, b, h, kleur, lint) => { p.blok(kleur, x, y - h, b, h, { diep: 0.8 }); p.blok(lint, x + b / 2 - 1.6, y - h, 3.2, h, PLAT); p.blok(lint, x, y - h * 0.62, b, 2.8, PLAT); for (const d of [-1, 1]) el(p, lint, x + b / 2 + d * 3.6, y - h - 1.8, 3.6, 2, { scheef: d * -0.4, diep: 0.4 }); };
 const doos = (p, x, y, b, h, tint = "#c69a63") => { p.blok(tint, x, y - h, b, h, { diep: 0.9 }); p.c.fillStyle = "rgba(90, 55, 20, 0.22)"; p.c.fillRect(x, y - h + 6, b, 0.8); p.blok("#e6d3a8", x + b / 2 - 3, y - h, 6, h * 0.42, { diep: 0.2, rand: 0.2 }); };
@@ -33,26 +38,66 @@ const blad = (p, x, y, hoek, m, kleur = "#4f8a5b") => draai(p, x, y, hoek, (q) =
 const FEL = ["#d5523c", "#efb83e", "#4f86b8", "#5d9b6b", "#e58a4a", "#a583c4"];
 
 export const PLATEN = {
-  // ------------------------------------------------------------------------- een tafel die gedekt wordt
+  // ------------------------------------------------------------------------- een kersttafel die gedekt wordt
   tafel: {
     naam: "Gedekte tafel",
-    magneet: (p) => { el(p, "#f7f3e8", 0, 0, 12, 12, { diep: 1 }); el(p, "#e4dccb", 0, 0, 8, 8, PLAT); for (const [x, t] of [[-17, 1], [17, 0]]) { p.blok("#9aa5a8", x - 1.2, -12, 2.4, 25, { rond: 1.2, diep: 0.8 }); if (t) for (const d of [-2.6, 0, 2.6]) p.blok("#9aa5a8", x + d - 0.6, -15, 1.2, 8, { rond: 0.6, diep: 0.3 }); else el(p, "#9aa5a8", x, -10, 2.4, 6, { diep: 0.4 }); } },
+    magneet: (p) => {
+      for (const x of [-18, 18]) p.blok("#d9a53a", x - 1.2, -11, 2.4, 25, { rond: 1.2, diep: 0.8 });
+      for (const d of [-2.4, 0, 2.4]) p.blok("#d9a53a", -18 + d - 0.6, -15, 1.2, 8, { rond: 0.6, diep: 0.3 });
+      el(p, "#d9a53a", 18, -10, 2.8, 5.4, { diep: 0.4 });
+      el(p, "#46504b", 0, 0, 13, 13, { diep: 1, rand: 0.5 }); el(p, "#36403b", 0, 0, 9.6, 9.6, PLAT);
+      draai(p, 0, 0, -0.12, (q) => { q.blok("#fffaf0", -8.6, -5.4, 17.2, 10.8, { rond: 0.8, diep: 0.5 }); q.blok("#c0302b", -1.2, -5.4, 2.4, 10.8, PLAT); strik(q, 0, -0.6, 1.5); });
+    },
     altijd: (p) => {
-      p.vorm("#efe7d8", (c) => { c.moveTo(14, -50); c.lineTo(186, -50); c.lineTo(192, -10); for (let i = 0; i < 9; i++) c.quadraticCurveTo(192 - i * 20.5 - 10.2, -1, 192 - (i + 1) * 20.5, -10); c.closePath(); }, { diep: 1.2 });
-      p.veel("#fbf7ee", [[24, -64], [176, -64], [188, -48], [12, -48]], { diep: 0.7 });
-      for (const x of [44, 84, 126, 160]) { p.c.fillStyle = "rgba(110, 90, 60, 0.09)"; p.c.beginPath(); p.c.moveTo(x, -48); p.c.lineTo(x + 7, -48); p.c.lineTo(x + 11, -9); p.c.lineTo(x - 3, -9); p.c.fill(); }
+      const kleed = (c) => { c.moveTo(24, -54); c.lineTo(176, -54); c.lineTo(191, -36); c.lineTo(196, -5); c.quadraticCurveTo(100, 1, 4, -5); c.lineTo(9, -36); c.closePath(); };
+      p.vorm("#f3ead6", kleed, { diep: 1.2 });
+      p.c.save(); p.c.beginPath(); kleed(p.c); p.c.clip();
+      for (const [x, y, m, h] of [[26, -19, 1.05, 0.2], [66, -12, 0.95, 1.1], [103, -22, 1.1, 0.5], [140, -11, 0.95, 0.1], [178, -20, 1.05, 0.8]]) kerstster(p, x, y, m, h);
+      for (const [x, y, h] of [[46, -27, 0.5], [84, -28, 2.6], [122, -6, 0.3], [160, -28, 2.4], [8, -9, 0.1], [45, -4, 2.9]]) takje(p, x, y, h);
+      p.c.scale(1, 0.5); for (const [x, y, m] of [[50, -97, 0.6], [100, -82, 0.6], [152, -98, 0.6], [22, -80, 0.6], [180, -80, 0.6]]) kerstster(p, x, y, m, x); p.c.restore();
+      p.c.fillStyle = "rgba(90, 60, 30, 0.14)"; p.c.fillRect(9, -36.4, 182, 1.3);
+      for (const x of [36, 88, 146]) { p.c.fillStyle = "rgba(90, 60, 30, 0.07)"; p.c.beginPath(); p.c.moveTo(x, -35); p.c.lineTo(x + 7, -35); p.c.lineTo(x + 9, -3); p.c.lineTo(x - 5, -3); p.c.fill(); }
     },
     delen: [
-      [8, (p) => { for (let i = 0; i < 9; i++) { const [x, y] = [14 + i * 21.5, -118 + Math.sin((i / 8) * Math.PI) * 14]; if (i) p.lijn("#5b4a3a", 0.8, [[x - 21.5, -118 + Math.sin(((i - 1) / 8) * Math.PI) * 14], [x, y]]); p.veel(FEL[i % 6], [[x - 5, y], [x + 5, y], [x, y + 12]], { diep: 0.5 }); } }],
-      [0, (p) => { p.veel("#b0392e", [[88, -64], [112, -64], [116, -48], [84, -48]], { diep: 0.2 }); p.veel("#b0392e", [[84, -48], [116, -48], [118, -16], [100, -10], [82, -16]], { diep: 0.5 }); }],
-      [6, (p) => { p.vorm("#6d8fa8", (c) => { c.moveTo(146, -70); c.lineTo(168, -70); c.quadraticCurveTo(166, -60, 157, -60); c.quadraticCurveTo(148, -60, 146, -70); }, { diep: 0.7 }); for (const [x, y] of [[150, -71], [156, -72], [162, -71], [153, -75], [160, -75]]) el(p, "#6f9c52", x, y, 3.4, 3.2, { diep: 0.4 }); }],
-      [1, (p) => { for (const x of [36, 68, 134, 166]) { el(p, "#ffffff", x, -53, 12, 3.6, { diep: 0.7 }); el(p, "#e7dfcf", x, -53.3, 7.6, 2, PLAT); } }],
-      [2, (p) => { for (const x of [21, 52, 150, 181]) p.blok("#8f9b9f", x - 0.8, -57, 1.6, 8, { rond: 0.8, diep: 0.4 }); }],
-      [5, (p) => { p.blok("#2e5d43", 128, -92, 11, 34, { rond: 3, diep: 0.8 }); p.blok("#2e5d43", 131.4, -102, 4.2, 12, { rond: 1, diep: 0.5 }); p.blok("#f4ecd6", 128, -80, 11, 11, PLAT); p.blok("#b0392e", 130.8, -104, 5.4, 6, { rond: 1, diep: 0.3 }); }],
-      [3, (p) => { for (const x of [27, 59, 143, 175]) glas(p, x, -59); }],
-      [4, (p) => { for (const x of [83, 119]) { p.blok("#d9a53a", x - 3.4, -60, 6.8, 5, { rond: 1, diep: 0.5 }); p.blok("#fbf4e2", x - 1.9, -84, 3.8, 25, { rond: 0.8, diep: 0.6 }); } }],
-      [7, (p) => { el(p, "#e9e2d2", 101, -56, 25, 5.4, { diep: 0.8 }); p.vorm("#b9713a", (c) => { c.moveTo(80, -58); c.bezierCurveTo(78, -80, 122, -82, 122, -58); c.closePath(); }, { diep: 0.9, rand: 0.4 }); for (const d of [-1, 1]) { draai(p, 101 + d * 16, -62, d * 0.9, (q) => { q.vorm("#a86230", (c) => c.ellipse(0, -5, 5.4, 8.4, 0, 0, ROND), { diep: 0.6 }); q.blok("#f4ecda", -1.5, -18, 3, 7, { rond: 1.4, diep: 0.4 }); }); } for (const x of [82, 90, 112, 120]) el(p, "#5f9150", x, -56, 4, 2.4, { diep: 0.3 }); }],
-      [9, (p) => { for (const x of [83, 119]) { glans(p, x, -90, 26); vlam(p, x, -84); } }],
+      // Lampjes langs het gordijn, en het licht van de lamp
+      [9, (p) => { glans(p, 100, -117, 23, "255, 226, 150"); glans(p, 100, -84, 54, "255, 206, 120"); for (const [a, b] of [[-4, 54], [146, 204]]) for (let i = 0; i <= 8; i++) { const t = i / 8; const [x, y] = [a + (b - a) * t, -134 + Math.sin(t * Math.PI) * 11]; glans(p, x, y, 5); el(p, "#fff0b8", x, y, 1.3, 1.3, { diep: 0.1, rand: 0 }); } }],
+      // De lamp van ijzerdraad
+      [7, (p) => {
+        const { c } = p;
+        p.lijn("#2c2622", 1.6, [[100, -142], [100, -124]]);
+        for (const [x, y, rx, ry, h] of [[78, -122, 29, 7, -0.16], [124, -122, 28, 7.4, 0.2], [101, -118, 24, 6.4, 0.02]]) draai(p, x, y, h, () => {
+          c.strokeStyle = "rgba(44, 38, 34, 0.75)"; c.lineWidth = 0.55;
+          for (let k = -0.86; k < 0.9; k += 0.17) { const d = Math.sqrt(1 - k * k) * ry; c.beginPath(); c.moveTo(k * rx, -d); c.lineTo(k * rx * 0.82, d); c.stroke(); }
+          c.strokeStyle = "#2c2622"; c.lineWidth = 1.3; c.beginPath(); c.ellipse(0, 0, rx, ry, 0, 0, ROND); c.stroke();
+        });
+        el(p, "#fff3cf", 100, -117, 5, 5, { diep: 0.4 });
+      }],
+      // Kerstballen aan touwtjes
+      [8, (p) => { for (const [x, y, z, r] of [[52, -119, -96, 3.4], [60, -118, -104, 3], [70, -115, -92, 3], [80, -114, -101, 3.5], [115, -114, -103, 3.2], [124, -115, -94, 3.6], [134, -115, -104, 3], [143, -117, -92, 3.2], [150, -119, -101, 3.5]]) { p.lijn("#c9a86a", 0.7, [[x, y], [x + 0.4, z - r]]); el(p, "#c0302b", x + 0.4, z, r, r, { rand: 0.65, diep: 0.6 }); p.blok("#d9a53a", x - 0.5, z - r - 1, 1.8, 1.4, PLAT); } }],
+      // Een wijnfles met rode bloemen
+      [4, (p) => {
+        for (const [x, y, h] of [[84, -86, -0.9], [88, -82, 0.7], [97, -84, 1]]) draai(p, x, y, h, (q) => q.vorm("#33443a", (c) => { c.moveTo(0, 0); c.quadraticCurveTo(-4, -6, 0, -11); c.quadraticCurveTo(4, -6, 0, 0); }, { diep: 0.4 }));
+        p.lijn("#4a5f3f", 1.1, [[91, -76], [88, -93]]); p.lijn("#4a5f3f", 1.1, [[91, -76], [98, -91]]);
+        for (const [x, y, m] of [[88, -96, 1], [99, -93, 0.78]]) { for (let k = 0; k < 6; k++) { const g = (k / 6) * ROND; el(p, "#a11f2c", x + Math.cos(g) * 3 * m, y + Math.sin(g) * 2.6 * m, 3 * m, 2.7 * m, { diep: 0.35, rand: 0.25 }); } el(p, "#74131f", x, y, 2.4 * m, 2.1 * m, { diep: 0.2 }); }
+        p.vorm("#2f4a2e", (c) => { c.moveTo(86, -48); c.lineTo(86, -64); c.quadraticCurveTo(86, -68, 89, -70); c.lineTo(89, -79); c.lineTo(93, -79); c.lineTo(93, -70); c.quadraticCurveTo(96, -68, 96, -64); c.lineTo(96, -48); c.closePath(); }, { diep: 0.8, rand: 0.4 });
+        p.blok("#f6efdc", 86.3, -62, 9.4, 11, PLAT); for (const y of [-59.4, -57, -54.8]) p.blok("#8a8069", 88, y, 6, 0.6, PLAT);
+      }],
+      // Hoge glazen
+      [3, (p) => { for (const x of [52, 78, 124, 150]) { p.blok("rgba(236, 244, 244, 0.42)", x - 3.2, -61, 6.4, 14.5, { rond: 1.6, diep: 0.5, rand: 0.7 }); p.c.strokeStyle = "rgba(255, 255, 255, 0.9)"; p.c.lineWidth = 0.6; p.c.beginPath(); p.c.ellipse(x, -60.6, 3.2, 0.9, 0, 0, ROND); p.c.stroke(); } }],
+      // Een lange kaars met gouden sterretjes
+      [6, (p) => { p.blok("#f4e6c4", 101.6, -74, 4.4, 31, { rond: 1, diep: 0.8 }); for (const [x, y] of [[103, -70], [104.8, -66.6], [102.8, -63], [104.6, -59.4], [103, -56], [104.8, -52.6]]) p.bol("#cf9730", x, y, 0.6, PLAT); p.lijn("#5a4a3a", 0.6, [[103.8, -74], [103.8, -76]]); }],
+      // Olie, azijn en de pepermolen
+      [5, (p) => {
+        p.vorm("#262a29", (c) => { c.moveTo(77, -41); c.lineTo(77.6, -47); c.quadraticCurveTo(79.4, -49.6, 77.4, -52); c.quadraticCurveTo(80.6, -57, 83.8, -52); c.quadraticCurveTo(81.8, -49.6, 83.6, -47); c.lineTo(84.2, -41); c.closePath(); }, { diep: 0.7, rand: 0.4 });
+        for (const [x, k] of [[112, "#b8a62e"], [119, "#2b1a1c"]]) { p.blok("rgba(232, 240, 236, 0.75)", x - 3, -53, 6, 13, { rond: 1.4, diep: 0.6 }); p.blok(k, x - 2.5, -49, 5, 8.6, { rond: 1, ...PLAT }); p.blok("#aeb7b8", x - 0.8, -58, 1.6, 5.4, { diep: 0.3 }); }
+        p.lijn("#aeb7b8", 0.8, [[108.6, -44], [122.4, -44]]);
+      }],
+      // Donkere borden, met een kaartje en een rode strik
+      [0, (p) => { for (const x of BORDEN) { el(p, "#4b5550", x, -41, 13.4, 4, { diep: 0.7, rand: 0.5 }); el(p, "#333c38", x, -41.3, 9.6, 2.6, PLAT); } }],
+      [1, (p) => { for (const x of BORDEN) { p.veel("#fffaf0", [[x - 8.6, -45.4], [x + 8.6, -45.4], [x + 10, -39.8], [x - 10, -39.8]], { diep: 0.5 }); p.veel("#c0302b", [[x - 1, -45.4], [x + 1, -45.4], [x + 1.2, -39.8], [x - 1.2, -39.8]], PLAT); strik(p, x, -43, 1); } }],
+      // Gouden bestek
+      [2, (p) => { for (const x of BORDEN) for (const d of [-16, 16]) { p.blok("#d9a53a", x + d - 0.7, -42.6, 1.4, 6, { rond: 0.7, diep: 0.35 }); el(p, "#e6b95a", x + d, -43.6, d < 0 ? 1.1 : 1.5, 2, { diep: 0.3 }); } }],
+      [9, (p) => { glans(p, 103.8, -81, 22); vlam(p, 103.8, -75.4, 0.95); }],
     ],
   },
   // ------------------------------------------------------------------------- een kerstboom die opgetuigd wordt

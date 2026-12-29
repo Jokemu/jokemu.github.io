@@ -3,7 +3,7 @@
 const s = (id, naam, kleur, plaat, kopjes) => ({ id, naam, kleur, plaat, kopjes: Object.entries(kopjes).map(([kop, dingen]) => ({ naam: kop, dingen })) });
 
 export const SJABLONEN = [
-  s("kerstdiner", "Kerstdiner", "rood", "tafel", {
+  s("kerstdiner", "Kerstdiner", "groen", "tafel", {
     Gasten: ["Iedereen uitnodigen", "Vragen wat mensen niet eten", "Afspreken wie wat meeneemt"],
     Eten: ["Voorgerecht kiezen", "Hoofdgerecht kiezen", "Toetje kiezen"],
     Boodschappen: ["Drinken", "Alles wat lang goed blijft", "Verse spullen, een dag van tevoren"],
@@ -25,12 +25,12 @@ export const SJABLONEN = [
     "In huis halen": ["Taart", "Drinken", "Hapjes", "Slingers"],
     "Op de dag": ["Slingers ophangen", "Muziek aanzetten", "Koelkast vullen"],
   }),
-  s("boodschappen", "Boodschappen", "groen", "mand", { "Groente en fruit": [], Koelkast: [], Brood: [], Drinken: [], "De rest": [] }),
+  s("boodschappen", "Boodschappen", "mint", "mand", { "Groente en fruit": [], Koelkast: [], Brood: [], Drinken: [], "De rest": [] }),
   s("klussen", "Klussen in huis", "geel", "bord", { Nodig: [], "Zou fijn zijn": [], "Voor de mooi": [] }),
-  s("kamperen", "Kamperen", "mint", "tent", {
+  s("kamperen", "Kamperen", "lila", "tent", {
     Slapen: ["Tent en haringen", "Slaapzak", "Matje", "Kussen"],
     Koken: ["Gasje en pan", "Bord, beker en bestek", "Afwasspullen", "Eten voor de eerste avond"],
     "Niet vergeten": ["Zaklamp", "Zonnebrand", "Regenjas", "Wc-papier"],
   }),
-  s("planten", "Planten", "lila", "plant", { "Elke week": ["Water geven", "Dode blaadjes weghalen"], "Af en toe": ["Bladeren afstoffen", "Plantenvoeding", "Verpotten", "Stekjes maken"] }),
+  s("planten", "Planten", "roze", "plant", { "Elke week": ["Water geven", "Dode blaadjes weghalen"], "Af en toe": ["Bladeren afstoffen", "Plantenvoeding", "Verpotten", "Stekjes maken"] }),
 ];
