@@ -1122,9 +1122,21 @@
     padding: calc(var(--ruim) - 2px) var(--ruim) 15px;
     border-bottom: 5px solid light-dark(#5d7a70, #0b1311);
     display: flex;
-    align-items: baseline;
+    align-items: center;
     justify-content: space-between;
     gap: 12px;
+  }
+
+  /* De naam: een plaatje van emaille, hetzelfde als op de koelkast zelf */
+  .koelkast-boven .naam {
+    flex: none;
+    line-height: 0;
+  }
+
+  .koelkast-boven .naam img {
+    width: auto;
+    height: 46px;
+    filter: drop-shadow(0 1px 0.5px rgba(10, 30, 24, 0.5)) drop-shadow(0 4px 4px rgba(10, 30, 24, 0.28));
   }
 
   /* De greep */
@@ -1171,7 +1183,12 @@
   @container tegel (max-width: 289px) {
     .koelkast-boven {
       flex-direction: column;
-      gap: 5px;
+      align-items: flex-start;
+      gap: 7px;
+    }
+
+    .koelkast-boven .naam img {
+      height: 40px;
     }
   }
 
@@ -1251,6 +1268,10 @@
       align-items: flex-start;
       justify-content: center;
       gap: 4px;
+    }
+
+    .koelkast-boven .naam img {
+      height: 36px;
     }
 
     .koelkast-boven::after {

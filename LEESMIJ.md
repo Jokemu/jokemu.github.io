@@ -111,6 +111,7 @@ logboek/                          Benzineverslaving: logboek van de 924 (tanken,
 lijstjes/                         Lijstjes: een koelkast met zelfgemaakte lijstjes onder magneten
   index.html, lijstjes.css        opbouw en opmaak
   lijstjes.js                     werking (afvinken, regels slepen, maken en aanpassen)
+  naam.svg                        het naamplaatje, hier op de koelkast en op de tegel op het beginscherm
   platen.js, platen.css           de magneten, en de taferelen die voller worden bij elk vinkje (ook voor het beginscherm)
   meerplaten.js                   nog zeventien plaatjes (toevoegen mag, zet ze ook bij GROEPEN in platen.js)
   knipsels.js                     kleine papieren dingen waar de plaatjes uit bestaan

@@ -11,7 +11,7 @@ import { tegelStijl, tegelSvg } from "../quotes/tegel.js?v=11";
 import { opBeginscherm } from "../gedeeld/lijstjes.js?v=3";
 import { isDonker, kleurVan, magneet, stukjes } from "../lijstjes/platen.js?v=1";
 import { tafereel } from "../lijstjes/tafereel.js?v=1";
-import { indelen, stopIndelen } from "./indelen.js?v=2";
+import { indelen, stopIndelen } from "./indelen.js?v=3";
 import { bijVorm, indelingVan, vormNu, zetNeer } from "./indeling.js?v=2";
 import { passend, ruimte, volgMaat } from "./vullen.js?v=1";
 import { wijzerSvg, zetWijzer } from "./wijzer.js?v=1";
@@ -96,7 +96,7 @@ const TEGELS = {
   lijstjes: (onderdeel) => `
     <div class="tegel-inhoud">
       <div class="koelkast-boven">
-        ${naam(veiligeTekst(onderdeel.titel))}
+        ${naam(`<img src="lijstjes/naam.svg?v=1" alt="${veiligeTekst(onderdeel.titel)}" width="183" height="76">`)}
         <span class="stand" id="lijstjes-samenvatting">Laden…</span>
       </div>
       <div class="koelkast-deur" id="lijstjes-blaadjes" aria-hidden="true"></div>

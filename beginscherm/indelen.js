@@ -61,7 +61,11 @@ export function indelen(vak, { rijen, standaard, bewaar, klaar }) {
   const tegels = () => [...vak.children].filter((t) => t.dataset.tegel);
   const tegelVan = (id) => tegels().find((t) => t.dataset.tegel === id);
   const rijVan = (id) => rijen.find((t) => t.id === id);
-  const naamVan = (tegel) => tegel?.querySelector(".naam")?.textContent.replace(/\u00ad/g, "").trim() || "Tegel";
+  // Bij de koelkast is de naam een plaatje
+  const naamVan = (tegel) => {
+    const naam = tegel?.querySelector(".naam");
+    return naam?.textContent.replace(/\u00ad/g, "").trim() || naam?.querySelector("img")?.alt || "Tegel";
+  };
   const zelfde = (a, b) => alsTekst(a).join() === alsTekst(b).join();
 
   // ---------- Klaarzetten ----------

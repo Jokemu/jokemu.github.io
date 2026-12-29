@@ -113,10 +113,17 @@ button {
   margin: 0;
 }
 
+/* De naam zit als een plaatje van emaille op de deur (naam.svg) */
 h1 {
   margin: 0;
   font: italic 600 38px/1.1 var(--serif);
-  letter-spacing: -0.01em;
+}
+
+h1 img {
+  display: block;
+  width: auto;
+  height: 56px;
+  filter: drop-shadow(0 1px 0.5px rgba(10, 30, 24, 0.5)) drop-shadow(0 5px 5px rgba(10, 30, 24, 0.3));
 }
 
 /* ---------- Blaadjes ---------- */
