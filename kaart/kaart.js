@@ -142,7 +142,8 @@ function scrolNaar(y, { boven = 150, zacht = true } = {}) {
   $("rol").scrollTo({ top: Math.max(0, y - boven), behavior: zacht && !rustig.matches ? "smooth" : "instant" });
 }
 
-const naarNu = (zacht) => kaart && scrolNaar(kaart.hier, { boven: Math.min(270, $("rol").clientHeight * 0.32), zacht });
+// Zo dat het laatste plan waar je geweest bent er nog net helemaal boven staat, en niet een half naampje achter de titel
+const naarNu = (zacht) => kaart && scrolNaar(kaart.hier, { boven: breed.matches ? Math.min(270, $("rol").clientHeight * 0.32) : 238, zacht });
 
 function naarPlek(id, zacht = true) {
   const y = kaart?.plekVan.get(id);
