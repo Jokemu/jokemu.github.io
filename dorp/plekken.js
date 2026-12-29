@@ -57,6 +57,21 @@ function stenenLamp(p, x) {
   p.sneeuw([[x - 5, -23], [x, -27], [x + 5, -23]], 2.4);
 }
 
+/** Een blikje met een schijf citroen erop. */
+function blikje(p, x, y, scheef = 0) {
+  p.c.save();
+  p.c.translate(x, y);
+  p.c.rotate(scheef);
+  p.blok("#c9d0d4", -4, -19.4, 8, 2.6, { rond: 1, diep: 0.4 });
+  p.blok("#f3ea9a", -5, -17.6, 10, 17, { rond: 1.6, diep: 0.8 });
+  p.blok("#7fb74a", -5, -4.4, 10, 2.6, { diep: 0, rand: 0 });
+  p.bol("#f7d23a", 0, -11.2, 3.9, { diep: 0.2 });
+  p.bol("#fdf3b4", 0, -11.2, 3, { diep: 0, rand: 0 });
+  for (let i = 0; i < 3; i++) p.lijn("#f0c437", 0.7, [[Math.cos((i * Math.PI) / 3) * -2.8, -11.2 + Math.sin((i * Math.PI) / 3) * -2.8], [Math.cos((i * Math.PI) / 3) * 2.8, -11.2 + Math.sin((i * Math.PI) / 3) * 2.8]]);
+  p.lijn("rgba(255,255,255,0.7)", 1, [[-3.6, -15.6], [-3.6, -2.4]]);
+  p.c.restore();
+}
+
 /** Een dak dat aan de punten opkrult: `m` is het midden, `y` de goot, `b` de halve breedte. */
 function krul(p, m, y, b, h, top) {
   const vorm = (c) => {
@@ -217,7 +232,7 @@ const japan = {
     // het gebouw aan zijn voet
     p.blok("#b9c5d0", T - 38, -20, 76, 20, { diep: 1.2 });
     p.blok("#8595a6", T - 40, -23, 80, 4, { diep: 0.7 });
-    p.raam(T - 34, -16, 68, 11, { kolommen: 9, rijen: 1, kozijn: "#b9c5d0", glas: "#5c7896" });
+    p.raam(T - 34, -16, 68, 11, { kolommen: 9, rijen: 1, kozijn: "#b9c5d0", glas: "#5c7896", ervoor: true });
     p.sneeuw([[T - 39, -23], [T + 39, -23]], 3.4);
 
     // Tempel: twee daken, rode palen en een lantaarn zo groot als een auto
@@ -271,6 +286,15 @@ const japan = {
       for (let k = 0; k < 9; k++) p.blok(["#3d7fc0", "#e0a52c", "#4c9a5a", "#d8392f"][(k + i) % 4], x - 13.4 + (k % 3) * 3, -23.6 + Math.floor(k / 3) * 3.5, 1.8, 2.6, { diep: 0, rand: 0 });
       p.blok("#2b3038", x - 13, -9, 7, 3, { diep: 0, rand: 0 });
     });
+    // En een voor de avond: blikjes citroen van negen procent
+    p.blok("#f0c437", 339, -33, 20, 33, { rond: 1.4, diep: 1 });
+    p.raam(341.4, -30.8, 15, 12.8, { kolommen: 1, rijen: 1, kozijn: "#f0c437", glas: "#f4f8f2" });
+    Object.assign(p.vel.ramen.at(-1), { kleur: "#fffbe0", altijd: true, zacht: 0.5 });
+    for (let k = 0; k < 8; k++) p.blok(["#e9d23c", "#7fb74a"][Math.floor(k / 4)], 342.6 + (k % 4) * 3.4, -29.4 + Math.floor(k / 4) * 6.6, 2.4, 4.6, { rond: 0.5, diep: 0.1, rand: 0 });
+    p.blok("#2b3038", 343, -10, 12, 4, { rond: 0.8, diep: 0, rand: 0 });
+    p.tekst("9%", 349, -11.4, { maat: 5, kleur: "#23303a", dik: 800 });
+    blikje(p, 367.6, 0);
+    blikje(p, 379, 0, 0.06);
     c.restore();
   },
   leef(c, o) {
@@ -376,8 +400,29 @@ function cipres(p, x, h, y = 0) {
   p.vorm("#38593f", (c) => { c.moveTo(x, y - h); c.bezierCurveTo(x + h * 0.17, y - h * 0.55, x + h * 0.14, y - h * 0.12, x, y - h * 0.1); c.bezierCurveTo(x - h * 0.14, y - h * 0.12, x - h * 0.17, y - h * 0.55, x, y - h); }, { diep: 0.7 });
 }
 
+/** Een bol glas spritz met ijs, een schijf sinaasappel en een rietje. */
+function spritz(p, x, y) {
+  p.blok("#e6eef0", x - 5, y - 1.6, 10, 1.8, { rond: 0.8, diep: 0.3 });
+  p.blok("#e6eef0", x - 0.8, y - 10, 1.6, 9, { diep: 0.2 });
+  p.lijn("#3f8a5c", 1.3, [[x - 1, y - 14], [x - 6, y - 36]], { diep: 0.3 });
+  p.bol("#f39a2d", x + 7, y - 29, 5.6, { diep: 0.5 });
+  p.bol("#fbd79a", x + 7, y - 29, 4.4, { diep: 0, rand: 0 });
+  for (let i = 0; i < 4; i++) p.lijn("#f39a2d", 0.9, [[x + 7 - Math.cos((i * Math.PI) / 4) * 4.2, y - 29 - Math.sin((i * Math.PI) / 4) * 4.2], [x + 7 + Math.cos((i * Math.PI) / 4) * 4.2, y - 29 + Math.sin((i * Math.PI) / 4) * 4.2]]);
+  const kelk = (k) => { k.moveTo(x - 7, y - 30); k.quadraticCurveTo(x - 11.4, y - 12, x, y - 9.4); k.quadraticCurveTo(x + 11.4, y - 12, x + 7, y - 30); k.closePath(); };
+  p.vorm("rgba(232,242,244,0.55)", kelk, { diep: 0.5, rand: 0.8 });
+  p.c.save();
+  p.c.beginPath();
+  kelk(p.c);
+  p.c.clip();
+  p.blok("#f0602a", x - 12, y - 26, 24, 18, { diep: 0, rand: 0 });
+  p.blok("rgba(255,196,84,0.55)", x - 12, y - 15, 24, 8, { diep: 0, rand: 0 });
+  for (const [dx, dy, a] of [[-4.4, -25, 0.3], [2.6, -24, -0.2], [-1, -19, 0.7]]) { p.c.save(); p.c.translate(x + dx, y + dy); p.c.rotate(a); p.blok("rgba(255,244,230,0.55)", -2.6, -2.6, 5.2, 5.2, { rond: 1, diep: 0, rand: 0.6 }); p.c.restore(); }
+  p.c.restore();
+  p.lijn("rgba(255,255,255,0.7)", 1.2, [[x - 6.6, y - 24], [x - 6.8, y - 17]]);
+}
+
 const italiereis = {
-  naam: "Italië, met Colosseum en Toscane", groot: true, breed: 372, hoog: 178,
+  naam: "Italië, met Colosseum en Toscane", groot: true, breed: 430, hoog: 178,
   zoek: /roadtrip.*itali|itali.*(reis|roadtrip|rondreis|trip)/,
   tekst: "Met een nieuwe auto. Wat, waar, wanneer en hoe kwam onderweg vanzelf.",
   teken(p) {
@@ -459,6 +504,13 @@ const italiereis = {
     for (const [x, kleur] of [[342, "#f3a6b4"], [350, "#f6e7b4"], [358, "#9fd0b0"]]) p.bol(kleur, x + 2, -23, 4, { diep: 0.4 });
     p.blok("#caa27c", 334, -23, 36, 3, { diep: 0.5 });
     for (const x of [343, 361]) p.bol("#3a3230", x, -4, 4.4, { diep: 0.5 }), p.bol("#cfc6b6", x, -4, 1.8, { diep: 0 });
+    // Een tafeltje met spritz
+    p.blok("#e3d3b0", 381, -21, 44, 3, { rond: 1.4, diep: 0.9 });
+    p.lijn("#4b4f55", 2.2, [[403, -18], [403, -3]], { diep: 0.4 });
+    p.lijn("#4b4f55", 2, [[394, 0], [403, -4], [412, 0]], { diep: 0.4 });
+    spritz(p, 392, -21);
+    spritz(p, 413, -21);
+    for (const [x, y] of [[401, -22.4], [404.4, -22.4], [402.8, -25]]) p.bol("#6f8f3c", x, y, 1.7, { diep: 0.3 });
   },
   achter: {
     breed: 460, hoog: 142, midden: 230, bij: 188,
