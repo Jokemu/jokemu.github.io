@@ -104,6 +104,11 @@ kip/                              Ei van de week (de orakelkip)
 logboek/                          Benzineverslaving: logboek van de 924 (tanken, kilometers, verbruik)
   index.html, logboek.css         opbouw en opmaak
   logboek.js                      werking (tankbeurt toevoegen, grafiek, lijst)
+lijstjes/                         Lijstjes: een koelkast met zelfgemaakte lijstjes onder magneten
+  index.html, lijstjes.css        opbouw en opmaak
+  lijstjes.js                     werking (afvinken, regels slepen, maken en aanpassen)
+  platen.js                       de magneten, en de taferelen die voller worden bij elk vinkje (ook voor het beginscherm)
+  sjablonen.js                    de sjablonen waarmee je kunt beginnen (toevoegen mag)
 quotes/                           Dat moet op een tegeltje (quotemuur)
   index.html                      opbouw (muur, uitgelicht tegeltje, nieuwe quote)
   quotes.css                      opmaak
@@ -183,6 +188,7 @@ gedeeld/                          code die meerdere pagina's gebruiken
   gevonden.js, gevonden.css       legt het verloren ding van de week neer, als het op die pagina ligt
   vondsten.js                     wie wat gevonden heeft (database: `dorp`, `gevonden-<naam>`)
   notenbank.js                    wat er in de kluis ligt, en de volgorde van het slot (database: `dorp/notenbank`)
+  lijstjes.js                     de lijstjes bewaren (database: `dorp/lijstjes`, en `dorp/lijstjes-<naam>` voor wat alleen van jou is)
   zwengelkastjes.js               zelfgemaakte zwengelkastjes (database: `dorp`, `zwengelkastjes` en `zwengel-<naam>`)
   terug.css, terug.js             de terugknop: een rondje glas linksboven, op elke pagina hetzelfde
   glas.css, glas.js               helder glas dat de pagina eronder breekt (echt breken kan alleen in Chrome, Edge en Android)

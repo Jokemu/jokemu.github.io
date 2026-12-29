@@ -1098,6 +1098,75 @@ html.in-garage {
   stroke-linejoin: round;
 }
 
+.balk a {
+  position: relative;
+}
+
+.garage .balk .nieuw {
+  left: calc(50% + 0.5rem);
+  top: 0.7rem;
+}
+
+/* Lijstjes met een eigen tegel: strookjes papier achter het glas */
+.briefjes-dash {
+  position: absolute;
+  left: 2.6rem;
+  right: 2.6rem;
+  bottom: calc(env(safe-area-inset-bottom) + 21.4rem);
+  display: flex;
+  gap: 0.8rem;
+}
+
+.briefjes-dash a {
+  flex: 0 1 18rem;
+  min-width: 0;
+  height: 4.4rem;
+  padding: 0 1rem 1rem 0.3rem;
+  border-radius: 0.3rem 0.3rem 0 0;
+  background:
+    linear-gradient(rgba(255, 255, 255, 0.2), transparent 45%, rgba(40, 20, 5, 0.3)),
+    var(--kleur);
+  color: #24201a;
+  display: flex;
+  align-items: center;
+  gap: 0.4rem;
+  font: 600 1.4rem/1 Archivo, sans-serif;
+  text-decoration: none;
+  box-shadow: 0 0 0.9rem rgba(0, 0, 0, 0.5);
+  transform: rotate(-0.8deg);
+}
+
+.briefjes-dash a:nth-child(2n) {
+  transform: rotate(0.9deg);
+}
+
+.briefjes-dash a.donker {
+  color: #fffaf0;
+}
+
+/* Op de telefoon passen er twee */
+.briefjes-dash a:nth-child(3) {
+  display: none;
+}
+
+.briefjes-dash b {
+  flex: 1;
+  overflow: hidden;
+  font-weight: 600;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.briefjes-dash .magneet {
+  flex: none;
+  width: 3.2rem;
+  height: 3.2rem;
+}
+
+[data-licht="uit"] .briefjes-dash {
+  filter: brightness(0.62);
+}
+
 /* Op de telefoon vertellen de rode bolletjes al wat er nieuw is */
 .berichten {
   display: none;
@@ -1427,6 +1496,21 @@ html.in-garage {
 
   .balk a:hover {
     transform: translateY(-0.2rem);
+  }
+
+  .briefjes-dash {
+    left: 62.6rem;
+    right: 6.6rem;
+    bottom: 31.6rem;
+  }
+
+  .briefjes-dash a {
+    height: 4.8rem;
+    font-size: 1.6rem;
+  }
+
+  .briefjes-dash a:nth-child(3) {
+    display: flex;
   }
 
   .berichten {

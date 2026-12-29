@@ -13,10 +13,11 @@ import {
 import { db, naamVan, GEBRUIKERS } from "./gedeeld/firebase.js";
 import { koppelInlogformulier, bijInlogWijziging, uitloggen } from "./gedeeld/inloggen.js";
 import { laatstBezocht, tijdVan, laatsteReactieVan } from "./gedeeld/nieuw.js?v=202612202330";
+import { volgLijstjes } from "./gedeeld/lijstjes.js?v=1";
 import { maakDorpTegel } from "./dorp/tegel.js?v=30";
-import * as garage from "./beginscherm/garage.js?v=3";
-import * as tegels from "./beginscherm/tegels.js?v=2";
-import { ONDERDELEN } from "./beginscherm/onderdelen.js?v=1";
+import * as garage from "./beginscherm/garage.js?v=4";
+import * as tegels from "./beginscherm/tegels.js?v=3";
+import { ONDERDELEN } from "./beginscherm/onderdelen.js?v=2";
 import { openKiezen, volgKeuze } from "./beginscherm/kiezen.js?v=2";
 import { wijzerSvg, zetWijzer } from "./beginscherm/wijzer.js?v=1";
 
@@ -137,6 +138,14 @@ const ACTIES_VAN_ANDER = {
       ]),
     );
   },
+  // Eén keer per lijstje, hoeveel er ook op veranderd is
+  lijstjes: (lijsten) =>
+    lijsten.map((l) =>
+      nieuwsteTijd([
+        l.door === anderEmail ? l.op : 0,
+        ...l.dingen.flatMap((d) => [d.door === anderEmail ? d.op : 0, d.klaarDoor === anderEmail ? d.klaarOp : 0]),
+      ]),
+    ),
   logboek: (tankbeurten) =>
     tankbeurten.filter((t) => t.door === anderEmail).map((t) => tijdVan(t.gemaakt)),
   quotes: (quotes) =>
@@ -246,6 +255,10 @@ bijInlogWijziging((gebruiker) => {
 
   stopLuisteren.push(
     volgKeuze(ik, toonScherm),
+    volgLijstjes(ikEmail, ({ lijsten }) => {
+      zet("lijstjes", lijsten);
+      werkNieuwBij("lijstjes", ACTIES_VAN_ANDER.lijstjes(lijsten));
+    }).stop,
     onSnapshot(
       collection(db, "klussen"),
       (snapshot) => {

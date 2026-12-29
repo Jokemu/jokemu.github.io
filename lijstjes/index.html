@@ -1,0 +1,53 @@
+<!doctype html>
+<html lang="nl">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+    <title>Lijstjes</title>
+
+    <!-- Als app op het beginscherm -->
+    <meta name="theme-color" content="#c3dbd2" data-licht="#c3dbd2" data-donker="#1c2a27" />
+    <script src="../gedeeld/thema.js?v=1"></script>
+    <script src="../gedeeld/geheim.js?v=1"></script>
+    <meta name="apple-mobile-web-app-capable" content="yes" />
+    <meta name="mobile-web-app-capable" content="yes" />
+    <meta name="apple-mobile-web-app-title" content="Lijstjes" />
+    <link rel="icon" href="../safespace-favicon.svg" type="image/svg+xml" />
+    <link rel="apple-touch-icon" href="../safespace-apple.png" />
+
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link
+      rel="stylesheet"
+      href="https://fonts.googleapis.com/css2?family=Archivo:wght@800&family=Cormorant+Garamond:ital,wght@0,600;0,700;1,600&family=Inter:wght@400;500;600&display=swap"
+    />
+    <link rel="stylesheet" href="lijstjes.css?v=1" />
+    <link rel="stylesheet" href="../gedeeld/glas.css?v=1" />
+    <link rel="stylesheet" href="../gedeeld/terug.css?v=2" />
+    <script type="module" src="../gedeeld/terug.js?v=1"></script>
+    <link rel="stylesheet" href="../gedeeld/offline.css?v=1" />
+    <script type="module" src="../gedeeld/offline.js?v=1"></script>
+    <script type="module" src="../gedeeld/gevonden.js?v=4"></script>
+    <script type="module" src="lijstjes.js?v=1"></script>
+  </head>
+
+  <body>
+    <main class="koelkast" id="pagina" hidden>
+      <header class="vriesvak">
+        <a class="terug" href="../">← Terug</a>
+        <h1>Lijstjes</h1>
+      </header>
+
+      <!-- Alle blaadjes op de deur, of één blaadje van dichtbij (lijstjes.js) -->
+      <section class="deur" id="deur" aria-label="Alle lijstjes"></section>
+      <article class="blaadje groot" id="groot" hidden></article>
+    </main>
+
+    <button class="knop-nieuw" id="knop-nieuw" type="button" hidden>+ Nieuw lijstje</button>
+    <p class="melding" id="melding" role="status" hidden></p>
+
+    <!-- Nieuw lijstje, of er een aanpassen -->
+    <dialog class="kaart" id="kaart" aria-labelledby="kaart-titel">
+      <form method="dialog" id="kaart-vorm" novalidate></form>
+    </dialog>
+  </body>
+</html>

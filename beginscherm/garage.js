@@ -10,7 +10,9 @@ import { kipSvg } from "../kip/tekeningen.js?v=202612230900";
 import { tegelStijl, tegelSvg } from "../quotes/tegel.js?v=10";
 import { zonNu } from "../dorp/lucht.js?v=3";
 import { maakGlas } from "../gedeeld/glas.js?v=1";
-import { ONDERDELEN } from "./onderdelen.js?v=1";
+import { opBeginscherm } from "../gedeeld/lijstjes.js?v=1";
+import { isDonker, kleurVan, magneet } from "../lijstjes/platen.js?v=1";
+import { ONDERDELEN } from "./onderdelen.js?v=2";
 
 const $ = (id) => document.getElementById(id);
 const METERS = ["Comfort", "Nodig", "Esthetisch"]; // van links naar rechts
@@ -171,6 +173,7 @@ export function teken(vak, { groet, nieuws, doek, weer }) {
           </div>
           <span class="nieuw" data-nieuw="klussen" hidden></span>
         </div>
+        <div class="briefjes-dash" id="lijst-briefjes"></div>
         <section class="kaartje tank" aria-label="Benzineverslaving" id="tank">
           <a href="logboek/" id="d-logboek">
             <span class="tank-kop">Benzineverslaving</span>
@@ -187,7 +190,7 @@ export function teken(vak, { groet, nieuws, doek, weer }) {
           <span class="nieuw" data-nieuw="logboek" hidden></span>
         </section>
         <nav class="balk" id="balk" aria-label="Alle onderdelen">
-          ${ONDERDELEN.map((o) => `<a href="${o.id}/"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="${o.icoon || "M6 12h12M12 6v12"}" /></svg>${veiligeTekst(o.kort || o.titel)}</a>`).join("")}
+          ${ONDERDELEN.map((o) => `<a href="${o.id}/"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="${o.icoon || "M6 12h12M12 6v12"}" /></svg>${veiligeTekst(o.kort || o.titel)}${o.id === "lijstjes" ? `<span class="nieuw" data-nieuw="lijstjes" hidden></span>` : ""}</a>`).join("")}
         </nav>
         <section class="kaartje berichten" id="berichten" aria-label="Nieuw"><h2>Nieuw</h2></section>
       </div>
@@ -400,6 +403,26 @@ function tekenTank() {
     `<circle cx="${lx.toFixed(1)}" cy="${ly.toFixed(1)}" r="4" />`;
 }
 
+/** Lijstjes met een eigen tegel steken hier als strookje papier uit het dashboard. */
+function werkLijstjesBij(lijsten) {
+  $("lijst-briefjes").replaceChildren(
+    ...lijsten.filter((l) => opBeginscherm(l)).slice(0, 3).map((l) => {
+      const strook = document.createElement("a");
+      const kleur = kleurVan(l.kleur);
+      strook.href = `lijstjes/#${l.id}`;
+      strook.className = isDonker(kleur) ? "donker" : "";
+      strook.style.setProperty("--kleur", kleur);
+      const naam = document.createElement("b");
+      naam.textContent = l.naam;
+      const stand = document.createElement("span");
+      stand.textContent = l.af ? "Af" : l.totaal ? `${l.klaar}/${l.totaal}` : "";
+      stand.setAttribute("aria-label", l.af ? "Alles af" : `${l.klaar} van ${l.totaal} klaar`);
+      strook.append(magneet(l.plaat, l.naam), naam, stand);
+      return strook;
+    }),
+  );
+}
+
 export const zet = {
   klussen: werkKlussenBij,
   kaart: werkKaartBij,
@@ -407,4 +430,5 @@ export const zet = {
   kip: werkKipBij,
   quotes: werkQuotesBij,
   logboek: werkLogboekBij,
+  lijstjes: werkLijstjesBij,
 };

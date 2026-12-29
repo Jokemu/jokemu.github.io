@@ -135,7 +135,7 @@
   width: 100%;
   max-width: 640px;
   max-height: 620px;
-  margin: 0 auto;
+  margin: 0 auto 24px;
   display: grid;
   min-height: 0;
   grid-template-columns: repeat(2, minmax(0, 1fr));
@@ -187,7 +187,7 @@
 .noten-bordje {
   width: fit-content;
   position: relative;
-  margin: 26px auto 10px;
+  margin: auto;
   padding: 9px 24px 7px;
   border-radius: 4px;
   background:
@@ -749,6 +749,7 @@
 }
 
 .noten-planken.klein {
+  margin-bottom: 0;
   overflow: hidden;
   border-radius: 8px;
   grid-template-columns: repeat(3, minmax(0, 1fr));

@@ -9,7 +9,7 @@
 // Je hoeft hier niks bij te houden: vanaf PAGINAS zoekt hij zelf uit welke bestanden erbij horen. Alleen een nieuwe
 // pagina moet erbij in de lijst. Wat jullie invullen staat hier niet in, dat bewaart Firebase zelf op het apparaat.
 
-const PAGINAS = ["", "klussen/", "logboek/", "kaart/", "bord/", "kip/", "quotes/", "dorp/"];
+const PAGINAS = ["", "klussen/", "logboek/", "kaart/", "bord/", "kip/", "quotes/", "lijstjes/", "dorp/"];
 
 const NAAM = "safespace-";
 const KLAAR = "https://voorraad.invalid/klaar"; // staat erin zodra een voorraad compleet is

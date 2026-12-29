@@ -8,7 +8,9 @@ import { berekenVerbruik, eenOp, getal, korteDatum } from "../gedeeld/verbruik.j
 import { GEBRUIKERS } from "../gedeeld/firebase.js";
 import { kipSvg } from "../kip/tekeningen.js?v=202612230900";
 import { tegelStijl, tegelSvg } from "../quotes/tegel.js?v=10";
-import { ONDERDELEN } from "./onderdelen.js?v=1";
+import { opBeginscherm } from "../gedeeld/lijstjes.js?v=1";
+import { isDonker, kleurVan, magneet, stukjes, tafereel } from "../lijstjes/platen.js?v=1";
+import { ONDERDELEN } from "./onderdelen.js?v=2";
 import { wijzerSvg, zetWijzer } from "./wijzer.js?v=1";
 
 const SOORTEN_KLUSSEN = ["Nodig", "Comfort", "Esthetisch"];
@@ -85,6 +87,16 @@ const TEGELS = {
       <span class="stand" data-plek="weer"></span>
     </div>`,
 
+  // De koelkast: een vriesvak met de naam, en eronder de blaadjes
+  lijstjes: (onderdeel) => `
+    <div class="tegel-inhoud">
+      <div class="koelkast-boven">
+        ${naam(veiligeTekst(onderdeel.titel))}
+        <span class="stand" id="lijstjes-samenvatting">Laden…</span>
+      </div>
+      <div class="koelkast-deur" id="lijstjes-blaadjes" aria-hidden="true"></div>
+    </div>`,
+
   algemeen: (onderdeel) => `
     <div class="tegel-inhoud">
       ${naam(veiligeTekst(onderdeel.titel || onderdeel.id))}
@@ -109,6 +121,11 @@ export function teken(vak, { groet, nieuws, doek, weer }) {
       return tegel;
     }),
   );
+  // Lijstjes die zelf een tegel zijn (werkLijstjesBij)
+  const eigen = document.createElement("div");
+  eigen.className = "eigen";
+  eigen.id = "eigen-tegels";
+  vak.querySelector(".tegel-lijstjes").before(eigen);
   vak.querySelector('[data-plek="doek"]').append(doek);
   vak.querySelector('[data-plek="weer"]').append(weer);
 }
@@ -299,6 +316,43 @@ function werkBordBij(briefjes) {
   );
 }
 
+/** Een stukje tekst in een eigen element, zodat niemand html in zijn lijstje kan zetten. */
+const stukje = (tag, klas, tekst) => Object.assign(document.createElement(tag), { className: klas, textContent: tekst });
+
+function werkLijstjesBij(lijsten) {
+  const open = lijsten.filter((l) => !l.af);
+  $("lijstjes-samenvatting").textContent = !lijsten.length ? "Maak er een" : !open.length ? "Alles af" : `${open.length} ${open.length === 1 ? "lijstje" : "lijstjes"} open`;
+  $("lijstjes-blaadjes").replaceChildren(
+    ...(lijsten.length ? lijsten.slice(0, 4) : [{ naam: "Nog leeg", kleur: "geel", plaat: "slinger", dingen: [] }]).map((l) => {
+      const vel = document.createElement("span");
+      vel.className = "mini-blaadje";
+      vel.style.setProperty("--kleur", kleurVan(l.kleur));
+      vel.append(magneet(l.plaat, l.naam), stukje("b", "", l.naam), ...l.dingen.filter((d) => !d.klaarOp).slice(0, 4).map((d) => stukje("i", "", d.tekst)));
+      return vel;
+    }),
+  );
+
+  const tegels = lijsten.filter((l) => opBeginscherm(l));
+  $("eigen-tegels").parentElement.classList.toggle("met-eigen", tegels.length > 0);
+  $("eigen-tegels").replaceChildren(
+    ...tegels.map((l) => {
+      const tegel = document.createElement("a");
+      const kleur = kleurVan(l.kleur);
+      tegel.href = `lijstjes/#${l.id}`;
+      tegel.className = isDonker(kleur) ? "tegel tegel-lijst donker" : "tegel tegel-lijst";
+      tegel.style.setProperty("--kleur", kleur);
+      tegel.classList.toggle("lang", /\S{13}/.test(l.naam));
+      const inhoud = document.createElement("div");
+      inhoud.className = "tegel-inhoud";
+      const volgende = l.dingen.find((d) => !d.klaarOp);
+      inhoud.append(stukje("h2", "naam", l.naam), stukje("span", "stand", l.af ? "Alles af" : l.totaal ? `${l.klaar} van ${l.totaal} klaar` : "Nog leeg"));
+      if (volgende) inhoud.append(stukje("span", "nu", volgende.tekst));
+      tegel.append(tafereel(l.plaat, stukjes(l.klaar, l.totaal), 280), inhoud);
+      return tegel;
+    }),
+  );
+}
+
 /** Eerstvolgende plek met een datum; anders de eerste met een jaar of seizoen. */
 function volgendeStopHtml(plekken) {
   const nu = new Date();
@@ -330,4 +384,5 @@ export const zet = {
   kip: werkKipBij,
   quotes: werkQuotesBij,
   logboek: werkLogboekBij,
+  lijstjes: werkLijstjesBij,
 };

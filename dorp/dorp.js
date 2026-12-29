@@ -481,7 +481,7 @@ async function pakNoten() {
   sluitKaartje();
   sluitBladen();
   try {
-    if (!notenblad) [notenblad] = await Promise.all([import("./notenbank.js?v=2"), laadOpmaak("notenbank.css?v=2"), laadLetters()]);
+    if (!notenblad) [notenblad] = await Promise.all([import("./notenbank.js?v=2"), laadOpmaak("notenbank.css?v=3"), laadLetters()]);
     notenblad.openNotenbank({ bank: noten, stand: () => notenStand, lukt: () => notenLukt, wie: GEBRUIKERS, naamVan, rustig: rustig.matches, dicht: () => $("doek").focus({ preventScroll: true }) });
   } catch (fout) {
     console.warn(fout);
