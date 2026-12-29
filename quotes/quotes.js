@@ -10,7 +10,7 @@ import {
 } from "https://www.gstatic.com/firebasejs/12.11.0/firebase-firestore.js";
 import { db, naamVan, GEBRUIKERS } from "../gedeeld/firebase.js";
 import { bijInlogWijziging } from "../gedeeld/inloggen.js";
-import { figuurSvg, tegelStijl, tegelSvg } from "./tegel.js?v=10";
+import { figuurSvg, tegelStijl, tegelSvg } from "./tegel.js?v=11";
 import { markeerBezocht } from "../gedeeld/nieuw.js?v=202612202330";
 
 import {

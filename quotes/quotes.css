@@ -335,7 +335,7 @@ body {
 }
 
 .tegel-wie {
-  font: 600 0.66em/1.2 var(--fell);
+  font: 600 max(13px, 0.66em)/1.2 var(--fell);
   letter-spacing: 0.04em;
   color: var(--blauw-donker);
   opacity: 0.85;
@@ -350,13 +350,20 @@ body {
   font-size: 9.5cqi;
 }
 .tegel.middel .tegel-tekst {
-  font-size: 7.6cqi;
+  font-size: max(14px, 7.6cqi);
 }
 .tegel.lang .tegel-tekst {
-  font-size: 6.2cqi;
+  inset: 25% 10% 13%;
+  font-size: max(14px, 6.2cqi);
 }
+/* Heel lange quotes krijgen het hele tegeltje, zonder plaatje. Zo blijft het te lezen */
 .tegel.heel-lang .tegel-tekst {
-  font-size: 5.2cqi;
+  inset: 12% 10%;
+  gap: 4%;
+  font-size: max(13.5px, 5.8cqi);
+}
+.tegel.heel-lang .tegel-plaatje {
+  display: none;
 }
 
 /* Keuzeknoppen in het formulier */

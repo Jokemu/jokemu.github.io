@@ -113,6 +113,8 @@ dorp/                             Bebouwde kom (het dorp dat groeit uit alle and
   index.html, dorp.css            opbouw en opmaak
   dorp.js                         werking (lopen, tikken, dorpsnieuws, terugspelen, poetsen)
   wereld.js                       van gegevens naar dorp: wat staat waar, en waarom
+  plattegrond.js                  alles wat er staat op een rij, met plaatjes en zoeken, om er meteen heen te gaan
+  bouwterrein.js                  het terrein met het grote bord waar alle plannen zonder datum samen staan
   gebouwen.js                     de tekening van elk gebouw, de 924, bomen en borden
   kerstauto.js                    de 924 met kerst (boom op het dak, rendier) en de klaplampen
   verkleed.js                     de 924 verkleed op feestdagen: lak, hoeden, een spooklaken
@@ -185,6 +187,7 @@ gedeeld/                          code die meerdere pagina's gebruiken
   notenbank.js                    wat er in de kluis ligt, en de volgorde van het slot (database: `dorp/notenbank`)
   zwengelkastjes.js               zelfgemaakte zwengelkastjes (database: `dorp`, `zwengelkastjes` en `zwengel-<naam>`)
   terug.css, terug.js             de terugknop: een rondje glas linksboven, op elke pagina hetzelfde
+  zweven.js                       laat de zwevende knoppen opzij gaan terwijl je naar beneden leest
   glas.css, glas.js               helder glas dat de pagina eronder breekt (echt breken kan alleen in Chrome, Edge en Android)
   reacties.js, reacties.css       hartje, lach, ster en duim
   verbruik.js                     rekenwerk voor het logboek (verbruik, 1 op X)

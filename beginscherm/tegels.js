@@ -7,7 +7,7 @@ import { EILAND, kleineRoute, langsDeWeg, vloeiendeLijn, veiligeTekst } from "..
 import { berekenVerbruik, eenOp, getal, korteDatum } from "../gedeeld/verbruik.js?v=202612211200";
 import { GEBRUIKERS } from "../gedeeld/firebase.js";
 import { kipSvg } from "../kip/tekeningen.js?v=202612230900";
-import { tegelStijl, tegelSvg } from "../quotes/tegel.js?v=10";
+import { tegelStijl, tegelSvg } from "../quotes/tegel.js?v=11";
 import { ONDERDELEN } from "./onderdelen.js?v=1";
 import { wijzerSvg, zetWijzer } from "./wijzer.js?v=1";
 

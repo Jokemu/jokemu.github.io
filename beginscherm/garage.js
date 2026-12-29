@@ -7,7 +7,7 @@
 import { EILAND, kleineRoute, vloeiendeLijn, veiligeTekst } from "../gedeeld/kaart.js?v=202612262210";
 import { berekenVerbruik, eenOp, euro } from "../gedeeld/verbruik.js?v=202612211200";
 import { kipSvg } from "../kip/tekeningen.js?v=202612230900";
-import { tegelStijl, tegelSvg } from "../quotes/tegel.js?v=10";
+import { tegelStijl, tegelSvg } from "../quotes/tegel.js?v=11";
 import { zonNu } from "../dorp/lucht.js?v=3";
 import { maakGlas } from "../gedeeld/glas.js?v=1";
 import { ONDERDELEN } from "./onderdelen.js?v=1";

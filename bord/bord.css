@@ -283,11 +283,18 @@ button {
   overflow: hidden;
 }
 
+.briefje-meer {
+  margin-top: -5px;
+  font: 700 19px/1 var(--hand);
+  text-decoration: underline;
+  text-underline-offset: 3px;
+}
+
 .briefje-info {
   display: inline-flex;
   align-items: center;
   gap: 5px;
-  font-size: calc(12px * var(--klein, 1));
+  font-size: calc(13px * var(--klein, 1));
 }
 
 .kleur-geel {
@@ -338,7 +345,7 @@ button {
   white-space: pre-line;
   line-height: 1.35;
   text-align: center;
-  font-size: calc(12px * min(var(--klein, 1), 1.15));
+  font-size: calc(13px * min(var(--klein, 1), 1.12));
   font-weight: 500;
   color: #5c4a32;
 }
@@ -577,7 +584,7 @@ select.veld {
 
 .hulp {
   margin: 0;
-  font-size: 12px;
+  font-size: 13px;
   color: var(--gedempt);
 }
 
@@ -616,7 +623,7 @@ select.veld {
 .capsule-moment {
   display: grid;
   gap: 4px;
-  font-size: 12px;
+  font-size: 13px;
   color: var(--gedempt);
 }
 

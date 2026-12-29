@@ -250,10 +250,22 @@ function tekenAlles() {
 
   $("bord").replaceChildren($("bord-vlak"), ...opHetBord.map(maakBordItem), $("bord-leeg"));
   $("bord-leeg").hidden = opHetBord.length > 0;
+  zetLeesVerder();
 
   $("plakboek-raster").replaceChildren(...bewaard.map(maakPlakboekItem));
   $("plakboek-leeg").hidden = bewaard.length > 0;
   $("bewaard-aantal").textContent = bewaard.length;
+}
+
+/** Past een briefje niet helemaal op het bord? Dan staat eronder dat er meer is. */
+function zetLeesVerder() {
+  for (const tekst of $("bord").querySelectorAll(".briefje-tekst")) {
+    if (tekst.scrollHeight <= tekst.clientHeight + 4 || tekst.nextElementSibling.className === "briefje-meer") continue;
+    const meer = document.createElement("span");
+    meer.className = "briefje-meer";
+    meer.textContent = "Lees verder";
+    tekst.after(meer);
+  }
 }
 
 function maakBordItem(briefje) {
