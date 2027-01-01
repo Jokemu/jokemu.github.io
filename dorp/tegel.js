@@ -1,8 +1,9 @@
 // Het dorp in het klein, voor het raam op de startpagina. Zelfde dorp, zelfde weer, zelfde licht.
 
-import { maakBeeld } from "./beeld.js?v=29";
-import { bouwWereld } from "./wereld.js?v=29";
+import { maakBeeld } from "./beeld.js?v=30";
+import { bouwWereld } from "./wereld.js?v=30";
 import { feestVan } from "./feestdagen.js?v=7";
+import { koeiendag } from "./koeien.js?v=1";
 import { haalWeer, weerZin } from "./lucht.js?v=4";
 
 const rustig = matchMedia("(prefers-reduced-motion: reduce)");
@@ -22,7 +23,7 @@ export function maakDorpTegel(doek, { naamVan, weerRegel }) {
   /** "di 22 dec", of de naam van de feestdag. */
   const dag = () => {
     const nu = beeld.klok();
-    return feestVan(nu) || nu.toLocaleDateString("nl-NL", { weekday: "short", day: "numeric", month: "short" });
+    return feestVan(nu) || (koeiendag(nu) && "Koeiendag") || nu.toLocaleDateString("nl-NL", { weekday: "short", day: "numeric", month: "short" });
   };
   const werkWeerBij = () =>
     haalWeer().then(
@@ -42,8 +43,10 @@ export function maakDorpTegel(doek, { naamVan, weerRegel }) {
     laatste = t;
     const { start, lengte } = beeld.wereld;
     // Heel langzaam heen en weer langs de kade
-    const zwerf = rustig.matches ? 0 : Math.sin(t / 26000) * Math.min(620, lengte / 4);
-    beeld.camX = start + 60 + zwerf;
+    // Op koeiendag blijft hij bij de koeien staan
+    const koeien = koeiendag(beeld.klok());
+    const zwerf = rustig.matches ? 0 : Math.sin(t / 26000) * (koeien ? 36 : Math.min(620, lengte / 4));
+    beeld.camX = start + (koeien ? 0 : 60) + zwerf;
     beeld.teken(t);
   }
   requestAnimationFrame(beeldje);

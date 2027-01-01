@@ -13,6 +13,7 @@ import { momentVan } from "./feestdagen.js?v=7";
 import { discokleur, vuurpijl } from "./knop.js?v=5";
 import { loopRond, tekenBewoner } from "./bewoners.js?v=4";
 import { loopKatten, tekenKat } from "./zwerfkatten.js?v=3";
+import { tekenKoe } from "./koeien.js?v=1";
 import { leefLoket } from "./loketgebouw.js?v=3";
 import { leefNotenbank } from "./notenbankgebouw.js?v=2";
 import { leefZwengelhuis } from "./zwengelhuis.js?v=3";
@@ -749,6 +750,7 @@ export function maakBeeld(doek, { tegel = false } = {}) {
       c.globalAlpha = 1;
     },
     kat: (i, t) => tekenKat(c, i, { t, licht: inLicht, nacht: licht.nacht, plaat: b.zetPlaat, stil: rustig.matches }),
+    koe: (i, t) => tekenKoe(c, i, { t, licht: inLicht, nacht: licht.nacht, gloei: b.gloei, plaat: b.zetPlaat, stil: rustig.matches }),
     /** De chauffeur laadt uit: heen en weer tussen de wagen en de schuifdeuren. */
     vrachtwagen(i, t) {
       if (!i.staat) return;

@@ -5,8 +5,8 @@ import { GEBRUIKERS, db, naamVan } from "../gedeeld/firebase.js";
 import { bijInlogWijziging } from "../gedeeld/inloggen.js";
 import { laatstBezocht, markeerBezocht } from "../gedeeld/nieuw.js?v=202612202330";
 import { opgeslagen } from "../gedeeld/opslaan.js?v=1";
-import { maakBeeld } from "./beeld.js?v=29";
-import { bouwWereld, datumTekst } from "./wereld.js?v=29";
+import { maakBeeld } from "./beeld.js?v=30";
+import { bouwWereld, datumTekst } from "./wereld.js?v=30";
 import { PLEKKEN, WEERKEUZES, gekozenWeer, haalWeer, kiesPlek, plekNu, uurVoor, weerZin, zoekPlek, zonNu } from "./lucht.js?v=4";
 import { haalNoorderlicht, hemelVan, kalender, klokTijd, laadSterren } from "./sterren.js?v=5";
 import { effectVanVandaag } from "./knop.js?v=5";
@@ -24,6 +24,7 @@ import { volgKastjes } from "../gedeeld/zwengelkastjes.js?v=1";
 import { volgNotenbank } from "../gedeeld/notenbank.js?v=2";
 import { ZWENGELWERK_OPEN } from "./zwengelhuis.js?v=3";
 import { aaiKat } from "./zwerfkatten.js?v=3";
+import { koeiendag } from "./koeien.js?v=1";
 import { openSpel } from "./spel/spel.js?v=4";
 
 const vorigBezoek = laatstBezocht("dorp");
@@ -120,7 +121,7 @@ function werkDagBij() {
   const dag = nu.toLocaleDateString("nl-NL", { weekday: "long", day: "numeric", month: "long" });
   const tijd = nu.toLocaleTimeString("nl-NL", { hour: "2-digit", minute: "2-digit" });
   if ($("klok").textContent !== tijd) $("klok").textContent = tijd;
-  const tekst = beeld.stilte ? "Twee minuten stilte" : [dag, feestVan(nu)].filter(Boolean).join(", ");
+  const tekst = beeld.stilte ? "Twee minuten stilte" : [dag, feestVan(nu) || (koeiendag(nu) && "koeiendag")].filter(Boolean).join(", ");
   if (tekst === getoondeDag) return;
   const nieuweDag = getoondeDag && begonnen;
   getoondeDag = tekst;
@@ -248,6 +249,7 @@ function tik(item, x) {
   if (item.info.terrein) return openTerrein();
   if (item.info.verloren) return pakVondst(item.info.verloren);
   if (item.soort === "kat") aaiKat(item);
+  if (item.info.koe) item.sprong = performance.now();
   toonKaartje(item);
 }
 

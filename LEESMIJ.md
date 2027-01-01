@@ -181,6 +181,7 @@ dorp/                             Bebouwde kom (het dorp dat groeit uit alle and
   plannen.js                      gebouwen voor plannen met een verhaal (onder de tafel, sportpub, fotoshoot, rageroom…)
   huizen.js                       nog meer gewone gebouwen voor plannen (sushi, pizza, bowlen, hotel…)
   gedaan.js                       gebouwen voor wat jullie al deden, en het tankstation dat bij elke keer groeit (`trappen`)
+  koeien.js                       dansende koeien, elke 1e van de maand (elke maand iets anders op hun kop)
   feestdagen.js                   Nederlandse feestdagen en de versiering die erbij hoort
   tegel.js                        het dorp in het klein voor de startpagina
   spel/                           drie spelletjes, achter een knop op een kaartje
