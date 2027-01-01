@@ -1,4 +1,4 @@
-// Elke 1e van de maand dansen er koeien op de kade. Het is geen trend, het is een traditie.
+// Elke 1e van de maand dansen er koeien op de kade. Het is geen trend, het is traditie.
 //
 // Ze dansen op de maat (één tel is een halve seconde) en wisselen om de acht tellen van pas. Elke maand hebben ze
 // iets anders op hun kop. Het kalfje loopt altijd een halve tel achter.
@@ -268,16 +268,13 @@ function vloer(breed) {
   };
 }
 
-const KORT = { weekday: "long", day: "numeric", month: "long" };
-
 /** Is het koeiendag? */
 export const koeiendag = (datum) => datum.getDate() === 1;
 
 /** Alles voor op de kade: een rij op het plein, en verderop nog een paar groepjes. Leeg op alle andere dagen. */
 export function maakKoeien(nu, van, plein, tot) {
   if (!koeiendag(nu)) return [];
-  const volgende = new Date(nu.getFullYear(), nu.getMonth() + 1, 1);
-  const info = { titel: "De dansende koeien", koe: true, tekst: `Het is geen trend, het is een traditie. Volgende keer: ${volgende.toLocaleDateString("nl-NL", KORT)}.` };
+  const info = { titel: "De dansende koeien", koe: true, tekst: "Wake up! It's the first of the month. Het is geen trend, het is traditie." };
   const uit = [];
   let nummer = 0;
   const groep = (x, rij) => {
