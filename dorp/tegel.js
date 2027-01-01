@@ -1,9 +1,9 @@
 // Het dorp in het klein, voor het raam op de startpagina. Zelfde dorp, zelfde weer, zelfde licht.
 
-import { maakBeeld } from "./beeld.js?v=30";
-import { bouwWereld } from "./wereld.js?v=30";
+import { maakBeeld } from "./beeld.js?v=31";
+import { bouwWereld } from "./wereld.js?v=31";
 import { feestVan } from "./feestdagen.js?v=7";
-import { koeiendag } from "./koeien.js?v=1";
+import { koeiendag } from "./koeien.js?v=2";
 import { haalWeer, weerZin } from "./lucht.js?v=4";
 
 const rustig = matchMedia("(prefers-reduced-motion: reduce)");

@@ -271,18 +271,14 @@ function vloer(breed) {
 /** Is het koeiendag? */
 export const koeiendag = (datum) => datum.getDate() === 1;
 
-/** Alles voor op de kade: een rij op het plein, en verderop nog een paar groepjes. Leeg op alle andere dagen. */
-export function maakKoeien(nu, van, plein, tot) {
+/** De rij op het plein: vier koeien en een kalfje op hun dansvloer. Leeg op alle andere dagen. */
+export function maakKoeien(nu, plein) {
   if (!koeiendag(nu)) return [];
   const info = { titel: "De dansende koeien", koe: true, tekst: "Wake up! It's the first of the month. Het is geen trend, het is traditie." };
-  const uit = [];
-  let nummer = 0;
-  const groep = (x, rij) => {
-    const breed = rij.length * 40 + 14;
-    uit.push({ id: `dansvloer-${nummer}`, laag: "voor", x, y: 25, breed, hoog: 11, leef: vloer(breed) });
-    rij.forEach((vacht, i) => uit.push({ id: `koe-${nummer}`, soort: "koe", laag: "voor", x: x + 7 + i * 40, y: 21, breed: 40, hoog: 56, onder: 4, nummer: nummer++, maand: nu.getMonth(), vacht, kalf: i === rij.length - 1 && rij.length > 3, info }));
-  };
-  groep(plein - 46, [0, 1, 2, 3, 4]);
-  for (let x = van + 260, i = 0; x < tot - 180; x += 760) if (Math.abs(x - plein) > 420) groep(x, [[1, 0, 4], [3, 2, 1]][i++ % 2]);
-  return uit;
+  const x = plein - 46;
+  const breed = VACHTEN.length * 40 + 14;
+  return [
+    { id: "dansvloer", laag: "voor", x, y: 25, breed, hoog: 11, leef: vloer(breed) },
+    ...VACHTEN.map((_, i) => ({ id: `koe-${i}`, soort: "koe", laag: "voor", x: x + 7 + i * 40, y: 21, breed: 40, hoog: 56, onder: 4, nummer: i, maand: nu.getMonth(), vacht: i, kalf: i === VACHTEN.length - 1, info })),
+  ];
 }

@@ -15,7 +15,7 @@ import * as G from "./gebouwen.js?v=10";
 import { PLEKGEBOUWEN, gebouwVoor } from "./reserve.js?v=14";
 import { trapVan } from "./gedaan.js?v=5";
 import { feestVan, sfeerVan } from "./feestdagen.js?v=7";
-import { maakKoeien } from "./koeien.js?v=1";
+import { maakKoeien } from "./koeien.js?v=2";
 import { PAKKEN } from "./verkleed.js?v=7";
 import { BIEFSTUK, TOSTI, VISSER, isOpen, tekenTosti, tekenVisser } from "./kade.js?v=3";
 import { kuikenVoor } from "../kip/tekeningen.js?v=202612230900";
@@ -449,7 +449,7 @@ export function bouwWereld(gegevens, { nu = new Date(), naamVan = String, vuil =
   if (sfeer.snippers) for (let i = 0; i < 5; i++) zet({ id: `snippers-${i}`, x: kadeBegin + 90 + i * 300, y: 15, laag: "voor", breed: 150, hoog: 10, teken: G.snippers, vel: "snippers" });
 
   // De 1e van de maand: dansende koeien
-  for (const koe of maakKoeien(nu, kadeBegin, plein, kadeEinde)) zet(koe);
+  for (const koe of maakKoeien(nu, plein)) zet(koe);
 
   // ---------- Tijdcapsules hangen als luchtballon in de lucht ----------
   hangt.filter((b) => tijd(b.opentOp) > t).slice(0, 8).forEach((b, i) => {

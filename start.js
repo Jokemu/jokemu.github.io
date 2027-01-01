@@ -15,7 +15,7 @@ import { koppelInlogformulier, bijInlogWijziging, uitloggen } from "./gedeeld/in
 import { laatstBezocht, tijdVan, laatsteReactieVan } from "./gedeeld/nieuw.js?v=202612202330";
 import { volgLijstjes } from "./gedeeld/lijstjes.js?v=3";
 import { magZien } from "./gedeeld/proef.js?v=4";
-import { maakDorpTegel } from "./dorp/tegel.js?v=36";
+import { maakDorpTegel } from "./dorp/tegel.js?v=37";
 import * as garage from "./beginscherm/garage.js?v=9";
 import * as tegels from "./beginscherm/tegels.js?v=13";
 import { ONDERDELEN } from "./beginscherm/onderdelen.js?v=2";
